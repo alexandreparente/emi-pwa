@@ -79,7 +79,6 @@ export function carregarImagens(agendar) {
 /** Lê as bandas da composição em paralelo (cada uma assinada, se preciso); devolve { nome: Float32Array } */
 async function lerBandas(im, comp, p, rotulo, avisar) {
     const nomes = bandasDaReceita(comp);
-    for (const h of new Set(nomes.map(n => new URL(comp.fontes[n].href).origin))) await garantirAcesso(h + '/');
     const bandas = await Promise.all(nomes.map(async (n) => {
         const f = comp.fontes[n];
         const href = await assinarHref(im.fonte, f.href, im.item.colecao);

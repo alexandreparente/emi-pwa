@@ -39,5 +39,10 @@ module.exports = {
         const usam = listar(RAIZ).filter(p => p.endsWith('.js') && /\bchrome\s*\.|\b(eval|Function)\s*\(/.test(semComentarios(fs.readFileSync(p, 'utf8'))))
             .map(p => path.relative(RAIZ, p));
         afirmar.igual(usam, [], 'código sem chrome.*, eval nem new Function');
+        // funções da extensão que pediam acesso ao servidor (chrome.permissions): uma chamada esquecida só quebra quando roda
+        const ANTIGAS = /\b(garantirAcesso|authorizeOrigin|autorizar|fetchMapTile|MAP_IS_EXT)\b/;
+        const restos = listar(RAIZ).filter(p => p.endsWith('.js') && ANTIGAS.test(semComentarios(fs.readFileSync(p, 'utf8'))))
+            .map(p => path.relative(RAIZ, p));
+        afirmar.igual(restos, [], 'código sem as funções de permissão da extensão');
     }
 };

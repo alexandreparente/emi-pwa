@@ -1,137 +1,126 @@
-# emi-pwa — EMILayout e EMIPhoto
+# EMILayout e EMIPhoto
 
-Repositório com dois aplicativos web instaláveis (PWA, JavaScript em módulos ES, sem bundler) que compartilham componentes e padrões.
-Rodam no navegador (Chrome ou Edge), publicados no GitHub Pages: os arquivos do usuário não saem do computador, os itens que ele
-guarda ficam no IndexedDB do site e, depois da primeira visita, o app abre sem internet (service worker).
+Este repositório reúne ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São dois aplicativos que funcionam diretamente no navegador e permitem gerar documentos em PDF, sem necessidade de instalar programas ou manter um servidor próprio.
 
-```
+- **EMILayout**: criação de layouts cartográficos (cartas-imagem) em formatos A3 ou A4 a partir de feições vetoriais.
+- **EMIPhoto**: elaboração de relatórios fotográficos em formato A4 a partir de fotografias com dados de GPS.
+
+**Acesse:** https://alexandreparente.github.io/emi-pwa/
+
+## Os aplicativos
+
+### EMILayout
+
+Aplicativo para criação de layouts cartográficos, com recursos para composição, edição e exportação de cartas-imagem.
+
+- Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.
+- Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.
+- Disponibiliza mapas-base XYZ (OpenStreetMap e outros) e imagens de satélite por meio de serviços STAC, como INPE Brazil Data Cube, AWS Earth Search e Microsoft Planetary Computer. Permite trabalhar com composições de bandas e índices espectrais, como NDVI.
+- Exporta documentos em PDF pela impressão do navegador e permite converter o resultado em **GeoPDF**, com georreferenciamento incorporado ao próprio arquivo. O documento pode ser aberto no QGIS e em outros programas de SIG, sem necessidade de arquivos auxiliares.
+- Oferece temas visuais editáveis e permite cadastrar itens próprios, como logotipos, cargos, timbres e mapas-base. As definições podem ser salvas e carregadas para continuar o trabalho posteriormente ou em outro computador.
+
+### EMIPhoto
+
+Aplicativo para elaboração de relatórios fotográficos com informações de localização e metadados das imagens.
+
+- Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.
+- Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.
+- Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML.
+- Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.
+- Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.
+
+## Como usar
+
+- Utilize o **Chrome** ou o **Edge** em um computador. A impressão em PDF e a geração de GeoPDF dependem do mecanismo de impressão do Chrome.
+- Para instalar o aplicativo, abra-o no navegador e clique no ícone de instalação na barra de endereço. Após a primeira visita, ele pode funcionar sem internet, em uma janela própria. Mapas-base e imagens de satélite continuam dependendo de conexão.
+- **Privacidade:** os arquivos utilizados (feições, fotografias e definições) são processados no próprio navegador e não são enviados a servidores. A conexão com a internet é utilizada para baixar o aplicativo, os mapas-base e as imagens de satélite.
+- Os itens cadastrados em Configurações ficam armazenados no navegador, associados a este site. A limpeza dos dados do site apaga esses itens. Para preservar o trabalho, salve também o arquivo de definições.
+- Mapas-base e servidores STAC cadastrados pelo usuário precisam permitir acesso entre sites (CORS). Os serviços incluídos no aplicativo já oferecem esse suporte.
+
+## Desenvolvimento
+
+Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou etapa de build. O ambiente de desenvolvimento requer **Node.js** (versão 18 ou superior), **Python 3** para servir os arquivos e, para os testes de ponta a ponta, **Playwright** com Chromium.
+
+### Estrutura
+
+```text
 packages/
-  compartilhado/   o que os dois usam, na mesma posição em que o código o importa
-    componentes/govbr-ds-mod/   componentes do Gov.br DS (select, combobox, numero, tooltip, upload, ...)
-    vendor/govbr-ds, vendor/icons
-    css/                        tokens.css, base, sidebar, viewer, settings, gallery, ds-ajustes (CSS comum; cada app tem tokens-app.css, app.css, ds-ajustes-app.css e report.css)
-    itens/provedores/  provedores de mapa base (lista única dos dois apps)
-    itens/logotipos/         lista de logotipos (vazia: o usuário envia o próprio)
-    sw.js                    service worker (rede primeiro, cache para abrir sem internet)
-    js/catalogos/criar-temas-oficiais.js  carregamento dos temas oficiais e do usuário (o app informa select e variáveis obrigatórias)
-    js/catalogos/logotipos.js   instância de criarListaSvg para os logotipos
-    js/catalogos/criar-lista-svg.js  criarListaSvg: lista oficial de SVGs em itens/<pasta>/
-    js/catalogos/ler-provedores.js   leitura de itens/provedores/provedores.json
-    css/gallery.css             estilo da galeria de miniaturas
-    js/nucleo/util/             mapa-xyz.js (validação do endereço XYZ e da lista de provedores), limpar.js (limpeza de texto e ids de itens do usuário), data.js, svg.js (regras de SVG: svgProblem, conteúdo ativo), substituicoes.js (versão do usuário de um item oficial: mesclarOficiais, listaEfetiva), bus.js
-    js/nucleo/tema/             theme-css.js (validador), tema-vars.js (motor), tema-listas.js
-    js/editores/temas/          editor de temas genérico (editor, campos, diálogo)
-    js/editores/configuracoes/  janela de Configurações: montar.js (gera o HTML das abas a partir de js/ui/configuracoes/html.js de cada app), janela.js (abrir/fechar/abas), item-lista.js (item e lista), edicao.js (estado de edição), apoio.js
-    componentes/dom.js          byId, criar, baixarArquivo, fecharPeloFundo (fechar diálogo clicando no fundo)
-    js/ui/                      help.js (ajuda), zoom.js (createZoom), menu-tabela.js (menus das tabelas), pwa.js (registra o service worker)
-    js/ui/configuracoes/        janela de Configurações: dialogo.js (initUserSettings), base.js (registros e edição), comuns.js (formulários de temas, logotipos, mapas base, equipe, cargos e timbres), lista.js (listas e estrela de padrão); o app acrescenta abas por `extras` (layout: ui/configuracoes/app.js)
-    js/logotipos/               logo.js (cartão de logotipos; opções ordenar, alinhamento, escala) e gallery.js
-    js/equipe/                  team.js (cargos) e timbre.js (timbres): carregam os itens oficiais e usam persistencia/itens-usuario.js do app
-    itens/equipe/, itens/timbres/   cargos.json e timbres.json (únicos)
-    js/editores/galeria/        galeria.js (iniciarGaleria: diálogo de miniaturas; o app informa itens, destaque e escolha)
-    js/persistencia/            armazenamento.js (IndexedDB), criar-padroes.js (estrela de tema/itens padrão), criar-itens-usuario.js (armazenar, validar e importar itens do usuário), saneadores.js (tema, logotipo, mapa base, equipe, cargo, timbre)
-    tests/specs/                specs que valem para os dois (90-102: temas, SVG, galeria, itens do usuário, janela de Configurações, mapa XYZ, tokens, ordem das chaves, arquitetura, marcas oficiais, PWA)
-  layout/          EMILayout (cada app tem manifest.webmanifest, app.html, assets/icons, js/, css/, itens/, tests/)
+  compartilhado/   código, CSS, componentes e itens comuns aos dois apps
+  layout/          EMILayout
   photo/           EMIPhoto
-site/index.html    página inicial do site (leva aos dois apps)
-scripts/montar.mjs  monta dist/emi<app> = compartilhado + app (dist/emilayout, dist/emiphoto) e, com --site, dist/site
-scripts/gerar-modelo-tema.mjs  gera o modelo de tema (_tema.css) de um app
-dist/              saída (não versionar)
+site/              página inicial do site publicado
+scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
+.github/workflows/ pages.yml (publicação no GitHub Pages)
+dist/              saída gerada (não versionada)
 ```
 
-Sem bundler, cada app precisa de tudo dentro da própria pasta; por isso `scripts/montar.mjs` copia
-`packages/compartilhado` e, por cima, `packages/<app>` para `dist/emi<app>` (o app `layout` vira `dist/emilayout`; `photo`, `dist/emiphoto`). Nada é transformado.
-Um arquivo que exista nos dois lugares é erro. **Sirva `dist/` por HTTP e abra `emilayout/app.html` ou `emiphoto/app.html`, nunca `packages/<app>`:**
+Cada aplicativo contém `app.html`, `manifest.webmanifest` (nome, ícones e versão), `js/`, `css/`, `itens/` (modelos, temas, escalas e listas), `vendor/` (bibliotecas de terceiros) e `tests/`.
 
-```
-python3 -m http.server 8000 -d dist     # http://localhost:8000/emilayout/app.html
-```
+O código compartilhado é copiado para o mesmo caminho relativo utilizado pelos aplicativos. O script `scripts/montar.mjs` combina `packages/compartilhado` e, em seguida, `packages/<app>` em `dist/emi<app>`, sem transformar os arquivos. A existência de um mesmo arquivo nos dois diretórios é considerada um erro.
 
-## Scripts
+**Abra sempre os arquivos em `dist/`, nunca diretamente em `packages/`.**
 
-Todos rodam na raiz do monorepo, com Node. Nos comandos, `<app>` é `layout` ou `photo`; a saída leva o prefixo `emi`.
+### Comandos
 
-### `scripts/montar.mjs`: monta os aplicativos
+Na raiz do repositório:
 
-Copia `packages/compartilhado` e `packages/<app>` para `dist/emi<app>`; é o que se abre no navegador e o que os testes usam.
+| Comando | O que faz |
+|---|---|
+| `npm run montar` | Monta `dist/emilayout` e `dist/emiphoto`. Para montar apenas um, use `node scripts/montar.mjs layout` ou `photo`. |
+| `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000`, com os aplicativos em `/emilayout/app.html` e `/emiphoto/app.html`. |
+| `npm run test:layout` e `npm run test:photo` | Monta e executa os testes do respectivo aplicativo. |
+| `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
+| `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
+| `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |
 
-```
-node scripts/montar.mjs            # monta os dois (dist/emilayout e dist/emiphoto)
-node scripts/montar.mjs layout     # monta um
-node scripts/montar.mjs --site     # monta também dist/site: site/index.html e os dois apps sem testes nem docs (GitHub Pages)
-```
-
-Quando rodar: depois de qualquer mudança em `packages/` (antes de abrir no navegador ou testar) e, com `--site`, ao publicar uma versão
-(a versão vem do `manifest.webmanifest`). Um arquivo com o mesmo caminho no compartilhado e no app é erro.
-
-### `scripts/gerar-modelo-tema.mjs`: gera o modelo de tema
-
-Gera `packages/<app>/itens/temas/_tema.css`, o arquivo que o usuário baixa em Configurações > Temas para criar um tema.
-Ele sai de `nucleo/tema/campos-tema.js`, a mesma lista do editor e do validador; por isso o modelo nunca destoa do que o app aceita.
-Não edite o `_tema.css` à mão.
-
-Quando rodar: só ao acrescentar, remover ou mudar o padrão de uma variável em `campos-tema.js`. O gerador lê de `dist/` e grava em `packages/`,
-então a ordem é montar, gerar e montar de novo:
-
-```
-npm run modelo-tema:layout         # = montar layout, gerar-modelo-tema layout, montar layout
-npm run modelo-tema:photo
-```
-
-Depois rode a suíte do app: o spec `90-temas-modelo.js` falha se uma variável do editor não for usada por nenhum CSS ou código.
+Execute novamente a montagem após qualquer alteração em `packages/`.
 
 ### Testes
 
+Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, em `compartilhado/tests/specs/` (a partir do número 90), são executados nos dois aplicativos.
+
+Há três categorias de testes:
+
+- **Arquitetura (sem navegador):** verifica dependências entre camadas, resolução de imports, uso exclusivo de tokens no CSS, ausência de marcas oficiais e de APIs de extensão (`chrome.*`), além dos requisitos mínimos de um PWA, como manifesto, service worker e política de segurança.
+- **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ.
+- **Ponta a ponta (Playwright):** verificam a abertura da interface, a execução dos fluxos e a ausência de erros no console.
+
+Após alterações em `packages/compartilhado`, execute os testes dos dois aplicativos.
+
+### Arquitetura em poucas linhas
+
+```text
+núcleo ← catálogos, persistência ← interface e seções da barra lateral ← main.js
+             editores: dependem apenas do núcleo, dos componentes e da própria pasta
 ```
-npm run test:layout                # monta e roda os testes (precisa de playwright: NODE_PATH ou npm i)
-npm run test:photo
-```
 
+- `nucleo/` concentra regras e cálculos, sem interface, rede ou armazenamento. `catalogos/` lê os dados fornecidos com o aplicativo (`itens/`), enquanto `persistencia/` armazena os dados do usuário (IndexedDB). Cada seção da barra lateral fica em uma pasta própria, e `main.js` integra os componentes.
+- O código compartilhado não importa módulos dos aplicativos. As dependências específicas são fornecidas por meio de portas (`nucleo/util/portas.js`), preenchidas no `main.js` de cada aplicativo.
+- A interface utiliza exclusivamente tokens `--ui-*`, enquanto os documentos impressos utilizam `--rp-*` (`css/tokens.css`). Os seletores do Gov.br Design System (`.br-*`) ficam restritos a `componentes/` e `css/ds-ajustes*.css`.
+- Dados e textos oficiais são mantidos em `itens/` (JSON, SVG e CSS), separados do código.
 
-## Publicação (GitHub Pages)
+O teste `100-arquitetura` verifica essas regras e falha quando alguma delas é violada.
 
-`.github/workflows/pages.yml` monta `dist/site` (`node scripts/montar.mjs --site`) e o publica a cada push na `main`
-(ou pelo botão *Run workflow*, na aba Actions). Uma vez só, no repositório do GitHub: *Settings > Pages > Build and deployment >
-Source* = **GitHub Actions**. O site fica em `https://<usuário>.github.io/<repositório>/`, com os apps em `emilayout/app.html` e
-`emiphoto/app.html`; os caminhos são relativos, então funciona em qualquer subpasta. Para publicar uma versão nova, mude `version`
-no `manifest.webmanifest` do app e envie à `main`: quem já abriu o app recebe a versão nova na próxima visita com internet
-(o service worker busca na rede primeiro).
+### Temas
 
-## Regras
+Cada tema é definido por um arquivo CSS com a regra `.rpage[data-theme="id"]`, responsável exclusivamente por declarar variáveis `--rp-*`.
 
-- Dependência: `compartilhado` não importa de nenhum app; um app não importa do outro.
-- Um arquivo compartilhado tem que funcionar nos dois apps; antes de mudá-lo, rode os testes dos dois.
-- Código usado por um só app fica no app. Mover para `compartilhado` só quando o segundo app precisar.
-- Estrutura interna dos apps: a mesma nos dois (abaixo). Dependência: `nucleo ← catalogos/persistencia ← cards/ui ← main`;
-  `editores/` só importam de `nucleo/`, de `componentes/` e da própria pasta; uma seção não importa outra (conferido pelo spec `100-arquitetura`).
+O mecanismo de temas é compartilhado pelos dois aplicativos, mas cada um possui suas próprias variáveis, declaradas em `js/nucleo/tema/campos-tema.js`. Esse arquivo é a fonte única de referência para o editor de temas, o validador e o modelo `itens/temas/_tema.css`.
 
-## Estrutura interna de um app (`js/`)
+Para adicionar uma variável, declare-a em `campos-tema.js`, utilize-a em `css/report.css` e execute `npm run modelo-tema:<app>`.
 
-| Pasta | O que tem | EMILayout | EMIPhoto |
-|---|---|---|---|
-| `nucleo/` | regras e funções sem interface | `geo`, `layout`, `render`, `blocos`, `camadas`, `raster`, `stac`, `geopdf`, `tema`, `util`, `estado.js` | `geo`, `fotos` (EXIF, ordem), `relatorio` (modelo), `tema`, `util`, `estado.js` |
-| `catalogos/` | leitura dos itens que vêm com o app (`itens/*.json`, `vendor/`) | escalas, nortes, temas, provedores, json, pdf-lib (logotipos e leitura de provedores: compartilhado) | provedores (mapa base), temas |
-| `persistencia/` | o que o usuário guarda (IndexedDB, arquivo de definições) | `itens-usuario`, `padroes`, `preferencias`, `definicoes` | `itens-usuario`, `padroes` |
-| `ui/` | ligação com a tela: seções da barra lateral, Configurações, zoom, ajuda | `ui/*`, `ui/configuracoes/*` | `ui/*`, `ui/configuracoes/*`, `elementos.js`, `definicoes.js`, `aparencia.js` |
-| `editores/` | ferramentas independentes | `modelos`, `temas`, `imagens` | `temas` |
-| seções (cards) | uma pasta por seção da barra lateral (o layout liga as seções em `inicio/`) | `camadas`, `imagens`, `notas`, `modelos`, `norte`, `report` | `fotos`, `mapas`, `report` |
+### Publicação
 
-## Temas
+Cada push na branch `main` aciona o fluxo `.github/workflows/pages.yml`, que monta `dist/site` e publica o conteúdo no GitHub Pages. A publicação utiliza o GitHub Actions, configurado em Settings > Pages.
 
-Os dois apps usam o mesmo modelo: um tema é um CSS com uma regra `.rpage[data-theme="id"]` que só define variáveis
-`--rp-*` (mais decorações com `::before`/`::after`, se quiser). O `css/report.css` do app usa cada variável com o valor
-padrão como alternativa: `var(--rp-cell-border, .15mm solid ...)`.
+Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanifest` do aplicativo correspondente.
 
-- Cada app tem `js/nucleo/tema/campos-tema.js` com as variáveis (grupos = abas do editor, tipo, padrão, `obrig`).
-  É a fonte única: o editor, o validador (`obrigatorias`) e o modelo `itens/temas/_tema.css` saem dele.
-- Para acrescentar uma variável: declare-a em `campos-tema.js`, use-a no `report.css` e, no EMIPhoto, rode
-  `npm run modelo-tema:photo` (ou `:layout`) para atualizar `_tema.css` (ver Scripts).
-  O spec `90-temas-modelo.js` falha se uma variável do editor não for usada por nenhum CSS ou código.
-- A prévia do editor é do app (`js/editores/temas/previa.js`).
+Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache.
 
-- Temas: o mecanismo dos temas oficiais é único (`criar-temas-oficiais.js`); o conteúdo (`itens/temas/*.css`) é de cada app,
-  porque os dois usam conjuntos diferentes de variáveis `--rp-*` (definidos no `campos-tema.js` de cada um).
+## Licença e créditos
 
-## Diretrizes para IA e agentes
+O código está licenciado sob a licença MIT (`LICENSE`), de autoria de Alexandre Parente Lima.
 
-A arquitetura de referência, as regras de dependência, de compartilhamento e de CSS, as portas entre pacotes, os testes e a entrega estão em `CLAUDE.md` (cópia em `AGENTS.md`, para ferramentas que leem esse nome). Mantenha as duas iguais.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan), de Kuriakin Humberto Toscan, também sob licença MIT (consulte `packages/photo/LICENSE`). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
+
+As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença: Gov.br Design System, Font Awesome Free, geotiff.js, JSTS, pdf-lib, proj4js, topojson-client e exif-js. A malha municipal utilizada é fornecida pelo IBGE.

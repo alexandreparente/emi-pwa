@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="625" height="625" version="1.1" viewBox="0 0 625 625" xmlns="http://www.w3.org/2000/svg">
+ <g transform="translate(62.5,62.5)">
+  <path d="m260.69 62-23.57-37.5 0.16 3.03 0.16 5.22v29.25h-5.32v-44.03h6.94l23.82 37.75q-0.38-6.13-0.38-8.88v-28.87h5.38v44.03h-7.19z"/>
+  <g stroke="#000" stroke-width="6">
+   <polygon points="250 285 250 259 352.53 182.47" fill="#fff"/>
+   <polygon points="250 285 352.53 182.47 276 285"/>
+   <polygon points="250 285 276 285 352.53 387.53" fill="#fff"/>
+   <polygon points="250 285 352.53 387.53 250 311"/>
+   <polygon points="250 285 250 311 147.47 387.53" fill="#fff"/>
+   <polygon points="250 285 147.47 387.53 224 285"/>
+   <polygon points="250 285 224 285 147.47 182.47" fill="#fff"/>
+   <polygon points="250 285 147.47 182.47 250 259"/>
+   <polygon points="250 285 227.37 262.37 250 95" fill="#fff"/>
+   <polygon points="250 285 250 95 272.63 262.37"/>
+   <polygon points="250 285 272.63 262.37 440 285" fill="#fff"/>
+   <polygon points="250 285 440 285 272.63 307.63"/>
+   <polygon points="250 285 272.63 307.63 250 475" fill="#fff"/>
+   <polygon points="250 285 250 475 227.37 307.63"/>
+   <polygon points="250 285 227.37 307.63 60 285" fill="#fff"/>
+   <polygon points="250 285 60 285 227.37 262.37"/>
+  </g>
+ </g>
+</svg>

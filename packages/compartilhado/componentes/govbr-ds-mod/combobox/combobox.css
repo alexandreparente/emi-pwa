@@ -1,0 +1,163 @@
+/* ==========================================================================
+   COMBOBOX (cópia modificada do br-select do GovBR-DS 3.7.0)
+
+   Origem: vendor/govbr-ds/components/select.min.css. Mantém os tokens, a sombra, a rolagem, a divisória, o
+   hover e o foco do br-select; o que muda é só o necessário para um campo em que o texto digitado vale como
+   valor (ver combobox.js): os itens são texto simples (sem br-radio), o selecionado (.selected) é o item igual ao
+   texto do campo e há um estado "is-active" para o item marcado pelo teclado. O campo e a seta usam o br-input e o br-button do DS, como no br-select.
+   Para atualizar: compare com select.min.css do pacote novo do DS.
+   ========================================================================== */
+
+.br-combobox {
+    --select-divider: 1px solid var(--color-secondary-04);
+    --select-shadow: var(--ui-sombra-md);
+    position: relative;
+    min-width: 100px;
+}
+
+.br-combobox .br-input input {
+    padding-right: 29px;
+    text-overflow: ellipsis;
+}
+
+/* Campo de várias linhas (<textarea>; também o `.br-input.multilinha` de Configurações): o DS só estiliza o <input> no br-input, então as mesmas regras (fundo,
+   borda, hover, foco) são repetidas aqui. A altura mínima é a do campo e o combobox.js a faz crescer até 4 linhas. */
+.br-combobox .br-input textarea,
+.br-input.multilinha textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--input-size);
+    max-height: calc(4 * 1.3em + 10px);
+    margin-top: var(--ui-espaco-2);
+    padding: var(--ui-espaco-2) 29px var(--ui-espaco-2) var(--ui-espaco-7);
+    resize: none;
+    overflow-y: auto;
+    line-height: 1.3;
+    background-color: var(--background-light);
+    border: var(--border-width) var(--border-style) var(--border-color-alternative);
+    border-radius: var(--ui-raio-sm);
+    color: var(--color-light);
+    font-family: inherit;
+    font-size: var(--ui-fonte-maior);
+    font-weight: var(--ui-peso-medio);
+}
+
+.br-combobox .br-input textarea:not(:disabled):hover,
+.br-input.multilinha textarea:not(:disabled):hover {
+    background-image: linear-gradient(rgba(var(--color-rgb), var(--hover)), rgba(var(--color-rgb), var(--hover)));
+}
+
+.br-combobox .br-input textarea:focus,
+.br-combobox .br-input textarea:focus-visible,
+.br-input.multilinha textarea:focus {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 var(--surface-width-md) var(--focus);
+    outline: none;
+}
+
+/* Botão da seta (ícone caret-down do Font Awesome): posicionado dentro do .input-group, no centro da altura do
+   campo e a 4px da borda, sem depender do float e das margens negativas do br-input do DS (que são calculadas para
+   botões de 32px em campos de 40px). No campo compacto (32px) o botão é o xsmall do DS (24px). */
+.br-combobox .br-input .input-group {
+    position: relative;
+}
+
+.br-combobox .br-input .input-group .br-button {
+    --button-size: var(--button-xsmall);
+    position: absolute;
+    top: calc((var(--input-size) - var(--button-size)) / 2);   /* centralizado na altura do campo */
+    right: var(--ui-espaco-2);
+    float: none;
+    width: var(--button-size);
+    height: var(--button-size);
+    margin: 0;
+    padding: 0;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-fonte-base);
+}
+
+.br-combobox .br-list {
+    background: var(--bg-color);
+    box-shadow: var(--select-shadow);
+    display: none;
+    margin-top: -2px;
+    max-height: 404px;
+    overflow: auto;
+    position: absolute;
+    resize: none;
+    width: 100%;
+    z-index: var(--z-index-layer-2);
+}
+
+.br-combobox .br-list[expanded] {
+    display: block;
+}
+
+.br-combobox .br-list::-webkit-scrollbar { height: var(--ui-espaco-4); width: var(--ui-espaco-4); }
+.br-combobox .br-list::-webkit-scrollbar-track { background: var(--ui-borda-suave); }
+.br-combobox .br-list::-webkit-scrollbar-thumb { background: var(--ui-borda-forte); }
+.br-combobox .br-list:hover::-webkit-scrollbar-thumb { background: var(--color-secondary-07); }
+
+.br-combobox .br-item {
+    --color: var(--color-light);
+    --color-rgb: var(--color-light-rgb);
+    --text-color: var(--color-light);
+    --interactive: var(--interactive-light);
+    --interactive-rgb: var(--interactive-light-rgb);
+    --hover: var(--hover-light);
+    --focus-color: var(--focus-color-light);
+    --focus: var(--focus-color-light);
+    --item-padding-y: 0;
+
+    display: flex;
+    align-items: center;
+    min-height: var(--ui-espaco-9);   /* a altura do campo compacto (32px) */
+    padding: var(--ui-espaco-2) var(--ui-espaco-7);
+    white-space: pre-line;   /* sugestões com mais de uma linha (cargo) */
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+/* o br-item tem um ::after de limpeza de float que viraria um segundo item do flex */
+.br-combobox .br-item::after {
+    display: none;
+}
+
+.br-combobox .br-item:not(:last-child) {
+    border-bottom: var(--select-divider);
+}
+
+/* Item selecionado (igual ao texto do campo): azul do DS com texto branco, como no br-select */
+.br-combobox .br-item.selected {
+    --color: var(--color-dark);
+    --color-rgb: var(--color-dark-rgb);
+    --text-color: var(--color-dark);
+    --interactive: var(--interactive-dark);
+    --interactive-rgb: var(--interactive-dark-rgb);
+    --hover: var(--hover-dark);
+    --focus-color: var(--focus-color-dark);
+    --focus: var(--focus-color-dark);
+    background-color: var(--selected);
+}
+
+.br-combobox .br-item:hover,
+.br-combobox .br-item.is-active {
+    background-image: linear-gradient(rgba(var(--color-rgb), var(--hover)), rgba(var(--color-rgb), var(--hover)));
+}
+
+.br-combobox .br-item.is-active {
+    font-weight: var(--ui-peso-semi);
+}
+
+.br-combobox .br-item:focus {
+    outline: none;
+}
+
+.br-input.multilinha textarea {
+    padding-right: var(--ui-espaco-7);
+    max-height: none;
+}

@@ -1,0 +1,66 @@
+/* Janela de resultados da busca STAC: visor + carrossel de 5 miniaturas */
+.imagens-dialog { width: min(860px, calc(100vw - 32px)); padding: 0; }
+.im-body { display: flex; flex-direction: column; gap: var(--ui-espaco-5); }
+/* Áreas de tamanho fixo: a janela não muda de tamanho ao selecionar, ao trocar de item nem sem resultado */
+.im-visor { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: 320px; gap: 14px; }
+.im-img { background: var(--ui-borda-suave); border: 1px solid var(--ui-borda); height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--ui-texto-fraco); }
+.im-img img { max-width: 100%; max-height: 318px; display: block; }
+.im-meta { display: grid; grid-template-columns: auto 1fr; gap: var(--ui-espaco-2) var(--ui-espaco-5); margin: 0; font-size: var(--ui-fonte-md); }
+.im-meta dt { font-weight: 600; } .im-meta dd { margin: 0; overflow-wrap: anywhere; } .im-erro { color: var(--ui-perigo-escuro); grid-column: 1 / -1; }
+.im-carrossel { --ui-carrossel-altura: 215px; flex: none; }
+.im-visor { flex: none; }
+.im-thumbs { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-espaco-3); padding: 0 var(--ui-espaco-2); }
+.im-th { min-width: 0; }
+.im-th { border: 2px solid transparent; background: var(--ui-superficie); padding: var(--ui-espaco-1); cursor: pointer; display: flex; flex-direction: column; gap: var(--ui-espaco-1); align-items: center; font-size: var(--ui-fonte-mini); border-radius: var(--ui-raio-sm); }
+.im-th img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--ui-borda-suave); display: block; }
+.im-th .im-sem { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--ui-borda-suave); color: var(--ui-texto-fraco); }
+.im-th.im-th-vazio { cursor: default; }
+.im-th.im-th-vazio .im-sem { text-align: center; padding: var(--ui-espaco-3); }
+.im-th.sel { border-color: var(--ui-primaria); background: var(--ui-selecao-clara); }
+.im-pag { min-height: 1.5em; margin: 0; text-align: center; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
+.im-foot { display: flex; justify-content: flex-end; gap: var(--ui-espaco-4); }
+
+/* Botões do card Imagens: afastados do campo de cima e alinhados à direita */
+.card-acoes { display: flex; justify-content: flex-end; margin-top: var(--ui-espaco-4); }
+.im-img .im-enq { position: relative; display: inline-block; line-height: 0; }
+.im-img .im-enq img { max-width: 100%; max-height: 318px; }
+.im-enq svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.im-enq-quadro { fill: color-mix(in srgb, var(--ui-perigo) 18%, transparent); stroke: var(--ui-perigo); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.im-leg { min-height: 1.5em; margin: 0; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); display: flex; gap: var(--ui-espaco-6); align-items: center; }
+.im-leg i { display: inline-block; width: 12px; height: 10px; border: 2px solid var(--ui-perigo); margin-right: var(--ui-espaco-2); vertical-align: middle; } .im-leg i.d { border-color: var(--ui-aviso-borda); border-style: dashed; }
+
+/* Janela STAC: miniatura já adicionada e mensagem do último Adicionar (a janela fica aberta para adicionar outras) */
+.im-th.add { position: relative; }
+.im-th.add::after { content: "adicionada"; position: absolute; top: var(--ui-espaco-2); left: var(--ui-espaco-2); padding: 0 var(--ui-espaco-2); border-radius: var(--ui-raio-sm); background: var(--ui-sucesso-claro); border: 1px solid var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); font-size: var(--ui-fonte-xs); line-height: 1.4; }
+.im-status { flex: 1; margin: 0; align-self: center; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
+
+/* Lista de imagens do card: a imagem além do número de mapas fica guardada, fora do layout */
+#img-lista .queue-item.is-fora .queue-item-name { color: var(--ui-texto-fraco); font-style: italic; }
+
+/* Recursos do item (janela de resultados): abaixo dos dados, em duas colunas. A coluna da direita não aumenta a janela
+   (contain: size): fica da altura da caixa da miniatura e a lista ganha barra de rolagem quando não cabe */
+.im-lado { display: flex; flex-direction: column; gap: var(--ui-espaco-4); min-width: 0; align-self: stretch; contain: size; }
+/* Instrução acima das áreas: o que marcar para o mapa */
+.im-instrucao { margin: 0; font-size: var(--ui-fonte-sm); }
+.im-rec-nota { margin: 0 0 var(--ui-espaco-3); color: var(--ui-texto-fraco); font-size: var(--ui-fonte-xs); }
+.im-listas { flex: 1; min-height: 0; overflow-y: auto; padding-right: var(--ui-espaco-2); }
+.im-recursos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: var(--ui-espaco-3) var(--ui-espaco-4); }
+.im-composicoes { grid-template-columns: minmax(0, 1fr); }
+.im-rec { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-espaco-2); min-width: 0; }
+.im-rec small { color: var(--ui-texto-fraco); font-size: var(--ui-fonte-xs); white-space: nowrap; }
+.im-rec.is-add small { color: var(--ui-sucesso-escuro); }
+.im-rec > :first-child { min-width: 0; flex: 1; }
+.im-rec label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Configurações > Composições: as três bandas (R, G, B) lado a lado; rampa de cores, mínimo e máximo lado a lado (a rampa mais larga) */
+#settings-composicao-rgb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#settings-composicao-faixa, #settings-composicao-dif-faixa { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+
+/* Corrente da diferença de duas datas na lista do card: cinza (sem par), azul (pode ligar: corrente aberta; ligada: corrente fechada) */
+#img-lista .camada-btn.corrente.is-inativo { color: var(--ui-texto-fraco); }
+#img-lista .camada-btn.corrente.is-pode, #img-lista .camada-btn.corrente.is-ligada { color: var(--ui-primaria); }
+/* Par ligado: as duas linhas com fundo azul-claro, juntas (sem a divisória entre elas); a de baixo fica sem comandos */
+#img-lista .queue-item.is-ligada { background: var(--ui-selecao); }
+#img-lista .queue-item.is-par-cima { border-bottom-color: transparent; }
+#img-lista .queue-item.is-par-baixo .camada-btn:disabled { color: var(--ui-texto-fraco); }
+#im-indices .im-rec label .icone { color: var(--ui-primaria); vertical-align: middle; }

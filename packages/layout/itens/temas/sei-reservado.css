@@ -1,0 +1,65 @@
+/* Tema SEI - Reservado: igual ao SEI - Padrão, com marca d'água diagonal "RESERVADO" sobre toda a página. */
+.rpage[data-theme="sei-reservado"] {
+    --rp-font: Arial, Helvetica, sans-serif;
+    --rp-font-size: 7.5pt;
+    --rp-h1-size: 10pt;
+    --rp-h1-weight: 700;
+    --rp-h1-padding: .8mm 2mm;
+    --rp-h2-padding: .8mm 2mm;
+    --rp-h2-size: 9pt;
+    --rp-tb1-size: 9pt;
+    --rp-tb2-size: 8.2pt;
+    --rp-tbn-size: 7.8pt;
+    --rp-tb2-weight: 400;
+    --rp-title-size: 10pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #000000;
+    --rp-area-stroke: #e01b1b;
+    --rp-area-fill: rgba(224, 27, 27, .14);
+    --rp-grid: #000000;
+    --rp-border: #000000;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #e5e5e5;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: #e5e5e5;
+    --rp-title-color: #000000;
+    --rp-title-radius: 0;
+    --rp-title-padding: .8mm 2mm;
+    --rp-title-align: left;
+    --rp-title-transform: uppercase;
+    --rp-th-bg: #e5e5e5;
+    --rp-th-color: #000000;
+    --rp-td-bg: #ffffff;
+    --rp-td-alt-bg: #ffffff;
+    --rp-table-border: .2mm solid #000000;
+}
+
+.rpage[data-theme="sei-reservado"] .bl h4 {
+    font-weight: 700;
+}
+
+.rpage[data-theme="sei-reservado"] .ttl h1 {
+    text-transform: uppercase;
+}
+
+.rpage[data-theme="sei-reservado"] .timbre .tb2,
+.rpage[data-theme="sei-reservado"] .timbre .tbn {
+    text-transform: uppercase;
+}
+
+.rpage[data-theme="sei-reservado"]::after {
+    content: "RESERVADO";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    z-index: 100;
+    font-size: 110pt;
+    font-weight: 900;
+    font-family: sans-serif;
+    letter-spacing: 3mm;
+    white-space: nowrap;
+    color: rgba(255, 128, 128, .25);
+    pointer-events: none;
+    user-select: none;
+}

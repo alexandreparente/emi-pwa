@@ -1,0 +1,66 @@
+/* Moldura dupla ao redor da página (linha grossa e fina), fonte serifada, título com filete duplo, títulos dos blocos com sublinhado pontilhado e rodapé com linha superior. */
+.rpage[data-theme="moldura-dupla-pagina"] {
+    --rp-font: Cambria, Georgia, 'Liberation Serif', serif;
+    --rp-font-size: 7.5pt;
+    --rp-h1-size: 13pt;
+    --rp-h2-size: 9.5pt;
+    --rp-tb1-size: 8pt;
+    --rp-tb2-size: 7.2pt;
+    --rp-tbn-size: 6.8pt;
+    --rp-title-size: 9pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #1a1a1a;
+    --rp-area-stroke: #8a1c1c;
+    --rp-area-fill: rgba(138, 28, 28, .14);
+    --rp-grid: #444444;
+    --rp-border: #333333;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #ececec;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: transparent;
+    --rp-title-color: #1a1a1a;
+    --rp-title-radius: 0;
+    --rp-title-padding: 0 0 .5mm 0;
+    --rp-title-transform: uppercase;
+    --rp-title-spacing: .15mm;
+    --rp-th-bg: #e6e6e6;
+    --rp-th-color: #1a1a1a;
+    --rp-td-alt-bg: #f6f6f6;
+    --rp-table-border: .15mm solid #555555;
+}
+
+.rpage[data-theme="moldura-dupla-pagina"] .bl h4 {
+    border-bottom: .3mm dotted #333333;
+}
+
+.rpage[data-theme="moldura-dupla-pagina"] .bk-titulo {
+    border-bottom: .8mm double #333333;
+}
+
+.rpage[data-theme="moldura-dupla-pagina"] .bk-rodape {
+    border-top: .3mm solid #333333;
+}
+
+.rpage[data-theme="moldura-dupla-pagina"]::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: 4mm;
+    left: 4mm;
+    right: 4mm;
+    bottom: 4mm;
+    border: .7mm solid #333333;
+    box-sizing: border-box;
+}
+
+.rpage[data-theme="moldura-dupla-pagina"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: 6mm;
+    left: 6mm;
+    right: 6mm;
+    bottom: 6mm;
+    border: .2mm solid #333333;
+    box-sizing: border-box;
+}

@@ -1,0 +1,272 @@
+{
+  "id": "a4-retrato-1-imagem",
+  "nome": "A4 Retrato · 1 imagem",
+  "descricao": "A4 retrato: um mapa grande e faixa inferior com dados, legenda, norte e escala, localização e responsável.",
+  "versao": 2,
+  "pagina": {
+    "tamanho": "A4",
+    "orientacao": "retrato",
+    "margens": {
+      "s": 10,
+      "i": 10,
+      "e": 10,
+      "d": 10
+    },
+    "grade": {
+      "dx": 2,
+      "dy": 2,
+      "visivel": true,
+      "snap": true
+    }
+  },
+  "textos": {
+    "titulo": "Indicativo de Desmatamento"
+  },
+  "margemEnquadramento": 0.1,
+  "campos": [
+    {
+      "id": "processo",
+      "rotulo": "Processo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "interessado",
+      "rotulo": "Interessado",
+      "bloco": "dados"
+    },
+    {
+      "id": "cpfcnpj",
+      "rotulo": "CPF/CNPJ",
+      "bloco": "dados"
+    },
+    {
+      "id": "auto",
+      "rotulo": "Auto de infração nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "embargo",
+      "rotulo": "Termo de Embargo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "centroide",
+      "rotulo": "Centroide",
+      "bloco": "dados",
+      "origem": "centroide"
+    },
+    {
+      "id": "area",
+      "rotulo": "Área Embargada",
+      "bloco": "dados",
+      "origem": "area"
+    },
+    {
+      "id": "municipio",
+      "rotulo": "Município",
+      "bloco": "dados",
+      "origem": "municipio"
+    },
+    {
+      "id": "bioma",
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ],
+  "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)\nInstituto Nacional de Colonização e Reforma Agrária (INCRA)\nPolícia Federal (PF)\nProjeto MapBiomas\nServiço Florestal Brasileiro (SFB)\nEuropean Union's Earth Observation Programme (COPERNICUS)",
+  "rodape": "{cidade}, {datahora}",
+  "tabela": {
+    "titulo": "Tabelas",
+    "alturaLinha": 4.4,
+    "colunas": [
+      {
+        "id": "area",
+        "rotulo": "Área",
+        "w": 12
+      },
+      {
+        "id": "ponto",
+        "rotulo": "Ponto",
+        "w": 14
+      },
+      {
+        "id": "lat",
+        "rotulo": "Lat",
+        "w": 30,
+        "fmt": "lat-dms"
+      },
+      {
+        "id": "lon",
+        "rotulo": "Long",
+        "w": 30,
+        "fmt": "lon-dms"
+      },
+      {
+        "id": "n",
+        "rotulo": "Lat (UTM)",
+        "w": 24,
+        "fmt": "utm"
+      },
+      {
+        "id": "e",
+        "rotulo": "Long (UTM)",
+        "w": 26,
+        "fmt": "utm"
+      },
+      {
+        "id": "zona",
+        "rotulo": "Zona",
+        "w": 12
+      }
+    ]
+  },
+  "blocos": [
+    {
+      "id": "logotipo-1",
+      "tipo": "logotipo",
+      "x": 10,
+      "y": 10,
+      "w": 20,
+      "h": 20,
+      "props": {}
+    },
+    {
+      "id": "timbre-1",
+      "tipo": "timbre",
+      "x": 32,
+      "y": 10,
+      "w": 168,
+      "h": 20,
+      "props": {
+        "alinh": "left"
+      }
+    },
+    {
+      "id": "titulo-1",
+      "tipo": "titulo",
+      "x": 10,
+      "y": 32,
+      "w": 190,
+      "h": 12,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "mapa-1",
+      "tipo": "mapa",
+      "x": 10,
+      "y": 46,
+      "w": 190,
+      "h": 159,
+      "props": {
+        "nome": "Mapa 1",
+        "ordem": 1,
+        "escala": 0,
+        "rotuloMargem": 5,
+        "legendaImagem": true,
+        "georref": true
+      }
+    },
+    {
+      "id": "dados-1",
+      "tipo": "dados",
+      "x": 10,
+      "y": 207,
+      "w": 60,
+      "h": 73,
+      "props": {}
+    },
+    {
+      "id": "legenda-1",
+      "tipo": "legenda",
+      "x": 72,
+      "y": 207,
+      "w": 58,
+      "h": 30,
+      "props": {
+        "titulo": "Legenda",
+        "colunas": 2
+      }
+    },
+    {
+      "id": "norte-1",
+      "tipo": "norte",
+      "x": 93.5,
+      "y": 239,
+      "w": 15,
+      "h": 11,
+      "props": {}
+    },
+    {
+      "id": "escala-1",
+      "tipo": "escala",
+      "x": 72,
+      "y": 252,
+      "w": 58,
+      "h": 8,
+      "props": {
+        "tamanhoMin": 40,
+        "tamanhoMax": 56
+      }
+    },
+    {
+      "id": "dadosCartograficos-1",
+      "tipo": "dadosCartograficos",
+      "x": 72,
+      "y": 262,
+      "w": 58,
+      "h": 18,
+      "props": {
+        "escalaNumerica": true,
+        "referencia": true
+      }
+    },
+    {
+      "id": "localizacao-1",
+      "tipo": "localizacao",
+      "x": 132,
+      "y": 207,
+      "w": 68,
+      "h": 52,
+      "props": {
+        "nome": "Localização 1",
+        "enquadramento": "estado",
+        "titulo": "Localização"
+      }
+    },
+    {
+      "id": "responsavel-1",
+      "tipo": "responsavel",
+      "x": 132,
+      "y": 261,
+      "w": 68,
+      "h": 19,
+      "props": {
+        "titulo": "Responsável",
+        "local": false,
+        "data": false,
+        "posAssinatura": "left"
+      }
+    },
+    {
+      "id": "rodape-1",
+      "tipo": "rodape",
+      "x": 10,
+      "y": 282,
+      "w": 190,
+      "h": 5,
+      "props": {}
+    }
+  ]
+}

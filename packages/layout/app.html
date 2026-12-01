@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<!--
+    EMILayout
+    Layouts cartográficos a partir de feições vetoriais.
+    Estrutura e interface derivadas do EMIPhoto (Alexandre Parente Lima, MIT).
+-->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMILayout</title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="theme-color" content="#1351b4">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon192.png">
+    <link rel="stylesheet" href="vendor/govbr-ds/core-tokens.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/button.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/input.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/textarea.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/checkbox.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/message.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/radio.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/select.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/item.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/list.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/card.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/tag.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/modal.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/divider.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/header.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/footer.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/step.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/carousel.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/accordion.min.css">
+<link rel="stylesheet" href="vendor/govbr-ds/components/flatpickr.min.css">
+<link rel="stylesheet" href="vendor/govbr-ds/components/datetimepicker.min.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/datetimepicker/datetimepicker.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/rawline.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/select/select.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/toast/toast.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/upload/upload.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/table.min.css">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/tokens-app.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/viewer.css">
+    <link rel="stylesheet" href="css/gallery.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/ds-ajustes.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/ds-ajustes-app.css">
+    <link rel="stylesheet" href="css/report.css">
+    <link rel="stylesheet" href="css/imagens.css">
+    <link rel="stylesheet" href="css/camadas.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/combobox/combobox.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/numero/numero.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/cor/cor.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/tooltip/tooltip.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/carrossel/carrossel.css">
+<link rel="stylesheet" href="componentes/govbr-ds-mod/acordeao/acordeao.css">
+<link rel="stylesheet" href="js/editores/modelos/editor.css">
+<link rel="stylesheet" href="js/editores/temas/editor.css">
+    <link rel="stylesheet" href="itens/temas/minimalista-pb.css">
+</head>
+<body>
+<!-- CABEÇALHO DA PÁGINA -->
+<header class="br-header compact">
+<div class="header-top">
+<div class="brand-container">
+<div class="brand-icon is-logo">
+<img alt="EMILayout" height="36" src="assets/icons/icon.svg" width="36"/>
+</div>
+<div>
+<h1 class="brand-title">EMILayout</h1>
+<p class="brand-sub">Versão <span data-versao></span></p>
+</div>
+</div>
+<div class="header-actions">
+<button aria-haspopup="dialog" class="br-button secondary small" id="settings-btn" title="Configurações: logotipos, mapas base e serviços STAC" type="button">
+<span aria-hidden="true" class="icone icone-gear"></span>
+<span>Configurações</span>
+</button>
+<button aria-haspopup="dialog" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<span aria-hidden="true" class="icone icone-circle-question"></span>
+<span>Ajuda</span>
+</button>
+</div>
+</div>
+</header>
+
+<main>
+<!-- COLUNA DA ESQUERDA: PAINEL DE CONTROLES -->
+<aside aria-labelledby="sidebar-title" class="sidebar">
+<div class="sidebar-header">
+<h2 class="sidebar-title" id="sidebar-title">Painel de Controle</h2>
+<span class="br-tag small batch-counter" id="feature-counter">Sem dados</span>
+</div>
+<div class="sidebar-content">
+
+<!-- CARD 1: DADOS VETORIAIS -->
+<div class="br-card">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-map card-header-icon"></span><h2>1. Dados Vetoriais</h2>
+</div></div>
+<div class="card-content">
+<div class="dropzone-grid is-single">
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar KML, KMZ, GeoJSON ou GPKG</span>
+<span class="drop-btn-sub">Pontos, linhas e polígonos. Vários arquivos de uma vez.</span>
+<input accept=".kml,.kmz,.geojson,.json,.gpkg,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/geo+json,text/xml" hidden="" id="arquivo" multiple="" type="file"/>
+</label>
+</div>
+<div class="br-table small camadas-tabela" data-search="data-search" data-selection="data-selection">
+<div class="table-wrapper">
+<table aria-label="Camadas do layout">
+<thead><tr><th class="col-camada" scope="col">Camada</th><th class="col-acoes" scope="col"><div class="tabela-menu"><button aria-controls="camadas-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da tabela de camadas" class="br-button circle small" disabled="" id="camadas-menu-btn" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div aria-labelledby="camadas-menu-btn" class="br-list tabela-menu-lista" hidden="" id="camadas-menu" role="menu"><button class="br-item" id="arquivos-limpar" role="menuitem" type="button">Limpar camadas</button></div></div></th></tr></thead>
+<tbody id="lista-arquivos"><tr class="camada-vazia"><td colspan="2">Nenhuma camada carregada.</td></tr></tbody>
+</table>
+</div>
+</div>
+<p class="report-info">A primeira camada inserida é a <span aria-hidden="true" class="icone icone-star camada-estrela-inline"></span><strong>principal</strong>: define o enquadramento, a escala e o centroide. A camada de cima é desenhada por cima das demais.</p>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="legendas">Legenda</a>.</p>
+<div class="select-field" id="campo-legenda-colunas">
+<label for="legenda-colunas">Nº de colunas da legenda</label>
+<select data-br-select="" id="legenda-colunas"></select>
+<p class="report-info" id="legenda-colunas-modelo"></p>
+<p class="aviso" id="legenda-colunas-aviso" hidden>A legenda não cabe no bloco com este número de colunas. Mude o número de colunas ou aumente o bloco no editor do modelo.</p>
+</div>
+<div id="avisos-vetor"></div>
+<button class="br-button link-btn" id="carregar" title="Carregar um arquivo de definições (.json) salvo antes" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Carregar definições salvas</button>
+</div>
+</div>
+
+<!-- CARD 2: ESTILO VISUAL E CORES -->
+<div class="br-card">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-palette card-header-icon"></span><h2>2. Estilo Visual e Cores</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="select-field">
+<label for="tema">Tema de cores do layout</label>
+<select data-br-select="" id="tema">
+<!-- Os temas vêm de itens/temas/temas.json (ver js/style/themes.js) e, depois, dos criados em Configurações > Temas -->
+</select>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="themes">Temas</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 3: CONFIGURAÇÕES DO LAYOUT (modelo e escala) -->
+<div class="br-card">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-file card-header-icon"></span><h2>3. Configurações do Layout</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="select-field">
+<label for="modelo">Modelo de layout</label>
+<select data-br-select="" id="modelo"></select>
+</div>
+<p class="report-info" id="modelo-info"></p>
+<div class="select-field">
+<label for="escala">Escala</label>
+<select data-br-select="" id="escala"></select>
+</div>
+<p class="report-info" id="escala-info"></p>
+<div id="avisos-layout"></div>
+<div id="avisos-catalogo"></div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="modelos">Modelos</a> e <a href="#" data-config="geral">Geral</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 4: IMAGENS (STAC ou mapa base XYZ) -->
+<div class="br-card" data-requer-bloco="mapa">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-file-image card-header-icon"></span><h2>4. Imagens</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="select-field">
+<label for="img-provedor">Provedor</label>
+<select data-br-select="" id="img-provedor"><option selected="" value="stac">Catálogo de imagens STAC</option><option value="xyz">XYZ (mapa base)</option><option value="arquivo">Imagem / ortofotografia (arquivo)</option></select>
+</div>
+<div id="img-stac">
+<div class="select-field">
+<label for="stac-fonte">Catálogo</label>
+<select data-br-select="" id="stac-fonte"></select>
+</div>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="stac-colecao">Coleção</label>
+<div class="input-group">
+<input autocomplete="off" id="stac-colecao" placeholder="Digite ou escolha a coleção" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="stac-colecao-list"></div>
+</div>
+<p class="report-info" id="stac-colecao-info"></p>
+<div class="row-2">
+<div class="br-input small"><label for="stac-de">De</label><input id="stac-de" type="date"/></div>
+<div class="br-input small"><label for="stac-ate">Até</label><input id="stac-ate" type="date"/></div>
+</div>
+<div class="row-2">
+<div class="br-input small"><label for="stac-nuvens">Nuvens máx. (%)</label><input id="stac-nuvens" max="100" min="0" placeholder="sem filtro" type="number"/></div>
+<div class="br-input small"><label for="stac-max">Máx. imagens</label><input id="stac-max" max="200" min="1" type="number" value="20"/></div>
+</div>
+<div class="card-acoes"><button class="br-button secondary small" id="stac-buscar" type="button">Buscar imagens</button></div>
+</div>
+<div id="img-xyz" hidden="">
+<div class="select-field">
+<label for="img-xyz-base">Mapa base</label>
+<select data-br-select="" id="img-xyz-base"></select>
+</div>
+<div class="card-acoes"><button class="br-button secondary small" id="img-xyz-add" type="button">Adicionar</button></div>
+</div>
+<div id="img-arquivo" hidden="">
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar imagem / ortofotografia</span>
+<span class="drop-btn-sub">GeoTIFF (.tif, .tiff) georreferenciado</span>
+<input accept=".tif,.tiff,.gtif,image/tiff" hidden="" id="img-arquivo-input" type="file"/>
+</label>
+<p class="report-info">O arquivo é lido no navegador e não é guardado nas definições: carregue-o de novo ao reabrir o layout.</p>
+</div>
+<p class="report-info" id="stac-info"></p>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="img-count-label">Imagens (0 de 10)</span>
+<div class="tabela-menu"><button aria-controls="img-limpar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="img-limpar-menu" role="menu"><button class="br-item" id="img-limpar" role="menuitem" title="Remover todas as imagens" type="button" disabled="">Limpar imagens</button></div></div>
+</div>
+<div class="queue-items br-list" id="img-lista"><div class="queue-empty-msg">Nenhuma imagem adicionada.</div></div>
+</div>
+<p class="report-info">A 1ª imagem vai para o mapa 1 do modelo, a 2ª para o mapa 2, e assim por diante; use as setas para trocar as imagens de mapa. As que passam do número de mapas ficam guardadas fora do layout.</p>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="stacs">STAC</a>, <a href="#" data-config="providers">XYZ</a> e <a href="#" data-config="composicoes">Composições</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 5: LOGOTIPO INSTITUCIONAL -->
+<div class="br-card" data-requer-bloco="logotipo">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-registered card-header-icon"></span><h2>5. Logotipo Institucional</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="logo-picker">
+<div class="logo-preview">
+<div class="logo-preview-box">
+<img id="logo-preview-img" alt="Logotipo atual" hidden>
+<span id="logo-preview-empty" class="logo-preview-empty" hidden>Nenhum logotipo selecionado</span>
+</div>
+<span id="logo-name" class="logo-name">Nenhum selecionado</span>
+</div>
+<div class="logo-picker-actions">
+<button class="br-button secondary small" id="logo-gallery-btn" type="button">Galeria de logotipos</button>
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar Logotipo</span>
+<span class="drop-btn-sub">PNG, JPG ou SVG</span>
+<input accept="image/png,image/jpeg,image/svg+xml,.svg" id="logo-upload" hidden="" type="file"/>
+</label>
+</div>
+</div>
+<button class="br-button secondary small" id="logo-add-btn" type="button">Adicionar logomarca</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="logo-count-label">Logotipos (0)</span>
+<div class="tabela-menu"><button aria-controls="logo-clear-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="logo-clear-menu" role="menu"><button class="br-item" id="logo-clear" role="menuitem" title="Remover todos os logotipos" type="button">Limpar logotipos</button></div></div>
+</div>
+<div class="queue-items br-list" id="logo-list">
+<div class="queue-empty-msg">Nenhum logotipo.</div>
+</div>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="logos">Logotipos</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 6: CABEÇALHO (timbre e título) -->
+<div class="br-card" data-requer-bloco="titulo timbre">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-landmark card-header-icon"></span><h2>6. Cabeçalho</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="select-field">
+<label for="cabecalho-paginas">Exibir o cabeçalho (título, timbre e logotipos)</label>
+<select data-br-select="" id="cabecalho-paginas"><option selected="" value="primeira">Só na primeira página</option><option value="todas">Em todas as páginas</option></select>
+</div>
+<h3 class="section-title">Timbre do documento</h3>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="timbre-text">Texto do timbre</label>
+<div class="input-group">
+<textarea autocomplete="off" id="timbre-text" placeholder="Digite ou escolha" rows="2"></textarea>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="timbre-text-list"></div>
+</div>
+<h3 class="section-title">Título do documento</h3>
+<div class="br-textarea">
+<label for="titulo">Texto do título (1ª linha: título; demais: subtítulo)</label>
+<textarea id="titulo" rows="2"></textarea>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="timbres">Timbre</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 7: DADOS -->
+<div class="br-card" data-requer-bloco="dados">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-clipboard-list card-header-icon"></span><h2>7. Dados</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="dado-rotulo">Dado</label>
+<div class="input-group">
+<input autocomplete="off" id="dado-rotulo" placeholder="Digite ou escolha (ex.: Nome)" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="dado-rotulo-list"></div>
+</div>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="dado-valor">Valor</label>
+<div class="input-group">
+<input autocomplete="off" id="dado-valor" placeholder="Preencha o dado" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="dado-valor-list"></div>
+</div>
+<p class="report-info is-error" hidden="" id="dado-erro" role="alert"></p>
+<button class="br-button secondary small" id="dado-add" type="button">Adicionar</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="dados-count-label">Dados (0)</span>
+<div class="tabela-menu"><button aria-controls="dados-limpar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="dados-limpar-menu" role="menu"><button class="br-item" id="dados-limpar" role="menuitem" title="Remover todos os dados" type="button">Limpar dados</button></div></div>
+</div>
+<div class="queue-items br-list" id="dados-list" tabindex="-1">
+<div class="queue-empty-msg">Nenhum dado adicionado.</div>
+</div>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="dados">Dados</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 8: DECORAÇÕES DO MAPA -->
+<div class="br-card" data-requer-bloco="norte escala mapa localizacao">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-compass card-header-icon"></span><h2>8. Decorações do Mapa</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="logo-picker">
+<div class="logo-preview">
+<div class="logo-preview-box">
+<img id="norte-preview-img" alt="Seta de norte atual" hidden>
+<span id="norte-preview-empty" class="logo-preview-empty" hidden>Nenhuma seta selecionada</span>
+</div>
+<span id="norte-name" class="logo-name">Clássica</span>
+</div>
+<div class="logo-picker-actions">
+<button class="br-button secondary small" id="norte-gallery-btn" type="button">Galeria de setas</button>
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar Seta</span>
+<span class="drop-btn-sub">Arquivo SVG</span>
+<input accept=".svg,image/svg+xml" hidden="" id="norte-upload" type="file"/>
+</label>
+</div>
+</div>
+<div class="select-field">
+<label for="escala-modelo">Modelo da escala gráfica</label>
+<select data-br-select="" id="escala-modelo"></select>
+</div>
+<div class="br-input small"><label for="escala-subdiv">Subdivisões da primeira unidade (à esquerda)</label><input id="escala-subdiv" max="10" min="0" type="number" value="0"/></div>
+<div aria-label="Prévia da escala gráfica" class="escala-previa" id="escala-previa"></div>
+<div class="select-field">
+<label for="deco-grade">Grade</label>
+<select data-br-select="" id="deco-grade"></select>
+</div>
+<div class="select-field">
+<label for="deco-moldura">Moldura</label>
+<select data-br-select="" id="deco-moldura"></select>
+</div>
+<div class="br-checkbox small"><input id="deco-localizacao" type="checkbox"/><label for="deco-localizacao">Aplicar decoração no mapa de localização</label></div>
+</fieldset>
+</div>
+
+<!-- CARD 9: FONTES DE DADOS CARTOGRÁFICOS -->
+<div class="br-card" data-requer-bloco="fontes">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-database card-header-icon"></span><h2>9. Fontes de Dados Cartográficos</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="fonte-texto">Fonte dos dados cartográficos</label>
+<div class="input-group">
+<input autocomplete="off" id="fonte-texto" maxlength="200" placeholder="Digite ou escolha" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="fonte-texto-list"></div>
+</div>
+<button class="br-button secondary small" id="fonte-add" type="button">Adicionar fonte</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="fonte-count-label">Fontes (0)</span>
+<div class="tabela-menu"><button aria-controls="fonte-limpar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="fonte-limpar-menu" role="menu"><button class="br-item" disabled="" id="fonte-limpar" role="menuitem" title="Remover todas as fontes" type="button">Limpar fontes</button></div></div>
+</div>
+<div class="queue-items br-list" id="fonte-list"><div class="queue-empty-msg">Nenhuma fonte adicionada.</div></div>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="fontes">Fontes</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 10: NOTAS DO MAPA -->
+<div class="br-card" data-requer-bloco="notas" id="card-notas">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-note-sticky card-header-icon"></span><h2>10. Notas do Mapa</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="select-field">
+<label for="notas-bloco">Notas do layout</label>
+<select data-br-select="" id="notas-bloco"></select>
+</div>
+<div class="br-textarea">
+<label for="notas-texto">Texto</label>
+<textarea autocomplete="off" id="notas-texto" maxlength="2000" placeholder="Digite as notas do mapa" rows="5"></textarea>
+</div>
+<p class="report-info">Cada bloco Notas tem o seu texto.</p>
+</fieldset>
+</div>
+
+<!-- CARD 11: RESPONSÁVEL -->
+<div class="br-card" data-requer-bloco="responsavel">
+<div class="card-header"><div class="card-header-title">
+<span aria-hidden="true" class="icone icone-address-card card-header-icon"></span><h2>11. Responsável</h2>
+</div></div>
+<fieldset class="card-content" data-needs-data disabled>
+<div class="br-input small">
+<label for="resp-place">Localização</label>
+<input autocomplete="off" id="resp-place" placeholder="Ex.: João Pessoa" type="text"/>
+</div>
+<div class="br-datetimepicker" data-mode="single" data-type="text">
+<div class="br-input has-icon small">
+<label for="resp-date">Data</label>
+<input autocomplete="off" data-input="data-input" id="resp-date" inputmode="numeric" placeholder="dd/mm/aaaa" type="text"/>
+<button aria-label="Abrir calendário" class="br-button circle small" data-toggle="data-toggle" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-calendar-days"></span></button>
+</div>
+</div>
+<span class="br-divider"></span>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="resp-name">Nome do Responsável</label>
+<div class="input-group">
+<input autocomplete="off" id="resp-name" placeholder="Digite ou escolha" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="resp-name-list"></div>
+</div>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="resp-role">Cargo</label>
+<div class="input-group">
+<textarea autocomplete="off" id="resp-role" placeholder="Digite ou escolha" rows="1"></textarea>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="resp-role-list"></div>
+</div>
+<button class="br-button secondary small" id="resp-add" type="button">Adicionar Responsável</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="resp-count-label">Responsáveis (0)</span>
+<div class="tabela-menu"><button aria-controls="resp-clear-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="resp-clear-menu" role="menu"><button class="br-item" id="resp-clear" role="menuitem" title="Remover todos os responsáveis" type="button">Limpar lista</button></div></div>
+</div>
+<div class="queue-items br-list" id="resp-list">
+<div class="queue-empty-msg">Nenhum responsável adicionado.</div>
+</div>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="people">Equipe</a> e <a href="#" data-config="roles">Cargos</a>.</p>
+</fieldset>
+</div>
+</div>
+
+<!-- RODAPÉ DA BARRA LATERAL -->
+<div class="sidebar-footer">
+<button class="br-button secondary small" disabled="" id="salvar" title="Salvar arquivo de definições (.json)" type="button">Salvar definições</button>
+<button class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o layout ou salvá-lo como PDF" type="button">
+<span aria-hidden="true" class="icone icone-print"></span>
+<span>Imprimir / PDF</span>
+</button>
+<div class="tabela-menu"><button aria-controls="print-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções de impressão" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="print-menu" role="menu"><button class="br-item" id="geopdf-abrir" role="menuitem" title="Grava a georreferência dos mapas em um PDF já impresso" type="button">Georreferenciar PDF impresso…</button></div></div>
+<input accept=".json" hidden="" id="arq-def" type="file"/>
+</div>
+</aside>
+
+<!-- COLUNA DA DIREITA: PRÉ-VISUALIZAÇÃO -->
+<section class="preview-workspace">
+<div class="viewport-toolbar">
+<button class="toolbar-btn" id="rp-zoom-out" title="Diminuir Zoom (Ctrl + roda do mouse)" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button>
+<span class="toolbar-zoom" id="rp-zoom-level">100%</span>
+<button class="toolbar-btn" id="rp-zoom-in" title="Aumentar Zoom (Ctrl + roda do mouse)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
+<div class="toolbar-sep"></div>
+<button class="toolbar-btn" id="rp-zoom-reset" title="Ajustar a Página à Tela" type="button">Ajustar</button>
+</div>
+<div class="report-viewport" id="report-viewport">
+<div class="viewer-vazio" id="viewer-vazio">
+<span aria-hidden="true" class="icone icone-map"></span>
+<h2>Nenhuma camada selecionada</h2>
+<p>Carregue os arquivos no painel à esquerda para gerar automaticamente a Carta Imagem</p>
+</div>
+<div hidden="" id="report-pages"></div>
+</div>
+</section>
+</main>
+<style id="report-page-style">@page{size:A3 portrait;margin:0}</style>
+
+<!-- RODAPÉ INSTITUCIONAL -->
+<footer class="br-footer inverted app-footer">
+<span class="footer-credit">EMILayout · estrutura derivada do EMIPhoto, de Alexandre Parente Lima</span>
+<span class="footer-license">MIT License · 2026</span>
+</footer>
+
+<!-- JANELA DE AJUDA (abre pelo botão Ajuda ou F1) -->
+<dialog aria-labelledby="help-title" class="help-dialog" id="help-dialog">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="help-title">Ajuda — EMILayout <span data-versao></span></h2>
+<button aria-label="Fechar ajuda" class="br-button close circle" id="help-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body help-body">
+<section>
+<h3>Primeiros passos</h3>
+<ol>
+<li>Escolha o <strong>modelo</strong> em <strong>3. Configurações do Layout</strong>: a lista é organizada por categorias (Operacionais, Mapa único, Dois mapas, Quatro mapas, Principal e auxiliares, Localização regional e municipal, Temáticos e informações técnicas) e a descrição do modelo aparece sob o seletor. Todos podem ser editados em Configurações &gt; Modelos.</li>
+<li>Em <strong>2. Estilo Visual e Cores</strong>, escolha o <strong>tema</strong>: ele define as cores, a forma dos títulos dos blocos, as tabelas, os preenchimentos e a marca d'água das páginas.</li>
+<li>Em <strong>1. Dados Vetoriais</strong>, carregue um ou mais KML/KMZ/GeoJSON: cada arquivo vira uma camada na tabela. A <strong>primeira inserida</strong> é a <strong>camada principal</strong> (estrela amarela): ela define o enquadramento, a escala e o centroide, seja de polígonos, linhas ou pontos. Clique na estrela cinza para escolher a principal. Use as setas para ordenar as camadas: a ordem da tabela é só a ordem de sobreposição no mapa (a primeira fica por cima) e não muda qual é a principal. Clique no lápis para escolher um <strong>modelo da camada</strong> ou personalizar nome, padrão do traço (ou do ponto) e cor (já atribuída automaticamente; você pode mudar), e marcar se a camada terá a <strong>medida calculada</strong> (área dos polígonos, comprimento das linhas ou quantidade de pontos) e a <strong>tabela</strong> (vértices dos polígonos, ponto inicial das linhas ou coordenada dos pontos), ambas já marcadas na principal. A lixeira exclui a camada; excluindo a principal, a primeira da tabela com polígonos (ou, na falta, a primeira) assume. Modelos próprios: <strong>Configurações &gt; Legenda</strong>.</li>
+<li>Em <strong>9. Fontes de Dados Cartográficos</strong>, adicione as fontes do layout (por exemplo, IBGE): uma fonte vale para todo o layout, não para uma camada, e vai para o bloco "Fontes de dados cartográficos". As fontes das imagens são geradas automaticamente. Sugestões próprias: <strong>Configurações &gt; Fontes</strong>.</li>
+<li>A escala é <strong>automática</strong>: a maior escala da lista do modelo em que a feição cabe na moldura. Para fixar outra, escolha-a na lista.</li>
+<li>Em <strong>7. Dados</strong>, escolha o dado (Nome, CPF/CNPJ, Processo nº...), preencha o valor e clique em <strong>Adicionar</strong>: a lista compõe os blocos de dados do layout (tipos padrão em <strong>Configurações &gt; Dados</strong>). A cidade do rodapé é a <strong>Localização</strong> de 11. Responsável. Em <strong>10. Notas do Mapa</strong>, escolha o item Notas do layout e digite o texto dele (o card fica inativo se o modelo não tiver o bloco Notas; o subtítulo é definido no editor de modelos). Preencha também o <strong>Cabeçalho</strong> (timbre e título, com alinhamento) e o <strong>Responsável</strong> (local, data, nomes e cargos; as setas reordenam). Sugestões próprias de timbre, equipe e cargos: <strong>Configurações &gt; Timbres, Equipe e Cargos</strong>. A pré-visualização é atualizada na hora.</li>
+<li><strong>Imprimir / PDF</strong> usa a impressão do navegador, no tamanho de página do modelo (margens zero).</li>
+</ol>
+</section>
+<section>
+<h3>Imagens</h3>
+<ul>
+<li>Em <strong>4. Imagens</strong>, escolha o <strong>provedor</strong>.</li>
+<li><strong>Catálogo de imagens STAC</strong>: informe catálogo, coleção, período, nuvens máximas e o número máximo de imagens e clique em <strong>Buscar imagens</strong>. Na janela, selecione uma miniatura no carrossel (5 por página; setas ou pontos para trocar de página) e marque, na lista de recursos abaixo da cena, os arquivos que quer usar (nada vem marcado; uma banda avulsa sai em tons de cinza). O painel tem quatro áreas (clique no título para abrir ou fechar): <strong>Imagens</strong> (GeoTIFF do provedor), <strong>Composições</strong> (coloridas, como a falsa cor), <strong>Índices</strong> (NDVI, NBR…; composições e índices são calculados pelo aplicativo e cadastrados em Configurações &gt; Composições) e <strong>Recursos</strong> (demais arquivos, só para download). A corrente ao lado do NDVI e do NBR indica que eles formam a <strong>diferença de duas datas</strong> (dNDVI, dNBR): adicione duas imagens da mesma composição, de datas diferentes, uma logo abaixo da outra, e clique na corrente aberta (azul) da lista; fechada, as duas viram uma só imagem, antes − depois. <strong>Adicionar</strong> põe os GeoTIFF e as composições marcados na lista do cartão; <strong>Download</strong> grava os marcados, sem recorte, onde você escolher (diálogo Salvar, um por arquivo). A janela continua aberta para você adicionar outras imagens da mesma pesquisa. No visor, o contorno vermelho é o enquadramento do mapa que receberá a próxima imagem. A legenda da imagem recebe a data de aquisição e, em composição ou índice, o nome dele.</li>
+<li><strong>XYZ</strong>: escolha um mapa base cadastrado em <strong>Configurações &gt; XYZ</strong> e clique em <strong>Adicionar</strong>.</li>
+<li>As imagens adicionadas ficam na lista do cartão, até 10. A 1ª vai para o mapa 1 do modelo, a 2ª para o mapa 2, e assim por diante (a ordem dos mapas é definida no modelo); as setas ▲ ▼ trocam as imagens de mapa e a lixeira remove. As imagens além do número de mapas ficam guardadas fora do layout.</li>
+</ul>
+</section>
+<section>
+<h3>Definições e atalhos</h3>
+<ul>
+<li><strong>Salvar definições</strong> grava os arquivos KML/GeoJSON, os papéis das camadas, os campos e as imagens escolhidas num <code>.json</code>; <strong>Carregar definições</strong> refaz o layout.</li>
+<li>Zoom pelos botões ou por Ctrl + roda do mouse; clique e arraste para mover; "Ajustar" enquadra a página.</li>
+<li><kbd>F1</kbd> abre esta ajuda e <kbd>Esc</kbd> a fecha.</li>
+</ul>
+</section>
+<section>
+<h3>Privacidade</h3>
+<p><strong>Configurações</strong> (ao lado de Ajuda): abas <em>Geral</em> (impressão: reamostragem e compressão das imagens do mapa; lista de escalas), <em>Modelos</em> (layouts próprios), <em>Temas</em> (CSS próprio: cores, títulos, tabelas, preenchimentos e marca d'água), <em>STAC</em> (serviços próprios, listados em 4. Imagens), <em>XYZ</em> (servidores de mapa base, guardados para uso futuro), <em>Logotipos</em> (SVG próprio, entra na galeria com *), <em>Timbre</em>, <em>Legenda</em> (modelos de camada), <em>Dados</em>, <em>Fontes</em>, <em>Equipe</em> e <em>Cargos</em>. Os itens ficam salvos no navegador, neste site. Logotipos: card <strong>5. Logotipo Institucional</strong> (os logotipos são distribuídos, do esquerdo ao direito, no bloco Logotipos do modelo; o tamanho vem do bloco).</p>
+<p>O processamento é local. A única rede usada é a consulta ao catálogo STAC escolhido.</p>
+</section>
+</div>
+<div class="br-modal-footer help-footer">EMILayout <span data-versao></span> · MIT License</div>
+</div>
+</dialog>
+
+<!-- Galeria de logotipos -->
+<dialog aria-labelledby="logo-gallery-title" class="help-dialog gallery-dialog" id="logo-gallery">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="logo-gallery-title">Galeria de logotipos</h2>
+<button aria-label="Fechar galeria" class="br-button close circle" id="logo-gallery-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body"><div class="gallery-caixa" id="logo-gallery-grid"></div></div>
+</div>
+</dialog>
+
+<!-- Georreferenciar PDF -->
+<dialog aria-labelledby="geopdf-title" class="help-dialog" id="geopdf-dialog">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="geopdf-title">Georreferenciar PDF</h2>
+<button aria-label="Fechar" class="br-button close circle" id="geopdf-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body geopdf-body">
+<ol class="geopdf-passos">
+<li>Imprima o layout em <strong>Imprimir / PDF</strong>, com destino "Salvar como PDF", <strong>Margens: Nenhuma</strong> e <strong>Escala: 100%</strong>.</li>
+<li>Escolha abaixo o PDF impresso.</li>
+</ol>
+<label class="drop-btn"><span class="drop-btn-title">PDF impresso</span><span class="drop-btn-sub" id="geopdf-pdf-nome">Nenhum arquivo</span><input accept=".pdf,application/pdf" hidden="" id="geopdf-pdf" type="file"/></label>
+<div class="geopdf-acoes"><button class="br-button primary small" disabled="" id="geopdf-run" type="button">Georreferenciar</button></div>
+<div class="geopdf-msg" id="geopdf-msg" role="status" aria-live="polite"></div>
+</div>
+</div>
+</dialog>
+
+<!-- Galeria de setas de norte -->
+<dialog aria-labelledby="norte-gallery-title" class="help-dialog gallery-dialog" id="norte-gallery">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="norte-gallery-title">Galeria de setas de norte</h2>
+<button aria-label="Fechar galeria" class="br-button close circle" id="norte-gallery-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body"><div class="gallery-caixa" id="norte-gallery-grid"></div></div>
+</div>
+</dialog>
+
+<!-- Edição de uma camada (card 1) -->
+<dialog aria-labelledby="camada-titulo" class="help-dialog camada-dialog" id="camada-dialog">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="camada-titulo">Editar camada</h2>
+<button aria-label="Fechar" class="br-button close circle" id="camada-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<p class="report-info" id="camada-resumo"></p>
+<p class="camada-principal-nota" hidden="" id="camada-principal-nota"><span aria-hidden="true" class="icone icone-star"></span> Camada principal: define o enquadramento, a escala e o centroide do layout. A área e a tabela de vértices já vêm marcadas.</p>
+<div class="select-field">
+<label for="camada-modelo">Modelo da camada</label>
+<select data-br-select="" id="camada-modelo"></select>
+</div>
+<div class="br-input small">
+<label for="camada-nome">Nome (aparece na legenda)</label>
+<input autocomplete="off" id="camada-nome" maxlength="60" type="text"/>
+</div>
+<div class="select-field" id="camada-padrao-bloco">
+<label for="camada-padrao">Padrão do traço</label>
+<select data-br-select="" id="camada-padrao"></select>
+</div>
+<div class="select-field" id="camada-ponto-bloco">
+<label for="camada-ponto">Padrão do ponto</label>
+<select data-br-select="" id="camada-ponto"></select>
+</div>
+<div class="br-input small" id="camada-tamanho-campo" hidden="">
+<label for="camada-tamanho">Tamanho (raio do ponto, mm)</label>
+<input id="camada-tamanho" max="3" min="0.2" step="0.05" type="number" value="1.1"/>
+</div>
+<div class="camada-par">
+<div class="br-input small camada-cor-campo">
+<label for="camada-cor">Cor do traço</label>
+<input class="br-cor" id="camada-cor" type="color" value="#e01b1b"/>
+</div>
+<div class="br-input small camada-transp-campo" id="camada-largura-campo">
+<label for="camada-largura">Largura do traço (mm)</label>
+<input id="camada-largura" max="5" min="0.05" step="0.05" type="number" value="0.4"/>
+</div>
+</div>
+<div class="camada-par" id="camada-fill-bloco">
+<div class="br-input small camada-cor-campo">
+<label for="camada-fill">Cor do preenchimento</label>
+<input class="br-cor" id="camada-fill" type="color" value="#e01b1b"/>
+</div>
+<div class="br-input small camada-transp-campo" id="camada-transp-campo">
+<label for="camada-transp">Transparência do preenchimento (%)</label>
+<input id="camada-transp" max="100" min="0" step="1" type="number" value="84"/>
+</div>
+</div>
+<div class="br-checkbox small"><input id="camada-legenda" type="checkbox" checked=""/><label for="camada-legenda">Exibir na legenda</label></div>
+<div id="camada-poligonos">
+<div class="br-checkbox small"><input id="camada-area" type="checkbox"/><label for="camada-area" id="camada-area-rotulo">Calcular a área</label></div>
+<div class="br-checkbox small"><input id="camada-vertices" type="checkbox"/><label for="camada-vertices" id="camada-vertices-rotulo">Gerar a tabela de vértices</label></div>
+</div>
+<div class="camada-previa" id="camada-previa" aria-label="Prévia da legenda"></div>
+<p class="aviso erro" hidden="" id="camada-erro" role="alert"></p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" id="camada-cancelar" type="button">Cancelar</button>
+<button class="br-button primary small" id="camada-salvar" type="button">Salvar</button>
+</div>
+</div>
+</dialog>
+
+<!-- Configurações: itens do usuário (armazenamento do navegador) -->
+<!-- A janela de Configurações é montada por js/ui/configuracoes/html.js (descrição das abas; HTML gerado em editores/configuracoes/montar.js) -->
+
+
+<div aria-live="polite" class="toast br-message info" id="toast" role="status">
+<div class="icon"><span aria-hidden="true" class="icone icone-circle-info"></span></div>
+<div class="content"><span class="message-title">Notificação</span></div>
+</div>
+
+    <script src="vendor/govbr-ds/core.min.js"></script>
+    <script src="vendor/geotiff/geotiff.js"></script>
+    <script src="vendor/proj4/proj4.js"></script>
+    <script src="vendor/jsts/jsts.min.js"></script>
+    <script src="vendor/topojson-client/topojson-client.min.js"></script>
+    <script type="module" src="js/ui/configuracoes/html.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

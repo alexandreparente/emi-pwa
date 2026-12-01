@@ -1,0 +1,83 @@
+/* Editor de layout por blocos (js/editores/modelos). Os campos são os componentes do DS; aqui só o arranjo. */
+/* Campos compactos, como na barra lateral: o DS usa 16,8px nos campos, a barra e os editores usam 14px */
+.editor-dialog, .tema-dialog { --font-size-scale-up-01: var(--ui-fonte-base); font-size: var(--ui-fonte-base); }
+.editor-dialog { width: min(1400px, 96vw); max-width: none; height: 92vh; padding: 0; }
+.editor-dialog .br-modal { height: 100%; display: flex; flex-direction: column; max-height: none; }
+.ed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; gap: var(--ui-espaco-6); padding: var(--ui-espaco-4) var(--ui-espaco-7); overflow: hidden; }
+.ed-esq { display: flex; flex-direction: column; gap: var(--ui-espaco-4); min-height: 0; overflow: hidden; }
+.ed-esq .ed-cfg { flex: 1; min-height: 0; overflow: auto; }
+.ed-esq h3 { font-size: var(--ui-fonte-md); margin: 0 0 var(--ui-espaco-2); }
+.ed-rodape { border-top: 1px solid var(--ui-borda-suave); padding-top: var(--ui-espaco-4); display: flex; flex-direction: column; gap: var(--ui-espaco-4); }
+.ed-lateral { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--ui-espaco-4); min-height: 0; overflow: hidden; }
+.ed-lateral h3 { font-size: var(--ui-fonte-md); margin: 0 0 var(--ui-espaco-2); }
+.ed-bib-item:hover:not([aria-disabled="true"]) { background: var(--ui-selecao-clara); border-color: var(--ui-primaria); }
+.ed-bib-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ed-prop { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ed-lista { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; border: 1px solid var(--ui-borda-suave); border-radius: var(--ui-raio-sm); }
+.ed-li { display: flex; align-items: center; gap: var(--ui-espaco-3); padding: 3px var(--ui-espaco-3); font-size: var(--ui-fonte-sm); cursor: pointer; border-bottom: 1px solid var(--ui-borda-suave); }
+.ed-li.sel { background: var(--ui-selecao); }
+.ed-li.pagina { background: var(--ui-fundo-sutil); font-weight: 600; }
+.ed-li.pagina.sel { background: var(--ui-selecao); }
+.ed-li.alvo { box-shadow: inset 0 2px 0 var(--ui-primaria); }
+.ed-li small { color: var(--ui-texto-fraco); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-li-b { display: flex; gap: var(--ui-espaco-1); }
+.ed-props { flex: 1; min-height: 0; overflow: auto; padding-right: var(--ui-espaco-2); }
+.ed-props h4 { font-size: var(--ui-fonte-md); margin: var(--ui-espaco-1) 0 var(--ui-espaco-3); } .ed-props h4 small { font-weight: 400; color: var(--ui-texto-fraco); }
+.ed-f { margin-bottom: var(--ui-espaco-3); }   /* campos: br-input, select-field, br-checkbox e br-textarea do DS */
+.ed-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--ui-espaco-4); }
+.ed-props fieldset { border: 1px solid var(--ui-borda-suave); margin: 0 0 var(--ui-espaco-3); padding: var(--ui-espaco-2) var(--ui-espaco-4); } .ed-props legend { font-size: var(--ui-fonte-sm); padding: 0 var(--ui-espaco-2); }
+.ed-lig { font-size: var(--ui-fonte-mini); color: var(--ui-texto-escuro); background: var(--ui-selecao-clara); padding: var(--ui-espaco-2) var(--ui-espaco-3); border-radius: var(--ui-raio-sm); margin: 0 0 var(--ui-espaco-3); }
+.ed-ajuda { display: block; font-size: var(--ui-fonte-mini); color: var(--ui-texto-escuro); margin-top: var(--ui-espaco-1); }
+.ed-mini { max-width: 100%; max-height: 60px; display: block; margin: var(--ui-espaco-2) 0; }
+.ed-area { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ed-barra { display: flex; align-items: center; gap: var(--ui-espaco-3); padding-bottom: var(--ui-espaco-3); flex-wrap: wrap; }
+.ed-pag { font-size: var(--ui-fonte-sm); display: flex; align-items: center; gap: var(--ui-espaco-2); } .ed-pag select { font-size: var(--ui-fonte-sm); }
+.ed-sep { width: 10px; } .ed-zoom { font-size: var(--ui-fonte-sm); min-width: 40px; text-align: center; }
+.ed-msg { margin-left: auto; font-size: var(--ui-fonte-sm); } .ed-prob { color: var(--ui-perigo-escuro); } .ed-aviso { color: var(--ui-aviso-escuro); }
+.ed-vp { flex: 1; min-height: 0; overflow: auto; background: var(--ui-texto-fraco); border-radius: var(--ui-raio-sm); }
+.ed-palco { position: relative; margin: 0 auto; }
+.ed-pg { position: absolute; background: var(--ui-superficie); box-shadow: 0 1px 8px color-mix(in srgb, var(--ui-preto) 50%, transparent); }
+.ed-prev { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.ed-prev .rpage { margin: 0; box-shadow: none; }
+.ed-ov { position: absolute; inset: 0; }
+.ed-mg { position: absolute; border: 1px dashed color-mix(in srgb, var(--ui-destaque-edicao) 70%, transparent); pointer-events: none; box-sizing: border-box; }
+.ed-bk { position: absolute; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--ui-primaria) 55%, transparent); cursor: move; }
+.ed-bk:hover { background: color-mix(in srgb, var(--ui-primaria) 8%, transparent); }
+.ed-bk.sel { border: 2px solid var(--ui-primaria); background: color-mix(in srgb, var(--ui-primaria) 8%, transparent); }
+.ed-bk.estouro { border-color: var(--ui-perigo); }
+.ed-rot { position: absolute; left: 0; top: 0; font-size: var(--ui-fonte-xs); background: color-mix(in srgb, var(--ui-primaria) 85%, transparent); color: var(--ui-superficie); padding: 0 3px; pointer-events: none; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ed-h { position: absolute; width: 9px; height: 9px; background: var(--ui-superficie); border: 1px solid var(--ui-primaria); box-sizing: border-box; }
+.ed-h.nw { left: -5px; top: -5px; cursor: nwse-resize; } .ed-h.n { left: calc(50% - 5px); top: -5px; cursor: ns-resize; } .ed-h.ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.ed-h.e { right: -5px; top: calc(50% - 5px); cursor: ew-resize; } .ed-h.se { right: -5px; bottom: -5px; cursor: nwse-resize; } .ed-h.s { left: calc(50% - 5px); bottom: -5px; cursor: ns-resize; }
+.ed-h.sw { left: -5px; bottom: -5px; cursor: nesw-resize; } .ed-h.w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
+.ed-guia { position: absolute; background: var(--ui-destaque-edicao); pointer-events: none; } .ed-guia.v { top: 0; bottom: 0; width: 1px; } .ed-guia.h { left: 0; right: 0; height: 1px; }
+.ed-info { font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); margin: 0; } .ed-btns { display: flex; gap: var(--ui-espaco-4); } .ed-btns .br-button { flex: 1; }
+.ed-nome { flex: 1 1 260px; }
+
+/* caixa de ferramentas: grade de botões quadrados com ícone */
+.ed-bib-lista { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: var(--ui-espaco-3); }
+.ed-bib-item { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: var(--ui-fonte-xl); color: var(--ui-primaria); border: 1px solid var(--ui-borda); background: var(--ui-superficie); border-radius: var(--ui-raio-sm); cursor: grab; padding: 0; }
+.ed-cfg { display: flex; flex-direction: column; gap: var(--ui-espaco-3); }
+.ed-cfg .ed-nome { flex: none; }
+.ed-inserir { display: flex; align-items: flex-end; gap: var(--ui-espaco-3); } .ed-inserir .ed-nome { flex: 1; }
+.br-table.ed-pags { max-height: 112px; overflow: auto; }
+.ed-pags th.col-acoes, .ed-pags td.col-acoes { width: 44px; }
+.ed-pags tbody td { padding: var(--ui-espaco-2) var(--ui-espaco-4); } .ed-pags thead th { padding: var(--ui-espaco-2) var(--ui-espaco-4); }
+.ed-dica { position: fixed; z-index: 100000; background: var(--ui-superficie); color: var(--ui-preto); border: 1px solid var(--ui-texto-desabilitado); border-radius: var(--ui-raio-sm); padding: var(--ui-espaco-2) var(--ui-espaco-4); font-size: var(--ui-fonte-sm); line-height: 1.3; max-width: 260px; box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-preto) 25%, transparent); pointer-events: none; }
+.ed-dica[hidden] { display: none; }
+
+/* Barra de mensagem no topo do editor (estilo QGIS) */
+.ed-barra-msg { display: flex; align-items: center; gap: var(--ui-espaco-5); padding: var(--ui-espaco-4) var(--ui-espaco-7); font-size: var(--ui-fonte-base); border-bottom: 1px solid; }
+.ed-barra-msg[hidden] { display: none; }
+.ed-barra-msg.ed-msg-ok { background: var(--ui-sucesso-claro); border-color: var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); }
+.ed-barra-msg.ed-msg-erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); color: var(--ui-perigo-texto); }
+.ed-msg-ic { font-size: var(--ui-fonte-xl); flex: none; }
+.ed-msg-txt { flex: 1; }
+.ed-msg-x { border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; padding: 0 var(--ui-espaco-2); }
+
+/* O contorno tracejado do foco não pode ser cortado pelos contêineres com overflow: folga interna compensada por margem negativa */
+.ed-esq, .ed-lateral, .ed-prop { padding: var(--ui-espaco-4); margin: -8px; }
+.ed-esq .ed-cfg, .ed-props { padding: var(--ui-espaco-4); }
+.ed-esq .ed-cfg { margin: -8px; }
+.ed-lista :focus-visible, .ed-pags :focus-visible { outline-offset: -3px; }
+

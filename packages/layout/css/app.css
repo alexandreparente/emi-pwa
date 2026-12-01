@@ -1,0 +1,32 @@
+/* Estilos só do EMILayout (barra lateral, área de visualização e Configurações). O que é comum aos dois está em css/base, sidebar, viewer e settings. */
+
+/* Cartão Norte e Escala: prévia da escala gráfica (usa as classes do relatório, com a cor do texto definida aqui) */
+.escala-previa { --rp-text: var(--ui-texto); display: flex; justify-content: center; padding: var(--ui-espaco-4) 0; background: var(--ui-superficie); border: 1px solid var(--ui-borda); border-radius: var(--ui-raio-sm); overflow: hidden; }
+
+.escala-previa svg { max-width: 100%; height: auto; }
+
+/* Destaca onde soltar o arquivo vetorial durante o arrasto */
+body.arrastando-arquivo .sidebar .dropzone-grid .drop-btn { outline: 2px dashed var(--ui-marca-clara); outline-offset: 2px; }
+
+/* Elementos exclusivos da EMILayout (camadas, resultados STAC, avisos). Usa os tokens do GovBR-DS. */
+.sidebar .camada { display: flex; flex-direction: column; gap: var(--ui-espaco-2); padding-top: var(--ui-espaco-4); border-top: 1px solid var(--ui-borda); }
+.sidebar .camada:first-child { border-top: 0; padding-top: 0; }
+.camada-nome { display: flex; justify-content: space-between; align-items: center; gap: var(--ui-espaco-4); font-weight: var(--ui-peso-semi); color: var(--ui-texto); word-break: break-word; }
+.sidebar .res { display: flex; flex-direction: column; gap: var(--ui-espaco-2); padding: var(--ui-espaco-4) var(--ui-espaco-6); background: var(--ui-superficie); border: 1px solid var(--ui-borda); border-radius: var(--ui-raio-sm); font-size: var(--sidebar-text-sm); }
+.sidebar .res b { font-size: var(--sidebar-text); color: var(--ui-texto); }
+.sidebar .res code { font-family: var(--ui-fonte-mono); word-break: break-all; color: var(--ui-texto-secundario); }
+.sidebar .aviso { font-size: var(--sidebar-text-sm); padding: var(--ui-espaco-4) var(--ui-espaco-6); border-radius: var(--ui-raio-sm); background: var(--ui-aviso-claro); border: 1px solid var(--ui-aviso-borda); color: var(--ui-texto); }
+.sidebar .aviso.erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); }
+.sidebar .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ui-espaco-4); }
+.sidebar .row-2 input { min-width: 0; width: 100%; }
+.sidebar textarea { min-height: 0; }
+
+/* diálogo Georreferenciar PDF (js/ui/geopdf.js) */
+.geopdf-body { display: flex; flex-direction: column; gap: var(--ui-espaco-6); }
+#geopdf-dialog { width: min(560px, 94vw); }
+.geopdf-passos { margin: 0; padding-left: 20px; font-size: var(--ui-fonte-base); line-height: 1.5; }
+.geopdf-acoes { display: flex; justify-content: flex-end; }
+.geopdf-msg { font-size: var(--ui-fonte-base); line-height: 1.45; }
+.geopdf-msg p { margin: 0 0 var(--ui-espaco-3); padding: var(--ui-espaco-4) var(--ui-espaco-6); border-left: 4px solid; }
+.geopdf-msg .ok { background: var(--ui-sucesso-claro); border-color: var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); }
+.geopdf-msg .erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); color: var(--ui-perigo-escuro); }

@@ -1,0 +1,26 @@
+/**
+ * Seções que desenham o papel: logotipos, seta de norte, escala gráfica, decorações, configurações gerais e temas.
+ */
+import { initDecoracoes } from '../ui/decoracoes.js';
+import { initLegendaColunas } from '../ui/legenda-colunas.js';
+import { initLogo } from '../logotipos/logo.js';
+import { initEscala } from '../ui/escala.js';
+import { initNorte } from '../norte/norte.js';
+import { initNorteGallery } from '../norte/gallery.js';
+import { initGeral } from '../ui/geral.js';
+import { initTemas } from '../ui/aparencia.js';
+import { initGallery } from '../logotipos/gallery.js';
+import { atualizarEscala } from '../ui/estado.js';
+import { state } from '../nucleo/estado.js';
+
+export async function initPapel(agendar) {
+    initGallery(state);
+    initLogo(state, agendar, { ordenar: true });
+    initNorte(agendar);
+    initNorteGallery();
+    initEscala(agendar);
+    initDecoracoes(agendar);
+    initLegendaColunas(agendar);
+    await initGeral(() => { atualizarEscala(); agendar(); });
+    initTemas(agendar);
+}

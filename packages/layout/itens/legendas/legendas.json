@@ -1,0 +1,103 @@
+{
+  "legendas": [
+    {
+      "id": "o-area-desmatada",
+      "nome": "Área desmatada",
+      "tipo": "poligono",
+      "padrao": "poligono",
+      "cor": "#e01b1b"
+    },
+    {
+      "id": "o-area-embargada",
+      "nome": "Área embargada",
+      "tipo": "poligono",
+      "padrao": "poligono",
+      "cor": "#c2185b"
+    },
+    {
+      "id": "o-area-autuada",
+      "nome": "Área autuada",
+      "tipo": "poligono",
+      "padrao": "poligono",
+      "cor": "#6a1b9a"
+    },
+    {
+      "id": "o-limites-incra",
+      "nome": "Limites do imóvel (INCRA)",
+      "tipo": "linha",
+      "padrao": "tracejado",
+      "cor": "#f28c00"
+    },
+    {
+      "id": "o-limites-car",
+      "nome": "Limites do imóvel (CAR)",
+      "tipo": "linha",
+      "padrao": "tracejado",
+      "cor": "#fbc02d"
+    },
+    {
+      "id": "o-reserva-legal",
+      "nome": "Reserva legal",
+      "tipo": "poligono",
+      "padrao": "poligono",
+      "cor": "#2e9e3e"
+    },
+    {
+      "id": "o-hidrografia",
+      "nome": "Hidrografia",
+      "tipo": "linha",
+      "padrao": "linha",
+      "cor": "#1e88e5"
+    },
+    {
+      "id": "o-estradas",
+      "nome": "Estradas e acessos",
+      "tipo": "linha",
+      "padrao": "tracoponto",
+      "cor": "#6d4c41"
+    },
+    {
+      "id": "o-foco-calor",
+      "nome": "Foco de calor",
+      "tipo": "ponto",
+      "padrao": "triangulo",
+      "cor": "#e53935"
+    },
+    {
+      "id": "o-ponto-interesse",
+      "nome": "Ponto de interesse",
+      "tipo": "ponto",
+      "padrao": "circulo",
+      "cor": "#8e24aa"
+    },
+    {
+      "id": "o-limites-municipais",
+      "nome": "Limites municipais",
+      "tipo": "poligono",
+      "padrao": "poligono-tracejado",
+      "cor": "#555555",
+      "largura": 0.2,
+      "transparencia": 100
+    },
+    {
+      "id": "o-vertices",
+      "nome": "Vértices",
+      "tipo": "ponto",
+      "padrao": "circulo",
+      "cor": "#ffffff",
+      "preenchimento": "#111111",
+      "largura": 0.15,
+      "tamanho": 0.55
+    },
+    {
+      "id": "o-centroide",
+      "nome": "Centróide",
+      "tipo": "ponto",
+      "padrao": "circulo-ponto",
+      "cor": "#111111",
+      "preenchimento": "#ffffff",
+      "largura": 0.3,
+      "tamanho": 1.5
+    }
+  ]
+}

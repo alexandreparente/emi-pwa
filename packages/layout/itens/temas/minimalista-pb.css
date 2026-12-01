@@ -1,0 +1,20 @@
+/* Tema padrão do layout (Minimalista P&B): fundo branco, linhas e texto pretos, sem faixas nem preenchimentos.
+   Só variáveis --rp-*. Copie e mude o id para criar outro (veja _tema.css). */
+.rpage[data-theme="minimalista-pb"] {
+    --rp-font: Arial, Helvetica, sans-serif;
+    --rp-text: #111111;
+    --rp-font-size: 7.5pt;
+    --rp-h1-size: 13pt;
+    --rp-h2-size: 9.5pt;
+    --rp-tb1-size: 8pt;
+    --rp-tb2-size: 7.2pt;
+    --rp-tbn-size: 6.8pt;
+    --rp-title-size: 9pt;
+    --rp-rodape-size: 7pt;
+    --rp-area-stroke: #e01b1b;
+    --rp-area-fill: rgba(224, 27, 27, .14);
+    --rp-grid: #111111;
+    --rp-border: #111111;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #d9d6cf;
+}

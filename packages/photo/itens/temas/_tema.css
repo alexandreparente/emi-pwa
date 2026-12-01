@@ -1,0 +1,103 @@
+/* ==========================================================================
+   MODELO DE TEMA DO EMIPHOTO   (arquivo gerado por scripts/gerar-modelo-tema.mjs; não edite à mão)
+
+   COMO USAR
+   1. Salve uma cópia deste arquivo com outro nome (por exemplo, meu-orgao.css).
+   2. Troque "meu-tema" pelo identificador do seu tema em TODOS os seletores (use localizar e
+      substituir). O identificador só pode ter letras, números, "-" e "_". Ele não pode ser
+      "custom" nem o de um tema que já vem com o aplicativo.
+   3. Ajuste as cores na parte "obrigatórias" e, se quiser, ative as "opcionais".
+   4. Em Configurações > Temas, carregue o arquivo e clique em Adicionar. O CSS é testado; se
+      houver erro, a mensagem diz o que corrigir.
+
+   COMO ATIVAR UMA VARIÁVEL OPCIONAL
+   As linhas entre marcas de comentário não têm efeito. Para ativar uma, apague as marcas de
+   abertura e de fechamento do comentário em volta da linha e mude o valor.
+
+   REGRAS DO TESTE
+   - Todo seletor começa com .rpage[data-theme="meu-tema"] (o mesmo identificador em todo o arquivo).
+   - A regra .rpage[data-theme="meu-tema"] define as variáveis obrigatórias.
+   - Não são aceitos @import, @media e outras regras com arroba, url(), imagens, barra invertida,
+     o sinal de menor, regras dentro de regras, nem arquivos maiores que 100 KB.
+   - Um tema só muda as páginas do relatório, nunca a interface do aplicativo.
+   - Medidas: mm e pt, para a impressão (por exemplo, 1.6mm, 11pt); cores em #rrggbb, rgb() ou rgba().
+   ========================================================================== */
+
+.rpage[data-theme="meu-tema"] {
+
+    /* ---- Cores ---- */
+    --rp-bg-color: #ffffff;                                    /* Fundo da página */
+    --rp-text-color: #15306e;                                  /* Texto geral (timbre, título, dados do processo, responsáveis) */
+    --rp-border-color: #94a3b8;                                /* Linhas da grade, das células e dos mapas */
+    --rp-cell-bg: #f8fafc;                                     /* Fundo de cada célula da grade (foto + descrição) */
+    --rp-photo-bg: #f1f5f9;                                    /* Fundo do quadro da foto e do mapa (aparece nas sobras da imagem) */
+    --rp-desc-bg: #f8fafc;                                     /* Fundo da descrição da foto */
+    --rp-desc-color: #0f172a;                                  /* Texto da descrição da foto */
+    --rp-section-bg: #f1f5f9;                                  /* Fundo da faixa de título de seção (use "sem cor" para só a barra ou a linha) */
+    --rp-section-color: #15306e;                               /* Texto da faixa de título de seção */
+    --rp-num-color: #64748b;                                   /* Número da página */
+    --rp-focus-color: #0ea5e9;                                 /* Contorno ao editar um texto na pré-visualização */
+    --rp-page-shadow: 0 20px 25px -5px rgba(0, 0, 0, .5);      /* Sombra da página na tela (não sai no PDF) */
+
+    /* ---- Página ---- */
+    /* --rp-font: Arial, Helvetica, sans-serif;               Fonte do relatório (a escolhida em 2. Estilo Visual e Cores tem prioridade) */
+    /* --rp-page-padding: 10mm 10mm 12mm;                     Margens internas da página: cima, direita, baixo, esquerda (mm) */
+    /* --rp-num-bottom: 5mm;                                  Número da página: distância da borda de baixo (mm) */
+    /* --rp-num-right: 10mm;                                  Número da página: distância da borda direita (mm) */
+    /* --rp-num-size: 7pt;                                    Número da página: tamanho da fonte (pt) */
+    /* --rp-num-weight: 400;                                  Número da página: peso da fonte */
+
+    /* ---- Fotos ---- */
+    /* --rp-cell-border: ;                                    Moldura de cada célula, foto + descrição (mm) */
+    /* --rp-cell-radius: ;                                    Cantos arredondados da célula (mm) */
+    /* --rp-desc-border: ;                                    Linha entre a foto e a descrição (mm) */
+    /* --rp-desc-line: 1.35;                                  Descrição: altura das linhas (1,35 = padrão) */
+    /* --rp-desc-style: normal;                               Descrição: estilo da fonte */
+    /* --rp-desc-padding: 1.6mm 2.2mm;                        Descrição: espaço interno (mm) */
+    /* --rp-desc-bold-color: #b91c1c;                         Descrição: cor dos itens em negrito (ex.: "Foto 01") */
+    /* --rp-desc-bold-transform: ;                            Descrição: letras dos itens em negrito */
+
+    /* ---- Faixa de seção ---- */
+    /* --rp-section-border-left: ;                            Barra à esquerda (mm) */
+    /* --rp-section-border-bottom: ;                          Linha embaixo (mm) */
+    /* --rp-section-radius: 1mm;                              Cantos arredondados (mm) */
+    /* --rp-section-padding: 1.6mm 3mm;                       Espaço interno (mm) */
+    /* --rp-section-margin-top: 0mm;                          Espaço acima (mm) */
+    /* --rp-section-margin-bottom: 3mm;                       Espaço abaixo (mm) */
+    /* --rp-section-size: 11pt;                               Tamanho da fonte (pt) */
+    /* --rp-section-weight: 700;                              Peso da fonte */
+    /* --rp-section-align: ;                                  Alinhamento */
+    /* --rp-section-transform: ;                              Letras */
+
+    /* ---- Cabeçalho ---- */
+    /* --rp-head-padding-bottom: ;                            Cabeçalho: espaço abaixo do timbre, antes da linha (mm) */
+    /* --rp-head-border: ;                                    Cabeçalho: linha separadora embaixo (mm) */
+    /* --rp-timbre1-size: 9.5pt;                              Timbre, linha 1: tamanho da fonte (pt) */
+    /* --rp-timbre1-spacing: ;                                Timbre, linha 1: espaço entre as letras (mm) */
+    /* --rp-timbre2-size: 8.5pt;                              Timbre, linha 2: tamanho da fonte (pt) */
+    /* --rp-timbre2-color: #1d4ed8;                           Timbre, linha 2: cor do texto */
+    /* --rp-timbren-size: 7.5pt;                              Timbre, demais linhas: tamanho da fonte (pt) */
+    /* --rp-timbren-transform: ;                              Timbre, demais linhas: letras */
+    /* --rp-title1-size: 14pt;                                Título, linha 1: tamanho da fonte (pt) */
+    /* --rp-title1-spacing: ;                                 Título, linha 1: espaço entre as letras (mm) */
+    /* --rp-title1-transform: ;                               Título, linha 1: letras */
+    /* --rp-titlen-size: 10pt;                                Título, demais linhas: tamanho da fonte (pt) */
+    /* --rp-titlen-weight: 700;                               Título, demais linhas: peso da fonte */
+    /* --rp-process-padding: ;                                Dados do processo: espaço interno (mm) */
+    /* --rp-process-border: ;                                 Dados do processo: moldura (mm) */
+    /* --rp-process-bg: #f8fafc;                              Dados do processo: fundo */
+
+    /* ---- Mapas ---- */
+    /* --rp-mapbox-border: ;                                  Moldura do mapa (mm) */
+    /* --rp-mapcap-size: 8pt;                                 Legenda: tamanho da fonte (pt) */
+    /* --rp-mapcap-style: normal;                             Legenda: estilo da fonte */
+    /* --rp-mapcap-align: ;                                   Legenda: alinhamento */
+    /* --rp-mapcap-color: #111111;                            Legenda: cor do texto */
+
+    /* ---- Responsáveis ---- */
+    /* --rp-resp-name-size: 11pt;                             Nome: tamanho da fonte (pt) */
+    /* --rp-resp-name-transform: ;                            Nome: letras */
+    /* --rp-resp-role-style: normal;                          Cargo: estilo da fonte */
+    /* --rp-resp-role-color: #475569;                         Cargo: cor do texto */
+    /* --rp-resp-gap: 10mm;                                   Espaço entre um responsável e outro (mm) */
+}

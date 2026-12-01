@@ -1,0 +1,57 @@
+/* ==========================================================================
+   UPLOAD: botões de envio de arquivos e pastas
+
+   Componente do app, no estilo do GovBR-DS (tokens do DS: borda tracejada, cor primária, foco). O br-upload
+   do DS (upload.min.css e BRUpload no core.min.js) é um envio de formulário, com lista de arquivos e barra de
+   progresso; não faz seleção de pasta (webkitdirectory) nem aceita arrastar sobre a janela inteira, que é o
+   que o app precisa (ver js/photos/dropzone.js e js/photos/queue.js). Por isso o botão é próprio.
+
+   Marcação: <label class="drop-btn"> com .drop-btn-title, .drop-btn-sub e o <input type="file" hidden>,
+   dentro de .dropzone-grid (duas colunas) ou .dropzone-grid.is-single (uma).
+   Usa as variáveis --sidebar-text e --sidebar-text-sm, definidas em .sidebar e .settings-dialog.
+   ========================================================================== */
+
+.dropzone-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ui-espaco-4);
+}
+
+.dropzone-grid.is-single {
+    grid-template-columns: 1fr;
+}
+
+.drop-btn {
+    border: var(--border-width) dashed var(--ui-borda-forte);
+    border-radius: var(--ui-raio-sm);
+    padding: var(--ui-espaco-6) var(--ui-espaco-4);
+    text-align: center;
+    background: var(--ui-superficie);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.drop-btn:focus-visible {
+    outline: var(--focus-width) dashed var(--focus-color);   /* foco por teclado: contorno tracejado do DS */
+    outline-offset: var(--focus-offset);
+}
+
+.drop-btn:hover {
+    border-color: var(--ui-primaria);
+    background: var(--ui-primaria-clara);
+}
+
+.drop-btn-title {
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+}
+
+.drop-btn-sub {
+    font-size: var(--sidebar-text-sm);
+    color: var(--ui-texto-secundario);
+}

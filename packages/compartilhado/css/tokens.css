@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Tokens da interface (--ui-*): a ÚNICA camada que os CSS da interface e dos componentes usam.
+   Cada token tem um papel (cor de borda, espaço entre campos...) e aponta para o Padrão Digital de
+   Governo (vendor/govbr-ds/core-tokens.min.css) sempre que o DS tem o valor. Para mudar o visual da
+   interface, mude aqui; para mudar a versão do DS, só estes apontamentos precisam de conferência.
+
+   Fora daqui ficam: o papel impresso (variáveis --rp-*, definidas pelos temas em itens/temas/) e as
+   variáveis internas dos componentes do DS que os componentes de componentes/ sobrescrevem.
+   Regras (verificadas por tests/specs/13-tokens.js): sem cor hex/rgb e sem px em espaço, fonte ou raio
+   fora deste arquivo. Podem ficar em px: bordas de 1px, tamanhos fixos de ícones, alças e miniaturas.
+   ========================================================================== */
+:root {
+    /* Superfícies */
+    --ui-fundo: var(--gray-2);
+    --ui-superficie: var(--pure-0);
+    --ui-painel: var(--gray-2);
+    --ui-painel-borda: var(--gray-10);
+    --ui-fundo-sutil: var(--gray-5);          /* passar o mouse, listras, áreas desabilitadas */
+
+    /* Texto */
+    --ui-texto: var(--gray-80);
+    --ui-texto-escuro: var(--gray-70);
+    --ui-texto-secundario: var(--gray-60);
+    --ui-texto-fraco: var(--gray-50);
+    --ui-texto-desabilitado: var(--gray-40);
+    --ui-texto-sobre-escuro: var(--pure-0);
+    --ui-preto: var(--pure-100);
+
+    /* Bordas */
+    --ui-borda: var(--gray-20);
+    --ui-borda-suave: var(--gray-10);
+    --ui-borda-forte: var(--gray-30);
+
+    /* Marca e cor interativa */
+    --ui-marca: var(--blue-warm-vivid-90);
+    --ui-marca-clara: var(--blue-warm-vivid-50);
+    --ui-primaria: var(--interactive);
+    --ui-primaria-hover: var(--blue-warm-vivid-80);
+    --ui-primaria-ativa: var(--blue-warm-vivid-60);
+    --ui-primaria-clara: var(--blue-warm-vivid-10);
+    --ui-primaria-borda: var(--blue-warm-vivid-20);
+    --ui-selecao: var(--blue-10);              /* item selecionado ou ativo */
+    --ui-selecao-borda: var(--blue-warm-20);
+    --ui-selecao-clara: var(--blue-warm-vivid-5);
+    --ui-destaque-edicao: var(--magenta-vivid-50);   /* marca de seleção no editor de modelos */
+
+    /* Feedback */
+    --ui-perigo: var(--red-vivid-50);
+    --ui-perigo-escuro: var(--red-vivid-60);
+    --ui-perigo-texto: var(--red-vivid-70);
+    --ui-perigo-claro: var(--red-vivid-5);
+    --ui-perigo-borda: var(--red-vivid-20);
+    --ui-aviso: var(--yellow-vivid-30);
+    --ui-aviso-escuro: var(--orange-vivid-50);
+    --ui-aviso-claro: var(--yellow-vivid-5);
+    --ui-aviso-borda: var(--yellow-vivid-20);
+    --ui-sucesso-escuro: var(--green-cool-vivid-70);
+    --ui-sucesso-claro: var(--green-cool-vivid-5);
+    --ui-sucesso-borda: var(--green-cool-30);
+
+    /* Espaço (escala de 2 px; 4, 8, 12, 16, 24 e 32 vêm do DS) */
+    --ui-espaco-1: 2px;
+    --ui-espaco-2: var(--spacing-scale-half);   /* 4 */
+    --ui-espaco-3: 6px;
+    --ui-espaco-4: var(--spacing-scale-base);   /* 8 */
+    --ui-espaco-5: 10px;
+    --ui-espaco-6: var(--spacing-scale-baseh);  /* 12 */
+    --ui-espaco-7: var(--spacing-scale-2x);     /* 16 */
+    --ui-espaco-8: var(--spacing-scale-3x);     /* 24 */
+    --ui-espaco-9: var(--spacing-scale-4x);     /* 32 */
+
+    /* Tipografia */
+    --ui-fonte: var(--font-family-base), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --ui-fonte-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    --ui-fonte-xs: 10px;
+    --ui-fonte-mini: var(--font-size-scale-down-01);   /* 11,66 */
+    --ui-fonte-sm: 12px;
+    --ui-fonte-md: 13px;
+    --ui-fonte-base: var(--font-size-scale-base);      /* 14 */
+    --ui-fonte-lg: 16px;
+    --ui-fonte-xl: 18px;
+    --ui-fonte-maior: var(--font-size-scale-up-01);    /* 16,8 */
+    --ui-peso-regular: var(--font-weight-regular);
+    --ui-peso-medio: var(--font-weight-medium);
+    --ui-peso-semi: var(--font-weight-semi-bold);
+    --ui-peso-negrito: var(--font-weight-bold);
+
+    /* Forma */
+    --ui-raio-sm: var(--surface-rounder-sm);   /* 4 */
+    --ui-raio-md: var(--surface-rounder-md);   /* 8 */
+    --ui-sombra-sm: var(--surface-shadow-sm);
+    --ui-sombra-md: var(--surface-shadow-md);
+    --ui-sombra-lg: var(--surface-shadow-xl);
+}
+
+/* Barra flutuante sobre a imagem (zoom) */
+:root {
+    --ui-flutuante-fundo: rgba(7, 29, 65, 0.85);
+    --ui-flutuante-borda: rgba(255, 255, 255, 0.15);
+    --ui-flutuante-hover: rgba(255, 255, 255, 0.15);
+    --ui-flutuante-sep: rgba(255, 255, 255, 0.2);
+}

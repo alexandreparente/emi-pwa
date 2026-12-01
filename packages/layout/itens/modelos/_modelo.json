@@ -1,0 +1,159 @@
+{
+  "id": "base",
+  "nome": "Base",
+  "versao": 2,
+  "abstrato": true,
+  "pagina": {
+    "tamanho": "A3",
+    "orientacao": "retrato",
+    "margens": {
+      "s": 10,
+      "i": 10,
+      "e": 10,
+      "d": 10
+    },
+    "grade": {
+      "dx": 2,
+      "dy": 2,
+      "visivel": true,
+      "snap": true
+    }
+  },
+  "textos": {
+    "titulo": "Indicativo de Desmatamento"
+  },
+  "margemEnquadramento": 0.1,
+  "campos": [
+    {
+      "id": "processo",
+      "rotulo": "Processo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "centroide",
+      "rotulo": "Centroide",
+      "bloco": "dados",
+      "origem": "centroide"
+    },
+    {
+      "id": "area",
+      "rotulo": "Área Afetada",
+      "bloco": "dados",
+      "origem": "area"
+    },
+    {
+      "id": "municipio",
+      "rotulo": "Município",
+      "bloco": "dados"
+    },
+    {
+      "id": "bioma",
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ],
+  "legenda": [
+    {
+      "grupo": "Indicativo",
+      "itens": [
+        {
+          "papel": "centroide",
+          "simbolo": "centroide",
+          "rotulo": "Centróide"
+        },
+        {
+          "papel": "vertices",
+          "simbolo": "ponto",
+          "rotulo": "Vértices"
+        },
+        {
+          "papel": "area",
+          "simbolo": "poligono",
+          "rotulo": "Área desmatada"
+        }
+      ]
+    },
+    {
+      "grupo": "Incra",
+      "itens": [
+        {
+          "papel": "imovel_incra",
+          "simbolo": "linha",
+          "rotulo": "Limites do imóvel"
+        }
+      ]
+    },
+    {
+      "grupo": "Car",
+      "itens": [
+        {
+          "papel": "imovel_car",
+          "simbolo": "linha",
+          "rotulo": "Limites do imóvel"
+        },
+        {
+          "papel": "reserva_legal",
+          "simbolo": "poligono",
+          "rotulo": "Reserva legal"
+        }
+      ]
+    }
+  ],
+  "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)\nInstituto Nacional de Colonização e Reforma Agrária (INCRA)\nPolícia Federal (PF)\nProjeto MapBiomas\nServiço Florestal Brasileiro (SFB)\nEuropean Union's Earth Observation Programme (COPERNICUS)",
+  "tabela": {
+    "titulo": "Tabelas",
+    "alturaLinha": 4.4,
+    "colunas": [
+      {
+        "id": "area",
+        "rotulo": "Área",
+        "w": 12
+      },
+      {
+        "id": "ponto",
+        "rotulo": "Ponto",
+        "w": 14
+      },
+      {
+        "id": "lat",
+        "rotulo": "Lat",
+        "w": 30,
+        "fmt": "lat-dms"
+      },
+      {
+        "id": "lon",
+        "rotulo": "Long",
+        "w": 30,
+        "fmt": "lon-dms"
+      },
+      {
+        "id": "n",
+        "rotulo": "Lat (UTM)",
+        "w": 24,
+        "fmt": "utm"
+      },
+      {
+        "id": "e",
+        "rotulo": "Long (UTM)",
+        "w": 26,
+        "fmt": "utm"
+      },
+      {
+        "id": "zona",
+        "rotulo": "Zona",
+        "w": 12
+      }
+    ]
+  },
+  "blocos": []
+}

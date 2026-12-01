@@ -1,0 +1,17 @@
+{
+  "rampas": [
+    {"id": "vegetacao", "nome": "Vegetação", "tipo": "sequencial", "cores": ["#a50026", "#f46d43", "#fee08b", "#d9ef8b", "#66bd63", "#006837"]},
+    {"id": "agua", "nome": "Água", "tipo": "sequencial", "cores": ["#8c510a", "#f6e8c3", "#c7eae5", "#35978f", "#08306b"]},
+    {"id": "queimada", "nome": "Queima", "tipo": "sequencial", "cores": ["#7f2704", "#d94801", "#fdae6b", "#f7f7f7", "#a1d99b", "#238b45", "#00441b"]},
+    {"id": "viridis", "nome": "Viridis", "tipo": "sequencial", "cores": ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"]},
+    {"id": "azuis", "nome": "Azuis", "tipo": "sequencial", "cores": ["#f7fbff", "#c6dbef", "#6baed6", "#2171b5", "#08306b"]},
+    {"id": "cinza", "nome": "Cinza", "tipo": "sequencial", "cores": ["#000000", "#ffffff"]},
+    {"id": "severidade-usgs", "nome": "Severidade USGS", "tipo": "divergente", "cores": ["#1b7837", "#a6dba0", "#f7f7f7", "#fee08b", "#f46d43", "#d73027", "#762a83"]},
+    {"id": "fogo-fundo-neutro", "nome": "Fogo sobre fundo neutro", "tipo": "divergente", "cores": ["#4575b4", "#e0e0e0", "#f5f5f5", "#fed976", "#fd8d3c", "#e31a1c", "#800026"]},
+    {"id": "cicatriz-incandescente", "nome": "Cicatriz incandescente", "tipo": "divergente", "cores": ["#2b83ba", "#abdda4", "#ffffbf", "#fdae61", "#d7191c", "#800026", "#250008"]},
+    {"id": "queima-vegetacao-seca", "nome": "Queima em vegetação seca", "tipo": "divergente", "cores": ["#cfcfcf", "#f2f2f2", "#fed976", "#fd8d3c", "#e31a1c", "#67000d"]},
+    {"id": "queima-vegetacao-seca-invertida", "nome": "Queima em vegetação seca (invertida)", "tipo": "divergente", "cores": ["#67000d", "#e31a1c", "#fd8d3c", "#fed976", "#f2f2f2", "#cfcfcf"]},
+    {"id": "dif-vegetacao", "nome": "Ganho e perda", "tipo": "divergente", "cores": ["#1a9850", "#a6d96a", "#ffffff", "#fdae61", "#d7191c"]},
+    {"id": "azul-vermelho", "nome": "Azul e vermelho", "tipo": "divergente", "cores": ["#2166ac", "#67a9cf", "#f7f7f7", "#ef8a62", "#b2182b"]}
+  ]
+}

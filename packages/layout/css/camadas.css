@@ -1,0 +1,61 @@
+/* Card 3 (tabela de camadas, br-table do GovBR-DS) e janela de edição da camada */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.camadas-tabela .table-wrapper { overflow-x: auto; }
+.camadas-tabela table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--ui-fonte-mini); }
+.camadas-tabela thead th { background: var(--ui-painel); color: var(--interactive, var(--ui-primaria)); font-weight: 600; text-align: left; padding: var(--ui-espaco-4) var(--ui-espaco-6); border-bottom: 1px solid var(--ui-borda); }
+.camadas-tabela tbody td { padding: var(--ui-espaco-4) var(--ui-espaco-6); border-bottom: 1px solid var(--ui-borda); vertical-align: middle; }
+.camadas-tabela th.col-acoes, .camadas-tabela td.col-acoes { width: 196px; padding-left: var(--ui-espaco-2); padding-right: var(--ui-espaco-4); text-align: right; }
+.camada-linha { cursor: pointer; }
+.camada-linha:hover td { background: var(--ui-fundo-sutil); }
+.camada-linha.is-selected td { background: var(--ui-selecao-clara); }
+.camada-linha.is-principal td.col-camada { box-shadow: inset 3px 0 0 var(--ui-aviso-borda); }
+.camada-vazia td { color: var(--ui-texto-secundario); text-align: center; padding: var(--ui-espaco-7); }
+
+.camada-cel { display: flex; align-items: center; gap: var(--ui-espaco-5); min-width: 0; }
+.camada-cel > svg.lg { flex: 0 0 22px; width: 22px; height: 11px; }
+.camada-txt { display: flex; flex-direction: column; min-width: 0; }
+.camada-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camada-txt small { color: var(--ui-texto-secundario); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.camada-acoes { display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: var(--ui-espaco-1); }
+
+.camada-dialog { width: min(580px, calc(100vw - 32px)); }
+
+.camada-dialog [hidden], .settings-panel [hidden] { display: none !important; }
+.camada-principal-nota { display: flex; gap: var(--ui-espaco-3); align-items: flex-start; background: var(--ui-aviso-claro); border-left: 3px solid var(--ui-aviso); padding: var(--ui-espaco-4) var(--ui-espaco-5); font-size: var(--ui-fonte-mini); }
+.camada-principal-nota .icone { color: var(--ui-aviso); flex: none; margin-top: 3px; }
+.camada-cor-campo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-espaco-2); }
+.camada-cor-campo > label { display: block; }
+.camada-previa { display: flex; align-items: center; gap: var(--ui-espaco-5); padding: var(--ui-espaco-5) var(--ui-espaco-6); border: 1px dashed var(--ui-borda-forte); background: var(--ui-superficie); }
+.camada-previa svg.lg { width: 48px; height: 24px; flex: none; }
+
+.queue-item-icone { display: inline-flex; align-items: center; margin-right: var(--ui-espaco-4); flex: none; }
+.queue-item-icone svg.lg { width: 26px; height: 13px; }
+
+/* menu "mais opções" (3 pontinhos) no cabeçalho da tabela */
+.tabela-menu { display: inline-flex; justify-content: flex-end; width: 100%; }
+.camadas-tabela thead th.col-acoes { padding-top: var(--ui-espaco-1); padding-bottom: var(--ui-espaco-1); }
+
+/* tela de fundo azul, antes de haver camadas */
+.report-viewport .viewer-vazio { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ui-espaco-6); padding: 40px; text-align: center; color: var(--ui-texto-desabilitado); cursor: default; }
+.report-viewport .viewer-vazio[hidden] { display: none; }
+.viewer-vazio .icone { width: 64px; height: 64px; font-size: 64px; background-color: var(--ui-texto-escuro); }
+.viewer-vazio h2 { margin: 0; font-size: var(--ui-fonte-lg); font-weight: 600; color: var(--ui-fundo-sutil); }
+.viewer-vazio p { margin: 0; max-width: 380px; font-size: var(--ui-fonte-sm); line-height: 1.5; color: var(--ui-texto-desabilitado); }
+#report-pages[hidden] { display: none; }
+
+/* textos do layout editáveis ao clicar (ui/edicao-layout.js); só na tela, nunca na impressão */
+.rpage .ed-clique { cursor: text; border-radius: 2px; }
+.rpage .ed-clique[contenteditable] { outline: none; box-shadow: inset 0 0 0 .5mm var(--ui-foco-edicao); }   /* o mesmo destaque dos textos editáveis do relatório do EMIPhoto */
+@media print { .rpage .ed-clique[contenteditable] { box-shadow: none; } }
+.camada-transp-campo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-espaco-2); }
+.camada-transp-campo input[type="number"] { width: 90px; }
+/* Pares de campos lado a lado (cor + largura do traço; cor + transparência do preenchimento) */
+.camada-par { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-espaco-6); align-items: start; }
+.camada-par .camada-transp-campo input[type="number"], .camada-par .numero-campo { width: 100%; }
+.camada-par > [hidden] { display: none !important; }
+
+/* Camadas fixas (geradas pela extensão): cadeado no lugar de editar/excluir e olho (mostrar/ocultar) na divisão municipal */
+.camada-cadeado { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--ui-borda-forte); }
+.camada-linha.is-fixa .camada-txt small { font-style: italic; }

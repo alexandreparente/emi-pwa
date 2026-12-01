@@ -1,0 +1,38 @@
+/* Ajustes de componentes do DS (.br-*) que só o EMILayout usa. O que é comum está em css/ds-ajustes.css. */
+
+.camadas-tabela.br-table { margin-top: var(--ui-espaco-4); }
+
+.camada-btn.br-button.circle { color: var(--interactive, var(--ui-primaria)); }
+
+.camada-btn.is-excluir.br-button.circle { color: var(--ui-perigo); }
+
+/* janela de edição */
+.camada-dialog .br-modal-body > * + * { margin-top: var(--ui-espaco-6); }
+
+.camada-dialog .br-modal-body { overflow: auto; }
+
+.camada-dialog .br-modal-footer { display: flex; gap: var(--ui-espaco-4); padding: var(--ui-espaco-6) var(--ui-espaco-7); border-top: 1px solid var(--ui-borda); }
+
+.camada-dialog .br-modal-footer.justify-content-end { justify-content: flex-end; }
+
+.sidebar .row-2 .br-input { min-width: 0; width: 100%; }
+
+.camada-dialog .br-input,
+.camada-dialog .br-textarea {
+    width: 100%;
+    max-width: none;
+}
+
+/* Cartão inativo: o modelo em uso não tem o bloco que ele controla */
+.br-card.is-inativo { opacity: .55; }
+
+.br-card.is-inativo .card-header,
+.br-card.is-inativo .card-header-icon,
+.br-card.is-inativo h2 { color: var(--ui-texto-desabilitado); }
+
+.br-card.is-inativo .card-content:not([data-nota-inativo]) { filter: grayscale(1); pointer-events: none; user-select: none; }
+
+.br-card.is-inativo #lock-note { display: none; }
+
+/* diálogo Georreferenciar PDF: a caixa do DS ocupa a largura do diálogo */
+#geopdf-dialog .br-modal { width: 100%; }

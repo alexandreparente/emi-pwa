@@ -1,0 +1,57 @@
+{
+  "dados": [
+    {
+      "rotulo": "Processo nº",
+      "bloco": "dados",
+      "padrao": true
+    },
+    {
+      "rotulo": "Interessado",
+      "bloco": "dados",
+      "padrao": true
+    },
+    {
+      "rotulo": "CPF/CNPJ",
+      "bloco": "dados",
+      "padrao": true
+    },
+    {
+      "rotulo": "Auto de infração nº",
+      "bloco": "dados",
+      "padrao": true
+    },
+    {
+      "rotulo": "Termo de Embargo nº",
+      "bloco": "dados",
+      "padrao": true
+    },
+    {
+      "rotulo": "Nome",
+      "bloco": "dados"
+    },
+    {
+      "rotulo": "CPF",
+      "bloco": "dados"
+    },
+    {
+      "rotulo": "CNPJ",
+      "bloco": "dados"
+    },
+    {
+      "rotulo": "Município",
+      "bloco": "dados"
+    },
+    {
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ]
+}

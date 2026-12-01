@@ -1,0 +1,59 @@
+import { carregarPreferencias, salvarPreferencias } from '../persistencia/preferencias.js';
+import { carregarEscalasPadrao } from '../catalogos/escalas-numericas.js';
+import { sanitizeEscalas } from '../nucleo/geo/scale.js';
+import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
+import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { itemLista } from '../editores/configuracoes/item-lista.js';
+import { formatNumberPt } from '../nucleo/geo/format.js';
+import { byId as $ } from '../../componentes/dom.js';
+import { state } from '../nucleo/estado.js';
+
+/**
+ * Painel Configurações > Geral:
+ * - Impressão: reamostragem e compressão das imagens do mapa (state.reamostragem, state.compressao);
+ * - Escalas: lista de denominadores (state.escalas), editável. As do aplicativo (itens/escalas/numericas.json) são fixas; as do usuário são acrescentadas e gravadas.
+ * Tudo persiste entre sessões (js/persistencia/preferencias.js).
+ */
+
+export async function initGeral(onChange) {
+    const oficiais = await carregarEscalasPadrao();
+    let proprias = []; // escalas acrescentadas pelo usuário (é o que se grava)
+
+    const guardar = async () => {
+        try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, escalas: proprias }); }
+        catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000); }
+    };
+    const msg = (t, erro) => { const p = $('geral-escala-msg'); p.textContent = t || ''; p.classList.toggle('is-error', !!erro); };
+
+    function atualizar() {
+        proprias = sanitizeEscalas(proprias).filter(e => !oficiais.includes(e));
+        state.escalas = sanitizeEscalas([...oficiais, ...proprias]);
+        if (state.escala && !state.escalas.includes(state.escala)) state.escala = 0;
+        $('geral-escalas-count').textContent = 'Escalas (' + state.escalas.length + ')';
+        $('geral-escalas').replaceChildren(...state.escalas.map(e => {
+            const rotulo = '1:' + formatNumberPt(e);
+            return itemLista({ texto: rotulo, tituloRemover: 'Remover ' + rotulo, aoRemover: oficiais.includes(e) ? null : () => { proprias = proprias.filter(x => x !== e); msg(''); atualizar(); onChange(); guardar(); } });
+        }));
+    }
+
+    $('pref-reamostragem').addEventListener('change', () => { state.reamostragem = $('pref-reamostragem').value; onChange(); guardar(); });
+    $('pref-compressao').addEventListener('change', () => { state.compressao = $('pref-compressao').value; onChange(); guardar(); });
+
+    const adicionar = () => {
+        const txt = $('geral-escala-nova').value.replace(/[.\s]/g, '').replace(/^1:/, '');
+        const n = Number(txt);
+        if (!/^\d+$/.test(txt) || !(n > 0)) return msg('Informe um denominador inteiro positivo (ex.: 15000).', true);
+        if (state.escalas.includes(n)) return msg('Essa escala já está na lista.', true);
+        msg(''); $('geral-escala-nova').value = '';
+        proprias.push(n); atualizar(); onChange(); guardar();
+    };
+    $('geral-escala-add').addEventListener('click', adicionar);
+    $('geral-escala-nova').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); adicionar(); } });
+
+    const p = await carregarPreferencias(m => showToast(m, 5000));
+    state.reamostragem = p.reamostragem; state.compressao = p.compressao; proprias = p.escalas;
+    $('pref-reamostragem').value = state.reamostragem; refreshSelect($('pref-reamostragem'));
+    $('pref-compressao').value = state.compressao; refreshSelect($('pref-compressao'));
+    atualizar();
+    onChange();
+}

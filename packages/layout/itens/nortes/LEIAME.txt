@@ -1,0 +1,6 @@
+Setas de norte do layout.
+
+Para acrescentar uma seta: copie o arquivo .svg (com xmlns e viewBox) para esta pasta e acrescente uma linha em
+nortes.json: { "id": "...", "nome": "...", "arquivo": "x.svg" }. "padrao" é a seta inicial.
+Padrão das setas do aplicativo: folha de 625 × 625 px (viewBox "0 0 625 625"), com o desenho centralizado e com 500 px de altura, para que todas fiquem do mesmo tamanho.
+Use cores fixas (por exemplo #111111): o SVG é exibido como imagem e não herda as cores do tema.

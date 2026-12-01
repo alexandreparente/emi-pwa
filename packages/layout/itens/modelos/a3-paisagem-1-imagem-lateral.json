@@ -1,0 +1,341 @@
+{
+  "id": "a3-paisagem-1-imagem-lateral",
+  "nome": "A3 Paisagem · 1 imagem (lateral)",
+  "versao": 2,
+  "pagina": {
+    "tamanho": "A3",
+    "orientacao": "paisagem",
+    "margens": {
+      "s": 10,
+      "i": 10,
+      "e": 10,
+      "d": 10
+    },
+    "grade": {
+      "dx": 2,
+      "dy": 2,
+      "visivel": true,
+      "snap": true
+    }
+  },
+  "textos": {
+    "titulo": "Indicativo de Desmatamento"
+  },
+  "margemEnquadramento": 0.1,
+  "campos": [
+    {
+      "id": "processo",
+      "rotulo": "Processo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "interessado",
+      "rotulo": "Interessado",
+      "bloco": "dados"
+    },
+    {
+      "id": "cpfcnpj",
+      "rotulo": "CPF/CNPJ",
+      "bloco": "dados"
+    },
+    {
+      "id": "auto",
+      "rotulo": "Auto de infração nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "embargo",
+      "rotulo": "Termo de Embargo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "centroide",
+      "rotulo": "Centroide",
+      "bloco": "dados",
+      "origem": "centroide"
+    },
+    {
+      "id": "area",
+      "rotulo": "Área Embargada",
+      "bloco": "dados",
+      "origem": "area"
+    },
+    {
+      "id": "municipio",
+      "rotulo": "Município",
+      "bloco": "dados",
+      "origem": "municipio"
+    },
+    {
+      "id": "bioma",
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ],
+  "legenda": [
+    {
+      "grupo": "Indicativo",
+      "itens": [
+        {
+          "papel": "centroide",
+          "simbolo": "centroide",
+          "rotulo": "Centróide"
+        },
+        {
+          "papel": "vertices",
+          "simbolo": "ponto",
+          "rotulo": "Vértices"
+        },
+        {
+          "papel": "area",
+          "simbolo": "poligono",
+          "rotulo": "Área desmatada"
+        }
+      ]
+    },
+    {
+      "grupo": "Incra",
+      "itens": [
+        {
+          "papel": "imovel_incra",
+          "simbolo": "linha",
+          "rotulo": "Limites do imóvel"
+        }
+      ]
+    },
+    {
+      "grupo": "Car",
+      "itens": [
+        {
+          "papel": "imovel_car",
+          "simbolo": "linha",
+          "rotulo": "Limites do imóvel"
+        },
+        {
+          "papel": "reserva_legal",
+          "simbolo": "poligono",
+          "rotulo": "Reserva legal"
+        }
+      ]
+    }
+  ],
+  "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)\nInstituto Nacional de Colonização e Reforma Agrária (INCRA)\nPolícia Federal (PF)\nProjeto MapBiomas\nServiço Florestal Brasileiro (SFB)\nEuropean Union's Earth Observation Programme (COPERNICUS)",
+  "rodape": "{cidade}, {datahora}",
+  "tabela": {
+    "titulo": "Tabelas",
+    "alturaLinha": 4.4,
+    "colunas": [
+      {
+        "id": "area",
+        "rotulo": "Área",
+        "w": 12
+      },
+      {
+        "id": "ponto",
+        "rotulo": "Ponto",
+        "w": 14
+      },
+      {
+        "id": "lat",
+        "rotulo": "Lat",
+        "w": 30,
+        "fmt": "lat-dms"
+      },
+      {
+        "id": "lon",
+        "rotulo": "Long",
+        "w": 30,
+        "fmt": "lon-dms"
+      },
+      {
+        "id": "n",
+        "rotulo": "Lat (UTM)",
+        "w": 24,
+        "fmt": "utm"
+      },
+      {
+        "id": "e",
+        "rotulo": "Long (UTM)",
+        "w": 26,
+        "fmt": "utm"
+      },
+      {
+        "id": "zona",
+        "rotulo": "Zona",
+        "w": 12
+      }
+    ]
+  },
+  "blocos": [
+    {
+      "id": "logotipo-1",
+      "tipo": "logotipo",
+      "x": 365,
+      "y": 10,
+      "w": 20,
+      "h": 20,
+      "props": {}
+    },
+    {
+      "id": "tabela-1",
+      "tipo": "tabela",
+      "x": 10,
+      "y": 10,
+      "w": 400,
+      "h": 270,
+      "props": {
+        "titulo": "Tabelas",
+        "colunas": 2
+      }
+    },
+    {
+      "id": "timbre-1",
+      "tipo": "timbre",
+      "x": 340,
+      "y": 32,
+      "w": 70,
+      "h": 22,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "titulo-1",
+      "tipo": "titulo",
+      "x": 340,
+      "y": 56,
+      "w": 70,
+      "h": 8,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "mapa-1",
+      "tipo": "mapa",
+      "x": 10,
+      "y": 10,
+      "w": 328,
+      "h": 270,
+      "props": {
+        "nome": "Mapa 1",
+        "ordem": 1,
+        "escala": 0,
+        "rotuloMargem": 5,
+        "legendaImagem": true,
+        "georref": true
+      }
+    },
+    {
+      "id": "norte-1",
+      "tipo": "norte",
+      "x": 367.5,
+      "y": 134,
+      "w": 15,
+      "h": 15,
+      "props": {}
+    },
+    {
+      "id": "localizacao-1",
+      "tipo": "localizacao",
+      "x": 340,
+      "y": 205,
+      "w": 70,
+      "h": 54,
+      "props": {
+        "nome": "Localização 1",
+        "enquadramento": "municipio",
+        "titulo": "Localização"
+      }
+    },
+    {
+      "id": "dados-1",
+      "tipo": "dados",
+      "x": 340,
+      "y": 66,
+      "w": 70,
+      "h": 39,
+      "props": {}
+    },
+    {
+      "id": "escala-1",
+      "tipo": "escala",
+      "x": 340,
+      "y": 151,
+      "w": 70,
+      "h": 10,
+      "props": {
+        "tamanhoMin": 40,
+        "tamanhoMax": 60
+      }
+    },
+    {
+      "id": "dadosCartograficos-1",
+      "tipo": "dadosCartograficos",
+      "x": 340,
+      "y": 163,
+      "w": 70,
+      "h": 16,
+      "props": {
+        "escalaNumerica": true,
+        "referencia": true
+      }
+    },
+    {
+      "id": "legenda-1",
+      "tipo": "legenda",
+      "x": 340,
+      "y": 107,
+      "w": 70,
+      "h": 25,
+      "props": {
+        "titulo": "Legenda",
+        "colunas": 2
+      }
+    },
+    {
+      "id": "fontes-1",
+      "tipo": "fontes",
+      "x": 340,
+      "y": 181,
+      "w": 70,
+      "h": 22,
+      "props": {
+        "titulo": "Fontes"
+      }
+    },
+    {
+      "id": "responsavel-1",
+      "tipo": "responsavel",
+      "x": 340,
+      "y": 261,
+      "w": 70,
+      "h": 19,
+      "props": {
+        "titulo": "Responsável",
+        "local": false,
+        "data": false,
+        "posAssinatura": "center"
+      }
+    },
+    {
+      "id": "rodape-1",
+      "tipo": "rodape",
+      "x": 10,
+      "y": 282,
+      "w": 400,
+      "h": 5,
+      "props": {}
+    }
+  ]
+}

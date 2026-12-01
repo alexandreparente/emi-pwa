@@ -1,0 +1,136 @@
+/* Estilos só do EMIPhoto (barra lateral, área de visualização e Configurações). O que é comum aos dois está em css/base, sidebar, viewer e settings. */
+
+/* ==========================================================================
+   TELEMETRIA (o envio de arquivos e as listas ficam em componentes/govbr-ds-mod/)
+   ========================================================================== */
+/* Envio de arquivos (componentes/govbr-ds-mod/upload), fila e listas (componentes/govbr-ds-mod/lista-itens) */
+/* Lista de imagens: a imagem oculta fica na lista, apagada, e não entra no relatório */
+#queue-list .queue-item.is-oculta .queue-item-name {
+    color: var(--ui-texto-fraco);
+}
+
+/* Telemetria EXIF / XMP em tempo real */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ui-espaco-2);
+    background: var(--ui-superficie);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    padding: var(--ui-espaco-4) var(--ui-espaco-6);
+    font-size: var(--sidebar-text-sm);
+}
+
+.telemetry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--ui-espaco-2) 0;
+    border-bottom: 1px dotted var(--ui-borda-suave);
+}
+
+.telemetry-row:last-child {
+    border-bottom: none;
+}
+
+.telemetry-label {
+    color: var(--ui-texto-secundario);
+    font-weight: var(--ui-peso-medio);
+}
+
+.telemetry-val {
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+    font-family: var(--ui-fonte-mono);
+    text-align: right;
+}
+
+.telemetry-tag {
+    --background-dark: var(--ui-primaria);
+}
+
+/* Linha "rótulo à esquerda, valor à direita" dos sliders e seletores de cor */
+.range-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-2);
+}
+
+.range-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-regular);
+    color: var(--ui-texto);
+}
+
+.range-header > span {
+    font-size: var(--sidebar-text-sm);
+    font-weight: var(--ui-peso-regular);
+    color: var(--ui-texto-secundario);
+}
+
+.color-picker-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-4);
+}
+
+input[type="color"] {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    cursor: pointer;
+    background: var(--ui-superficie);
+}
+
+.color-hex {
+    font-size: var(--sidebar-text-sm);
+    font-family: var(--ui-fonte-mono);
+    color: var(--ui-texto-escuro);
+    font-weight: var(--ui-peso-medio);
+}
+
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ui-espaco-4);
+}
+
+/* Linha "Cor  [seletor] #HEX": rótulo à esquerda, seletor à direita */
+.color-row .color-picker-wrap {
+    margin-top: 0;
+}
+
+/* Tela de Boas-Vindas quando a fila está vazia */
+.placeholder-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--ui-espaco-6);
+            color: var(--ui-texto-desabilitado);
+            text-align: center;
+            padding: 40px;
+        }
+
+.placeholder-icon {
+            color: var(--ui-texto-escuro);
+            font-size: 64px;
+        }
+
+.placeholder-title {
+            font-size: var(--ui-fonte-lg);
+            font-weight: 600;
+            color: var(--ui-fundo-sutil);
+        }
+
+.placeholder-desc {
+            font-size: var(--ui-fonte-sm);
+            max-width: 380px;
+            line-height: 1.5;
+        }
+

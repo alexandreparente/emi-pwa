@@ -1,0 +1,56 @@
+{
+  "padrao": "alternada",
+  "escalas": [
+    {
+      "id": "alternada",
+      "nome": "Barra alternada, números acima",
+      "quadros": [
+        "preto",
+        "branco"
+      ],
+      "rotulos": "todos-cima"
+    },
+    {
+      "id": "regua",
+      "nome": "Régua com marcas, números abaixo",
+      "quadros": [
+        "nenhum",
+        "nenhum"
+      ],
+      "linhaBase": true,
+      "marcas": "cima",
+      "rotulos": "todos-baixo"
+    },
+    {
+      "id": "barra",
+      "nome": "Barra cheia, só início e fim",
+      "quadros": [
+        "preto",
+        "preto"
+      ],
+      "marcas": "cima",
+      "rotulos": "extremos-cima"
+    },
+    {
+      "id": "dupla",
+      "nome": "Barra dupla (xadrez)",
+      "quadros": [
+        [
+          "preto",
+          "branco"
+        ],
+        [
+          "branco",
+          "preto"
+        ]
+      ],
+      "rotulos": "todos-cima"
+    },
+    {
+      "id": "degrau",
+      "nome": "Linha em degrau, números abaixo",
+      "tipo": "degrau",
+      "rotulos": "todos-baixo"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+/* Seções recolhíveis (acordeao.js) no visual do br-accordion, compactas para painéis estreitos: cabeçalho no tamanho do
+   texto da interface e conteúdo sem o recuo largo do DS. */
+.br-accordion.acordeao .header { font-size: var(--ui-fonte-sm); padding: var(--ui-espaco-2) 0; align-items: center; }
+.br-accordion.acordeao .header .icon { margin: 0 var(--ui-espaco-2) 0 var(--ui-espaco-1); display: inline-flex; }
+.br-accordion.acordeao .content { margin: 0; padding: var(--ui-espaco-2) var(--ui-espaco-1) var(--ui-espaco-3); font-size: var(--ui-fonte-sm); }

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   MODELO DE TEMA DO EMILAYOUT   (arquivo gerado por scripts/gerar-modelo-tema.mjs; não edite à mão)
+
+   COMO USAR
+   1. Salve uma cópia deste arquivo com outro nome (por exemplo, meu-orgao.css).
+   2. Troque "meu-tema" pelo identificador do seu tema em TODOS os seletores (use localizar e
+      substituir). O identificador só pode ter letras, números, "-" e "_". Ele não pode ser
+      "custom" nem o de um tema que já vem com o aplicativo.
+   3. Ajuste as cores na parte "obrigatórias" e, se quiser, ative as "opcionais".
+   4. Em Configurações > Temas, carregue o arquivo e clique em Adicionar. O CSS é testado; se
+      houver erro, a mensagem diz o que corrigir.
+
+   COMO ATIVAR UMA VARIÁVEL OPCIONAL
+   As linhas entre marcas de comentário não têm efeito. Para ativar uma, apague as marcas de
+   abertura e de fechamento do comentário em volta da linha e mude o valor.
+
+   REGRAS DO TESTE
+   - Todo seletor começa com .rpage[data-theme="meu-tema"] (o mesmo identificador em todo o arquivo).
+   - A regra .rpage[data-theme="meu-tema"] define as variáveis obrigatórias.
+   - Não são aceitos @import, @media e outras regras com arroba, url(), imagens, barra invertida,
+     o sinal de menor, regras dentro de regras, nem arquivos maiores que 100 KB.
+   - Um tema só muda as páginas do relatório, nunca a interface do aplicativo.
+   - Medidas: mm e pt, para a impressão (por exemplo, 1.6mm, 11pt); cores em #rrggbb, rgb() ou rgba().
+   ========================================================================== */
+
+.rpage[data-theme="meu-tema"] {
+
+    /* ---- Geral ---- */
+    --rp-font: Arial, Helvetica, sans-serif;                   /* Fonte do texto das páginas */
+    --rp-text: #111111;                                        /* Cor do texto, da escala gráfica e da seta de norte */
+    --rp-font-size: 7.5pt;                                     /* Tamanho da fonte padrão do documento (pt) */
+    /* --rp-line-height: 1.25;                                Altura das linhas de texto (1,25 = padrão) */
+    /* --rp-page-bg: #ffffff;                                 Fundo da página */
+    /* --rp-map-bg: #e5e5e5;                                  Fundo dos mapas (onde não há imagem) */
+    --rp-border: #111111;                                      /* Linhas das tabelas e molduras dos mapas */
+    --rp-grid: #111111;                                        /* Linhas da grade de coordenadas */
+    --rp-area-stroke: #e01b1b;                                 /* Contorno da área */
+    --rp-area-fill: rgba(224, 27, 27, .14);                    /* Preenchimento da área (transparência, %) */
+
+    /* ---- Blocos ---- */
+    /* --rp-block-bg: #f4f7fc;                                Fundo dos blocos de texto (dados, legenda, fontes...) */
+    /* --rp-block-border: ;                                   Moldura dos blocos (mm) */
+    /* --rp-block-radius: ;                                   Cantos arredondados dos blocos (mm) */
+    /* --rp-block-padding: ;                                  Espaço entre a moldura e o texto (mm) */
+    /* --rp-block-gap: 1mm;                                   Espaço abaixo do título do bloco (mm) */
+    /* --rp-label-weight: 400;                                Peso dos rótulos do bloco Dados */
+    /* --rp-legend-group-style: italic;                       Estilo dos nomes dos grupos da legenda */
+    /* --rp-overlay-bg: rgba(255, 255, 255, .94);             Fundo dos blocos sobre o mapa ("fundo branco") (transparência, %) */
+    /* --rp-overlay-border: rgba(0, 0, 0, .55);               Contorno dos blocos sobre o mapa (transparência, %) */
+    /* --rp-overlay-padding: 1.4mm;                           Espaço interno dos blocos sobre o mapa (mm) */
+    /* --rp-frame-border: ;                                   Bloco Moldura: borda (mm) */
+    /* --rp-frame-radius: ;                                   Bloco Moldura: cantos arredondados (mm) */
+
+    /* ---- Título do bloco ---- */
+    /* --rp-title-size: 9pt;                                  Tamanho da fonte (pt) */
+    /* --rp-title-weight: 700;                                Peso da fonte */
+    /* --rp-title-style: normal;                              Estilo da fonte */
+    /* --rp-title-color: #111111;                             Cor do texto */
+    /* --rp-title-bg: #e5e5e5;                                Fundo da faixa */
+    /* --rp-title-border: ;                                   Contorno da faixa (mm) */
+    /* --rp-title-radius: ;                                   Cantos arredondados da faixa (mm) */
+    /* --rp-title-padding: ;                                  Espaço interno da faixa (mm) */
+    /* --rp-title-align: ;                                    Alinhamento */
+    /* --rp-title-transform: ;                                Letras */
+    /* --rp-title-spacing: ;                                  Espaço entre as letras (mm) */
+
+    /* ---- Tabela ---- */
+    /* --rp-th-bg: #e5e5e5;                                   Fundo do cabeçalho da tabela */
+    /* --rp-th-weight: 700;                                   Peso do texto do cabeçalho da tabela */
+    /* --rp-th-color: #111111;                                Texto do cabeçalho da tabela */
+    /* --rp-td-bg: #ffffff;                                   Fundo das células */
+    /* --rp-td-alt-bg: #f2f2f2;                               Fundo das linhas pares (listrado) */
+    /* --rp-table-border: ;                                   Linhas da tabela (mm) */
+    /* --rp-table-radius: ;                                   Cantos arredondados da moldura da tabela (mm) */
+    /* --rp-cell-border: ;                                    Contorno de cada célula (mm; use com o espaço entre células) */
+    /* --rp-cell-radius: ;                                    Cantos arredondados de cada célula (mm) */
+    /* --rp-cell-gap: ;                                       Espaço entre as células (mm) */
+    /* --rp-table-padding: ;                                  Espaço interno das células (mm) */
+    /* --rp-tbcap-size: 8pt;                                  Título da tabela (ex.: Lista de Vértices): tamanho da fonte (pt) */
+    /* --rp-tbcap-weight: 700;                                Título da tabela (ex.: Lista de Vértices): peso da fonte */
+    /* --rp-tbcap-color: #111111;                             Título da tabela (ex.: Lista de Vértices): cor do texto */
+    /* --rp-tbcap-bg: #e5e5e5;                                Título da tabela (ex.: Lista de Vértices): fundo da faixa */
+    /* --rp-tbcap-border: ;                                   Título da tabela (ex.: Lista de Vértices): contorno da faixa (mm) */
+    /* --rp-tbcap-padding: ;                                  Título da tabela (ex.: Lista de Vértices): espaço interno (mm) */
+
+    /* ---- Título do layout ---- */
+    /* --rp-h1-size: 13pt;                                    Título: tamanho da fonte (pt) */
+    /* --rp-h1-weight: 700;                                   Título: peso da fonte */
+    /* --rp-h1-color: #111111;                                Título: cor do texto */
+    /* --rp-h1-bg: #e5e5e5;                                   Título: fundo da faixa */
+    /* --rp-h1-border: ;                                      Título: contorno da faixa (mm) */
+    /* --rp-h1-padding: ;                                     Título: espaço interno (mm) */
+    /* --rp-h2-size: 9.5pt;                                   Subtítulo: tamanho da fonte (pt) */
+    /* --rp-h2-weight: 400;                                   Subtítulo: peso da fonte */
+    /* --rp-h2-color: #111111;                                Subtítulo: cor do texto */
+    /* --rp-h2-bg: #e5e5e5;                                   Subtítulo: fundo da faixa */
+    /* --rp-h2-border: ;                                      Subtítulo: contorno da faixa (mm) */
+    /* --rp-h2-padding: ;                                     Subtítulo: espaço interno (mm) */
+
+    /* ---- Timbre ---- */
+    /* --rp-tb1-size: 8pt;                                    Linha 1: tamanho da fonte (pt) */
+    /* --rp-tb1-weight: 700;                                  Linha 1: peso da fonte */
+    /* --rp-tb1-color: #111111;                               Linha 1: cor do texto */
+    /* --rp-tb1-bg: #e5e5e5;                                  Linha 1: fundo da faixa */
+    /* --rp-tb1-border: ;                                     Linha 1: contorno da faixa (mm) */
+    /* --rp-tb1-padding: ;                                    Linha 1: espaço interno (mm) */
+    /* --rp-tb2-size: 7.2pt;                                  Linha 2: tamanho da fonte (pt) */
+    /* --rp-tb2-weight: 700;                                  Linha 2: peso da fonte */
+    /* --rp-tb2-color: #111111;                               Linha 2: cor do texto */
+    /* --rp-tb2-bg: #e5e5e5;                                  Linha 2: fundo da faixa */
+    /* --rp-tb2-border: ;                                     Linha 2: contorno da faixa (mm) */
+    /* --rp-tb2-padding: ;                                    Linha 2: espaço interno (mm) */
+    /* --rp-tbn-size: 6.8pt;                                  Demais linhas: tamanho da fonte (pt) */
+    /* --rp-tbn-weight: 400;                                  Demais linhas: peso da fonte */
+    /* --rp-tbn-color: #111111;                               Demais linhas: cor do texto */
+    /* --rp-tbn-bg: #e5e5e5;                                  Demais linhas: fundo da faixa */
+    /* --rp-tbn-border: ;                                     Demais linhas: contorno da faixa (mm) */
+    /* --rp-tbn-padding: ;                                    Demais linhas: espaço interno (mm) */
+
+    /* ---- Rodapé ---- */
+    /* --rp-rodape-size: 7pt;                                 Rodapé: tamanho da fonte (pt) */
+    /* --rp-rodape-weight: 400;                               Rodapé: peso da fonte */
+    /* --rp-rodape-color: #111111;                            Rodapé: cor do texto */
+    /* --rp-rodape-bg: #e5e5e5;                               Rodapé: fundo da faixa */
+    /* --rp-rodape-border: ;                                  Rodapé: contorno da faixa (mm) */
+    /* --rp-rodape-padding: ;                                 Rodapé: espaço interno (mm) */
+
+    /* ---- Bloco Texto ---- */
+    /* --rp-textblock-size: 7.5pt;                            Normal: tamanho da fonte (pt) */
+    /* --rp-textblock-weight: 400;                            Normal: peso da fonte */
+    /* --rp-textblock-style: normal;                          Normal: estilo da fonte */
+    /* --rp-textblock-color: #111111;                         Normal: cor do texto */
+    /* --rp-textblock-bg: #fff3b0;                            Normal: fundo */
+    /* --rp-textblock-border: ;                               Normal: contorno (mm) */
+    /* --rp-textblock-padding: ;                              Normal: espaço interno (mm) */
+    /* --rp-textblock-destaque-size: 7.5pt;                   Destaque: tamanho da fonte (pt) */
+    /* --rp-textblock-destaque-weight: 700;                   Destaque: peso da fonte */
+    /* --rp-textblock-destaque-style: normal;                 Destaque: estilo da fonte */
+    /* --rp-textblock-destaque-color: #111111;                Destaque: cor do texto */
+    /* --rp-textblock-destaque-bg: #fff3b0;                   Destaque: fundo */
+    /* --rp-textblock-destaque-border: ;                      Destaque: contorno (mm) */
+    /* --rp-textblock-destaque-padding: ;                     Destaque: espaço interno (mm) */
+    /* --rp-textblock-nota-size: 6.4pt;                       Nota: tamanho da fonte (pt) */
+    /* --rp-textblock-nota-weight: 400;                       Nota: peso da fonte */
+    /* --rp-textblock-nota-style: italic;                     Nota: estilo da fonte */
+    /* --rp-textblock-nota-color: #111111;                    Nota: cor do texto */
+    /* --rp-textblock-nota-bg: #fff3b0;                       Nota: fundo */
+    /* --rp-textblock-nota-border: ;                          Nota: contorno (mm) */
+    /* --rp-textblock-nota-padding: ;                         Nota: espaço interno (mm) */
+
+    /* ---- Texto do mapa ---- */
+    /* --rp-map-label-color: #ffffff;                         Cor dos rótulos dos vértices */
+    /* --rp-map-label-size: 2.1px;                            Tamanho dos rótulos dos vértices (mm no papel) */
+
+    /* ---- Mapa de localização ---- */
+    /* --rp-loc-mar: #ffffff;                                 Fundo (mar e margem) */
+    /* --rp-loc-vizinhos: #e4e4e4;                            Municípios vizinhos */
+    /* --rp-loc-estado: #a9a9a9;                              Estado (UF) */
+    /* --rp-loc-municipio: #3a3a3a;                           Município destacado */
+    /* --rp-loc-divisa: #ffffff;                              Linhas de divisa entre municípios */
+    /* --rp-loc-area: #c0392b;                                Área do dado: preenchimento e anel */
+    /* --rp-loc-area-borda: #6d1d14;                          Área do dado: contorno */
+    /* --rp-loc-moldura: #222222;                             Moldura e marcas de graduação */
+    /* --rp-loc-texto: #222222;                               Coordenadas da graduação */
+    /* --rp-loc-nome: #111111;                                Nome do município */
+    /* --rp-loc-nome-vizinhos: #555555;                       Sigla da UF e nomes dos vizinhos */
+    /* --rp-loc-coord-size: 1.5px;                            Tamanho das coordenadas (mm no papel) */
+    /* --rp-loc-nome-size: 2.1px;                             Tamanho do nome do município (mm no papel; sigla e vizinhos proporcionais) */
+}

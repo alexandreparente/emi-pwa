@@ -1,0 +1,60 @@
+/* Títulos dos blocos com marcador quadrado azul-petróleo e filete fino, título do layout com friso lateral, rodapé com linha grossa superior e friso no topo da página. */
+.rpage[data-theme="secoes-marcadas-petroleo"] {
+    --rp-font: Arial, Helvetica, sans-serif;
+    --rp-font-size: 7.5pt;
+    --rp-h1-size: 13pt;
+    --rp-h2-size: 9.5pt;
+    --rp-tb1-size: 8pt;
+    --rp-tb2-size: 7.2pt;
+    --rp-tbn-size: 6.8pt;
+    --rp-title-size: 9pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #12302e;
+    --rp-area-stroke: #d84315;
+    --rp-area-fill: rgba(216, 67, 21, .14);
+    --rp-grid: #2e5f5b;
+    --rp-border: #5f8d89;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #e0ecea;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: transparent;
+    --rp-title-color: #004d40;
+    --rp-title-radius: 0;
+    --rp-title-padding: 0 0 .5mm 0;
+    --rp-th-bg: #00796b;
+    --rp-th-color: #ffffff;
+    --rp-td-alt-bg: #e6f2f0;
+    --rp-table-border: .15mm solid #a5cdc8;
+}
+
+.rpage[data-theme="secoes-marcadas-petroleo"] .bl h4 {
+    border-bottom: .2mm solid #b2dfdb;
+}
+
+.rpage[data-theme="secoes-marcadas-petroleo"] .bl h4::before {
+    content: "■";
+    color: #00796b;
+    margin-right: 1.2mm;
+    font-size: 80%;
+}
+
+.rpage[data-theme="secoes-marcadas-petroleo"] .bk-titulo {
+    border-left: 2mm solid #00796b;
+    box-sizing: border-box;
+    padding-left: 3mm;
+}
+
+.rpage[data-theme="secoes-marcadas-petroleo"] .bk-rodape {
+    border-top: .6mm solid #00796b;
+}
+
+.rpage[data-theme="secoes-marcadas-petroleo"]::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.5mm;
+    background: #00796b;
+}

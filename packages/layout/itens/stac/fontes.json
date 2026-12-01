@@ -1,0 +1,118 @@
+{
+  "padrao": "bdc",
+  "fontes": [
+    {
+      "id": "bdc",
+      "nome": "INPE Brazil Data Cube",
+      "raiz": "https://data.inpe.br/bdc/stac/v1/",
+      "descricao": "Satélite Sentinel 2",
+      "colecoes": [
+        "S2_L2A-1"
+      ],
+      "ativos": [
+        "visual",
+        "TCI",
+        "rgb"
+      ],
+      "campos": {
+        "nuvens": "eo:cloud_cover",
+        "cena": "s2:product_uri"
+      },
+      "atribuicao": "Contém dados Copernicus Sentinel; catálogo INPE Brazil Data Cube",
+      "obs": "Coleções com imagem RGB pronta (recurso visual, TCI ou rgb). A lista completa é lida do catálogo (/collections); colecoesSugeridas é a reserva se a leitura falhar. Campos opcionais: miniatura (recurso de prévia; se o item não o tiver, tenta thumbnail e rendered_preview) e assinatura (serviço de token SAS, com {colecao}).",
+      "colecoesSugeridas": [
+        {
+          "id": "mosaic-s2-paraiba-3m-1",
+          "titulo": "S2 3M Paraíba State Mosaic"
+        },
+        {
+          "id": "mosaic-cbers4a-paraiba-3m-1",
+          "titulo": "CBERS-4A/WFI 3M Paraíba State Mosaic"
+        },
+        {
+          "id": "mosaic-s2-brazil-3m-1",
+          "titulo": "S2 3M Mosaic (Brasil)"
+        },
+        {
+          "id": "mosaic-s2-cerrado-2m-1",
+          "titulo": "S2 2M Cerrado Biome Mosaic"
+        },
+        {
+          "id": "mosaic-s2-amazon-3m-1",
+          "titulo": "S2 3M Amazon Biome Mosaic"
+        },
+        {
+          "id": "mosaic-landsat-brazil-6m-1",
+          "titulo": "Landsat 6M Mosaic (Brasil)"
+        },
+        {
+          "id": "mosaic-cbers4-brazil-3m-1",
+          "titulo": "CBERS-4/WFI 3M Mosaic (Brasil)"
+        },
+        {
+          "id": "S2_L2A-1",
+          "titulo": "Sentinel-2 Level-2A COG (ativo TCI)"
+        },
+        {
+          "id": "CB4A-WPM-PCA-FUSED-1",
+          "titulo": "CBERS-4A/WPM fusionado (ativo rgb)"
+        }
+      ]
+    },
+    {
+      "id": "earth-search",
+      "nome": "AWS Earth Search (Element 84)",
+      "raiz": "https://earth-search.aws.element84.com/v1/",
+      "descricao": "Satélite Sentinel 2",
+      "colecoes": [
+        "sentinel-2-l2a"
+      ],
+      "ativos": [
+        "visual"
+      ],
+      "miniatura": "thumbnail",
+      "campos": {
+        "nuvens": "eo:cloud_cover",
+        "cena": "s2:product_uri"
+      },
+      "atribuicao": "Contém dados Copernicus Sentinel; catálogo Earth Search (Element 84, AWS Open Data)",
+      "obs": "Imagens públicas no S3 da AWS (sentinel-cogs), sem chave nem assinatura.",
+      "colecoesSugeridas": [
+        {
+          "id": "sentinel-2-l2a",
+          "titulo": "Sentinel-2 Level-2A"
+        },
+        {
+          "id": "sentinel-2-c1-l2a",
+          "titulo": "Sentinel-2 Collection 1 Level-2A"
+        }
+      ]
+    },
+    {
+      "id": "planetary-computer",
+      "nome": "Microsoft Planetary Computer",
+      "raiz": "https://planetarycomputer.microsoft.com/api/stac/v1/",
+      "descricao": "Satélite Sentinel 2",
+      "colecoes": [
+        "sentinel-2-l2a"
+      ],
+      "ativos": [
+        "visual"
+      ],
+      "miniatura": "rendered_preview",
+      "assinatura": "https://planetarycomputer.microsoft.com/api/sas/v1/token/{colecao}",
+      "campos": {
+        "nuvens": "eo:cloud_cover",
+        "cena": "s2:product_uri"
+      },
+      "atribuicao": "Contém dados Copernicus Sentinel; catálogo Microsoft Planetary Computer",
+      "obs": "As imagens ficam no Azure Blob Storage e só abrem com token SAS (gratuito, sem conta), pedido por coleção ao serviço de assinatura.",
+      "colecoesSugeridas": [
+        {
+          "id": "sentinel-2-l2a",
+          "titulo": "Sentinel-2 Level-2A"
+        }
+      ]
+    }
+  ]
+}

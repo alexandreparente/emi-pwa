@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Página inicial do site (GitHub Pages): leva a cada aplicativo. scripts/montar.mjs --site a copia para dist/site/. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI: EMILayout e EMIPhoto</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; padding: 48px 24px; color: #1b1b1b; background: #f8f8f8; }
+        main { max-width: 720px; margin: 0 auto; }
+        h1 { font-size: 1.6rem; margin: 0 0 8px; }
+        .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+        a.app { display: flex; gap: 16px; align-items: flex-start; padding: 20px; background: #fff; border-radius: 8px;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, .15); color: inherit; text-decoration: none; }
+        a.app:hover, a.app:focus-visible { box-shadow: 0 2px 10px rgba(19, 81, 180, .35); }
+        a.app img { width: 56px; height: 56px; flex: none; }
+        a.app strong { display: block; font-size: 1.15rem; color: #1351b4; margin-bottom: 4px; }
+        p { line-height: 1.5; margin: 0; }
+        footer { margin-top: 40px; font-size: .85rem; color: #555; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>EMI</h1>
+    <p>Aplicativos que rodam no navegador, sem instalação nem servidor: os arquivos que você abre não saem do seu computador.</p>
+    <div class="apps">
+        <a class="app" href="emilayout/app.html">
+            <img src="emilayout/assets/icons/icon.svg" alt="">
+            <span><strong>EMILayout</strong>Layouts cartográficos (A3/A4) em PDF a partir de feições KML/GeoJSON, com grade UTM, imagens STAC e GeoPDF.</span>
+        </a>
+        <a class="app" href="emiphoto/app.html">
+            <img src="emiphoto/assets/icons/icon.svg" alt="">
+            <span><strong>EMIPhoto</strong>Relatórios fotográficos em A4 a partir de fotos JPEG com GPS/EXIF.</span>
+        </a>
+    </div>
+    <footer>Use no Chrome ou no Edge. Cada aplicativo pode ser instalado pelo ícone de instalação na barra de endereço e abre sem internet depois da primeira visita.</footer>
+</main>
+</body>
+</html>

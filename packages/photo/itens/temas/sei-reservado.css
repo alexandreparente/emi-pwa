@@ -1,0 +1,61 @@
+/* ==========================================================================
+   TEMA: RESTRITO
+   Página branca com tabela cinza-azulada e marca d'água diagonal "RESTRITO"
+   sobre todos os elementos do relatório (fotos, textos e mapas).
+   ========================================================================== */
+
+.rpage[data-theme="sei-reservado"] {
+    --rp-bg-color: #ffffff;                 /* fundo da página */
+    --rp-font: Arial, Helvetica, sans-serif;     /* fonte do relatório */
+    --rp-text-color: #000000;               /* texto geral */
+    --rp-border-color: #000000;             /* linhas de grade */
+    --rp-cell-bg: #ffffff;                  /* fundo da tabela (célula) */
+    --rp-photo-bg: #ffffff;                 /* quadro da foto */
+    --rp-desc-bg: #ffffff;                  /* fundo da descrição */
+    --rp-desc-color: #000000;               /* texto da descrição */
+    --rp-section-bg: #e5e5e5;               /* faixa de título de seção */
+    --rp-section-color: #000000;            /* texto da faixa de seção */
+    --rp-num-color: #000000;                /* número da página */
+    --rp-focus-color: #0ea5e9;              /* contorno ao editar um texto */
+    --rp-page-shadow: 0 20px 25px -5px rgba(0, 0, 0, .5);
+
+    /* linhas de grade sempre visíveis */
+    --rp-cell-border: .2mm solid #000000;
+    --rp-desc-border: .2mm solid #000000;
+
+    /* faixa de título de seção: estilo SEI, compacta e em caixa alta */
+    --rp-section-radius: 0;
+    --rp-section-padding: .8mm 2mm;
+    --rp-section-margin-top: 4mm;
+    --rp-section-margin-bottom: 2.1mm;
+    --rp-section-size: 10pt;
+    --rp-section-weight: 700;
+    --rp-section-align: left;
+    --rp-section-transform: uppercase;
+
+    /* título do relatório (cabeçalho): linha 1 e demais linhas */
+    --rp-title1-size: 10pt;
+    --rp-titlen-size: 9pt;
+}
+
+/* Marca d'água diagonal acima de todo o conteúdo da página.
+   pointer-events: none mantém a edição dos textos e a seleção funcionando por baixo dela. */
+.rpage[data-theme="sei-reservado"]::after {
+    content: "RESERVADO";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    z-index: 100;
+    font-size: 80pt;
+    font-weight: 900;
+    font-family: sans-serif;
+    letter-spacing: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 128, 128, 0.25);       /* cinza translúcido: marca sem esconder as fotos */
+    pointer-events: none;
+    user-select: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}

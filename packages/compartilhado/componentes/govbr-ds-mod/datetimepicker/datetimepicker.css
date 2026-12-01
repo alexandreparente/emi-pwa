@@ -1,0 +1,28 @@
+/* ==========================================================================
+   DateTimePicker (GovBR-DS): ajuste do botão do calendário no campo compacto (.br-input.small, 32px)
+
+   O br-input.has-icon do DS calcula a posição do botão para campos de 40px e botões de 32px, e o botão
+   circle.small fica fora de proporção e acima do centro no campo compacto. Aqui o botão é o xsmall do DS (24px),
+   centralizado na altura do campo e a 4px da borda direita, como o botão do combobox.
+   ========================================================================== */
+
+.br-datetimepicker .br-input.has-icon {
+    position: relative;
+}
+
+.br-datetimepicker .br-input.has-icon .br-button {
+    --button-size: var(--button-xsmall);
+    position: absolute;
+    bottom: calc((var(--input-size) - var(--button-size)) / 2);   /* o campo é a última linha do bloco, abaixo do rótulo */
+    right: var(--ui-espaco-2);
+    float: none;
+    width: var(--button-size);
+    height: var(--button-size);
+    margin: 0;
+    padding: 0;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-fonte-base);
+}

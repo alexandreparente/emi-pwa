@@ -1,0 +1,301 @@
+{
+  "id": "a3-paisagem-1-imagem-faixa",
+  "nome": "A3 Paisagem · 1 imagem (faixa)",
+  "descricao": "A3 paisagem: mapa grande e faixa inferior com timbre, dados, legenda, nota, norte e escala, fontes, imagens, responsável e localização; página de tabelas.",
+  "versao": 2,
+  "pagina": {
+    "tamanho": "A3",
+    "orientacao": "paisagem",
+    "margens": {
+      "s": 10,
+      "i": 10,
+      "e": 10,
+      "d": 10
+    },
+    "grade": {
+      "dx": 2,
+      "dy": 2,
+      "visivel": true,
+      "snap": true
+    }
+  },
+  "textos": {
+    "titulo": "Análise de Uso e Ocupação do Solo"
+  },
+  "margemEnquadramento": 0.1,
+  "campos": [
+    {
+      "id": "processo",
+      "rotulo": "Processo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "interessado",
+      "rotulo": "Interessado",
+      "bloco": "dados"
+    },
+    {
+      "id": "cpfcnpj",
+      "rotulo": "CPF/CNPJ",
+      "bloco": "dados"
+    },
+    {
+      "id": "auto",
+      "rotulo": "Auto de infração nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "embargo",
+      "rotulo": "Termo de Embargo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "centroide",
+      "rotulo": "Centroide",
+      "bloco": "dados",
+      "origem": "centroide"
+    },
+    {
+      "id": "area",
+      "rotulo": "Área Embargada",
+      "bloco": "dados",
+      "origem": "area"
+    },
+    {
+      "id": "municipio",
+      "rotulo": "Município",
+      "bloco": "dados",
+      "origem": "municipio"
+    },
+    {
+      "id": "bioma",
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ],
+  "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+  "rodape": "{cidade}, {datahora}",
+  "tabela": {
+    "titulo": "Descrição Perimétrica da Área",
+    "alturaLinha": 4.4,
+    "colunas": [
+      {
+        "id": "area",
+        "rotulo": "Área",
+        "w": 9
+      },
+      {
+        "id": "ponto",
+        "rotulo": "Ponto",
+        "w": 10
+      },
+      {
+        "id": "lat",
+        "rotulo": "Lat",
+        "w": 22,
+        "fmt": "lat-dms"
+      },
+      {
+        "id": "lon",
+        "rotulo": "Lon",
+        "w": 22,
+        "fmt": "lon-dms"
+      },
+      {
+        "id": "n",
+        "rotulo": "Lat (UTM)",
+        "w": 18,
+        "fmt": "utm"
+      },
+      {
+        "id": "e",
+        "rotulo": "Lon (UTM)",
+        "w": 18,
+        "fmt": "utm"
+      }
+    ]
+  },
+  "blocos": [
+    {
+      "id": "titulo-1",
+      "tipo": "titulo",
+      "x": 10,
+      "y": 10,
+      "w": 400,
+      "h": 8,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "mapa-1",
+      "tipo": "mapa",
+      "x": 10,
+      "y": 20,
+      "w": 400,
+      "h": 176,
+      "props": {
+        "nome": "Mapa 1",
+        "ordem": 1,
+        "escala": 0,
+        "rotuloMargem": 5,
+        "legendaImagem": true,
+        "georref": true
+      }
+    },
+    {
+      "id": "logotipo-1",
+      "tipo": "logotipo",
+      "x": 40,
+      "y": 200,
+      "w": 20,
+      "h": 20,
+      "props": {}
+    },
+    {
+      "id": "timbre-1",
+      "tipo": "timbre",
+      "x": 10,
+      "y": 222,
+      "w": 80,
+      "h": 26,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "dados-1",
+      "tipo": "dados",
+      "x": 92,
+      "y": 200,
+      "w": 80,
+      "h": 48,
+      "props": {}
+    },
+    {
+      "id": "legenda-1",
+      "tipo": "legenda",
+      "x": 10,
+      "y": 250,
+      "w": 80,
+      "h": 30,
+      "props": {
+        "titulo": "Legenda",
+        "colunas": 2
+      }
+    },
+    {
+      "id": "notas-1",
+      "tipo": "notas",
+      "x": 248,
+      "y": 200,
+      "w": 80,
+      "h": 48,
+      "props": {
+        "titulo": "Nota do mapa"
+      }
+    },
+    {
+      "id": "norte-1",
+      "tipo": "norte",
+      "x": 202,
+      "y": 220,
+      "w": 16,
+      "h": 16,
+      "props": {}
+    },
+    {
+      "id": "escala-1",
+      "tipo": "escala",
+      "x": 174,
+      "y": 238,
+      "w": 72,
+      "h": 10,
+      "props": {
+        "tamanhoMin": 40,
+        "tamanhoMax": 60
+      }
+    },
+    {
+      "id": "dadosCartograficos-1",
+      "tipo": "dadosCartograficos",
+      "x": 174,
+      "y": 250,
+      "w": 72,
+      "h": 16,
+      "props": {
+        "escalaNumerica": true,
+        "referencia": true
+      }
+    },
+    {
+      "id": "fontes-1",
+      "tipo": "fontes",
+      "x": 92,
+      "y": 250,
+      "w": 80,
+      "h": 30,
+      "props": {
+        "titulo": "Fontes"
+      }
+    },
+    {
+      "id": "responsavel-1",
+      "tipo": "responsavel",
+      "x": 248,
+      "y": 250,
+      "w": 80,
+      "h": 30,
+      "props": {
+        "titulo": "Responsável",
+        "local": false,
+        "data": false,
+        "posAssinatura": "center"
+      }
+    },
+    {
+      "id": "localizacao-1",
+      "tipo": "localizacao",
+      "x": 330,
+      "y": 200,
+      "w": 80,
+      "h": 80,
+      "props": {
+        "nome": "Localização 1",
+        "enquadramento": "municipio",
+        "titulo": "Localização"
+      }
+    },
+    {
+      "id": "rodape-1",
+      "tipo": "rodape",
+      "x": 10,
+      "y": 282,
+      "w": 400,
+      "h": 5,
+      "props": {}
+    },
+    {
+      "id": "tabela-1",
+      "tipo": "tabela",
+      "x": 10,
+      "y": 10,
+      "w": 100,
+      "h": 270,
+      "props": {
+        "titulo": "Descrição Perimétrica da Área",
+        "colunas": 1
+      }
+    }
+  ]
+}

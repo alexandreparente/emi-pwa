@@ -1,0 +1,355 @@
+/* ==========================================================================
+   ÍCONES: Font Awesome Free 7.3.1 (solid), em SVG
+
+   Segue a iconografia do GovBR-DS (Font Awesome). Os SVG ficam em vendor/icons/fontawesome-free/svg/solid/
+   (licença: vendor/icons/fontawesome-free/LICENSE.txt) e são aplicados como máscara: o ícone tem a cor do texto
+   (currentColor) e o tamanho da fonte (1em) do elemento onde está.
+
+   Uso:  <span class="icone icone-caret-down" aria-hidden="true"></span>
+   Para acrescentar um ícone: copie o .svg de svgs/solid/ do pacote para a pasta acima e acrescente uma linha
+   `.icone-nome` neste arquivo.
+   ========================================================================== */
+
+.icone {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+/* caret-up e caret-down: o svg original deixa o triângulo fora do centro da caixa (o de cima sobe, o de baixo desce); os
+   dois svg em vendor/icons/.../solid/ têm o viewBox deslocado (0 -32 e 0 32, mesma escala) para o triângulo ficar centralizado. */
+
+/* Botão com ícone e texto: ícone alinhado ao centro da linha, com espaço entre ele e o texto */
+.br-button:has(> .icone):not(.circle) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-espaco-4);
+}
+
+.br-button > .icone {
+    vertical-align: middle;
+    transform: translateY(0.07em);   /* o centro do glifo cai um pouco acima do centro das letras */
+}
+
+.icone-lock {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/lock.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/lock.svg");
+}
+
+.icone-caret-down {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/caret-down.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/caret-down.svg");
+}
+
+.icone-caret-up {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/caret-up.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/caret-up.svg");
+}
+
+.icone-calendar-days {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/calendar-days.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/calendar-days.svg");
+}
+
+.icone-xmark {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/xmark.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/xmark.svg");
+}
+
+.icone-image {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/image.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/image.svg");
+}
+
+.icone-map {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/map.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/map.svg");
+}
+
+.icone-palette {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/palette.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/palette.svg");
+}
+
+.icone-id-card {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/id-card.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/id-card.svg");
+}
+
+.icone-gear {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/gear.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/gear.svg");
+}
+
+.icone-circle-question {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-question.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-question.svg");
+}
+
+.icone-circle-info {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-info.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-info.svg");
+}
+
+.icone-print {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/print.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/print.svg");
+}
+
+.icone-plus {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/plus.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/plus.svg");
+}
+
+.icone-minus {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/minus.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/minus.svg");
+}
+
+.icone-rotate-left {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/rotate-left.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/rotate-left.svg");
+}
+
+/* Ícones que o JS do próprio DS cria com classes do Font Awesome (setas do calendário do DateTimePicker):
+   a fonte não é mais carregada, então as mesmas classes viram ícones SVG. */
+.flatpickr-calendar .fa-chevron-left {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background-color: currentColor;
+    -webkit-mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-left.svg") center / contain no-repeat;
+    mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-left.svg") center / contain no-repeat;
+}
+
+.flatpickr-calendar .fa-chevron-right {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background-color: currentColor;
+    -webkit-mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-right.svg") center / contain no-repeat;
+    mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-right.svg") center / contain no-repeat;
+}
+
+.flatpickr-calendar .fa-chevron-up {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background-color: currentColor;
+    -webkit-mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-up.svg") center / contain no-repeat;
+    mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-up.svg") center / contain no-repeat;
+}
+
+.flatpickr-calendar .fa-chevron-down {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background-color: currentColor;
+    -webkit-mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-down.svg") center / contain no-repeat;
+    mask: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-down.svg") center / contain no-repeat;
+}
+
+.icone-file {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file.svg");
+}
+
+.icone-registered {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/registered.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/registered.svg");
+}
+
+.icone-file-alt {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-alt.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-alt.svg");
+}
+
+.icone-file-invoice {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-invoice.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-invoice.svg");
+}
+
+.icone-star {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/star.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/star.svg");
+}
+
+.icone-edit {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/edit.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/edit.svg");
+}
+
+.icone-trash-can {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/trash-can.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/trash-can.svg");
+}
+
+.icone-chevron-up {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-up.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-up.svg");
+}
+
+.icone-chevron-down {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-down.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-down.svg");
+}
+
+.icone-chevron-left {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-left.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-left.svg");
+}
+
+.icone-chevron-right {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-right.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/chevron-right.svg");
+}
+
+.icone-ellipsis-vertical {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/ellipsis-vertical.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/ellipsis-vertical.svg");
+}
+
+.icone-clipboard-list {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/clipboard-list.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/clipboard-list.svg");
+}
+
+.icone-compass {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/compass.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/compass.svg");
+}
+
+.icone-database {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/database.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/database.svg");
+}
+
+.icone-font {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/font.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/font.svg");
+}
+
+.icone-globe {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe.svg");
+}
+
+.icone-grip-lines {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/grip-lines.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/grip-lines.svg");
+}
+
+.icone-heading {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/heading.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/heading.svg");
+}
+
+.icone-images {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/images.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/images.svg");
+}
+
+.icone-list-ul {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/list-ul.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/list-ul.svg");
+}
+
+.icone-location-dot {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/location-dot.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/location-dot.svg");
+}
+
+.icone-note-sticky {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/note-sticky.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/note-sticky.svg");
+}
+
+.icone-ruler-horizontal {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/ruler-horizontal.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/ruler-horizontal.svg");
+}
+
+.icone-satellite {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/satellite.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/satellite.svg");
+}
+
+.icone-square {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/square.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/square.svg");
+}
+
+.icone-stamp {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/stamp.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/stamp.svg");
+}
+
+.icone-table {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table.svg");
+}
+
+.icone-user-tie {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/user-tie.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/user-tie.svg");
+}
+
+.icone-address-card {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/address-card.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/address-card.svg");
+}
+
+.icone-landmark {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/landmark.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/landmark.svg");
+}
+
+.icone-file-image {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-image.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-image.svg");
+}
+
+.icone-circle-check {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-check.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-check.svg");
+}
+
+.icone-triangle-exclamation {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/triangle-exclamation.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/triangle-exclamation.svg");
+}
+
+/* Seta das caixas de seleção e dos comboboxes: a caixa do ícone ficava 1 px abaixo do centro do botão; com o triângulo
+   já centralizado na caixa (ver acima), esta correção o põe exatamente no centro do campo. */
+.br-select .br-button > .icone-caret-down, .br-select .br-button > .icone-caret-up,
+.br-combobox .br-button > .icone-caret-down, .br-combobox .br-button > .icone-caret-up { position: relative; top: -1px; }
+
+.icone-eye {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/eye.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/eye.svg");
+}
+
+.icone-eye-slash {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/eye-slash.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/eye-slash.svg");
+}
+
+.icone-link {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link.svg");
+}
+
+.icone-link-slash {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link-slash.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link-slash.svg");
+}

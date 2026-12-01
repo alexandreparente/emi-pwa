@@ -1,0 +1,7 @@
+{
+  "name": "emilayout-tests",
+  "private": true,
+  "description": "Testes de regressão do EMILayout (Playwright + Chromium). Não faz parte do aplicativo publicado.",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": { "playwright": "^1.40.0" }
+}

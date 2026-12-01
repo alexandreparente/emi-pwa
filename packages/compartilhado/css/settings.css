@@ -1,0 +1,197 @@
+/* Janela de Configurações (abas, listas, logotipo). Comum aos dois aplicativos; a largura vem de --ui-config-largura (tokens-app.css). */
+
+/* Janela de Configurações (<dialog> como a Ajuda e a Galeria): abas e formulários. Os campos, a miniatura,
+   o botão de carregar arquivo e as listas reaproveitam as classes da barra lateral (sidebar.css). */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-4);
+}
+
+.settings-dialog {
+    /* as variáveis da barra lateral valem também aqui, para os componentes reaproveitados */
+    --sidebar-text: var(--ui-fonte-base);
+    --sidebar-text-sm: var(--ui-fonte-mini);
+    --sidebar-gap: var(--ui-espaco-6);
+
+    /* altura da aba mais alta (ver .settings-body): a janela não muda ao trocar de aba ou ao adicionar itens */
+    width: min(var(--ui-config-largura, 640px), calc(100vw - 32px));
+}
+
+.settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sidebar-gap);
+}
+
+/* As abas (menos o seletor) ficam empilhadas na mesma célula da grade: a área tem a altura da maior, e a aba
+   escondida só fica invisível (sem foco e fora da leitura de tela). */
+.settings-panels {
+    display: grid;
+}
+
+.settings-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sidebar-gap);
+}
+
+.settings-panel[hidden] {
+    display: flex !important;   /* o DS esconde [hidden] com display:none; aqui a aba só fica invisível */
+    visibility: hidden;
+}
+
+/* Botões "Adicionar"/"Atualizar" (e "Cancelar", só na edição): à direita, com a largura do texto */
+.settings-buttons {
+    display: flex;
+    align-self: flex-end;
+    gap: var(--ui-espaco-4);
+}
+
+.settings-panel .report-info {
+    margin: 0;
+    white-space: pre-line;
+}
+
+/* Listas: espaço para 4 itens; com mais itens, barra de rolagem (como a lista de imagens) */
+.settings-panel .queue-container {
+    max-height: none;
+}
+
+.settings-panel .queue-items {
+    flex: none;
+    height: calc(4 * var(--settings-item-height));
+}
+
+.settings-dialog {
+    --settings-item-height: 31px;
+}
+
+.settings-panel .queue-item.is-fixed .queue-item-name {
+    color: var(--ui-texto-secundario);
+}
+
+.settings-panel .queue-item.is-fixed .queue-item-remove {
+    color: var(--ui-texto-desabilitado);
+    cursor: default;
+}
+
+/* Item do aplicativo substituído pela versão do usuário: nome no tom normal, marca de editado e a seta de restaurar clicável;
+   a marca vira aviso quando o original mudou desde a edição */
+.settings-panel .queue-item.is-editado .queue-item-name {
+    color: var(--ui-texto);
+}
+
+.settings-panel .queue-item.is-editado .queue-item-remove {
+    color: var(--ui-primaria);
+    cursor: pointer;
+}
+
+.settings-panel .queue-item-editado {
+    flex: none;
+    padding: 0 var(--ui-espaco-3);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-primaria-clara);
+    color: var(--ui-primaria);
+    font-size: var(--ui-fonte-xs);
+}
+
+.settings-panel .queue-item-editado.is-desatualizado {
+    background: var(--ui-aviso-claro);
+    color: var(--ui-aviso-escuro);
+}
+
+/* Abas: uma faixa de botões; a ativa tem o sublinhado da cor primária */
+.settings-tabs {
+    display: flex;
+    gap: var(--ui-espaco-2);
+    border-bottom: 1px solid var(--ui-borda);
+}
+
+.settings-tab {
+    padding: var(--ui-espaco-4) var(--ui-espaco-7);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--ui-texto-secundario);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-tab:hover {
+    color: var(--ui-primaria);
+}
+
+.settings-tab.is-active {
+    color: var(--ui-primaria);
+    border-bottom-color: var(--ui-primaria);
+}
+
+.settings-tab:focus-visible {
+    outline: 2px solid var(--ui-primaria);
+    outline-offset: -2px;
+}
+
+.settings-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-espaco-4);
+}
+
+.settings-footer .report-info {
+    margin: 0;
+}
+
+/* Aba Logotipos: a miniatura tem as mesmas proporções e dimensões fixas da barra lateral (quadro de 96 x 96 px,
+   .logo-preview-box em sidebar.css) e não muda de tamanho ao carregar outro logotipo: a imagem é encaixada no
+   quadro (contain), seja qual for o tamanho ou a proporção do SVG. O botão Carregar Logotipo e o campo do nome
+   ficam no topo e no fim da coluna ao lado. */
+.settings-logo-picker .logo-preview {
+    position: relative;
+    flex: 0 0 150px;
+}
+
+/* o quadro acompanha a altura da coluna ao lado (botão Carregar + nome) */
+.settings-logo-picker .logo-preview-box {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+}
+
+.settings-logo-picker .logo-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.settings-logo-picker .logo-name {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 2px;
+    max-width: none;
+    text-align: center;
+    background: color-mix(in srgb, var(--ui-superficie) 85%, transparent);
+}
+
+.settings-logo-picker .logo-picker-actions {
+    justify-content: space-between;
+}
+
+/* Itens do usuário: clicar abre os dados no formulário (o item aberto usa o destaque .active de lista-itens.css) */
+.settings-panel .queue-item[role="button"]:focus-visible {
+    outline: 2px solid var(--ui-primaria);
+    outline-offset: -2px;
+}
+
+.settings-tabs { flex-wrap: wrap; }
+
+/* Aba Geral */
+.settings-sub { margin: var(--ui-espaco-7) 0 0; font-size: var(--ui-fonte-maior); }
+
+.settings-sub:first-child { margin-top: 0; }

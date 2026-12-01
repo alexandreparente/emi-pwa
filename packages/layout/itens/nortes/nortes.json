@@ -1,0 +1,55 @@
+{
+  "padrao": "seta_norte_01",
+  "nortes": [
+    {
+      "id": "seta_norte_01",
+      "nome": "Seta 01",
+      "arquivo": "seta_norte_01.svg"
+    },
+    {
+      "id": "seta_norte_02",
+      "nome": "Seta 02",
+      "arquivo": "seta_norte_02.svg"
+    },
+    {
+      "id": "seta_norte_03",
+      "nome": "Seta 03",
+      "arquivo": "seta_norte_03.svg"
+    },
+    {
+      "id": "seta_norte_04",
+      "nome": "Seta 04",
+      "arquivo": "seta_norte_04.svg"
+    },
+    {
+      "id": "seta_norte_05",
+      "nome": "Seta 05",
+      "arquivo": "seta_norte_05.svg"
+    },
+    {
+      "id": "seta_norte_06",
+      "nome": "Seta 06",
+      "arquivo": "seta_norte_06.svg"
+    },
+    {
+      "id": "seta_norte_07",
+      "nome": "Seta 07",
+      "arquivo": "seta_norte_07.svg"
+    },
+    {
+      "id": "seta_norte_08",
+      "nome": "Seta 08",
+      "arquivo": "seta_norte_08.svg"
+    },
+    {
+      "id": "seta_norte_09",
+      "nome": "Seta 09",
+      "arquivo": "seta_norte_09.svg"
+    },
+    {
+      "id": "seta_norte_10",
+      "nome": "Seta 10",
+      "arquivo": "seta_norte_10.svg"
+    }
+  ]
+}

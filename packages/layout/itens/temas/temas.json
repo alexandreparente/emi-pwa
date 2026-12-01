@@ -1,0 +1,45 @@
+{
+  "padrao": "minimalista-pb",
+  "temas": [
+    {
+      "id": "minimalista-pb",
+      "nome": "Minimalista P&B",
+      "arquivo": "minimalista-pb.css"
+    },
+    {
+      "id": "sei-padrao",
+      "nome": "Faixas Cinza",
+      "arquivo": "sei-padrao.css"
+    },
+    {
+      "id": "sei-reservado",
+      "nome": "Faixas Cinza com Marca d'Água",
+      "arquivo": "sei-reservado.css"
+    },
+    {
+      "id": "relatorio-abnt",
+      "nome": "Serifado Clássico",
+      "arquivo": "relatorio-abnt.css"
+    },
+    {
+      "id": "moldura-dupla-pagina",
+      "nome": "Moldura Dupla",
+      "arquivo": "moldura-dupla-pagina.css"
+    },
+    {
+      "id": "secoes-marcadas-petroleo",
+      "nome": "Marcador Verde-Petróleo",
+      "arquivo": "secoes-marcadas-petroleo.css"
+    },
+    {
+      "id": "word-office",
+      "nome": "Azul Corporativo",
+      "arquivo": "word-office.css"
+    },
+    {
+      "id": "ibge-institucional",
+      "nome": "Azul Linear",
+      "arquivo": "ibge-institucional.css"
+    }
+  ]
+}

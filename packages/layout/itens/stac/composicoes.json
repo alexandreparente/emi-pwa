@@ -1,0 +1,14 @@
+{
+  "equivalencias": { "nir": ["nir08"] },
+  "composicoes": [
+    {"id": "cor-natural", "nome": "Cor natural (vermelho, verde, azul)", "tipo": "rgb", "bandas": ["red", "green", "blue"]},
+    {"id": "falsa-cor", "nome": "Falsa cor (NIR, vermelho, verde)", "tipo": "rgb", "bandas": ["nir", "red", "green"]},
+    {"id": "agricultura", "nome": "Agricultura / solo exposto (SWIR1, NIR, vermelho)", "tipo": "rgb", "bandas": ["swir16", "nir", "red"]},
+    {"id": "infravermelho-curto", "nome": "Infravermelho de ondas curtas (SWIR2, SWIR1, vermelho)", "tipo": "rgb", "bandas": ["swir22", "swir16", "red"]},
+    {"id": "ndvi", "nome": "NDVI", "tipo": "indice", "formula": "(nir - red) / (nir + red)", "min": -0.2, "max": 0.9, "rampa": "vegetacao", "diferenca": {"min": -0.6, "max": 0.6, "rampa": "dif-vegetacao"}},
+    {"id": "ndwi", "nome": "NDWI (água)", "tipo": "indice", "formula": "(green - nir) / (green + nir)", "min": -0.6, "max": 0.6, "rampa": "agua"},
+    {"id": "nbr", "nome": "NBR (área queimada)", "tipo": "indice", "formula": "(nir - swir22) / (nir + swir22)", "min": -0.5, "max": 0.8, "rampa": "queimada", "diferenca": {"min": -0.5, "max": 1.0, "rampa": "severidade-usgs"}},
+    {"id": "nbr2", "nome": "NBR2 (vegetação seca)", "tipo": "indice", "formula": "(swir16 - swir22) / (swir16 + swir22)", "min": -0.2, "max": 0.5, "rampa": "queimada", "diferenca": {"min": -0.1, "max": 0.3, "rampa": "queima-vegetacao-seca"}},
+    {"id": "mirbi", "nome": "MIRBI (savana e caatinga)", "tipo": "indice", "formula": "10 * swir22 - 9.8 * swir16 + 2", "min": 1.0, "max": 2.25, "rampa": "queima-vegetacao-seca", "diferenca": {"min": -1.0, "max": 0.25, "rampa": "queima-vegetacao-seca-invertida"}}
+  ]
+}

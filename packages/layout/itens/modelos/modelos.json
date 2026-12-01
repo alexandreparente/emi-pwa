@@ -1,0 +1,29 @@
+{
+  "padrao": "a3-retrato-2-imagens",
+  "modelos": [
+    {
+      "id": "a3-paisagem-4-imagens",
+      "arquivo": "a3-paisagem-4-imagens.json"
+    },
+    {
+      "id": "a3-paisagem-1-imagem-lateral",
+      "arquivo": "a3-paisagem-1-imagem-lateral.json"
+    },
+    {
+      "id": "a3-paisagem-1-imagem-faixa",
+      "arquivo": "a3-paisagem-1-imagem-faixa.json"
+    },
+    {
+      "id": "a3-retrato-2-imagens",
+      "arquivo": "a3-retrato-2-imagens.json"
+    },
+    {
+      "id": "a4-retrato-1-imagem",
+      "arquivo": "a4-retrato-1-imagem.json"
+    },
+    {
+      "id": "a4-retrato-2-imagens",
+      "arquivo": "a4-retrato-2-imagens.json"
+    }
+  ]
+}

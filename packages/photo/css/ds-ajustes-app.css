@@ -1,0 +1,7 @@
+/* Ajustes de componentes do DS (.br-*) que só o EMIPhoto usa. O que é comum está em css/ds-ajustes.css. */
+
+/* O DS põe 8px de margem entre checkboxes vizinhos; na grade o espaço já vem do gap e a margem
+   desalinhava a primeira linha */
+.checkbox-grid > .br-checkbox {
+    margin-top: 0;
+}

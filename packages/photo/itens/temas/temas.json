@@ -1,0 +1,15 @@
+{
+  "padrao": "sei-padrao",
+  "temas": [
+    {
+      "id": "sei-reservado",
+      "nome": "Faixas Cinza com Marca d'Água",
+      "arquivo": "sei-reservado.css"
+    },
+    {
+      "id": "sei-padrao",
+      "nome": "Faixas Cinza",
+      "arquivo": "sei-padrao.css"
+    }
+  ]
+}

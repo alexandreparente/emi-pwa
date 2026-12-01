@@ -1,0 +1,29 @@
+/* Relatório técnico formal: fonte serifada Times, texto preto, títulos em negrito e maiúsculas, tabelas com linhas pretas, sem cores nem preenchimentos. */
+.rpage[data-theme="relatorio-abnt"] {
+    --rp-font: 'Times New Roman', Times, 'Liberation Serif', serif;
+    --rp-font-size: 8.1pt;
+    --rp-h1-size: 14pt;
+    --rp-h2-size: 10.3pt;
+    --rp-tb1-size: 8.6pt;
+    --rp-tb2-size: 7.8pt;
+    --rp-tbn-size: 7.3pt;
+    --rp-title-size: 9.7pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #000000;
+    --rp-area-stroke: #000000;
+    --rp-area-fill: rgba(0, 0, 0, .12);
+    --rp-grid: #333333;
+    --rp-border: #000000;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #ececec;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: transparent;
+    --rp-title-color: #000000;
+    --rp-title-radius: 0;
+    --rp-title-padding: 0 0 .4mm 0;
+    --rp-title-transform: uppercase;
+    --rp-th-bg: #e6e6e6;
+    --rp-th-color: #000000;
+    --rp-td-alt-bg: transparent;
+    --rp-table-border: .2mm solid #000000;
+}

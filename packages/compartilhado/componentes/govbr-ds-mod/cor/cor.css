@@ -1,0 +1,23 @@
+/* Seletor de cor (cor.js): mesma altura, borda e raio dos campos compactos do DS (br-input small).
+   Tamanho FIXO (56 x 32 px): o DS estica `.br-input input` a 100% da largura, por isso as regras com
+   `.br-input` repetem as medidas com especificidade maior. */
+.br-cor,
+.br-input input.br-cor {
+    box-sizing: border-box;
+    flex: none;
+    width: 56px; min-width: 56px; max-width: 56px;
+    height: calc(var(--ui-espaco-4) * 4); min-height: calc(var(--ui-espaco-4) * 4); max-height: calc(var(--ui-espaco-4) * 4);
+    padding: var(--ui-espaco-1);
+    border: var(--border-width, 1px) var(--border-style, solid) var(--border-color-alternative, var(--ui-texto-desabilitado));
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    cursor: pointer;
+}
+
+.br-cor:hover:not(:disabled) { border-color: var(--hover, var(--ui-texto-secundario)); }
+.br-cor:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 var(--surface-width-md, 2px) var(--focus); }
+.br-cor:disabled { opacity: .5; cursor: not-allowed; }
+
+.br-cor::-webkit-color-swatch-wrapper { padding: 0; }
+.br-cor::-webkit-color-swatch { border: 0; border-radius: calc(var(--ui-raio-sm) - 1px); }
+.br-cor::-moz-color-swatch { border: 0; border-radius: calc(var(--ui-raio-sm) - 1px); }

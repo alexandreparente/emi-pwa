@@ -1,0 +1,33 @@
+/* Tema Office do Word: fonte Calibri, títulos em azul #2F5496 com filete fino e tabela no estilo Grade 4 Ênfase 1 (cabeçalho #4472C4, listras #D9E2F3). */
+.rpage[data-theme="word-office"] {
+    --rp-font: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+    --rp-font-size: 7.9pt;
+    --rp-h1-size: 13.7pt;
+    --rp-h2-size: 10pt;
+    --rp-tb1-size: 8.4pt;
+    --rp-tb2-size: 7.6pt;
+    --rp-tbn-size: 7.1pt;
+    --rp-title-weight: 600;
+    --rp-title-size: 9.5pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #000000;
+    --rp-area-stroke: #c00000;
+    --rp-area-fill: rgba(192, 0, 0, .15);
+    --rp-grid: #44546a;
+    --rp-border: #8eaadb;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #e7e6e6;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: transparent;
+    --rp-title-color: #2f5496;
+    --rp-title-radius: 0;
+    --rp-title-padding: 0 0 .5mm 0;
+    --rp-th-bg: #4472c4;
+    --rp-th-color: #ffffff;
+    --rp-td-alt-bg: #d9e2f3;
+    --rp-table-border: .15mm solid #8eaadb;
+}
+
+.rpage[data-theme="word-office"] .bl h4 {
+    border-bottom: .2mm solid #8eaadb;
+}

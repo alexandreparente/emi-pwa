@@ -1,0 +1,103 @@
+/* ==========================================================================
+   SELECT — adaptação do br-select do GovBR-DS 3.7.0 (vendor/govbr-ds/components/select)
+   O comportamento está em select.js: o <select> nativo (escondido) continua sendo a
+   fonte de verdade. Estas regras valem para qualquer br-select da aplicação (barra
+   lateral, janelas de Configurações, editores); não escopar por contêiner.
+   ========================================================================== */
+
+/* Ocupa a largura do contêiner (o DS limita o br-select a 400px) */
+.br-select,
+.select-field {
+    width: 100%;
+    max-width: none;
+}
+
+/* O JS do DS põe uma lupa nos br-select (busca). Aqui ela fica oculta para o texto começar na mesma
+   posição dos demais campos; digitar no campo continua filtrando a lista. */
+.br-select .input-icon {
+    display: none;
+}
+
+.br-select .br-input .input-icon + input {
+    padding-left: var(--ui-espaco-7);
+}
+
+/* Botão circular da seta: o DS o faz com 32px para campos de 40px. Nos campos compactos (32px) ele
+   encostaria nas bordas, então usa o tamanho xsmall (24px) e fica contido na caixa. */
+.br-select .br-input .br-button {
+    --button-size: var(--button-xsmall);
+    margin-top: calc(var(--input-size) * -1);   /* centraliza na altura do campo (o DS calcula para botão de 32px) */
+}
+
+/* Lista suspensa do br-select: cada opção tem a mesma altura do campo (32px), em vez dos 48px do DS.
+   A altura do item é 2 x padding vertical + 16px do radio: com 8px dá 32px. O rótulo não soma padding
+   próprio. (Não zerar o padding do item: a lista suspensa colapsa e as opções se sobrepõem.) */
+.br-select .br-item,
+.br-select .br-item .br-radio {
+    --item-padding-y: var(--ui-espaco-4);   /* o DS usa a mesma variável na margem negativa do radio */
+}
+
+.br-select .br-item .br-radio {
+    margin-bottom: calc(var(--item-padding-y) * -1);   /* o DS só compensa o topo; sem isto o item ganha 8px a mais */
+}
+
+.br-select .br-item .br-radio label {
+    top: 0;   /* o DS desloca o rótulo 1px para baixo; isso estourava a lista em 1px e criava barra de rolagem */
+    min-height: var(--ui-espaco-9);
+    line-height: var(--ui-espaco-9);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+
+/* Seletor nativo: o app.html traz um <select> escondido sob cada br-select (ver select.js) */
+
+.select-field > label {
+    display: block;
+    margin-bottom: var(--ui-espaco-2);
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-regular);
+    color: var(--ui-texto);
+}
+
+.select-field > select {
+    width: 100%;
+    height: calc(var(--ui-espaco-4) * 4);
+    padding: 0 var(--ui-espaco-6);
+    font: inherit;
+    border: var(--border-width) var(--border-style) var(--border-color-alternative);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    color: var(--ui-texto);
+}
+
+/* Título de categoria na lista de modelos (optgroup): não é clicável nem recebe foco */
+.br-select .select-group {
+    pointer-events: none;
+    font-size: var(--ui-fonte-mini);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
+    color: var(--ui-texto-secundario);
+    background: var(--ui-fundo-sutil);
+    padding: var(--ui-espaco-3) var(--ui-espaco-7);
+}
+
+/* Rampa de cores (opção com data-rampa, ver select.js): faixa depois do texto na lista e, com a lista fechada,
+   dentro do campo, antes do botão da seta. A faixa tem largura fixa: compara as rampas lado a lado. */
+.br-select .select-rampa {
+    display: inline-block;
+    width: 64px;
+    height: var(--ui-espaco-6);
+    margin-left: var(--ui-espaco-4);
+    vertical-align: middle;
+    border-radius: var(--ui-raio-sm);
+}
+
+.br-select .br-input input.select-com-rampa {
+    padding-right: calc(64px + var(--ui-espaco-9) + var(--ui-espaco-4));
+    background-repeat: no-repeat;
+    background-size: 64px var(--ui-espaco-6);
+    background-position: right calc(var(--ui-espaco-9) + var(--ui-espaco-2)) center;
+}

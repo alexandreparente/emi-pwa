@@ -1,0 +1,105 @@
+/* Galeria de logotipos (janela <dialog>; reaproveita a janela de ajuda, com br-modal por dentro) */
+
+.gallery-dialog {
+    width: fit-content;                       /* a largura vem da caixa das miniaturas */
+    max-width: calc(100vw - 32px);
+}
+
+/* Caixa das miniaturas: uma página de tamanho fixo (3 colunas × 2 linhas), com ou sem carrossel (mais de 6 itens).
+   Cada quadro tem a miniatura quadrada (--galeria-lado) com o nome embaixo. O lado é de 120 px, ou menor se a janela
+   do navegador for baixa: a página inteira, com o indicador do carrossel, cabe na janela sem barra de rolagem. */
+.gallery-caixa {
+    --galeria-gap: var(--ui-espaco-6);
+    --galeria-nome: 14px;                     /* altura da linha do nome */
+    --galeria-borda: calc(2 * var(--ui-espaco-4) + 4px);   /* padding e borda do quadro, somando os dois lados */
+    --galeria-seta: 50px;                     /* faixa de cada seta do carrossel (o palco fica entre elas) */
+    --galeria-indicador: 56px;                /* indicador de páginas do carrossel */
+    --galeria-cabecalho: 80px;                /* cabeçalho da janela (39 px) e margens do corpo (24 + 16 px) */
+    --galeria-lado: min(120px, calc((100vh - 48px - var(--galeria-cabecalho) - var(--galeria-indicador)
+        - 2 * var(--ui-espaco-1) - var(--galeria-gap)) / 2 - var(--galeria-nome) - var(--ui-espaco-3) - var(--galeria-borda)));
+    --galeria-coluna: calc(var(--galeria-lado) + var(--galeria-borda));
+    --galeria-linha: calc(var(--galeria-lado) + var(--ui-espaco-3) + var(--galeria-nome) + var(--galeria-borda));
+    --galeria-altura: calc(2 * var(--galeria-linha) + var(--galeria-gap) + 2 * var(--ui-espaco-1));
+    --ui-carrossel-altura: calc(var(--galeria-altura) + var(--galeria-indicador));
+    width: calc(3 * var(--galeria-coluna) + 2 * var(--galeria-gap) + 2 * (var(--galeria-seta) + var(--ui-espaco-1)));
+    max-width: 100%;
+    min-height: var(--galeria-altura);
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--galeria-coluna));
+    grid-template-rows: repeat(2, var(--galeria-linha));
+    justify-content: center;
+    gap: var(--galeria-gap);
+    height: var(--galeria-altura);
+    /* folga para a sombra do item selecionado; sem carrossel, também a faixa das setas dos lados, para a grade
+       ficar no mesmo lugar com ou sem carrossel */
+    padding: var(--ui-espaco-1) calc(var(--galeria-seta) + var(--ui-espaco-1));
+}
+
+.carousel-page .gallery-grid {
+    padding-inline: var(--ui-espaco-1);       /* no carrossel, o palco já fica entre as setas */
+}
+
+.gallery-vazia {
+    margin: 0;
+    height: var(--galeria-altura);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--ui-texto-secundario);
+}
+
+.gallery-tile {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-espaco-3);
+    padding: var(--ui-espaco-4);
+    background: var(--ui-superficie);
+    border: 2px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.gallery-tile:hover {
+    border-color: var(--ui-primaria);
+}
+
+.gallery-tile.selected {
+    border-color: var(--ui-primaria);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-marca) 18%, transparent);
+}
+
+.gallery-thumb {
+    width: var(--galeria-lado);
+    height: var(--galeria-lado);
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gallery-thumb img,
+.gallery-thumb svg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.gallery-name {
+    max-width: 100%;
+    line-height: var(--galeria-nome);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--ui-fonte-mini);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+    text-align: center;
+}

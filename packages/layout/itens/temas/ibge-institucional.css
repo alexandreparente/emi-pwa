@@ -1,0 +1,56 @@
+/* Estilo de publicação do IBGE: títulos em azul com filete, sem preenchimentos, tabelas limpas com cabeçalho azul e linhas finas. */
+.rpage[data-theme="ibge-institucional"] {
+    --rp-font: Arial, Helvetica, sans-serif;
+    --rp-font-size: 7.5pt;
+    --rp-h1-size: 13pt;
+    --rp-h2-size: 9.5pt;
+    --rp-tb1-size: 8pt;
+    --rp-tb2-size: 7.2pt;
+    --rp-tbn-size: 6.8pt;
+    --rp-title-size: 9pt;
+    --rp-rodape-size: 7pt;
+    --rp-text: #1d1d1b;
+    --rp-area-stroke: #d7261e;
+    --rp-area-fill: rgba(215, 38, 30, .15);
+    --rp-grid: #4d4d4d;
+    --rp-border: #7f7f7f;
+    --rp-page-bg: #ffffff;
+    --rp-map-bg: #e8edf1;
+    --rp-block-padding: 1mm;
+    --rp-title-bg: transparent;
+    --rp-title-color: #005ca9;
+    --rp-title-radius: 0;
+    --rp-title-padding: 0 0 .6mm 0;
+    --rp-title-transform: uppercase;
+    --rp-title-spacing: .1mm;
+    --rp-th-bg: #005ca9;
+    --rp-th-color: #ffffff;
+    --rp-td-alt-bg: #eef4fa;
+    --rp-table-border: .1mm solid #9fb6cc;
+}
+
+.rpage[data-theme="ibge-institucional"] .bl h4 {
+    border-bottom: .4mm solid #005ca9;
+}
+
+.rpage[data-theme="ibge-institucional"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2mm;
+    background: #005ca9;
+    pointer-events: none;
+}
+
+.rpage[data-theme="ibge-institucional"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 45mm;
+    height: 2mm;
+    background: #79b843;
+    pointer-events: none;
+}

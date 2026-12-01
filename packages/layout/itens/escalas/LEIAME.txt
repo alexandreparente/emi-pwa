@@ -1,0 +1,4 @@
+Modelos de escala gráfica do layout.
+
+Cada linha de escalas.json ({ "id", "nome" }) aparece no seletor da seção Configurações do Layout. O desenho de
+cada modelo é feito em js/render/map-svg.js (função scaleBarSvg); um id sem desenho próprio usa o modelo "alternada".

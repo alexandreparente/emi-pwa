@@ -1,0 +1,12 @@
+/** Prévia do editor de temas do EMILayout: uma página pequena com um exemplo de cada tipo de bloco, estilizada por [data-theme="previa-editor"]. */
+export const PREVIA = `<div class="rpage tema-previa" data-theme="previa-editor" style="--pw:100mm;--ph:112mm">
+<div class="bk bk-timbre" style="left:4mm;top:4mm;width:92mm;height:13mm"><div class="bk-in"><div class="timbre" style="text-align:center"><span class="tb1">Órgão ambiental</span><span class="tb2">Superintendência estadual</span><span class="tbn">Equipe de monitoramento</span></div></div></div>
+<div class="bk bk-titulo" style="left:4mm;top:18mm;width:92mm;height:13mm"><div class="bk-in"><div class="ttl"><h1>Título do layout</h1><h2>Subtítulo</h2></div></div></div>
+<div class="bk" style="left:4mm;top:33mm;width:44mm;height:27mm"><div class="bk-in"><section class="bl"><h4>Dados</h4><p>Processo nº: 123/2026</p><p>Área: 12,5 ha</p></section></div></div>
+<div class="bk" style="left:51mm;top:33mm;width:45mm;height:27mm;background:var(--rp-map-bg);border:.3mm solid var(--rp-border);box-sizing:border-box"><div style="position:absolute;left:0;right:0;top:9mm;border-top:.2mm solid var(--rp-grid)"></div><div style="position:absolute;top:0;bottom:0;left:15mm;border-left:.2mm solid var(--rp-grid)"></div><div style="position:absolute;left:8mm;top:6mm;width:24mm;height:15mm;border:.5mm solid var(--rp-area-stroke);background:var(--rp-area-fill);box-sizing:border-box"></div></div>
+<div class="bk ttl l" style="left:4mm;top:63mm;width:92mm;height:6mm"><section class="bl"><h3>Tabela de coordenadas</h3></section></div>
+<div class="bk tb" style="left:4mm;top:69mm;width:92mm;--lh:4mm"><div class="tb-cap">Lista de Vértices: Área</div><table><thead><tr><th>Ponto</th><th>Lat</th><th>Long</th></tr></thead><tbody><tr><td>1</td><td>7°12'36"S</td><td>35°53'24"W</td></tr><tr><td>2</td><td>7°12'40"S</td><td>35°53'20"W</td></tr><tr><td>3</td><td>7°12'44"S</td><td>35°53'30"W</td></tr></tbody></table></div>
+<div class="bk" style="left:4mm;top:90mm;width:92mm;height:13mm"><div class="bk-in"><div class="txt txt-normal">Texto normal do bloco Texto.</div><div class="txt txt-destaque">Texto em destaque.</div><div class="txt txt-nota">Nota de rodapé do mapa.</div></div></div>
+<div class="bk bk-rodape" style="left:4mm;top:104mm;width:92mm;height:6mm"><div class="bk-in"><div class="rod"><span style="text-align:left">Campina Grande, 25/11/2026</span><span style="text-align:center"></span><span style="text-align:right">1 / 2</span></div></div></div>
+</div>`;
+

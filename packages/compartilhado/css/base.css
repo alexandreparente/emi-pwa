@@ -1,0 +1,217 @@
+/* Base da interface (reset, corpo, rolagem, tipografia). Comum aos dois aplicativos; o que é só de um deles fica em css/app.css. */
+
+/* ==========================================================================
+           TOKENS
+           Os tokens da interface (--ui-*) estão em css/tokens.css; os ajustes sobre componentes
+           do DS (.br-*) estão em css/ds-ajustes.css.
+           ========================================================================== */
+/* Reset universal de modelo de caixa para cálculo preciso de dimensões */
+*,
+*::before,
+*::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+/* ==========================================================================
+           RESET E ESTRUTURA GERAL DA PÁGINA (LAYOUT ROOT)
+           ========================================================================== */
+/* Atributo hidden vence qualquer display definido nas classes */
+[hidden] {
+            display: none !important;
+        }
+
+body {
+            font-family: var(--ui-fonte);
+            background-color: var(--ui-fundo);
+            color: var(--ui-texto);
+            height: 100vh;             /* Ocupa exatamente 100% da altura da janela visível */
+            display: flex;
+            flex-direction: column;    /* Organiza: Header -> Main (Sidebar + Canvas) -> Footer */
+            overflow: hidden;          /* Evita rolagem na página inteira; as barras internas rolam */
+            -webkit-font-smoothing: antialiased;
+        }
+
+/* ==========================================================================
+           BARRAS DE ROLAGEM CUSTOMIZADAS (SCROLLBARS NATIVAS MODERNAS)
+           ========================================================================== */
+::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+::-webkit-scrollbar-track {
+            background: var(--ui-fundo-sutil);
+        }
+
+::-webkit-scrollbar-thumb {
+            background: var(--ui-borda);
+            border-radius: 9999px;
+        }
+
+::-webkit-scrollbar-thumb:hover {
+            background: var(--ui-texto-desabilitado);
+        }
+
+/* ==========================================================================
+           CABEÇALHO DA APLICAÇÃO (HEADER)
+           ========================================================================== */
+.brand-container {
+            display: flex;
+            align-items: center;
+            gap: var(--ui-espaco-6);
+        }
+
+/* Ícone da marca com gradiente e sombra suave */
+.brand-icon.is-logo {
+    background: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+.brand-icon.is-logo img {
+    display: block;
+    border-radius: var(--ui-raio-md);
+}
+
+.brand-icon {
+            background: linear-gradient(135deg, var(--ui-marca), var(--ui-marca-clara));
+            color: white;
+            padding: var(--ui-espaco-4);
+            border-radius: var(--ui-raio-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px color-mix(in srgb, var(--ui-marca) 25%, transparent);
+        }
+
+.brand-title {
+            font-size: var(--ui-fonte-maior);
+            font-weight: var(--ui-peso-negrito);
+            color: var(--ui-texto);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+.brand-sub {
+            font-size: var(--ui-fonte-mini);
+            color: var(--ui-texto-secundario);
+            margin-top: 1px;
+        }
+
+/* Botão de ajuda no canto direito do cabeçalho */
+/* Janelas de ajuda e da galeria: <dialog> nativo (Esc, foco, fundo inerte e ::backdrop do navegador)
+   com a estrutura visual do br-modal do GovBR-DS por dentro (cabeçalho, corpo e botão de fechar). */
+.help-dialog {
+            width: min(760px, calc(100vw - 32px));
+            max-height: calc(100vh - 48px);
+            margin: auto;
+            padding: 0;
+            border: none;
+            border-radius: var(--ui-raio-md);
+            box-shadow: var(--ui-sombra-lg);
+            color: var(--ui-texto);
+            overflow: hidden;
+        }
+
+.help-dialog::backdrop {
+            background: color-mix(in srgb, var(--ui-marca) 55%, transparent);
+        }
+
+.help-dialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+.help-body {
+            font-size: var(--ui-fonte-base);
+            line-height: 1.6;
+        }
+
+.help-body section + section {
+            margin-top: var(--ui-espaco-7);
+            padding-top: 14px;
+            border-top: 1px solid var(--ui-borda);
+        }
+
+.help-body h3 {
+            font-size: var(--ui-fonte-base);
+            font-weight: var(--ui-peso-negrito);
+            color: var(--ui-marca);
+            margin-bottom: var(--ui-espaco-3);
+        }
+
+.help-body ul,
+.help-body ol {
+            padding-left: 20px;
+        }
+
+.help-body li + li {
+            margin-top: 3px;
+        }
+
+.help-body kbd {
+            font-family: var(--ui-fonte-mono);
+            font-size: var(--ui-fonte-mini);
+            padding: 1px 5px;
+            border: 1px solid var(--ui-borda);
+            border-bottom-width: 2px;
+            border-radius: var(--ui-raio-sm);
+            background: var(--ui-painel);
+        }
+
+.help-footer {
+            font-size: var(--ui-fonte-mini);
+            color: var(--ui-texto-secundario);
+        }
+
+/* ==========================================================================
+           ÁREA PRINCIPAL (MAIN WORKSPACE CONTAINER)
+           Grid flexível dividindo o painel de controles e o visualizador Canvas.
+           ========================================================================== */
+main {
+            display: flex;
+            flex: 1;                   /* Preenche todo o espaço vertical disponível */
+            overflow: hidden;          /* As barras de rolagem são isoladas nos filhos */
+            position: relative;
+        }
+
+/* ==========================================================================
+           RODAPÉ INSTITUCIONAL (FOOTER)
+           ========================================================================== */
+/* Rodapé: br-footer inverted (GovBR-DS), compacto e em três linhas centralizadas */
+.app-footer {
+            --footer-padding: 6px 24px;
+            font-size: var(--ui-fonte-mini);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;    /* Três linhas centralizadas: autoria, repositório e licença */
+            align-items: center;
+            gap: var(--ui-espaco-1);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+.footer-license {
+            color: var(--ui-texto-fraco);
+        }
+
+/* ==========================================================================
+   FOCO ACESSÍVEL (padrão GovBR-DS: contorno tracejado dourado)
+   ========================================================================== */
+:focus-visible {
+    outline: var(--focus-width) var(--focus-style) var(--focus-color);
+    outline-offset: var(--focus-offset);
+}
+
+/* ==========================================================================
+   AJUSTES DE ENCAIXE DOS COMPONENTES GovBR-DS NA INTERFACE
+   O core-base do DS (não carregado aqui) faz o equivalente a estas linhas.
+   ========================================================================== */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}

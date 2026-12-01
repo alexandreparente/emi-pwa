@@ -1,0 +1,25 @@
+/* Notificação: br-message (GovBR-DS) posicionada como toast */
+.toast {
+    position: fixed;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    margin: 0;
+    max-width: min(520px, calc(100vw - 32px));
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-lg);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+    opacity: 0;
+    z-index: 999;
+    pointer-events: none;
+    }
+
+.toast .content {
+    font-size: var(--ui-fonte-base);
+    padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);
+    }
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    }

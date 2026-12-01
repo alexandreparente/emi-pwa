@@ -1,0 +1,1 @@
+<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder><name>T</name><Placemark><name>ok</name><LineString><coordinates>-35.9,-7.2,0 -35.88,-7.21,0</coordinates></LineString></Placemark><Placemark><name>repetida</name><LineString><coordinates>-35.9,-7.2,0 -35.9,-7.2,0</coordinates></LineString></Placemark></Folder></Document></kml>

@@ -1,0 +1,317 @@
+{
+  "id": "a4-retrato-2-imagens",
+  "nome": "A4 Retrato · 2 imagens",
+  "descricao": "A4 retrato: dois mapas empilhados, coluna lateral (localização, dados, legenda, norte e escala, fontes, imagens, responsável) e página de tabela.",
+  "versao": 2,
+  "pagina": {
+    "tamanho": "A4",
+    "orientacao": "retrato",
+    "margens": {
+      "s": 10,
+      "i": 10,
+      "e": 10,
+      "d": 10
+    },
+    "grade": {
+      "dx": 2,
+      "dy": 2,
+      "visivel": true,
+      "snap": true
+    }
+  },
+  "textos": {
+    "titulo": "Indicativo de Desmatamento"
+  },
+  "margemEnquadramento": 0.1,
+  "campos": [
+    {
+      "id": "processo",
+      "rotulo": "Processo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "interessado",
+      "rotulo": "Interessado",
+      "bloco": "dados"
+    },
+    {
+      "id": "cpfcnpj",
+      "rotulo": "CPF/CNPJ",
+      "bloco": "dados"
+    },
+    {
+      "id": "auto",
+      "rotulo": "Auto de infração nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "embargo",
+      "rotulo": "Termo de Embargo nº",
+      "bloco": "dados"
+    },
+    {
+      "id": "centroide",
+      "rotulo": "Centroide",
+      "bloco": "dados",
+      "origem": "centroide"
+    },
+    {
+      "id": "area",
+      "rotulo": "Área Embargada",
+      "bloco": "dados",
+      "origem": "area"
+    },
+    {
+      "id": "municipio",
+      "rotulo": "Município",
+      "bloco": "dados",
+      "origem": "municipio"
+    },
+    {
+      "id": "bioma",
+      "rotulo": "Bioma",
+      "bloco": "caracterizacao",
+      "opcoes": [
+        "Amazônia",
+        "Caatinga",
+        "Cerrado",
+        "Mata Atlântica",
+        "Pampa",
+        "Pantanal"
+      ]
+    }
+  ],
+  "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)\nInstituto Nacional de Colonização e Reforma Agrária (INCRA)\nPolícia Federal (PF)\nProjeto MapBiomas\nServiço Florestal Brasileiro (SFB)\nEuropean Union's Earth Observation Programme (COPERNICUS)",
+  "rodape": "{cidade}, {datahora}",
+  "tabela": {
+    "titulo": "Descrição Perimétrica da Área",
+    "alturaLinha": 4.4,
+    "colunas": [
+      {
+        "id": "area",
+        "rotulo": "Área",
+        "w": 9
+      },
+      {
+        "id": "ponto",
+        "rotulo": "Ponto",
+        "w": 10
+      },
+      {
+        "id": "lat",
+        "rotulo": "Lat",
+        "w": 22,
+        "fmt": "lat-dms"
+      },
+      {
+        "id": "lon",
+        "rotulo": "Lon",
+        "w": 22,
+        "fmt": "lon-dms"
+      },
+      {
+        "id": "n",
+        "rotulo": "Lat (UTM)",
+        "w": 18,
+        "fmt": "utm"
+      },
+      {
+        "id": "e",
+        "rotulo": "Lon (UTM)",
+        "w": 18,
+        "fmt": "utm"
+      }
+    ]
+  },
+  "blocos": [
+    {
+      "id": "logotipo-1",
+      "tipo": "logotipo",
+      "x": 10,
+      "y": 10,
+      "w": 20,
+      "h": 20,
+      "props": {}
+    },
+    {
+      "id": "timbre-1",
+      "tipo": "timbre",
+      "x": 32,
+      "y": 10,
+      "w": 168,
+      "h": 20,
+      "props": {
+        "alinh": "left"
+      }
+    },
+    {
+      "id": "titulo-1",
+      "tipo": "titulo",
+      "x": 10,
+      "y": 32,
+      "w": 190,
+      "h": 10,
+      "props": {
+        "alinh": "center"
+      }
+    },
+    {
+      "id": "mapa-1",
+      "tipo": "mapa",
+      "x": 10,
+      "y": 44,
+      "w": 120,
+      "h": 117,
+      "props": {
+        "nome": "Mapa 1",
+        "ordem": 1,
+        "escala": 0,
+        "rotuloMargem": 5,
+        "legendaImagem": true,
+        "georref": true
+      }
+    },
+    {
+      "id": "mapa-2",
+      "tipo": "mapa",
+      "x": 10,
+      "y": 163,
+      "w": 120,
+      "h": 117,
+      "props": {
+        "nome": "Mapa 2",
+        "ordem": 2,
+        "escala": 0,
+        "rotuloMargem": 5,
+        "legendaImagem": true,
+        "georref": true
+      }
+    },
+    {
+      "id": "localizacao-1",
+      "tipo": "localizacao",
+      "x": 132,
+      "y": 44,
+      "w": 68,
+      "h": 48,
+      "props": {
+        "nome": "Localização 1",
+        "enquadramento": "estado",
+        "titulo": "Localização"
+      }
+    },
+    {
+      "id": "dados-1",
+      "tipo": "dados",
+      "x": 132,
+      "y": 94,
+      "w": 68,
+      "h": 39,
+      "props": {}
+    },
+    {
+      "id": "legenda-1",
+      "tipo": "legenda",
+      "x": 132,
+      "y": 135,
+      "w": 68,
+      "h": 30,
+      "props": {
+        "titulo": "Legenda",
+        "colunas": 2
+      }
+    },
+    {
+      "id": "norte-1",
+      "tipo": "norte",
+      "x": 158.5,
+      "y": 167,
+      "w": 15,
+      "h": 15,
+      "props": {}
+    },
+    {
+      "id": "escala-1",
+      "tipo": "escala",
+      "x": 132,
+      "y": 184,
+      "w": 68,
+      "h": 9,
+      "props": {
+        "tamanhoMin": 40,
+        "tamanhoMax": 60
+      }
+    },
+    {
+      "id": "dadosCartograficos-1",
+      "tipo": "dadosCartograficos",
+      "x": 132,
+      "y": 195,
+      "w": 68,
+      "h": 16,
+      "props": {
+        "escalaNumerica": true,
+        "referencia": true
+      }
+    },
+    {
+      "id": "fontes-1",
+      "tipo": "fontes",
+      "x": 132,
+      "y": 213,
+      "w": 68,
+      "h": 22,
+      "props": {
+        "titulo": "Fontes"
+      }
+    },
+    {
+      "id": "cenas-1",
+      "tipo": "cenas",
+      "x": 132,
+      "y": 237,
+      "w": 68,
+      "h": 22,
+      "props": {
+        "titulo": "Imagens"
+      }
+    },
+    {
+      "id": "responsavel-1",
+      "tipo": "responsavel",
+      "x": 132,
+      "y": 261,
+      "w": 68,
+      "h": 19,
+      "props": {
+        "titulo": "Responsável",
+        "local": false,
+        "data": false,
+        "posAssinatura": "left"
+      }
+    },
+    {
+      "id": "rodape-1",
+      "tipo": "rodape",
+      "x": 10,
+      "y": 282,
+      "w": 190,
+      "h": 5,
+      "props": {}
+    },
+    {
+      "id": "tabela-1",
+      "tipo": "tabela",
+      "x": 10,
+      "y": 10,
+      "w": 100,
+      "h": 270,
+      "props": {
+        "titulo": "Descrição Perimétrica da Área",
+        "colunas": 1
+      }
+    }
+  ]
+}

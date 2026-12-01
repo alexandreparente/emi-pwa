@@ -1,0 +1,356 @@
+/* ==========================================================================
+   13. MODO RELATÓRIO FOTOGRÁFICO (páginas A4)
+   ========================================================================== */
+
+.report-viewport {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 24px 0;
+    cursor: grab;
+}
+
+.report-viewport.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: default;
+}
+
+.rp-section,
+.rp-cap {
+    cursor: text;
+    outline: none;
+}
+
+.rp-section:focus,
+.rp-cap:focus {
+    box-shadow: inset 0 0 0 .5mm var(--rp-focus-color, #0ea5e9);
+}
+
+.rpage {
+    /* O relatório (PDF) não segue a fonte da interface: usa esta pilha, a menos que o usuário
+       escolha outra fonte (aplicada inline). */
+    font-family: var(--rp-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    width: var(--pw);
+    height: var(--ph);
+    background: var(--rp-bg-color, #ffffff);
+    color: var(--rp-text-color, #0f172a);
+    padding: var(--rp-page-padding, 10mm 10mm 12mm);
+    margin: 0 auto 18px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--rp-page-shadow, 0 20px 25px -5px rgba(0,0,0,.5));
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.rpage:last-child {
+    break-after: auto;
+}
+
+.rp-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4mm;
+    margin-bottom: 4mm;
+    padding-bottom: var(--rp-head-padding-bottom, 0);
+    border-bottom: var(--rp-head-border, none);
+}
+
+.rp-head-group {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+}
+
+.rp-head-group.is-fixed { flex: none; }
+.rp-head-group.is-center { justify-content: center; }
+.rp-head-group.is-end { margin-left: auto; }
+
+.rp-head-mid {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5mm;   /* logotipo central e timbre: pouco espaço entre eles */
+}
+
+.rp-head-spacer { flex: 1; }
+
+/* Textos do documento (timbre, título, processo, responsáveis): tamanhos base x escala do Card 2 */
+.rp-timbre {
+    width: 100%;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.rp-timbre-1 { font-size: calc(var(--rp-timbre1-size, 9.5pt) * var(--rp-doc-scale, 1)); font-weight: 700; letter-spacing: var(--rp-timbre1-spacing, normal); }
+.rp-timbre-2 { font-size: calc(var(--rp-timbre2-size, 8.5pt) * var(--rp-doc-scale, 1)); font-weight: 700; color: var(--rp-timbre2-color, inherit); }
+.rp-timbre-n { font-size: calc(var(--rp-timbren-size, 7.5pt) * var(--rp-doc-scale, 1)); font-weight: 400; text-transform: var(--rp-timbren-transform, none); }
+
+.rp-doctitle {
+    flex: none;
+    margin-bottom: 3mm;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.rp-doctitle-1 { font-size: calc(var(--rp-title1-size, 14pt) * var(--rp-doc-scale, 1)); letter-spacing: var(--rp-title1-spacing, normal); text-transform: var(--rp-title1-transform, none); }
+.rp-doctitle-n { font-size: calc(var(--rp-titlen-size, 10pt) * var(--rp-doc-scale, 1)); font-weight: var(--rp-titlen-weight, 700); }
+
+.rp-process {
+    flex: none;
+    margin-bottom: 3mm;
+    font-size: calc(9pt * var(--rp-doc-scale, 1));
+    line-height: 1.4;
+    padding: var(--rp-process-padding, 0);
+    border: var(--rp-process-border, none);
+    background: var(--rp-process-bg, transparent);
+}
+
+.rp-resp-date {
+    flex: none;
+    text-align: right;
+    font-size: calc(11pt * var(--rp-doc-scale, 1));
+    margin: 4mm 0 12mm;
+}
+
+.rp-resp-list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--rp-resp-gap, 10mm);
+    text-align: center;
+}
+
+.rp-resp-name { font-size: calc(var(--rp-resp-name-size, 11pt) * var(--rp-doc-scale, 1)); font-weight: 700; text-transform: var(--rp-resp-name-transform, none); }
+.rp-resp-role { font-size: calc(10pt * var(--rp-doc-scale, 1)); margin-top: 1mm; white-space: pre-line; font-style: var(--rp-resp-role-style, normal); color: var(--rp-resp-role-color, inherit); }   /* cargo com mais de uma linha */
+
+/* Alinhamento de texto escolhido nas opções */
+.ta-left { text-align: left; }
+.ta-center { text-align: center; }
+.ta-right { text-align: right; }
+.ta-justify { text-align: justify; }
+
+/* Página de mapa */
+.rp-mapbox {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    border: var(--rp-mapbox-border, .15mm solid var(--rp-border-color, #94a3b8));
+    background: var(--rp-photo-bg, #f1f5f9);
+    font-size: 10pt;
+}
+
+.rp-mapbox.is-empty { padding: 10mm; }
+
+.rp-mapbox img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rp-mapcap {
+    flex: none;
+    margin-top: 2mm;
+    font-size: var(--rp-mapcap-size, 8pt);
+    line-height: 1.35;
+    font-style: var(--rp-mapcap-style, normal);
+    text-align: var(--rp-mapcap-align, inherit);
+    color: var(--rp-mapcap-color, inherit);
+}
+
+.rp-logo {
+    display: flex;
+}
+
+.rp-logo img {
+    display: block;
+}
+
+.rp-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    border: .3mm solid var(--rp-border-color, #94a3b8);
+}
+
+.rp-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: var(--rp-cell-border, .15mm solid var(--rp-border-color, #94a3b8));
+    border-radius: var(--rp-cell-radius, 0);
+    overflow: hidden;
+    background: var(--rp-cell-bg, transparent);
+}
+
+/* Quadro vazio da última página: sem borda nem fundo, mesmo com as regras de cada tema */
+.rpage .rp-cell.is-empty {
+    border: none !important;
+    background: none !important;
+}
+
+.rp-photo {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background: var(--rp-photo-bg, #f1f5f9);
+}
+
+.rp-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Mapa sobre a foto cortada (preencher o quadro): posicionado no quadro visível, não na imagem inteira.
+   A medida de referência é o menor lado do quadro, como o mapa gravado na foto usa o menor lado da imagem. */
+.rp-photo.has-map-overlay {
+    container-type: size;
+}
+
+.rp-photo img.rp-mapov {
+    --rp-mapov-base: min(100cqw, 100cqh);
+    --rp-mapov-gap: calc(var(--rp-mapov-base) * 0.02);
+    inset: auto;
+    width: calc(var(--rp-mapov-base) * var(--rp-mapov-size, 0.2));
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.rp-photo img.rp-mapov.is-top-left, .rp-photo img.rp-mapov.is-top-center, .rp-photo img.rp-mapov.is-top-right { top: var(--rp-mapov-gap); }
+.rp-photo img.rp-mapov.is-bottom-left, .rp-photo img.rp-mapov.is-bottom-center, .rp-photo img.rp-mapov.is-bottom-right { bottom: var(--rp-mapov-gap); }
+.rp-photo img.rp-mapov.is-top-left, .rp-photo img.rp-mapov.is-bottom-left { left: var(--rp-mapov-gap); }
+.rp-photo img.rp-mapov.is-top-right, .rp-photo img.rp-mapov.is-bottom-right { right: var(--rp-mapov-gap); }
+.rp-photo img.rp-mapov.is-top-center, .rp-photo img.rp-mapov.is-bottom-center { left: 50%; transform: translateX(-50%); }
+
+.rp-desc {
+    cursor: text;
+    flex: none;
+    padding: var(--rp-desc-padding, 1.6mm 2.2mm);
+    outline: none;
+    white-space: pre-wrap;
+    line-height: var(--rp-desc-line, 1.35);
+    font-style: var(--rp-desc-style, normal);
+    border-top: var(--rp-desc-border, .15mm solid var(--rp-border-color, #94a3b8));
+    background: var(--rp-desc-bg, transparent);
+    color: var(--rp-desc-color, inherit);
+}
+
+.rp-desc .is-bold { font-weight: 700; color: var(--rp-desc-bold-color, inherit); text-transform: var(--rp-desc-bold-transform, none); }
+
+.rp-desc:focus {
+    box-shadow: inset 0 0 0 .5mm var(--rp-focus-color, #0ea5e9);
+}
+
+.rp-head,
+.rp-section,
+.rp-grid {
+    position: relative;
+    z-index: 1;
+}
+
+.rp-section {
+    flex: none;
+    margin-top: var(--rp-section-margin-top, 0);
+    margin-bottom: var(--rp-section-margin-bottom, 3mm);
+    padding: var(--rp-section-padding, 1.6mm 3mm);
+    font-size: calc(var(--rp-section-size, 11pt) * var(--rp-section-scale, 1));
+    font-weight: var(--rp-section-weight, 700);
+    text-align: var(--rp-section-align, inherit);
+    text-transform: var(--rp-section-transform, none);
+    border-radius: var(--rp-section-radius, 1mm);
+    border-left: var(--rp-section-border-left, none);
+    border-bottom: var(--rp-section-border-bottom, none);
+    background: var(--rp-section-bg, #e2e8f0);
+    color: var(--rp-section-color, #0f172a);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.rp-num {
+    position: absolute;
+    right: var(--rp-num-right, 10mm);
+    bottom: var(--rp-num-bottom, 5mm);
+    font-size: var(--rp-num-size, 7pt);
+    font-weight: var(--rp-num-weight, 400);
+    color: var(--rp-num-color, #64748b);
+}
+
+@media print {
+    header,
+    .app-footer,
+    .sidebar,
+    #toast {
+        display: none !important;
+    }
+
+    html,
+    body,
+    main,
+    .preview-workspace {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--rp-print-bg, #ffffff) !important;
+    }
+
+    .report-viewport {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+    }
+
+    #report-pages {
+        zoom: 1 !important;
+    }
+
+    .rpage {
+        margin: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .rp-desc:focus,
+    .rp-section:focus,
+    .rp-cap:focus {
+        box-shadow: none;
+    }
+}
+
+/* Enquadramento "Ajustar o quadro (altura dinâmica)": largura total da coluna, altura proporcional à foto */
+.rp-grid.fit-adjust {
+    align-content: start;
+}
+
+.rp-grid.fit-adjust .rp-photo {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.rp-grid.fit-adjust .rp-photo img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}

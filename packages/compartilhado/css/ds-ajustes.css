@@ -1,0 +1,94 @@
+/* Ajustes sobre os componentes do GovBR-DS (.br-*). Os seletores .br-* só podem aparecer aqui, em ds-ajustes-app.css, em componentes/ e
+   nos editores (verificado por tests/specs/*tokens.js): se o DS mudar nomes de classe, a conferência fica concentrada nesses arquivos.
+   Este arquivo é comum aos dois aplicativos; o que é só de um deles fica em ds-ajustes-app.css. */
+
+.br-header.compact .header-top {
+            flex: 1;                   /* o .br-header é flex: o .header-top ocupa a largura toda */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--ui-espaco-5) var(--ui-espaco-8);
+        }
+
+/* O br-modal ocupa a janela; a sombra e o limite de altura são do <dialog>, e só o corpo rola */
+.help-dialog .br-modal {
+            flex: 1;
+            min-height: 0;
+            box-shadow: none;
+        }
+
+.br-input input,
+.br-textarea textarea {
+    font-family: inherit;
+}
+
+/* Ícone SVG ao lado do texto do botão */
+.br-button > svg {
+    flex: none;
+    margin-right: var(--ui-espaco-4);
+}
+
+/* Contador de fotos na fila: br-tag; cinza quando vazio, azul interativo com fotos */
+.sidebar .br-tag {
+    font-size: var(--sidebar-text-sm);
+}
+
+/* Cartões de agrupamento de configurações: br-card do DS */
+.sidebar .br-card {
+    margin-bottom: 0;          /* o espaço entre os cartões vem do gap da coluna */
+}
+
+/* O DS só troca o cursor dos botões desabilitados; no rodapé eles também ficam esmaecidos */
+.sidebar-footer .br-button:disabled {
+    opacity: 0.55;
+}
+
+.br-button.link-btn {
+    --button-size: var(--button-xsmall);
+    padding: 0 var(--ui-espaco-2);
+    font-size: var(--sidebar-text-sm);
+    font-weight: var(--ui-peso-medio);
+}
+
+.sidebar-footer .br-button.small:not(.circle) { white-space: nowrap; }
+
+/* Botões de ação dos cards (galeria, adicionar logomarca/responsável): do tamanho do texto, à direita */
+.sidebar .card-content > .br-button.secondary {
+    align-self: flex-end;
+}
+
+/* No card do logotipo, a galeria tem a mesma largura da área "Carregar Logotipo" */
+.sidebar .logo-picker-actions > .br-button {
+    align-self: stretch;
+}
+
+/* botão de texto dentro de um aviso (ex.: "Configurações > Temas" no cartão 2): acompanha o corpo do texto */
+.report-info .br-button.link-btn {
+    display: inline;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
+    vertical-align: baseline;
+}
+
+.br-header.compact {
+    --header-padding: 0;       /* o espaçamento fica no .header-top */
+    flex-shrink: 0;            /* Impede que o cabeçalho seja esmagado em telas menores */
+    z-index: 10;
+}
+
+/* Interface densa: textos dos componentes na base do DS (14px) em vez de 16,8px.
+   A escala de texto da barra lateral está em sidebar.css. */
+.sidebar,
+.br-header.compact {
+    --font-size-scale-up-01: var(--ui-fonte-base);   /* o DS (componentes) */
+    --ui-fonte-maior: var(--ui-fonte-base);          /* a interface (tokens.css resolve no :root, por isso repete aqui) */
+}
+
+/* Campos do DS ocupam a largura do cartão (o br-select vem com largura máxima de 400px) */
+.sidebar .br-input,
+.sidebar .br-textarea {
+    width: 100%;
+    max-width: none;
+}

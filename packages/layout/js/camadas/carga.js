@@ -1,0 +1,104 @@
+import { readVectorFile } from '../nucleo/vector/readers.js';
+import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
+import { mesclarOficiais, proprios } from '../nucleo/util/substituicoes.js';
+import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
+import { avisosDaCamada, textoInvalidez } from '../nucleo/camadas/avisos.js';
+import { validarFeicoes } from '../nucleo/geo/geometria.js';
+import { userCatalog } from '../persistencia/itens-usuario.js';
+import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $ } from '../../componentes/dom.js';
+import { esc } from '../nucleo/util/texto.js';
+import { state } from '../nucleo/estado.js';
+
+/**
+ * Lista de camadas do layout (state.arquivos): leitura dos arquivos, camada principal, exclusão e ordem.
+ * A primeira camada da lista é a principal: é ela que enquadra o layout.
+ * @param {object} o { agendar, camadas, dados } — `camadas` é função que devolve o card Camadas (criado depois deste módulo);
+ *   `dados` liga a seção Dados sem importá-la: { inserirArea(camada), tirarOrfas(), render() } (entregue pelo main.js)
+ */
+export function initCarga({ agendar, camadas, dados }) {
+    const principalDe = () => state.arquivos.find(c => c.principal) || state.arquivos[0];
+    const tiposPoli = (c) => c.features.some(f => f.kind === 'poly');
+
+    /** Modelos de camada: os do aplicativo e, depois, os do usuário (Configurações > Legenda) */
+    /** Modelos de camada: os do aplicativo (ou a versão do usuário que os substitui, com o mesmo id) e os do usuário */
+    const modelosCamada = () => {
+        const u = userCatalog().legendas;
+        return todosModelos(mesclarOficiais(state.legendasOficiais, u, { id: m => (normalizarModelo(m) || {}).id, converter: c => ({ ...c, id: c.substitui }) }).map(e => e.item), proprios(u));
+    };
+
+    /** Aviso quando a camada principal (a primeira) não tem polígonos: sem eles não há layout */
+    function avisarPrincipal(erros = []) {
+        const msgs = erros.map(e => `<p class="aviso erro">${esc(e)}</p>`);
+        // dados da camada a conferir: mais de uma feição, sobreposição, polígonos minúsculos, pontos em comum (nucleo/camadas/avisos.js)
+        state.arquivos.forEach(c => {
+            try { avisosDaCamada(c).forEach(m => msgs.push(`<p class="aviso"><strong>${esc(c.nome)}</strong>: ${esc(m)}</p>`)); }
+            catch (e) { msgs.push(`<p class="aviso"><strong>${esc(c.nome)}</strong>: não foi possível verificar a geometria (${esc(e.message)}).</p>`); }
+        });
+        const p = principalDe();
+        if (p && !p.features.length) msgs.push(`<p class="aviso">A camada principal ("${esc(p.nome)}") não tem feições, e o layout é enquadrado por ela. Exclua-a.</p>`);
+        $('avisos-vetor').innerHTML = msgs.join('');
+    }
+
+    /** Garante uma única principal (a primeira inserida, se nenhuma estiver marcada) */
+    function acertarPrincipal() {
+        const p = principalDe();
+        state.arquivos.forEach(c => { c.principal = c === p; });
+    }
+
+    function aoMudar(erros = []) {
+        acertarPrincipal(); state.ordem = reconciliar(state.ordem, state.arquivos); state.arquivos = ordenarArquivos(state.ordem, state.arquivos); dados.tirarOrfas(); camadas().renderLista(); avisarPrincipal(erros); agendar();
+    }
+
+    /** Lê os arquivos escolhidos e já os insere como camadas, na ordem; a primeira da lista é a principal */
+    async function carregarArquivos(files) {
+        const erros = [], modelos = modelosCamada();
+        let n = 0;
+        for (const f of files) {
+            try {
+                const { text, features } = await readVectorFile(f);
+                // camada com polígono inválido (contorno que se cruza, furo fora etc.): avisa e não carrega
+                const invalida = textoInvalidez(validarFeicoes(features));
+                if (invalida) throw new Error(invalida + ' A camada não foi carregada.');
+                const c = novaCamada({ id: novoIdArquivo(), file: f.name, text, features }, state.arquivos.length, modelos, state.arquivos.map(x => x.cor));
+                state.arquivos.push(c);
+                if (c.principal && c.tabelaVertices) dados.inserirArea(c);   // a principal (a primeira inserida) já nasce com a área calculada
+                n++;
+            } catch (e) {
+                erros.push(`Não foi possível ler ${f.name}: ${e.message}`);
+                showToast(`Não foi possível ler ${f.name}: ${e.message}`, 5000);
+            }
+        }
+        if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`);
+        aoMudar(erros);
+    }
+
+    /** A camada que passa a ser a principal ganha as opções padrão dela (área e tabela de vértices) */
+    function tornarPrincipal(nova) {
+        state.arquivos.forEach(c => { c.principal = c === nova; });
+        nova.tabelaVertices = true; dados.inserirArea(nova);
+        showToast(`"${nova.nome}" é agora a camada principal.`);
+    }
+
+    /** Exclui a camada i; se era a principal, a primeira da tabela que tenha polígonos passa a ser */
+    function remover(i) {
+        const c = state.arquivos[i]; if (!c) return;
+        state.arquivos.splice(i, 1);
+        if (c.principal && state.arquivos.length) tornarPrincipal(state.arquivos.find(tiposPoli) || state.arquivos[0]);
+        aoMudar();
+    }
+
+    /**
+     * Troca a camada `id` (de arquivo ou fixa) com a vizinha na lista do card 1 (d = -1 sobe, +1 desce). A ordem vale para o
+     * mapa (sobreposição) e para a legenda; entre as camadas de arquivo ela também ordena state.arquivos. A principal não muda.
+     */
+    function mover(id, d) {
+        const ordem = reconciliar(state.ordem, state.arquivos), i = ordem.indexOf(id), j = i + d;
+        if (i < 0 || j < 0 || j >= ordem.length) return;
+        [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+        state.ordem = ordem; state.arquivos = ordenarArquivos(ordem, state.arquivos);
+        dados.render(); aoMudar();
+    }
+
+    return { modelosCamada, aoMudar, carregarArquivos, tornarPrincipal, remover, mover };
+}

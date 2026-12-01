@@ -1,0 +1,265 @@
+/* Barra lateral: cartões, formulários, fila, rodapé. Comum aos dois aplicativos; o que é só de um deles fica em css/app.css. */
+
+/* ==========================================================================
+   BARRA LATERAL ESQUERDA (painel de controles)
+
+   Os controles são componentes do GovBR-DS (vendor/govbr-ds): br-card, br-input, br-textarea,
+   br-select, br-checkbox, br-button, br-list/br-item e br-tag. Este arquivo só cuida do que o DS
+   não tem: o layout da barra, a fila de arquivos, a telemetria, os sliders e os seletores de cor.
+
+   Escala de texto da barra (tokens do DS, sem valores soltos em px):
+     --sidebar-text     14px     rótulos, campos, botões e títulos
+     --sidebar-text-sm  11,66px  textos secundários (listas, telemetria, avisos, valores)
+   ========================================================================== */
+.sidebar {
+    --sidebar-text: var(--ui-fonte-base);
+    --sidebar-text-sm: var(--ui-fonte-mini);
+    --sidebar-gap: var(--ui-espaco-6);
+    --sidebar-width: 400px;
+
+    width: var(--sidebar-width);
+    background: var(--ui-superficie);
+    border-right: 1px solid var(--ui-borda);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    height: 100%;
+    overflow: hidden;
+    font-size: var(--sidebar-text);
+}
+
+.sidebar-header {
+    padding: var(--ui-espaco-6) var(--ui-espaco-7);
+    border-bottom: 1px solid var(--ui-borda);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ui-painel);
+}
+
+.sidebar-title {
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-negrito);
+    color: var(--ui-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.batch-counter {
+    --background-dark: var(--ui-texto-fraco);
+}
+
+.batch-counter.active {
+    --background-dark: var(--ui-primaria);
+}
+
+/* Área de conteúdo rolável da barra lateral */
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;          /* Habilita rolagem suave nos cards */
+    padding: var(--ui-espaco-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-7);
+    background: var(--ui-fundo);
+}
+
+.sidebar .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-negrito);
+    color: var(--ui-texto);
+}
+
+.card-header-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-4);
+}
+
+.card-header-icon {
+    color: var(--ui-primaria);
+    font-size: var(--ui-fonte-lg);
+}
+
+.sidebar .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sidebar-gap);
+}
+
+.sidebar fieldset.card-content {
+    margin: 0;
+    border: 0;
+    min-width: 0;
+}
+
+/* Opções bloqueadas até haver fotos na fila */
+.sidebar .card-content:disabled {
+    opacity: 0.55;
+}
+
+.sidebar-lock-note {
+    margin: 0;
+    font-size: var(--sidebar-text);
+    color: var(--ui-texto-secundario);
+}
+
+.sidebar .card-header + .card-content {
+    padding-top: var(--sidebar-gap);
+}
+
+/* ==========================================================================
+
+/* ==========================================================================
+   BOTÕES DE TEXTO, SLIDERS, CORES E TÍTULOS DE SEÇÃO
+   ========================================================================== */
+/* Botão de texto (br-button terciário) compacto: 24px, no tamanho dos textos secundários */
+.link-btn {
+    align-self: flex-start;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--ui-primaria);
+    cursor: pointer;
+    height: 4px;
+    margin-top: var(--ui-espaco-2);
+}
+
+/* Título de seção dentro de um cartão */
+.section-title {
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+    padding-top: var(--ui-espaco-4);
+    border-top: 1px solid var(--ui-borda);
+}
+
+.section-title span {
+    font-weight: var(--ui-peso-medio);
+    color: var(--ui-texto-secundario);
+}
+
+/* Avisos curtos sob os controles */
+.report-info {
+    font-size: var(--sidebar-text-sm);
+    color: var(--ui-texto-secundario);
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   RODAPÉ DA BARRA LATERAL E LOGOTIPO
+   ========================================================================== */
+.sidebar-footer {
+    padding: var(--ui-espaco-6) var(--ui-espaco-7);
+    background: var(--ui-superficie);
+    border-top: 1px solid var(--ui-borda);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;   /* salvar à esquerda do imprimir, os dois à direita; o menu ⋮ fecha a fila */
+    gap: var(--ui-espaco-2);
+}
+
+.sidebar-footer .tabela-menu { width: auto; flex: none; }
+
+/* Cartão 3: miniatura do logotipo atual e botões (galeria e carregar arquivo) */
+.logo-picker {
+    display: flex;
+    gap: var(--ui-espaco-6);
+    align-items: stretch;
+}
+
+.logo-preview {
+    flex: 0 0 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.logo-preview-box {
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-superficie);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    overflow: hidden;
+}
+
+.logo-preview-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.logo-preview-empty {
+    padding: var(--ui-espaco-2);
+    font-size: var(--sidebar-text-sm);
+    color: var(--ui-texto-secundario);
+    text-align: center;
+}
+
+.logo-name {
+    max-width: 96px;
+    overflow: hidden;
+    font-size: var(--sidebar-text-sm);
+    color: var(--ui-texto-secundario);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logo-picker-actions {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--ui-espaco-4);
+}
+
+#custom-style-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sidebar-gap);
+}
+
+/* Linha "Cor  [seletor] #HEX": rótulo à esquerda, seletor à direita */
+/* Títulos de cards e seções: sem margem e fonte do contêiner (baixa especificidade, o DS e os componentes prevalecem) */
+:where(.sidebar-header h2, .card-header-title h2, h3.section-title) {
+    margin: 0;
+    font: inherit;
+}
+
+.report-info.is-error {
+    color: var(--ui-perigo);
+}
+
+/* ==========================================================================
+   SELETOR NATIVO (alternativa quando o JS do DS não carrega)
+   O app.html traz um <select> escondido sob cada br-select (ver componentes/govbr-ds-mod/select/select.js).
+   ========================================================================== */
+.select-field > label {
+    display: block;
+    margin-bottom: var(--ui-espaco-2);
+    font-size: var(--sidebar-text);
+    font-weight: var(--ui-peso-regular);
+    color: var(--ui-texto);
+}
+
+.select-field > select {
+    width: 100%;
+    height: calc(var(--ui-espaco-4) * 4);
+    padding: 0 var(--ui-espaco-6);
+    font: inherit;
+    border: var(--border-width) var(--border-style) var(--ui-borda-forte);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    color: var(--ui-texto);
+}

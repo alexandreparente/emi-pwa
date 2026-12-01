@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<!--
+    EMIPhoto - Versão 0.2.0
+    Desenvolvido por: Alexandre Parente Lima
+
+    Obra derivada de "Geotag & EXIF Studio" (Kuriakin Humberto Toscan,
+    https://github.com/KuriakinToscan), distribuída sob a Licença MIT.
+    O aviso de copyright e a licença do projeto original acompanham as
+    cópias e partes substanciais deste software (ver LICENSE).
+-->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMIPhoto</title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="theme-color" content="#1351b4">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon192.png">
+    <link rel="stylesheet" href="vendor/govbr-ds/core-tokens.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/button.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/input.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/textarea.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/checkbox.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/message.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/radio.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/select.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/item.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/list.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/card.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/tag.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/modal.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/divider.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/flatpickr.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/datetimepicker.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/header.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/footer.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/rawline.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/select/select.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/toast/toast.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/carrossel/carrossel.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/numero/numero.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/tooltip/tooltip.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/cor/cor.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/combobox/combobox.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/datetimepicker/datetimepicker.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/upload/upload.css">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/tokens-app.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/viewer.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/step.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/carousel.min.css">
+    <link rel="stylesheet" href="css/gallery.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/ds-ajustes.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/ds-ajustes-app.css">
+    <link rel="stylesheet" href="css/report.css">
+    <link rel="stylesheet" href="js/editores/temas/editor.css">
+</head>
+<body>
+<!-- ==========================================================================
+         CABEÇALHO DA PÁGINA (HEADER)
+         Apresenta a identidade visual da aplicação, versão e status 100% offline.
+         ========================================================================== -->
+<header class="br-header compact">
+<div class="header-top">
+<div class="brand-container">
+<div class="brand-icon is-logo">
+<img alt="EMIPhoto" height="36" src="assets/icons/icon.svg" width="36"/>
+</div>
+<div>
+<h1 class="brand-title">EMIPhoto</h1>
+<p class="brand-sub" data-version="Versão {v}">Versão 0.2.0</p>
+</div>
+</div>
+<div class="header-actions">
+<!-- Configurações: meus temas, logotipos e mapas base (janela com os itens salvos pelo usuário) -->
+<button aria-haspopup="dialog" class="br-button secondary small" id="settings-btn" title="Configurações: meus temas, logotipos, mapas base, timbres e equipe" type="button">
+<span aria-hidden="true" class="icone icone-gear"></span>
+<span>Configurações</span>
+</button>
+<!-- Botão de ajuda: abre o guia de uso embutido (também com F1) -->
+<button aria-haspopup="dialog" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<span aria-hidden="true" class="icone icone-circle-question"></span>
+<span>Ajuda</span>
+</button>
+</div>
+</div>
+</header>
+<!-- ==========================================================================
+         CONTEÚDO PRINCIPAL (PAINEL DE CONTROLE + VISUALIZADOR CANVAS)
+         ========================================================================== -->
+<main>
+<!-- ======================================================================
+             COLUNA DA ESQUERDA: PAINEL DE CONTROLES E CONFIGURAÇÃO
+             ====================================================================== -->
+<aside aria-labelledby="sidebar-title" class="sidebar">
+<div class="sidebar-header">
+<h2 class="sidebar-title" id="sidebar-title">Painel de Controle</h2>
+<span class="br-tag small batch-counter" id="batch-counter">0 Imagens na Fila</span>
+</div>
+<div class="sidebar-content">
+<!-- CARD 1: CARREGAMENTO DE IMAGENS E FILA -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-image card-header-icon"></span>
+<h2>1. Carregamento de Imagens</h2>
+</div>
+</div>
+<div class="card-content">
+<!-- Botões para carregar arquivos avulsos ou diretório completo -->
+<div class="dropzone-grid">
+<label class="drop-btn">
+<span class="drop-btn-title">Selecionar Arquivos</span>
+<span class="drop-btn-sub">Múltiplos JPG / JPEG</span>
+<input accept="image/jpeg,image/jpg" id="files-upload" multiple="" hidden="" type="file"/>
+</label>
+<label class="drop-btn">
+<span class="drop-btn-title">Selecionar Pasta</span>
+<span class="drop-btn-sub">Diretório completo</span>
+<input directory="" hidden="" id="folder-upload" multiple="" type="file" webkitdirectory=""/>
+</label>
+</div>
+<div class="br-checkbox small"><input checked="" id="recursive-check" type="checkbox"/><label for="recursive-check" title="Inclui as imagens de todas as subpastas da pasta escolhida ou arrastada">Incluir imagens das subpastas</label></div>
+<!-- Lista de imagens carregadas (olho: exibir ou ocultar no relatório) -->
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="queue-count-label">Imagens (0)</span>
+<div class="tabela-menu"><button aria-controls="clear-queue-btn-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="clear-queue-btn-menu" role="menu"><button class="br-item" id="clear-queue-btn" role="menuitem" title="Retirar todas as imagens da lista" type="button">Limpar imagens</button></div></div>
+</div>
+<div class="queue-items br-list" id="queue-list">
+<div class="queue-empty-msg">Nenhuma imagem carregada.<br/>Arraste imagens aqui ou use os botões acima.</div>
+</div>
+</div>
+<!-- Telemetria EXIF/XMP da imagem selecionada na lista -->
+<button aria-controls="telemetry-grid" aria-expanded="false" class="br-button link-btn" id="telemetry-toggle" type="button">Exibir dados da imagem</button>
+<div class="telemetry-grid" hidden="" id="telemetry-grid">
+<div class="telemetry-row">
+<span class="telemetry-label">GPS:</span>
+<span class="telemetry-val" id="exif-gps">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Altitude:</span>
+<span class="telemetry-val" id="exif-alt">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Altitude Relativa:</span>
+<span class="telemetry-val" id="exif-rel-alt">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Azimute / Direção:</span>
+<span class="telemetry-val" id="exif-alt-heading">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Fonte do Azimute:</span>
+<span class="br-tag small telemetry-tag" id="exif-heading-source">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Inclinação do Gimbal:</span>
+<span class="telemetry-val" id="exif-gimbal-pitch">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Data e Hora:</span>
+<span class="telemetry-val" id="exif-date">N/D</span>
+</div>
+<div class="telemetry-row">
+<span class="telemetry-label">Câmera / Drone:</span>
+<span class="telemetry-val" id="exif-camera">N/D</span>
+</div>
+</div>
+<p class="sidebar-lock-note" id="sidebar-lock-note">Carregue as imagens para liberar as opções abaixo.</p>
+<button class="br-button link-btn" disabled="" id="carregar" title="Carregar um arquivo de definições (.json) salvo antes" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Carregar definições salvas</button>
+<input accept=".json,application/json" hidden="" id="arq-def" type="file"/>
+</div>
+</div>
+<!-- CARD 2: ESTILO VISUAL E CORES -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-palette card-header-icon"></span>
+<h2>2. Estilo Visual e Cores</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<div class="select-field">
+<label for="report-theme">Tema de cores do relatório</label>
+<select data-br-select="" id="report-theme">
+<!-- Os temas são carregados de itens/temas/temas.json (ver js/catalogos/temas.js) e, depois, os criados em Configurações -->
+</select>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="themes">Temas</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 3: RELATÓRIO FOTOGRÁFICO (somente no modo relatório) -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-file card-header-icon"></span>
+<h2>3. Configurações da página</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<div class="select-field">
+<label for="report-orient">Orientação da página</label>
+<select data-br-select="" id="report-orient">
+<option selected="" value="portrait">A4 Retrato</option>
+<option value="landscape">A4 Paisagem</option>
+</select>
+</div>
+<div class="select-field">
+<label for="report-layout">Imagens por página (colunas × linhas)</label>
+<select data-br-select="" id="report-layout">
+<option value="1x1">1×1 — 1 imagem por página</option>
+<option value="1x2">1×2 — 1 coluna × 2 linhas (2 imagens)</option>
+<option value="1x3">1×3 — 1 coluna × 3 linhas (3 imagens)</option>
+<option value="2x1">2×1 — 2 colunas × 1 linha (2 imagens)</option>
+<option selected="" value="2x2">2×2 — 2 colunas × 2 linhas (4 imagens)</option>
+<option value="2x3">2×3 — 2 colunas × 3 linhas (6 imagens)</option>
+</select>
+</div>
+<div class="select-field">
+<label for="report-fit">Enquadramento da imagem</label>
+<select data-br-select="" id="report-fit">
+<option value="contain">Imagem inteira (sem cortes)</option>
+<option value="cover">Preencher o quadro (pode cortar)</option>
+<option selected="" value="adjust">Ajustar o quadro (altura dinâmica)</option>
+</select>
+</div>
+<div class="range-container">
+<div class="range-header"><label for="report-gap">Espaçamento entre as imagens</label><span id="report-gap-val">2 mm</span></div>
+<input id="report-gap" max="10" min="0" step="0.5" type="range" value="2"/>
+</div>
+<div class="br-checkbox small"><input checked="" id="report-number" type="checkbox"/><label for="report-number">Numerar imagens (Foto 01, 02…)</label></div>
+<span class="br-divider"></span>
+<div class="br-checkbox small"><input checked="" id="report-titles" type="checkbox"/><label for="report-titles">Exibir títulos de seção</label></div>
+<div class="br-checkbox small"><input id="report-section-numbers" type="checkbox"/><label for="report-section-numbers">Numerar seções (1. , 2. ...)</label></div>
+<div class="br-checkbox small"><input aria-describedby="report-sections-help" id="report-sections" type="checkbox"/><label for="report-sections">Agrupar imagens por subpasta</label></div>
+<p class="report-info" id="report-sections-help">Cada subpasta será exibida em uma seção própria, iniciada em uma nova página.</p>
+<div class="br-checkbox small"><input aria-describedby="report-restart-help" id="report-restart" type="checkbox"/><label for="report-restart">Reiniciar numeração das imagens</label></div>
+<p class="report-info" id="report-restart-help">Reinicia a sequência das imagens em cada seção.</p>
+<span class="br-divider"></span>
+<div class="select-field">
+<label for="report-compress">Compressão das imagens (tamanho do PDF)</label>
+<select data-br-select="" id="report-compress">
+<option value="original">Sem compressão (qualidade máxima)</option>
+<option value="light">Leve — 200 dpi, JPEG 85%</option>
+<option selected="" value="medium">Média — 150 dpi, JPEG 75% (recomendado)</option>
+<option value="strong">Forte — 100 dpi, JPEG 60%</option>
+</select>
+</div>
+<p class="report-info" id="report-info"></p>
+</fieldset>
+</div>
+<!-- CARD 4: LOGOTIPO INSTITUCIONAL (MARCA D'ÁGUA) -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-registered card-header-icon"></span>
+<h2>4. Logotipo Institucional</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<div class="logo-picker">
+<div class="logo-preview">
+<div class="logo-preview-box">
+<img id="logo-preview-img" alt="Logotipo atual" hidden>
+<span id="logo-preview-empty" class="logo-preview-empty" hidden>Nenhum logotipo selecionado</span>
+</div>
+<span id="logo-name" class="logo-name">Nenhum selecionado</span>
+</div>
+<div class="logo-picker-actions">
+<button class="br-button secondary small" id="logo-gallery-btn" type="button">Galeria de logotipos</button>
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar Logotipo</span>
+<span class="drop-btn-sub">PNG, JPG ou SVG</span>
+<input accept="image/png,image/jpeg,image/svg+xml,.svg" id="logo-upload" hidden="" type="file"/>
+</label>
+</div>
+</div>
+<div class="select-field">
+<label for="logo-align">Alinhamento do logotipo</label>
+<select data-br-select="" id="logo-align">
+<option value="left">Esquerda</option>
+<option selected="" value="center">Centro</option>
+<option value="right">Direita</option>
+</select>
+</div>
+<button class="br-button secondary small" id="logo-add-btn" type="button">Adicionar logomarca</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="logo-count-label">Logotipos (0)</span>
+<div class="tabela-menu"><button aria-controls="logo-clear-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="logo-clear-menu" role="menu"><button class="br-item" id="logo-clear" role="menuitem" title="Remover todos os logotipos" type="button">Limpar logotipos</button></div></div>
+</div>
+<div class="queue-items br-list" id="logo-list">
+<div class="queue-empty-msg">Nenhum logotipo.</div>
+</div>
+</div>
+<!-- Escala do Logotipo -->
+<div class="range-container">
+<div class="range-header">
+<label for="logo-scale">Tamanho do Logotipo</label>
+<span id="logo-scale-val">10%</span>
+</div>
+<input id="logo-scale" max="30" min="4" type="range" value="10"/>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="logos">Logotipos</a>.</p>
+</fieldset>
+</div>
+<!-- CARD 5: CABEÇALHO (timbre, título e dados do processo) -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-file-alt card-header-icon"></span>
+<h2>5. Cabeçalho</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<h3 class="section-title">Timbre do documento</h3>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="timbre-text">Texto do timbre</label>
+<div class="input-group">
+<textarea autocomplete="off" id="timbre-text" placeholder="Digite ou escolha" rows="2"></textarea>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="timbre-text-list"></div>
+</div>
+<div class="select-field">
+<label for="timbre-scope">Aplicar o timbre</label>
+<select data-br-select="" id="timbre-scope">
+<option selected="" value="all">Em todas as páginas</option>
+<option value="first">Apenas na primeira página</option>
+</select>
+</div>
+<div class="select-field">
+<label for="timbre-align">Alinhamento do texto</label>
+<select data-br-select="" id="timbre-align">
+<option value="left">Esquerda</option>
+<option selected="" value="center">Centro</option>
+<option value="right">Direita</option>
+</select>
+</div>
+<h3 class="section-title">Título do documento</h3>
+<div class="br-textarea">
+<label for="title-text">Texto do título</label>
+<textarea id="title-text" rows="2">RELATÓRIO FOTOGRÁFICO</textarea>
+</div>
+<div class="select-field">
+<label for="title-scope">Aplicar o título</label>
+<select data-br-select="" id="title-scope">
+<option value="all">Em todas as páginas</option>
+<option selected="" value="first">Apenas na primeira página</option>
+</select>
+</div>
+<div class="select-field">
+<label for="title-align">Alinhamento do texto</label>
+<select data-br-select="" id="title-align">
+<option value="left">Esquerda</option>
+<option selected="" value="center">Centro</option>
+<option value="right">Direita</option>
+</select>
+</div>
+<h3 class="section-title">Dados do processo</h3>
+<div class="br-textarea">
+<label for="process-text">Texto dos dados do processo</label>
+<textarea id="process-text" placeholder="Ex.: Processo nº 02001.000000/2026-00&#10;Interessado: Nome do interessado" rows="3"></textarea>
+</div>
+<div class="select-field">
+<label for="process-scope">Aplicar os dados do processo</label>
+<select data-br-select="" id="process-scope">
+<option value="all">Em todas as páginas</option>
+<option selected="" value="first">Apenas na primeira página</option>
+</select>
+</div>
+<div class="select-field">
+<label for="process-align">Alinhamento do texto</label>
+<select data-br-select="" id="process-align">
+<option selected="" value="left">Esquerda</option>
+<option value="center">Centro</option>
+<option value="right">Direita</option>
+</select>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="timbres">Timbres</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 6: TEXTO, IDENTIFICAÇÃO E TELEMETRIA ESTAMPADA -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-file-invoice card-header-icon"></span>
+<h2>6. Conteúdo do Texto</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<p class="report-info" id="show-data-help">Os dados selecionados são extraídos das imagens e incluídos em suas descrições.</p>
+<div aria-describedby="show-data-help" class="checkbox-grid" role="group">
+<div class="br-checkbox small"><input id="show-altitude" type="checkbox"/><label for="show-altitude">Altitude</label></div>
+<div class="br-checkbox small"><input id="show-heading" type="checkbox"/><label for="show-heading">Azimute</label></div>
+<div class="br-checkbox small"><input checked="" id="show-gps" type="checkbox"/><label for="show-gps">Coordenadas GPS</label></div>
+<div class="br-checkbox small"><input checked="" id="show-datetime" type="checkbox"/><label for="show-datetime">Data e hora</label></div>
+<div class="br-checkbox small"><input id="show-drone" type="checkbox"/><label for="show-drone">Equipamento</label></div>
+<div class="br-checkbox small"><input id="show-filename" type="checkbox"/><label for="show-filename">Nome do arquivo</label></div>
+</div>
+<!-- Formatação de cada item marcado, na mesma ordem (alfabética) dos checkboxes -->
+<div class="select-field" data-show-when="show-altitude">
+<label for="altitude-source">Altitude</label>
+<select data-br-select="" id="altitude-source">
+<option value="absolute">Absoluta</option>
+<option selected="" value="relative">Relativa ao solo</option>
+</select>
+</div>
+<div class="select-field" data-show-when="show-heading">
+<label for="heading-format">Azimute</label>
+<select data-br-select="" id="heading-format">
+<option value="deg">123°</option>
+<option value="deg1">123,4°</option>
+<option value="card">Noroeste</option>
+<option selected="" value="deg-card">123° (Noroeste)</option>
+</select>
+</div>
+<div class="select-field" data-show-when="show-gps">
+<label for="coord-format">Formato das Coordenadas</label>
+<select data-br-select="" id="coord-format">
+<option selected="" value="gms">graus, minutos e segundos (1°02'34.56" S)</option>
+<option value="gd">graus decimais (-1.234567°)</option>
+</select>
+</div>
+<div class="select-field" data-show-when="show-datetime">
+<label for="datetime-format">Formato da Data e Hora</label>
+<select data-br-select="" id="datetime-format">
+<option value="dmy">07/01/2026</option>
+<option value="dmmmy">07/jan/2026</option>
+<option value="dext">07 de janeiro de 2026</option>
+<option selected="" value="dmy-hm">07/01/2026 14:30</option>
+<option value="dmy-hms">07/01/2026 14:30:00</option>
+<option value="dmy-h">07/01/2026 14h30</option>
+<option value="dmy-as">07/01/2026 às 14:30</option>
+<option value="dext-as">07 de janeiro de 2026 às 14:30</option>
+<option value="ymd-hms">2026-01-07 14:30:00</option>
+</select>
+</div>
+<div class="drone-field" data-show-when="show-drone">
+<div class="br-input small">
+<label for="drone-model">Modelo do Drone / Equipamento</label>
+<input aria-describedby="drone-model-help" id="drone-model" placeholder="Automático do EXIF ou customizado" type="text"/>
+</div>
+<p class="report-info" id="drone-model-help">Se o campo ficar vazio, será usado o nome do equipamento extraído do EXIF de cada imagem. Se você digitar um nome, ele será usado em todas as imagens.</p>
+</div>
+<div class="select-field" data-show-when="show-filename">
+<label for="filename-format">Nome do arquivo</label>
+<select data-br-select="" id="filename-format">
+<option selected="" value="ext">DSP123.JPG</option>
+<option value="name">DSP123</option>
+</select>
+</div>
+<div class="select-field">
+<label for="report-text-align">Alinhamento do texto</label>
+<select data-br-select="" id="report-text-align">
+<option selected="" value="left">Esquerda</option>
+<option value="center">Centralizado</option>
+<option value="right">Direita</option>
+<option value="justify">Justificado</option>
+</select>
+</div>
+<button class="br-button link-btn" id="report-reset-desc" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Restaurar descrições editadas</button>
+</fieldset>
+</div>
+<!-- CARD 7: MAPA DE LOCALIZAÇÃO -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-map card-header-icon"></span>
+<h2>7. Mapa de Localização</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<div class="br-checkbox small"><input aria-describedby="map-overview-help" id="map-overview" type="checkbox"/><label for="map-overview">Mapa geral de localização</label></div>
+<p class="report-info" id="map-overview-help">Apresenta a localização geral das imagens e o enquadramento dos mapas das seções.</p>
+<div class="range-container" data-show-when="map-overview">
+<div class="range-header"><label for="map-zoom-overview">Nível de zoom</label><span id="map-zoom-overview-val">12</span></div>
+<input id="map-zoom-overview" max="18" min="0" step="1" type="range" value="12"/>
+</div>
+<div class="br-checkbox small"><input aria-describedby="report-sec-maps-help" id="report-sec-maps" type="checkbox"/><label for="report-sec-maps">Mapa de localização da seção</label></div>
+<p class="report-info" id="report-sec-maps-help">Apresenta a localização das imagens de cada seção, com os respectivos números.</p>
+<div class="range-container" data-show-when="report-sec-maps">
+<div class="range-header"><label for="map-zoom-section">Nível de zoom</label><span id="map-zoom-section-val">14</span></div>
+<input id="map-zoom-section" max="18" min="0" step="1" type="range" value="14"/>
+</div>
+<div class="br-checkbox small"><input aria-describedby="map-check-help" id="map-check" type="checkbox"/><label for="map-check">Mapa de localização na imagem</label></div>
+<p class="report-info" id="map-check-help">Sobrepõe um mapa à imagem, com posição, tamanho e nível de zoom configuráveis.</p>
+<div class="select-field" data-show-when="map-check">
+<label for="map-position">Posicionamento do mapa</label>
+<select data-br-select="" id="map-position">
+<option value="top-left">Superior esquerdo</option>
+<option value="top-center">Superior central</option>
+<option value="top-right">Superior direito</option>
+<option value="bottom-left">Inferior esquerdo</option>
+<option value="bottom-center">Inferior central</option>
+<option selected="" value="bottom-right">Inferior direito</option>
+</select>
+</div>
+<div class="range-container" data-show-when="map-check">
+<div class="range-header"><label for="map-size">Tamanho do mapa</label><span id="map-size-val">20%</span></div>
+<input id="map-size" max="50" min="5" step="1" type="range" value="20"/>
+</div>
+<div class="range-container" data-show-when="map-check">
+<div class="range-header"><label for="map-zoom-photo">Nível de zoom</label><span id="map-zoom-photo-val">16</span></div>
+<input id="map-zoom-photo" max="18" min="0" step="1" type="range" value="16"/>
+</div>
+<div class="select-field" data-show-when="map-overview report-sec-maps map-check">
+<label for="map-base">Mapa base</label>
+<select data-br-select="" id="map-base"></select>
+</div>
+<h3 class="section-title" data-show-when="map-overview report-sec-maps map-check">Camadas de sobreposição</h3>
+<div class="dropzone-grid is-single" data-show-when="map-overview report-sec-maps map-check">
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar KML (sobrepor ao mapa)</span>
+<span class="drop-btn-sub">Pontos, linhas e polígonos do arquivo .kml</span>
+<input accept=".kml,application/vnd.google-earth.kml+xml,text/xml" id="kml-upload" multiple="" hidden="" type="file"/>
+</label>
+</div>
+<div class="queue-container" data-show-when="map-overview report-sec-maps map-check">
+<div class="queue-header-bar">
+<span id="kml-count-label">Camadas (0)</span>
+<div class="tabela-menu"><button aria-controls="kml-remove-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="kml-remove-menu" role="menu"><button class="br-item" id="kml-remove" role="menuitem" title="Remover todas as camadas" type="button">Limpar camadas</button></div></div>
+</div>
+<div class="queue-items br-list" id="kml-list">
+<div class="queue-empty-msg">Nenhuma camada carregada.</div>
+</div>
+</div>
+<p class="report-info" data-show-when="map-overview report-sec-maps map-check">Mapas baixados da internet, do provedor escolhido em "Mapa base". Círculos marcam as imagens. Os mapas da Esri exigem crédito, que o relatório já traz.</p>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="providers">Mapas base</a>.</p>
+</fieldset>
+</div>
+
+<!-- CARD 8: RESPONSÁVEL (somente no relatório) -->
+<div class="br-card">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-id-card card-header-icon"></span>
+<h2>8. Responsável</h2>
+</div>
+</div>
+<fieldset class="card-content" data-needs-photos disabled>
+<div class="br-input small">
+<label for="resp-place">Localização</label>
+<input autocomplete="off" id="resp-place" placeholder="Ex.: Brasília" type="text"/>
+</div>
+<div class="br-datetimepicker" data-mode="single" data-type="text">
+<div class="br-input has-icon small">
+<label for="resp-date">Data</label>
+<input autocomplete="off" data-input="data-input" id="resp-date" inputmode="numeric" placeholder="dd/mm/aaaa" type="text"/>
+<button aria-label="Abrir calendário" class="br-button circle small" data-toggle="data-toggle" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-calendar-days"></span></button>
+</div>
+</div>
+<span class="br-divider"></span>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="resp-name">Nome do Responsável</label>
+<div class="input-group">
+<input autocomplete="off" id="resp-name" placeholder="Digite ou escolha" type="text"/>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="resp-name-list"></div>
+</div>
+<div class="br-combobox">
+<div class="br-input small">
+<label for="resp-role">Cargo</label>
+<div class="input-group">
+<textarea autocomplete="off" id="resp-role" placeholder="Digite ou escolha" rows="1"></textarea>
+<button aria-label="Exibir lista" class="br-button" data-trigger="data-trigger" tabindex="-1" type="button"><span aria-hidden="true" class="icone icone-caret-down"></span></button>
+</div>
+</div>
+<div class="br-list" id="resp-role-list"></div>
+</div>
+<button class="br-button secondary small" id="resp-add" type="button">Adicionar Responsável</button>
+<div class="queue-container">
+<div class="queue-header-bar">
+<span id="resp-count-label">Responsáveis (0)</span>
+<div class="tabela-menu"><button aria-controls="resp-clear-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="resp-clear-menu" role="menu"><button class="br-item" id="resp-clear" role="menuitem" title="Remover todos os responsáveis" type="button">Limpar lista</button></div></div>
+</div>
+<div class="queue-items br-list" id="resp-list">
+<div class="queue-empty-msg">Nenhum responsável adicionado.</div>
+</div>
+</div>
+<p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="people">Equipe</a> e <a href="#" data-config="roles">Cargos</a>.</p>
+</fieldset>
+</div>
+</div>
+<!-- RODAPÉ DA BARRA LATERAL: BOTÕES DE PROCESSAMENTO E DOWNLOAD -->
+<div class="sidebar-footer">
+<button class="br-button secondary small" disabled="" id="report-save-settings-btn" title="Salvar arquivo de definições (.json)" type="button">Salvar definições</button>
+<button class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o relatório ou salvá-lo como PDF" type="button">
+<span aria-hidden="true" class="icone icone-print"></span>
+<span>Imprimir / PDF</span>
+</button>
+</div>
+</aside>
+<!-- ======================================================================
+             COLUNA DA DIREITA: VISUALIZADOR DE PREVIEW & CANVAS
+             ====================================================================== -->
+<section class="preview-workspace">
+<!-- Barra de zoom do relatório -->
+<div class="viewport-toolbar">
+<button class="toolbar-btn" id="rp-zoom-out" title="Diminuir Zoom (Ctrl + roda do mouse)">
+<span aria-hidden="true" class="icone icone-minus"></span>
+</button>
+<span class="toolbar-zoom" id="rp-zoom-level">100%</span>
+<button class="toolbar-btn" id="rp-zoom-in" title="Aumentar Zoom (Ctrl + roda do mouse)">
+<span aria-hidden="true" class="icone icone-plus"></span>
+</button>
+<div class="toolbar-sep"></div>
+<button class="toolbar-btn" id="rp-zoom-reset" title="Ajustar a Página à Tela">Ajustar</button>
+</div>
+<!-- Pré-visualização do relatório: páginas A4 -->
+<div class="report-viewport" id="report-viewport">
+<div id="report-pages"></div>
+</div>
+</section>
+</main>
+<style id="report-page-style">@page{size:A4 portrait;margin:0}</style>
+<!-- ==========================================================================
+         RODAPÉ INSTITUCIONAL DA PÁGINA (FOOTER)
+         Créditos de desenvolvimento, repositório de código e termos de licença.
+         ========================================================================== -->
+<footer class="br-footer inverted app-footer">
+<span class="footer-credit">Desenvolvido por Alexandre Parente Lima</span>
+<span class="footer-license">MIT License · 2026</span>
+</footer>
+<!-- ==========================================================================
+         JANELA DE AJUDA
+         Guia de uso embutido, disponível sem internet. Abre pelo botão "Ajuda" ou F1.
+         ========================================================================== -->
+<dialog aria-labelledby="help-title" class="help-dialog" id="help-dialog">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIPhoto {v}">Ajuda — EMIPhoto 0.2.0</h2>
+<button aria-label="Fechar ajuda" class="br-button close circle" id="help-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body help-body">
+<section>
+<h3>Primeiros passos</h3>
+<ol>
+<li>Carregue imagens JPEG em <strong>1. Carregamento de Imagens</strong>: selecione arquivos, uma pasta inteira (com subpastas, se "Incluir imagens das subpastas" estiver marcado) ou arraste para a janela.</li>
+<li>As imagens entram por pasta e em ordem alfabética. Arraste um item da lista, ou use os botões <span aria-hidden="true" class="icone icone-chevron-up"></span> <span aria-hidden="true" class="icone icone-chevron-down"></span>, para reordenar.</li>
+<li>Ajuste a página, o logotipo, o texto, os mapas, o estilo e os responsáveis nas opções à esquerda. A pré-visualização é atualizada na hora.</li>
+<li>Clique em <strong>Imprimir / PDF</strong> e escolha "Salvar como PDF" (tamanho A4, sem margens).</li>
+</ol>
+</section>
+<section>
+<h3>Configurações da página</h3>
+<ul>
+<li>Orientação A4, imagens por página (colunas × linhas: 1×1, 1×2, 1×3, 2×1, 2×2 ou 2×3), enquadramento da imagem, espaçamento e compressão das imagens (reduz o tamanho do PDF).</li>
+<li><strong>Exibir títulos de seção</strong> (em <strong>3. Configurações da página</strong>, marcada por padrão) mostra a faixa de título dos mapas ("Mapa Geral", "Mapa de Localização") e o nome da pasta nas páginas de imagens. Sem ela, nenhum título é exibido. Só depois de marcá-la ficam disponíveis <strong>Numerar seções</strong> (1. Mapa Geral, 2. Seção, 2.1. Mapa de Localização, 2.2. Registros Fotográficos, e assim por diante; com <strong>Agrupar imagens por subpasta</strong> cada subpasta é uma seção e as pastas dentro dela são subseções, como 2.3. e 2.3.1.; não depende de <strong>Reiniciar numeração das imagens</strong>) e <strong>Agrupar imagens por subpasta</strong>, que cria uma seção para cada subpasta, começando em página nova, e <strong>Reiniciar numeração</strong>, que recomeça a numeração das imagens em cada seção (sem ela, a numeração é contínua). Dentro de cada seção vale a ordem relativa da lista.</li>
+<li>Em <strong>5. Cabeçalho</strong> ficam o <strong>timbre</strong>, o <strong>título</strong> e os <strong>dados do processo</strong> (número do processo, interessado etc.), cada um na primeira página ou em todas e com o alinhamento escolhido (os dados do processo ficam à esquerda por padrão).</li>
+<li><strong>Logotipos</strong> (em <strong>4. Logotipo Institucional</strong>): escolha um logotipo na <strong>galeria</strong> (a lista vem da pasta <code>itens/logotipos</code>) ou carregue um arquivo PNG ou SVG, escolha o <strong>alinhamento</strong> (esquerda, centro ou direita; o padrão é centro) e clique em <strong>Adicionar logomarca</strong>. A lista só permite excluir. O tamanho é comum a todos os logotipos; com um logotipo à esquerda e outro à direita, o timbre fica entre os dois.</li>
+</ul>
+</section>
+<section>
+<h3>Estilo visual</h3>
+<ul>
+<li>Escolha um <strong>tema</strong> (a lista vem da pasta <code>itens/temas</code> e dos temas que você carregou). Para usar um tema seu, abra <strong>Configurações &gt; Temas</strong>, carregue o arquivo <code>.css</code> e clique em <strong>Adicionar</strong>: ele entra na lista, marcado com *.</li>
+<li>As cores dos mapas acompanham o tema escolhido.</li>
+</ul>
+</section>
+<section>
+<h3>Conteúdo do texto</h3>
+<ul>
+<li>Em <strong>Exibir dados da imagem</strong> (em <strong>1. Carregamento de Imagens</strong>) ficam GPS, altitude, azimute e equipamento da imagem selecionada. As opções de formato e as de mapa só aparecem quando o item correspondente está marcado.</li>
+<li>A descrição de cada imagem usa os itens marcados em <strong>6. Conteúdo do Texto</strong> (altitude, azimute, coordenadas GPS, data e hora, equipamento e nome do arquivo, em ordem alfabética), cada um no formato escolhido logo abaixo do checkbox. Em "Data e hora" há formatos só com a data e formatos com data e hora (por exemplo, 07/01/2026 14:30). O campo do equipamento só aparece quando "Equipamento" está marcado: vazio, usa o equipamento lido do EXIF de cada imagem; preenchido, usa o texto digitado em todas as imagens.</li>
+<li>Clique na descrição de uma imagem, no título de uma seção ou no texto de um mapa para editá-los. Editar o título de uma seção vale para todas as páginas dela. "Restaurar descrições editadas" desfaz todas as edições, e elas são gravadas no arquivo de definições.</li>
+</ul>
+</section>
+<section>
+<h3>Mapas e KML</h3>
+<ul>
+<li><strong>Mapa geral de localização:</strong> primeira página, com a localização geral das imagens e o enquadramento dos mapas das seções. <strong>Mapa de localização da seção:</strong> uma página de mapa com as imagens numeradas no início de cada seção (ou uma só, sem seções). <strong>Mapa de localização na imagem:</strong> mapa sobreposto a cada imagem, com posição, tamanho e zoom configuráveis.</li>
+<li>Com "Azimute" marcado, o símbolo da imagem ganha uma seta externa apontando a direção. Imagens no mesmo local são afastadas e ligadas ao ponto real por uma linha.</li>
+<li>Carregue um ou mais arquivos .kml em "Camadas de sobreposição" para desenhar pontos, linhas e polígonos sobre os mapas, nas cores do tema (cor da tabela e do texto).</li>
+<li>Os mapas exigem internet. Escolha o provedor em "Mapa base" (a lista vem de <code>itens/provedores/provedores.json</code>). O servidor precisa permitir acesso entre sites (CORS). O crédito do provedor aparece na legenda do relatório e os mapas da Esri o exigem. Para usar outro servidor de blocos, cadastre-o em <strong>Configurações &gt; Mapas base</strong>, como descrito abaixo.</li>
+<li><strong>Mapa base próprio:</strong> em <strong>Configurações &gt; Mapas base</strong>, informe o nome, cole o modelo do servidor de blocos, trocando a posição do zoom, da coluna e da linha pelos marcadores <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, e preencha o crédito do mapa, que aparece na legenda do relatório. O marcador <code>{s}</code> é opcional e vira a, b ou c. O endereço precisa começar com <code>https://</code> e servir blocos de 256 px no esquema XYZ (linha contada de cima para baixo, como o OpenStreetMap). O servidor precisa permitir acesso entre sites (CORS). O mapa entra na lista "Mapa base", marcado com *. Se o servidor falhar, o app usa o mapa padrão da lista.</li>
+<li>Exemplos de modelo: <code>https://tile.openstreetmap.org/{z}/{x}/{y}.png</code>; <code>https://{s}.tile.exemplo.org/{z}/{x}/{y}.png</code>; <code>https://mapas.minha-instituicao.gov.br/tiles/{z}/{x}/{y}.png</code> (servidor próprio). Servidores de terceiros que exigem chave ou conta não funcionam sem ela. Use só fontes cujos termos permitam baixar blocos e imprimi-los em relatório: o usuário responde pelos termos do servidor que informar.</li>
+</ul>
+</section>
+<section>
+<h3>Responsáveis e arquivo de definições</h3>
+<ul>
+<li><strong>8. Responsável</strong> cria a última página, com localização e data à direita (por exemplo, "Brasília, 17 de outubro de 2026") e o nome e o cargo de cada responsável centralizados.</li>
+<li><strong>Salvar definições</strong> grava em um .json as configurações, o logotipo, as camadas KML, os responsáveis, a ordem das imagens e as descrições editadas. Para reutilizar, carregue as imagens e use <strong>Carregar definições salvas</strong> (card 1): a ordem salva é reaplicada e as imagens que o arquivo não cita ficam ocultas. Na lista de imagens, o olho oculta a imagem (ela sai do relatório) ou volta a exibi-la. Os botões de arquivo e pasta e o arrastar aceitam só imagens.</li>
+</ul>
+</section>
+<section>
+<h3>Configurações: meus temas, logotipos, mapas base, timbres e equipe</h3>
+<ul>
+<li>O botão <strong>Configurações</strong>, ao lado de Ajuda, guarda itens seus que continuam disponíveis quando você fecha e abre o aplicativo. Eles aparecem nas listas, marcados com <strong>*</strong>; os itens que já vêm com o aplicativo (lidos dos arquivos JSON da pasta <code>catalogo</code>) aparecem em cada lista com um cadeado, não mudam e não podem ser removidos. O contador de cada lista soma os itens do aplicativo e os seus. Cada aba tem um botão de adicionar e uma lista; para remover um item seu, clique no ×.</li>
+<li><strong>Temas:</strong> clique em <strong>Carregar Tema</strong>, escolha um arquivo <code>.css</code> e clique em <strong>Adicionar</strong>. O CSS é testado: precisa ter só regras que comecem com <code>.rpage[data-theme="id"]</code>, o mesmo <code>id</code> em todo o arquivo e as 12 variáveis <code>--rp-*</code>, sem <code>@import</code>, <code>@media</code> nem <code>url()</code>. Use <strong>Baixar modelo de tema</strong> para começar. O tema entra na lista de temas.</li>
+<li><strong>Logotipos:</strong> <strong>Carregar Logotipo</strong> (arquivo SVG com <code>xmlns</code> e <code>viewBox</code>, até 512 KB, sem scripts) e <strong>Adicionar</strong>. Ele entra no fim da <strong>galeria de logotipos</strong>.</li>
+<li><strong>Mapas base:</strong> informe o nome, o endereço dos blocos no modelo XYZ e o crédito e clique em <strong>Adicionar</strong>. O mapa aparece em <strong>Mapa base</strong>.</li>
+<li><strong>Equipe e Cargos:</strong> em abas separadas, adicione os <strong>responsáveis</strong> e os <strong>cargos</strong> que usa com frequência. Em <strong>8. Responsável</strong>, os campos <strong>Nome do Responsável</strong> e <strong>Cargo</strong> aceitam qualquer texto digitado e, ao receberem o foco, mostram a lista de sugestões: os itens salvos e os cargos já cadastrados (Analista Ambiental, Analista Administrativo, Técnico Ambiental, Técnico Administrativo e Agente Ambiental Federal).</li>
+<li><strong>Timbres:</strong> digite o <strong>nome do timbre</strong> (uma linha), o texto do timbre (até 4 linhas; Shift+Enter muda de linha) e clique em <strong>Adicionar</strong>. Em <strong>5. Cabeçalho</strong>, o campo <strong>Texto do timbre</strong> aceita qualquer texto digitado e, ao receber o foco, mostra as sugestões pelo nome do timbre (ao escolher uma, o texto dela vai para o campo): os timbres do aplicativo (lista em <code>itens/timbres/timbres.json</code>) e os seus.</li>
+<li><strong>Alterar um item:</strong> nas listas de Configurações, clique em um item que você adicionou para abrir os dados dele no formulário (os itens com cadeado vêm com o aplicativo e não mudam). O botão <strong>Adicionar</strong> vira <strong>Atualizar</strong>: altere o que precisar e clique nele para salvar as mudanças no mesmo item. <strong>Cancelar</strong> (ou um novo clique no item) descarta a edição e volta ao cadastro de item novo.</li>
+<li>O arquivo de definições do relatório também leva o tema e o mapa base seus que estiverem em uso.</li>
+<li>Os itens ficam guardados no navegador, neste site: limpar os dados do site apaga os itens. Em caso de dúvida, exporte antes.</li>
+</ul>
+</section>
+<section>
+<h3>Visualizador e atalhos</h3>
+<ul>
+<li>Zoom pelos botões ou por Ctrl + roda do mouse; clique e arraste para mover; "Ajustar" enquadra a página na tela.</li>
+<li><kbd>F1</kbd> abre esta ajuda e <kbd>Esc</kbd> a fecha.</li>
+</ul>
+</section>
+<section>
+<h3>Privacidade</h3>
+<p>As imagens são processadas no seu navegador e não são enviadas a nenhum servidor. Apenas os blocos de mapa são baixados da internet.</p>
+<p class="help-footer" data-version="EMIPhoto {v} · Desenvolvido por Alexandre Parente Lima · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.">EMIPhoto 0.2.0 · Desenvolvido por Alexandre Parente Lima · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.</p>
+</section>
+</div>
+</div>
+</dialog>
+
+<!-- Galeria de logotipos -->
+<dialog aria-labelledby="logo-gallery-title" class="help-dialog gallery-dialog" id="logo-gallery">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="logo-gallery-title">Galeria de logotipos</h2>
+<button aria-label="Fechar galeria" class="br-button close circle" id="logo-gallery-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="gallery-caixa" id="logo-gallery-grid"></div>
+</div>
+</div>
+</dialog>
+<!-- Configurações: temas, logotipos, mapas base e equipe do usuário (guardados no armazenamento do navegador).
+     Os formulários reaproveitam os componentes da barra lateral (miniatura, botão de carregar, listas). -->
+<!-- A janela de Configurações é montada por js/ui/configuracoes/html.js (descrição das abas; HTML gerado em editores/configuracoes/montar.js) -->
+<!-- Elemento Flutuante de Feedback ao Usuário (Toast) -->
+<div aria-live="polite" class="toast br-message info" id="toast" role="status">
+<div class="icon"><span aria-hidden="true" class="icone icone-circle-info"></span></div>
+<div class="content"><span class="message-title">Notificação</span></div>
+</div>
+
+    <!-- Biblioteca EXIF (script clássico: expõe o objeto global EXIF) e aplicação (módulos ES) -->
+    <script src="vendor/exif.js"></script>
+    <!-- GovBR-DS 3.7.0 (JS dos componentes: expõe o objeto global "core"; o app instancia os br-select em js/ui/br-select.js) -->
+    <script src="vendor/govbr-ds/core.min.js"></script>
+    <script type="module" src="js/ui/configuracoes/html.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

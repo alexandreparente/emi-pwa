@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="625" height="625" version="1.1" viewBox="0 0 625 625" xmlns="http://www.w3.org/2000/svg">
+ <g transform="translate(62.5,62.5)">
+  <path d="m260.69 62-23.57-37.5 0.16 3.03 0.16 5.22v29.25h-5.32v-44.03h6.94l23.82 37.75q-0.38-6.13-0.38-8.88v-28.87h5.38v44.03h-7.19z"/>
+  <path d="m126 280a124 124 0 1 0 248 0 124 124 0 1 0-248 0zm12 0a112 112 0 1 0 224 0 112 112 0 1 0-224 0z" fill-rule="evenodd"/>
+  <g stroke="#000" stroke-width="6">
+   <polygon points="250 280 223.13 253.13 250 90" fill="#fff"/>
+   <polygon points="250 280 250 90 276.87 253.13"/>
+   <polygon points="250 280 276.87 253.13 440 280" fill="#fff"/>
+   <polygon points="250 280 440 280 276.87 306.87"/>
+   <polygon points="250 280 276.87 306.87 250 470" fill="#fff"/>
+   <polygon points="250 280 250 470 223.13 306.87"/>
+   <polygon points="250 280 223.13 306.87 60 280" fill="#fff"/>
+   <polygon points="250 280 60 280 223.13 253.13"/>
+  </g>
+ </g>
+</svg>

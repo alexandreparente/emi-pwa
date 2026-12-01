@@ -2,16 +2,15 @@
 
 Este repositório reúne ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São dois aplicativos que funcionam diretamente no navegador e permitem gerar documentos em PDF, sem necessidade de instalar programas ou manter um servidor próprio.
 
-- **EMILayout**: criação de layouts cartográficos (cartas-imagem) em formatos A3 ou A4 a partir de feições vetoriais.
-- **EMIPhoto**: elaboração de relatórios fotográficos em formato A4 a partir de fotografias com dados de GPS.
-
-**Acesse:** https://alexandreparente.github.io/emi-pwa/
-
 ## Os aplicativos
 
 ### EMILayout
 
 Aplicativo para criação de layouts cartográficos, com recursos para composição, edição e exportação de cartas-imagem.
+
+**Acesse:** https://alexandreparente.github.io/emi-pwa/emilayout/app.html
+
+![EMILayout: carta-imagem com mapa de área queimada, localização, dados e legenda](docs/capturas/emilayout.webp)
 
 - Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.
 - Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.
@@ -22,6 +21,10 @@ Aplicativo para criação de layouts cartográficos, com recursos para composiç
 ### EMIPhoto
 
 Aplicativo para elaboração de relatórios fotográficos com informações de localização e metadados das imagens.
+
+**Acesse:** https://alexandreparente.github.io/emi-pwa/emiphoto/app.html
+
+![EMIPhoto: relatório fotográfico com fotos numeradas e dados de GPS de cada uma](docs/capturas/emiphoto.webp)
 
 - Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.
 - Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.
@@ -49,6 +52,7 @@ packages/
   layout/          EMILayout
   photo/           EMIPhoto
 site/              página inicial do site publicado
+docs/capturas/     capturas de tela usadas neste README
 scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)

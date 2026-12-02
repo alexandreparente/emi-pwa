@@ -4,7 +4,8 @@
  * Para criar um tipo novo basta acrescentar a definição aqui e o desenho em um render-*.js: o editor, a validação
  * e a lista de blocos leem este registro e não precisam mudar.
  *
- * esquema: [{ k, rotulo, tipo: 'texto'|'multi'|'num'|'sel'|'bool'|'imagem', opcoes?: [[valor, rótulo]], min?, max?, passo?, dica? }]
+ * esquema: [{ k, rotulo, tipo: 'texto'|'multi'|'num'|'sel'|'bool'|'imagem', opcoes?: [[valor, rótulo]] ou (modelo) => [[valor, rótulo]],
+ *            numero? (o valor do 'sel' é número), min?, max?, passo?, dica?, ajuda? (texto sob o campo) }]
  */
 export const PAGINAS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297] };
 
@@ -13,9 +14,10 @@ const FORMATOS_DATA_HORA = [['data-hora-seg', 'dd/mm/aaaa hh:mm:ss'], ['data-hor
 const FORMATOS_DATA = [['extenso', 'dd de mmmm de aaaa'], ['data', 'dd/mm/aaaa'], ['iso', 'aaaa-mm-dd']];
 
 export const TIPOS = {
-    mapa: { nome: 'Mapa principal', padrao: { w: 150, h: 120, props: { escala: 0, rotuloMargem: 5, legendaImagem: true, georref: true } }, esquema: [
+    mapa: { nome: 'Mapa', padrao: { w: 150, h: 120, props: { escala: 0, rotuloMargem: 5, legendaImagem: true, georref: true } }, esquema: [
         { k: 'nome', rotulo: 'Nome (aparece na lista do card Imagens)', tipo: 'texto' },
-        { k: 'ordem', rotulo: 'Ordem do mapa', tipo: 'num', min: 1, max: 10, passo: 1, ajuda: 'O mapa 1 recebe a 1ª imagem do card Imagens, o 2 a 2ª, e assim por diante. Trocar a ordem troca com o mapa que a tinha.' },
+        { k: 'ordem', rotulo: 'Ordem', tipo: 'sel', numero: true, opcoes: (modelo) => (modelo.blocos || []).filter(b => b.tipo === 'mapa').map((b, i) => [i + 1, `${i + 1}º`]),
+            ajuda: 'O Mapa 1 recebe a primeira imagem da seção Imagens, e assim sucessivamente. A reordenação troca as imagens entre os mapas. Ele é o principal: define o enquadramento das novas buscas e é utilizado como referência geográfica na exportação para GeoPDF.' },
         { k: 'escala', rotulo: 'Escala (0 = escala global)', tipo: 'num', min: 0, max: 5000000, passo: 1 },
         { k: 'rotuloMargem', rotulo: 'Margem dos rótulos da grade (mm)', tipo: 'num', min: 0, max: 15, passo: 0.5 },
         { k: 'legendaImagem', rotulo: 'Legenda da imagem sob o mapa', tipo: 'bool' },

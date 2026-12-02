@@ -57,5 +57,23 @@ module.exports = {
         e.remover('c');
         afirmar.igual(mapasEmOrdem(e.modelo).map(b => [b.id, b.props.ordem]), [['a', 1], ['b', 2]], 'remover renumera');
         afirmar.igual(e.problemas().filter(p => /ordem/.test(p)), [], 'modelo do editor continua válido');
+
+        // mapa principal: o de ordem 1 (não há marca no modelo)
+        const { mapaPrincipal } = await importar('js/nucleo/layout/model.js');
+        const { planoGeorref } = await importar('js/nucleo/geopdf/georref.js');
+        afirmar.igual(mapaPrincipal(modelo([mapa('a', 2), mapa('b', 1)])).id, 'b', 'o principal é o de ordem 1');
+        afirmar.igual(mapaPrincipal(modelo([])), null, 'modelo sem mapa não tem principal');
+
+        // editor: a Ordem é um select de 1 até o número de mapas
+        const { TIPOS } = await importar('js/nucleo/blocos/tipos.js');
+        const campoOrdem = TIPOS.mapa.esquema.find(c => c.k === 'ordem');
+        afirmar.igual(campoOrdem.tipo, 'sel', 'Ordem é um select');
+        afirmar.igual(campoOrdem.opcoes(modelo([mapa('a', 1), mapa('b', 2), mapa('c', 3)])).map(o => o[0]), [1, 2, 3], 'opções de 1 a n');
+
+        // GeoPDF: o principal vem primeiro e é sempre georreferenciado
+        const moldura = (id) => ({ id, margem: 0, mapW: 50, mapH: 50, quadro: { x0: 0, x1: 1, y0: 0, y1: 1 } });
+        const mg = modelo([mapa('a', 2, 10), { ...mapa('b', 1, 70), props: { nome: 'b', ordem: 1, georref: false } }, mapa('c', 3, 130)]);
+        const plano = planoGeorref(mg, { linhas: [], tabelas: [], molduras: ['a', 'b', 'c'].map(moldura), zone: 23, south: true });
+        afirmar.igual(plano.mapas.map(m => m.retangulo.x), [70, 10, 130], 'principal primeiro, mesmo com georref desligado');
     }
 };

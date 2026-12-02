@@ -2,7 +2,7 @@ import { searchItems, listarColecoes, legendaValores, itemComRecurso } from '../
 import { assinarHref } from './assinar.js';
 import { fromUtm } from '../nucleo/geo/utm.js';
 import { defDaImagem } from '../nucleo/raster/crs.js';
-import { rotuloBloco } from '../nucleo/layout/model.js';
+import { rotuloBloco, mapaPrincipal } from '../nucleo/layout/model.js';
 import { MAX_IMAGENS, reaplicarReceitas, textoDaLinha, mapaDaImagem, moverBloco, blocosDaLista, vagaDaImagem, vagasDoLayout, estadosDiferenca, alternarLigacao, limparLigacoes, antesDepois } from '../nucleo/layout/imagens.js';
 import { nomeDiferenca } from '../nucleo/stac/composicoes.js';
 import { stacToFonte, stacSobreOficial, userCatalog, composicaoParaReceita } from '../persistencia/itens-usuario.js';
@@ -190,8 +190,11 @@ export function initImagens({ agendar, aviso }) {
             // sem resultado a janela abre do mesmo jeito e diz que nada foi encontrado
             abrirResultados({
                 itens: vistos, fonte,
-                /** Para onde vai a próxima imagem: o visor desenha o enquadramento desse mapa */
-                destino: () => { const m = proximoMapa(); return m ? { nome: rotuloBloco(m), enquadramento: enquadramentoGeo(m) } : null; },
+                /** O visor desenha o enquadramento do mapa principal do modelo e diz para onde vai a próxima imagem */
+                destino: () => {
+                    const p = mapaPrincipal(state.modelo), m = proximoMapa();
+                    return p ? { nome: rotuloBloco(p), enquadramento: enquadramentoGeo(p), proximo: m ? rotuloBloco(m) : null } : null;
+                },
                 jaAdicionado: (item, chave) => state.imagens.some(im => im.tipo === 'stac' && im.fonteId === fonte.id && im.item.id === item.id && (!chave || im.item.ativo.chave === chave)),
                 cheia,
                 receitas: receitasVisiveis(),

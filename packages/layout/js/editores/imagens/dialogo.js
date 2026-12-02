@@ -30,8 +30,9 @@ import { acordeaoHtml, ligarAcordeao } from '../../../componentes/govbr-ds-mod/a
  * @param {object} o
  * @param {object[]} o.itens resultados da busca (normalizeItem, com `recursos`)
  * @param {object} o.fonte catálogo STAC
- * @param {() => ({nome:string, enquadramento?:{quadro:number[][]}}|null)} o.destino mapa que recebe a próxima imagem
- *   (o quadro, em [lon, lat], é desenhado sobre a miniatura); null se a próxima imagem fica fora do layout
+ * @param {() => ({nome:string, enquadramento?:{quadro:number[][]}, proximo:string|null}|null)} o.destino mapa principal do
+ *   modelo (o quadro, em [lon, lat], é desenhado sobre a miniatura) e o nome do mapa que recebe a próxima imagem
+ *   (`proximo`, null se ela fica fora do layout); null se o modelo não tem mapa
  * @param {(item:object, chave?:string) => boolean} o.jaAdicionado o recurso (ou, sem chave, algum recurso do item) já está na lista do card?
  * @param {() => boolean} o.cheia a lista do card chegou ao limite?
  * @param {object[]} [o.receitas] receitas de composição (nucleo/stac/composicoes.js), as do aplicativo e as do usuário
@@ -133,7 +134,9 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
         const enq = it.miniatura && enquadramento && it.bbox && it.bbox.length >= 4
             ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="im-enq-quadro" points="${pontosNoBbox(enquadramento.quadro, it.bbox)}"/></svg>` : '';
         $('im-img').innerHTML = it.miniatura ? `<span class="im-enq"><img src="${esc(it.miniatura)}" alt="Imagem de ${esc(rotulo(it))}">${enq}</span>` : '<span>Sem miniatura</span>';
-        $('im-leg').innerHTML = enq ? `<span><i></i>Enquadramento do mapa “${esc(alvo.nome)}”, que recebe a próxima imagem</span>` : '';
+        const proxima = !alvo ? '' : alvo.proximo === alvo.nome ? ', que recebe a próxima imagem'
+            : alvo.proximo ? ` · a próxima imagem vai para o mapa “${esc(alvo.proximo)}”` : ' · a próxima imagem fica fora do layout (todos os mapas já têm imagem)';
+        $('im-leg').innerHTML = enq ? `<span><i></i>Enquadramento do mapa principal “${esc(alvo.nome)}”${proxima}</span>` : '';
         $('im-lado').innerHTML = `<dl class="im-meta"><dt>Data</dt><dd>${esc(lv.data || rotulo(it))}</dd>${it.nuvens != null ? `<dt>Nuvens</dt><dd>${Math.round(it.nuvens)}%</dd>` : ''}<dt>Cena</dt><dd><code>${esc(it.cena)}</code></dd></dl>
 <p class="im-instrucao">Marque uma imagem, composição ou índice para adicionar ao mapa.</p>
 <div class="im-listas">${acordeaoHtml([

@@ -1,4 +1,4 @@
-import { pageDims } from '../layout/model.js';
+import { pageDims, mapaPrincipal } from '../layout/model.js';
 import { tabelaGeometria, paginarTabelas } from '../layout/blocos-geom.js';
 import { fromUtm } from '../geo/utm.js';
 import { lerPlanoDoPdf } from './pdf-leitura.js';
@@ -6,7 +6,7 @@ import { lerPlanoDoPdf } from './pdf-leitura.js';
 /**
  * GeoPDF (ISO 32000, dicionários /VP e /Measure /GEO): cada bloco Mapa com "Georreferenciar" ligado vira uma região da
  * página (/BBox) ligada ao terreno por quatro pontos de controle (os cantos do quadro, em latitude e longitude), no sistema
- * UTM SIRGAS 2000 da zona do layout.
+ * UTM SIRGAS 2000 da zona do layout. O mapa principal do modelo é sempre georreferenciado e vem primeiro ("Mapa 1").
  *
  *   planoGeorref(modelo, doc) → plano     na impressão: o que gravar nas marcas de dados (dados.js)
  *   georreferenciarPdf(PDFLib, bytes)     depois: lê o plano das marcas do PDF impresso, confere a impressão e grava a georreferência
@@ -25,8 +25,8 @@ export function sistemaUtm(zona, sul) {
 
 /**
  * O que o layout pede para georreferenciar, a partir do documento calculado para a tela (`state.doc`): papel, total de
- * páginas e, por bloco Mapa com "Georreferenciar" ligado, a página, o retângulo do quadro (mm, origem no canto superior
- * esquerdo) e o quadro no terreno (UTM, m). `null` sem documento (nenhuma camada carregada).
+ * páginas e, por bloco Mapa com "Georreferenciar" ligado (o principal sempre, e em primeiro), a página, o retângulo do
+ * quadro (mm, origem no canto superior esquerdo) e o quadro no terreno (UTM, m). `null` sem documento (nenhuma camada carregada).
  */
 export function planoGeorref(modelo, doc) {
     if (!modelo || !doc) return null;
@@ -37,9 +37,10 @@ export function planoGeorref(modelo, doc) {
         const g = tabelaGeometria(modelo, b);
         total += paginarTabelas(doc.tabelas, g.porColuna, g.colunas).length;
     });
-    const mapas = [];
-    (modelo.blocos || []).forEach(b => {
-        if (b.tipo !== 'mapa' || (b.props && b.props.georref === false)) return;
+    const mapas = [], principal = mapaPrincipal(modelo);
+    const blocos = (modelo.blocos || []).filter(b => b.tipo === 'mapa' && (b === principal || !(b.props && b.props.georref === false)));
+    // o principal primeiro; os demais na ordem da lista de blocos
+    [...blocos.filter(b => b === principal), ...blocos.filter(b => b !== principal)].forEach(b => {
         const fr = doc.molduras.find(m => m.id === b.id), pagina = ids.indexOf(b.pagina || 'principal');
         if (!fr || pagina < 0) return;
         const { x0, x1, y0, y1 } = fr.quadro;

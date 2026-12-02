@@ -11,7 +11,7 @@ import { initSelects } from '../../../componentes/govbr-ds-mod/select/select.js'
  * então um tipo novo de bloco não exige código aqui.
  */
 const num = (id, rotulo, v, extra = '') => `<div class="br-input small ed-f"><label for="${id}">${esc(rotulo)}</label><input id="${id}" type="number" step="${extra.passo ?? 0.5}" ${extra.min != null ? `min="${extra.min}"` : ''} ${extra.max != null ? `max="${extra.max}"` : ''} value="${v ?? ''}">${extra.ajuda ? `<small class="ed-ajuda">${esc(extra.ajuda)}</small>` : ''}</div>`;
-const sel = (id, rotulo, v, ops) => `<div class="select-field ed-f"><label for="${id}">${esc(rotulo)}</label><select data-br-select id="${id}">${ops.map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const sel = (id, rotulo, v, ops, ajuda) => `<div class="select-field ed-f"><label for="${id}">${esc(rotulo)}</label><select data-br-select id="${id}">${ops.map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${ajuda ? `<small class="ed-ajuda">${esc(ajuda)}</small>` : ''}</div>`;
 const chk = (id, rotulo, v) => `<div class="br-checkbox small ed-f"><input id="${id}" type="checkbox"${v ? ' checked' : ''}><label for="${id}">${esc(rotulo)}</label></div>`;
 const txt = (id, rotulo, v) => `<div class="br-input small ed-f"><label for="${id}">${esc(rotulo)}</label><input id="${id}" type="text" maxlength="400" value="${esc(v ?? '')}"></div>`;
 const multi = (id, rotulo, v) => `<div class="br-textarea ed-f"><label for="${id}">${esc(rotulo)}</label><textarea id="${id}" rows="4" maxlength="2000">${esc(v ?? '')}</textarea></div>`;
@@ -47,7 +47,7 @@ ${sel('pg-tam', 'Formato', p.tamanho, Object.keys(PAGINAS).map(k => [k, k]))}${s
         const id = 'pr-' + c.k, v = (b.props || {})[c.k] ?? (def.padrao.props || {})[c.k];
         if (c.tipo === 'num') return num(id, c.rotulo, v, c);
         if (c.tipo === 'bool') return chk(id, c.rotulo, v);
-        if (c.tipo === 'sel') return sel(id, c.rotulo, v, c.opcoes);
+        if (c.tipo === 'sel') return sel(id, c.rotulo, v, typeof c.opcoes === 'function' ? c.opcoes(m) : c.opcoes, c.ajuda);
         if (c.tipo === 'multi') return multi(id, c.rotulo, v);
         if (c.tipo === 'imagem') return `<div class="ed-f"><span>${esc(c.rotulo)}</span><input id="${id}" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp">${v ? `<img class="ed-mini" src="${esc(v)}" alt=""><button type="button" class="br-button secondary small" id="${id}-x">Remover imagem</button>` : ''}</div>`;
         return txt(id, c.rotulo, v);
@@ -68,7 +68,7 @@ ${sel('pg-tam', 'Formato', p.tamanho, Object.keys(PAGINAS).map(k => [k, k]))}${s
             inp.addEventListener('change', async () => { try { if (inp.files[0]) estado.propriedade(b.id, c.k, await lerImagem(inp.files[0])); } catch (e) { aviso('Não foi possível ler a imagem: ' + e.message); } });
             const x = el.querySelector('#pr-' + c.k + '-x'); if (x) x.addEventListener('click', () => estado.propriedade(b.id, c.k, ''));
         } else if (c.tipo === 'bool') inp.addEventListener('change', () => estado.propriedade(b.id, c.k, inp.checked));
-        else if (c.tipo === 'sel') inp.addEventListener('change', () => estado.propriedade(b.id, c.k, inp.value));
+        else if (c.tipo === 'sel') inp.addEventListener('change', () => estado.propriedade(b.id, c.k, c.numero ? Number(inp.value) : inp.value));
         else if (c.tipo === 'num') inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (isFinite(v)) estado.propriedade(b.id, c.k, v, 'p' + c.k); });
         else inp.addEventListener('input', () => estado.propriedade(b.id, c.k, inp.value, 'p' + c.k));
     });

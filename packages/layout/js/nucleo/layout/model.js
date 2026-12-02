@@ -154,6 +154,12 @@ export const ordemDoMapa = (b) => (b && b.props ? b.props.ordem : undefined);
  */
 export const mapasEmOrdem = (m) => blocosDo(m, 'mapa').slice().sort((a, b) => ordemDoMapa(a) - ordemDoMapa(b));
 
+/**
+ * Mapa principal do modelo: o de ordem 1. Dá o enquadramento das buscas de imagens e é a referência geográfica do
+ * GeoPDF (sempre georreferenciado, e em primeiro). null se o modelo não tem mapa.
+ */
+export const mapaPrincipal = (m) => (m ? mapasEmOrdem(m)[0] : null) || null;
+
 /** A ordem dos mapas vai de 1 a n, sem repetir nem pular; no máximo MAX_MAPAS mapas */
 function problemasOrdemMapas(blocos) {
     const mapas = blocos.filter(b => isObj(b) && b.tipo === 'mapa'), p = [];

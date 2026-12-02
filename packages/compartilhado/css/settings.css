@@ -1,4 +1,5 @@
-/* Janela de Configurações (abas, listas, logotipo). Comum aos dois aplicativos; a largura vem de --ui-config-largura (tokens-app.css). */
+/* Janela de Configurações (abas, listas, logotipo). Comum aos dois aplicativos. Na tela grande, a largura é 80% da área de
+   trabalho (a pré-visualização, à direita da barra lateral); na pequena, a de todas as janelas (base.css). */
 
 /* Janela de Configurações (<dialog> como a Ajuda e a Galeria): abas e formulários. Os campos, a miniatura,
    o botão de carregar arquivo e as listas reaproveitam as classes da barra lateral (sidebar.css). */
@@ -15,7 +16,7 @@
     --sidebar-gap: var(--ui-espaco-6);
 
     /* altura da aba mais alta (ver .settings-body): a janela não muda ao trocar de aba ou ao adicionar itens */
-    width: min(var(--ui-config-largura, 640px), calc(100vw - 32px));
+    width: calc((100vw - var(--ui-painel-largura)) * 0.8);
 }
 
 .settings-body {
@@ -102,21 +103,39 @@
     color: var(--ui-aviso-escuro);
 }
 
-/* Abas: uma faixa de botões; a ativa tem o sublinhado da cor primária */
+/* Abas, como a Tab do GovBR-DS em alta densidade: uma faixa de uma linha só; a ativa tem o sublinhado da cor primária.
+   As que não cabem ficam ocultas e a faixa rola na horizontal (arrastar ou swipe nos dois sentidos, janela.js); o lado
+   com abas ocultas esmaece (classes tem-esquerda e tem-direita, como tab-nav-left e tab-nav-right no DS). */
 .settings-tabs {
     display: flex;
-    gap: var(--ui-espaco-2);
+    flex: none;                /* com overflow, a faixa encolheria até sumir na coluna flexível da janela */
+    flex-wrap: nowrap;
+    gap: var(--ui-espaco-1);
     border-bottom: 1px solid var(--ui-borda);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
 }
 
+.settings-tabs::-webkit-scrollbar { display: none; }
+.settings-tabs.arrastando { cursor: grabbing; }
+.settings-tabs.tem-esquerda { mask-image: linear-gradient(to right, transparent, black var(--ui-espaco-8)); }
+.settings-tabs.tem-direita { mask-image: linear-gradient(to left, transparent, black var(--ui-espaco-8)); }
+.settings-tabs.tem-esquerda.tem-direita { mask-image: linear-gradient(to right, transparent, black var(--ui-espaco-8), black calc(100% - var(--ui-espaco-8)), transparent); }
+
 .settings-tab {
-    padding: var(--ui-espaco-4) var(--ui-espaco-7);
+    flex: none;
+    min-height: 32px;
+    padding: var(--ui-espaco-2) var(--ui-espaco-6);
     background: none;
     border: none;
     border-bottom: 3px solid transparent;
     color: var(--ui-texto-secundario);
     font: inherit;
+    font-size: var(--ui-fonte-base);
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -189,8 +208,6 @@
     outline-offset: -2px;
 }
 
-.settings-tabs { flex-wrap: wrap; }
-
 /* Aba Geral */
 .settings-sub { margin: var(--ui-espaco-7) 0 0; font-size: var(--ui-fonte-maior); }
 
@@ -209,13 +226,13 @@
     pointer-events: none;
 }
 
-/* Tela pequena (abaixo de 992 px): a janela fica mais estreita que o conteúdo pensado para ela; as abas encolhem
-   para a largura disponível em vez de pedir rolagem horizontal */
-@media (max-width: 991.98px) {
-    .settings-panels {
-        grid-template-columns: minmax(0, 1fr);
-    }
+/* O conteúdo das abas encolhe para a largura da janela em vez de pedir rolagem horizontal */
+.settings-panels {
+    grid-template-columns: minmax(0, 1fr);
+}
 
+/* Tela pequena (abaixo de 992 px): os botões das abas quebram linha */
+@media (max-width: 991.98px) {
     .settings-buttons {
         flex-wrap: wrap;
         justify-content: flex-end;

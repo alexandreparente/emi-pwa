@@ -1,5 +1,5 @@
 import { userCatalog, stacToFonte, sanitizeStac, cleanAssinatura, composicaoParaReceita, stacSobreOficial } from '../../persistencia/itens-usuario.js';
-import { mesclarOficiais, proprios } from '../../nucleo/util/substituicoes.js';
+import { entradasEfetivas, mesclarOficiais, proprios } from '../../nucleo/util/substituicoes.js';
 import { testarServidor } from '../../nucleo/stac/teste.js';
 import { validarReceita, resumoReceita, permiteDiferenca, nomeDiferenca, rampaDasCores, rampaPadrao } from '../../nucleo/stac/composicoes.js';
 import { esc } from '../../nucleo/util/texto.js';
@@ -8,11 +8,12 @@ import { COR_PRINCIPAL, PADROES, TIPOS_GEOM, TRANSP_PADRAO, LARGURA_PRINCIPAL, t
 import { opcoesPadrao } from '../../camadas/campos.js';
 import { normalizarModelo } from '../../nucleo/camadas/modelo-camada.js';
 import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
-import { NORTES, listaNortes } from '../../catalogos/nortes.js';
+import { NORTES, listaNortes, norteUrl } from '../../catalogos/nortes.js';
 import { refreshSelect, initSelects } from '../../../componentes/govbr-ds-mod/select/select.js';
 import { baixarArquivo } from '../../../componentes/dom.js';
 import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from './base.js';
-import { fixosEditaveis, renderList } from './lista.js';
+import { fixosEditaveis, renderList, svgDe } from './lista.js';
+import { arranjar } from '../../persistencia/padroes.js';
 import { criarFormularioSvg } from './form-svg.js';
 import { initUserSettings as iniciarJanelaComum } from './dialogo.js';
 
@@ -187,10 +188,17 @@ function mostrarFillLegenda() {
     $('settings-legenda-transp-campo').hidden = ponto;
 }
 
-/** Sugestões do campo Fonte do card 9: as do aplicativo e as cadastradas em Configurações > Fontes */
+/**
+ * Fontes oferecidas, como { chave, nome }: as do aplicativo (ou a versão do usuário que as substitui, com a chave do original) e as
+ * cadastradas em Configurações > Fontes, na ordem de lá e sem as ocultas. `chave` é a da estrela de padrão e do arranjo.
+ */
+export const fontesEfetivas = () => arranjar('fontes', entradasEfetivas(hooks.fontes(), userCatalog().fontes, { id: f => f, converter: u => u.name }), e => e.chave)
+    .map(e => ({ chave: e.chave, nome: e.item }));
+
+/** Sugestões do campo Fonte do card 9: os textos de fontesEfetivas, sem repetir */
 export function fontesSugeridas() {
     const vistos = new Set(), out = [];
-    [...hooks.fontes(), ...userCatalog().fontes.map(f => f.name)]
+    fontesEfetivas().map(e => e.nome)
         .forEach(f => { const t = String(f || '').trim(), k = t.toLowerCase(); if (t && !vistos.has(k)) { vistos.add(k); out.push(t); } });
     return out;
 }
@@ -236,13 +244,13 @@ async function addLegenda() {
 async function addFonte() {
     const name = $('settings-fonte-texto').value.replace(/\s+/g, ' ').trim();
     if (!name) { message('settings-fonte-msg', 'Informe a fonte.', true); $('settings-fonte-texto').focus(); return; }
-    const current = editingItem('fontes');
-    if ((!current || current.name.toLowerCase() !== name.toLowerCase()) && hooks.fontes().some(f => f.toLowerCase() === name.toLowerCase())) { message('settings-fonte-msg', '"' + name + '" já vem cadastrada no aplicativo.', true); return; }
+    const current = editingItem('fontes'), oficial = oficialAberto('fontes'), alvo = (current && current.substitui) || (oficial && oficial.id);
+    if (hooks.fontes().some(f => f !== alvo && f.toLowerCase() === name.toLowerCase())) { message('settings-fonte-msg', '"' + name + '" já vem cadastrada no aplicativo.', true); return; }
     try {
         await persist('fontes', current, { name });
-        if (current) { finish('fontes', current); message('settings-fonte-msg', 'Fonte atualizada.'); }
+        if (current || oficial) { finish('fontes', current); message('settings-fonte-msg', 'Fonte atualizada.'); }
         else { $('settings-fonte-texto').value = ''; message('settings-fonte-msg', 'Fonte "' + name + '" adicionada. Ela aparece como sugestão em 9. Fontes de Dados Cartográficos.'); }
-    } catch (err) { message('settings-fonte-msg', 'Não foi possível ' + (current ? 'atualizar' : 'adicionar') + ': ' + err.message, true); }
+    } catch (err) { message('settings-fonte-msg', 'Não foi possível ' + (current || oficial ? 'atualizar' : 'adicionar') + ': ' + err.message, true); }
 }
 
 // ---------------------------------------------------------------- dados
@@ -301,12 +309,13 @@ const extras = {
         legendas: FORM('modelo de camada', 'legenda', fillLegenda, clearLegenda),
         modelos: FORM('modelo', 'modelos', () => {}, () => {}),
         fontes: FORM('fonte', 'fonte', (f) => { $('settings-fonte-texto').value = f.name; $('settings-fonte-texto').focus(); }, () => { $('settings-fonte-texto').value = ''; }),
-        dados: { ...FORM('dado', 'dados', fillDado, clearDado), nomeFixo: 'settings-dado-nome' },
+        dados: FORM('dado', 'dados', fillDado, clearDado),
     },
     abreEditor: ['modelos'],
     // itens do aplicativo: os modelos (editor próprio) e os que se editam com a versão do usuário (a edição aberta não se perde ao redesenhar)
     oficiais: {
         modelos: (id) => hooks.modelos.oficiais().some(m => m.key === id), composicoes: (id) => hooks.composicoes().some(r => r.id === id),
+        fontes: (id) => hooks.fontes().includes(id),
         stacs: (id) => hooks.stacs().some(f => f.id === id), legendas: (id) => modelosOficiais().some(m => m.id === id), dados: (id) => hooks.dados().some(d => d.rotulo === id),
     },
     especiais: { modelos: { mensagem: (m) => 'Modelo "' + m.name + '" em edição: use Exportar modelo para gravar o arquivo.', abrir: (m) => hooks.modelos.abrirEditor(m) } },
@@ -318,6 +327,7 @@ const extras = {
             fixed: fixosEditaveis('stacs', mesclarOficiais(hooks.stacs(), c.stacs, { converter: stacSobreOficial }), { rotulo: f => f.nome + ' — ' + f.raiz, paraFormulario: stacParaFormulario }),
             items: proprios(c.stacs), empty: 'Nenhum serviço STAC.', removeTitle: 'Remover serviço STAC',
             padrao: { tipo: 'stacs', multi: false, oficiais: hooks.stacs().slice(0, 1).map(f => f.id), chaves: hooks.stacs().map(f => f.id), chave: s => s.id },
+            arranjo: { tipo: 'stacs', chaves: hooks.stacs().map(f => f.id) },
             label: s => s.name + ' — ' + (parseStacRoot(s.url).host || s.url), tip: s => s.url
         });
         renderList({
@@ -326,24 +336,31 @@ const extras = {
             fixed: fixosEditaveis('composicoes', mesclarOficiais(hooks.composicoes(), c.composicoes, { converter: composicaoParaReceita }),
                 { rotulo: r => rotuloComposicao(r.nome, r), dica: resumoReceita, paraFormulario: r => ({ ...r, name: r.nome }) }),
             items: proprios(c.composicoes), empty: 'Nenhuma composição.', removeTitle: 'Remover composição',
+            arranjo: { tipo: 'composicoes', chaves: hooks.composicoes().map(r => r.id) },
             label: r => rotuloComposicao(r.name, r), tip: r => resumoReceita(r)
         });
         renderList({
             listId: 'settings-norte-list', countId: 'settings-norte-count', kind: 'nortes', fixed: NORTES.map(n => n.name),
             items: c.nortes, empty: 'Nenhuma seta.', label: n => n.name, removeTitle: 'Remover seta',
             padrao: { tipo: 'nortes', multi: false, oficiais: listaNortes.padrao ? [listaNortes.padrao] : [], chaves: NORTES.map(n => n.id), chave: n => n.id },
+            arranjo: { tipo: 'nortes', chaves: NORTES.map(n => n.id) },
+            verFixo: async (i) => ({ name: NORTES[i].name, svg: await svgDe(norteUrl(NORTES[i])) }),
         });
         renderList({
             listId: 'settings-legenda-list', countId: 'settings-legenda-count', kind: 'legendas',
             fixed: fixosEditaveis('legendas', mesclarOficiais(modelosOficiais(), c.legendas, { converter: u => normalizarModelo({ ...u, id: u.substitui }, true) }),
                 { rotulo: m => m.nome, dica: descModelo, icone: iconeModelo, paraFormulario: m => ({ ...m, name: m.nome }) }),
             items: proprios(c.legendas), empty: 'Nenhum modelo de camada.', removeTitle: 'Remover modelo de camada',
+            arranjo: { tipo: 'legendas', chaves: modelosOficiais().map(m => m.id) },
             label: l => l.name, tip: l => descModelo(l), icon: l => iconeModelo(l)
         });
         renderList({
             listId: 'settings-fonte-list', countId: 'settings-fonte-count', kind: 'fontes',
-            fixed: hooks.fontes(), items: c.fontes, empty: 'Nenhuma fonte.', label: f => f.name, removeTitle: 'Remover fonte',
-            padrao: { tipo: 'fontes', multi: true, oficiais: hooks.fontesPadrao(), chaves: hooks.fontes(), chave: f => f.name }
+            // as do aplicativo se editam: a versão do usuário as substitui (nucleo/util/substituicoes.js)
+            fixed: fixosEditaveis('fontes', mesclarOficiais(hooks.fontes(), c.fontes, { id: f => f, converter: u => u.name }), { id: f => f, rotulo: f => f, paraFormulario: f => ({ name: f }) }),
+            items: proprios(c.fontes), empty: 'Nenhuma fonte.', label: f => f.name, removeTitle: 'Remover fonte',
+            padrao: { tipo: 'fontes', multi: true, oficiais: hooks.fontesPadrao(), chaves: hooks.fontes(), chave: f => f.id },
+            arranjo: { tipo: 'fontes', chaves: hooks.fontes() }
         });
         renderList({
             listId: 'settings-dados-list', countId: 'settings-dados-count', kind: 'dados',
@@ -351,13 +368,15 @@ const extras = {
                 { id: d => d.rotulo, rotulo: d => d.rotulo, dica: d => (d.opcoes || []).length ? 'Opções: ' + d.opcoes.join(', ') : d.rotulo, paraFormulario: d => ({ name: d.rotulo, opcoes: (d.opcoes || []).join(', ') }) }),
             items: proprios(c.dados), empty: 'Nenhum dado.', label: d => d.name, removeTitle: 'Remover dado',
             tip: d => d.opcoes ? 'Opções: ' + d.opcoes : d.name,
-            padrao: { tipo: 'dados', multi: true, oficiais: hooks.dados().filter(d => d.padrao).map(d => d.rotulo), chaves: hooks.dados().map(d => d.rotulo), chave: d => d.name }
+            padrao: { tipo: 'dados', multi: true, oficiais: hooks.dados().filter(d => d.padrao).map(d => d.rotulo), chaves: hooks.dados().map(d => d.rotulo), chave: d => d.id },
+            arranjo: { tipo: 'dados', chaves: hooks.dados().map(d => d.rotulo) }
         });
         renderList({
             listId: 'settings-modelos-list', countId: 'settings-modelos-count', kind: 'modelos',
             fixed: hooks.modelos.oficiais().map(m => m.label), items: c.modelos, empty: 'Nenhum modelo próprio.', label: m => m.name, removeTitle: 'Remover modelo',
             tip: m => m.name + ' — ' + m.modelo.pagina.tamanho + ' ' + m.modelo.pagina.orientacao,
-            padrao: { tipo: 'modelos', multi: false, oficiais: hooks.modelos.padrao ? [hooks.modelos.padrao()] : [], chaves: hooks.modelos.oficiais().map(m => m.key), chave: m => m.id }
+            padrao: { tipo: 'modelos', multi: false, oficiais: hooks.modelos.padrao ? [hooks.modelos.padrao()] : [], chaves: hooks.modelos.oficiais().map(m => m.key), chave: m => m.id },
+            arranjo: { tipo: 'modelos', chaves: hooks.modelos.oficiais().map(m => m.key) }
         });
     },
 

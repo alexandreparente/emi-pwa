@@ -52,7 +52,7 @@ export function semearCentroide() {
 export function semearDadosPadrao() {
     const oficiais = state.dadosOficiais.filter(d => d.padrao).map(d => d.rotulo);
     const escolhidos = padroesDe('dados', oficiais);
-    catalogoDados().filter(d => escolhidos.includes(d.rotulo)).forEach(d => {
+    catalogoDados().filter(d => escolhidos.includes(d.chave)).forEach(d => {
         if (!state.dados.some(x => semAcento(x.rotulo) === semAcento(d.rotulo))) inserirNaOrdem({ rotulo: d.rotulo, valor: '', bloco: d.bloco });
     });
 }

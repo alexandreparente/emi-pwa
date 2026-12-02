@@ -4,7 +4,7 @@
  *
  *   registrarPortas({
  *     itensUsuario,   // persistencia/itens-usuario.js do app (namespace do módulo)
- *     padroes,        // persistencia/padroes.js do app
+ *     padroes,        // persistencia/padroes.js do app (padrões, ordem e itens ocultos das listas)
  *     temas,          // catalogos/temas.js do app
  *     modeloTema,     // MODELO de nucleo/tema/campos-tema.js (variáveis do tema)
  *     previaTema,     // PREVIA de editores/temas/previa.js (página de exemplo do editor)
@@ -16,7 +16,7 @@
 
 const EXIGIDO = {
     itensUsuario: ['userCatalog', 'addItem', 'updateItem', 'removeItem', 'isPersistent', 'cleanRole', 'cleanTimbre', 'cleanTimbreName', 'timbreNameFromText', 'findUserLogo', 'KINDS', 'LIMITS'],
-    padroes: ['padroesDe', 'ehPadrao', 'alternarPadrao'],
+    padroes: ['padroesDe', 'ehPadrao', 'alternarPadrao', 'arranjar', 'ehOculto', 'alternarOculto', 'moverItem'],
     temas: ['officialThemes', 'temaPadraoOficial', 'cssTemaOficial'],
 };
 const VALORES = ['modeloTema', 'previaTema'];
@@ -56,6 +56,11 @@ export const limitesDeItem = () => porta('itensUsuario').LIMITS;
 export const padroesDe = (...a) => porta('padroes').padroesDe(...a);
 export const ehPadrao = (...a) => porta('padroes').ehPadrao(...a);
 export const alternarPadrao = (...a) => porta('padroes').alternarPadrao(...a);
+// ordem e itens ocultos das listas (subir, descer e olho em Configurações)
+export const arranjar = (...a) => porta('padroes').arranjar(...a);
+export const ehOculto = (...a) => porta('padroes').ehOculto(...a);
+export const alternarOculto = (...a) => porta('padroes').alternarOculto(...a);
+export const moverItem = (...a) => porta('padroes').moverItem(...a);
 
 // temas (oficiais do app e do usuário)
 export const officialThemes = (...a) => porta('temas').officialThemes(...a);

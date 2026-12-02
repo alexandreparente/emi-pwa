@@ -1,6 +1,6 @@
 import { setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
-import { cleanRole, userCatalog } from '../nucleo/util/portas.js';
-import { listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { arranjar, cleanRole, userCatalog } from '../nucleo/util/portas.js';
+import { entradasEfetivas } from '../nucleo/util/substituicoes.js';
 
 /**
  * Equipe: sugestões dos campos "Nome do Responsável" e "Cargo" (comboboxes editáveis; o campo começa vazio e aceita
@@ -30,10 +30,10 @@ export async function loadRoleDefaults(notify = () => {}) {
     } catch (err) { notify('Não foi possível carregar a lista de cargos (' + err.message + ').'); }
 }
 
-/** Cargos oferecidos: os do aplicativo (ou a versão do usuário que os substitui) e, depois, os do usuário (sem repetir) */
+/** Cargos oferecidos: os do aplicativo (ou a versão do usuário que os substitui) e os do usuário, na ordem de Configurações, sem os ocultos e sem repetir */
 export function roleOptions() {
     const seen = new Set();
-    return listaEfetiva(defaultRoles, userCatalog().roles, { id: r => r, converter: u => u.name }).filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
+    return arranjar('roles', entradasEfetivas(defaultRoles, userCatalog().roles, { id: r => r, converter: u => u.name }), e => e.chave).map(e => e.item).filter(r => !seen.has(r.toLowerCase()) && seen.add(r.toLowerCase()));
 }
 
 /** Cargos que vêm com o aplicativo (para listar em Configurações e evitar repetição) */

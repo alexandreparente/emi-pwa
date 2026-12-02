@@ -1,7 +1,8 @@
 import { setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
 import { semAcento } from '../nucleo/util/texto.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
-import { listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { entradasEfetivas } from '../nucleo/util/substituicoes.js';
+import { arranjar } from '../persistencia/padroes.js';
 import { acharDado, inserirDado, lerDados, validarDado } from '../nucleo/util/dados.js';
 import { resolverDado } from '../nucleo/util/dados-auto.js';
 import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
@@ -31,11 +32,15 @@ function focarNaLista(rotulo) {
     (alvo || $('dados-list')).focus();
 }
 
-/** Tipos de dado oferecidos: { rotulo, bloco, opcoes[] } — os do aplicativo (ou a versão do usuário que os substitui) e, depois, os do usuário */
+/**
+ * Tipos de dado oferecidos: { rotulo, bloco, opcoes[], chave } — os do aplicativo (ou a versão do usuário que os substitui, que pode ter
+ * outro rótulo) e os do usuário, na ordem de Configurações e sem os ocultos lá. `chave`: o rótulo original do aplicativo ou o id do item
+ * do usuário (a da estrela de padrão e do arranjo).
+ */
 export function catalogoDados() {
     const opcoes = (d) => d.opcoes ? d.opcoes.split(', ') : [];
     const seen = new Set();
-    return listaEfetiva(state.dadosOficiais, userCatalog().dados, { id: d => d.rotulo, converter: (d, o) => o ? { ...o, rotulo: d.name, opcoes: opcoes(d) } : { rotulo: d.name, bloco: d.bloco, opcoes: opcoes(d) } }).filter(d => !seen.has(d.rotulo.toLowerCase()) && seen.add(d.rotulo.toLowerCase()));
+    return arranjar('dados', entradasEfetivas(state.dadosOficiais, userCatalog().dados, { id: d => d.rotulo, converter: (d, o) => o ? { ...o, rotulo: d.name, opcoes: opcoes(d) } : { rotulo: d.name, bloco: d.bloco, opcoes: opcoes(d) } }), e => e.chave).map(e => ({ ...e.item, chave: e.chave })).filter(d => !seen.has(d.rotulo.toLowerCase()) && seen.add(d.rotulo.toLowerCase()));
 }
 
 /** Sugestões do campo Dado e, conforme o dado escolhido, as opções do campo Valor */

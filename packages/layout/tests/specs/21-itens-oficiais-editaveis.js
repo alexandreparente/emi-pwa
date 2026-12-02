@@ -12,13 +12,13 @@ module.exports = {
     nome: 'Itens do aplicativo editáveis: abas e listas do aplicativo usam a versão do usuário',
     async run() {
         const app = ler('js/ui/configuracoes/app.js'), lista = ler('js/ui/configuracoes/lista.js');
-        ['stacs', 'composicoes', 'legendas', 'dados'].forEach(k => afirmar.ok(new RegExp(`fixosEditaveis\\('${k}', mesclarOficiais\\(`).test(app) && new RegExp(`items: proprios\\(c\\.${k}\\)`).test(app), `aba ${k}: oficiais editáveis`));
+        ['stacs', 'composicoes', 'legendas', 'dados', 'fontes'].forEach(k => afirmar.ok(new RegExp(`fixosEditaveis\\('${k}', mesclarOficiais\\(`).test(app) && new RegExp(`items: proprios\\(c\\.${k}\\)`).test(app), `aba ${k}: oficiais editáveis`));
         ['providers', 'roles', 'timbres'].forEach(k => afirmar.ok(new RegExp(`fixosEditaveis\\('${k}', mesclarOficiais\\(`).test(lista) && new RegExp(`items: proprios\\(c\\.${k}\\)`).test(lista), `aba comum ${k}: oficiais editáveis`));
-        ['stacs', 'legendas', 'dados', 'composicoes'].forEach(k => afirmar.ok(new RegExp(`${k}: \\(id\\) =>`).test(app), `${k} registrado como oficial`));
-        afirmar.ok(/nomeFixo: 'settings-dado-nome'/.test(app) && /nomeFixo: 'settings-timbre-name'/.test(ler('js/ui/configuracoes/comuns.js')), 'dados e timbres: o nome (chave da estrela de padrão) não muda na versão do usuário');
-        // listas do aplicativo: sempre pela junção de substituicoes.js
+        ['stacs', 'legendas', 'dados', 'composicoes', 'fontes'].forEach(k => afirmar.ok(new RegExp(`${k}: \\(id\\) =>`).test(app), `${k} registrado como oficial`));
+        afirmar.ok(!/nomeFixo: 'settings-dado-nome'/.test(app) && /nomeFixo: 'settings-timbre-name'/.test(ler('js/ui/configuracoes/comuns.js')), 'dados: o nome se edita (a chave é o rótulo original); timbres: o nome não muda na versão do usuário');
+        // listas do aplicativo: sempre pela junção de substituicoes.js (listaEfetiva, ou entradasEfetivas quando seguem o arranjo de Configurações)
         [['js/imagens/card.js', /listaEfetiva\(state\.fonteStacOficiais/], ['js/imagens/card.js', /listaEfetiva\(state\.composicoesOficiais/], ['js/camadas/carga.js', /mesclarOficiais\(state\.legendasOficiais/],
-         ['js/report/dados.js', /listaEfetiva\(state\.dadosOficiais/], ['js/catalogos/provedores.js', /listaEfetiva\(XYZ_OFICIAIS/], ['js/equipe/team.js', /listaEfetiva\(defaultRoles/], ['js/equipe/timbre.js', /listaEfetiva\(defaultTimbres/]]
+         ['js/report/dados.js', /entradasEfetivas\(state\.dadosOficiais/], ['js/catalogos/provedores.js', /listaEfetiva\(XYZ_OFICIAIS/], ['js/equipe/team.js', /entradasEfetivas\(defaultRoles/], ['js/equipe/timbre.js', /entradasEfetivas\(defaultTimbres/]]
             .forEach(([arq, re]) => afirmar.ok(re.test(ler(arq)), `${arq}: junção pela lista efetiva`));
         afirmar.ok(!/\[\.\.\.state\.(fonteStacOficiais|composicoesOficiais|dadosOficiais|legendasOficiais), \.\.\.userCatalog/.test(ler('js/imagens/card.js') + ler('js/report/dados.js') + ler('js/camadas/carga.js')), 'nenhuma junção por concatenação');
 

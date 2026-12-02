@@ -2,14 +2,15 @@ import { NORTES, norteUrl } from '../catalogos/nortes.js';
 import { selectGalleryNorte } from './norte.js';
 import { iniciarGaleria } from '../editores/galeria/galeria.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
+import { arranjar } from '../persistencia/padroes.js';
 import { svgToDataUrl } from '../nucleo/util/svg.js';
 import { state } from '../nucleo/estado.js';
 
-/** Setas do catálogo e, no fim, as que o usuário salvou em Configurações > Setas de Norte (marcadas com *) */
-const itens = () => [
+/** Setas do catálogo e as que o usuário salvou em Configurações > Setas de Norte (marcadas com *), na ordem e sem as ocultas de lá */
+const itens = () => arranjar('nortes', [
     ...NORTES.map(n => ({ id: n.id, nome: n.name, src: norteUrl(n) })),
     ...userCatalog().nortes.map(n => ({ id: n.id, nome: n.name + ' *', src: svgToDataUrl(n.svg) })),
-];
+], i => i.id);
 
 /** Galeria de setas de norte: escolher uma a aplica ao layout */
 export function initNorteGallery() {

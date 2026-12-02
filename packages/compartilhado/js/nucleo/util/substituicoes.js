@@ -53,5 +53,14 @@ export function mesclarOficiais(oficiais = [], doUsuario = [], { id = (o) => o.i
  * Lista efetiva: os oficiais (ou as cópias que os substituem) e depois os itens próprios do usuário, todos no formato do oficial
  * (`converter` recebe o oficial só nas cópias; nos itens próprios, o segundo argumento é undefined).
  */
-export const listaEfetiva = (oficiais, doUsuario, o = {}) =>
-    [...mesclarOficiais(oficiais, doUsuario, o).map(e => e.item), ...proprios(doUsuario).map(u => (o.converter || ((x) => x))(u, undefined))];
+export const listaEfetiva = (oficiais, doUsuario, o = {}) => entradasEfetivas(oficiais, doUsuario, o).map(e => e.item);
+
+/**
+ * A lista efetiva com a chave de cada item, para o arranjo (ordem e ocultos, persistencia/criar-arranjos.js): a do oficial
+ * (`id`, também quando a cópia o substitui) ou o id do item próprio do usuário. As mesmas chaves da lista de Configurações.
+ * @returns {{ chave: string, item: object }[]}
+ */
+export function entradasEfetivas(oficiais, doUsuario, o = {}) {
+    const id = o.id || ((x) => x.id), converter = o.converter || ((x) => x);
+    return [...mesclarOficiais(oficiais, doUsuario, o).map(e => ({ chave: id(e.oficial), item: e.item })), ...proprios(doUsuario).map(u => ({ chave: u.id, item: converter(u, undefined) }))];
+}

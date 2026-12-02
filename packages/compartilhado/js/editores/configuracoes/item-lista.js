@@ -25,8 +25,30 @@ const ativarComTeclado = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' '
  *   editado                { desatualizado, aoRestaurar }: item do aplicativo substituído pela versão do usuário: a marca
  *                          "editado" depois do nome ("original atualizado" se o original mudou desde a edição) e, no lugar
  *                          do cadeado, a seta de restaurar
+ *   oculto                 { ligado, alternar }: olho (item do aplicativo): oculto, ele sai das listas do aplicativo e a linha fica em cinza
+ *   mover                  { subir, descer }: setas de ordem; cada uma é a função ou null (no topo ou no fim da lista)
  */
-export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icone, aoEditar, estrela, editado }) {
+
+/** Botão pequeno da linha (ícone): `fn` null o deixa desabilitado */
+function botaoLinha(icone, titulo, aria, fn, classe) {
+    const b = criar('span', 'queue-item-move ' + classe);
+    b.innerHTML = iconeHtml(icone);
+    b.title = titulo;
+    b.setAttribute('role', 'button');
+    b.setAttribute('aria-label', aria);
+    if (fn) {
+        b.tabIndex = 0;
+        b.onclick = (e) => { e.stopPropagation(); fn(); };
+        b.onkeydown = ativarComTeclado(fn);
+    } else {
+        b.classList.add('is-desabilitado');
+        b.setAttribute('aria-disabled', 'true');
+        b.onclick = (e) => e.stopPropagation();
+    }
+    return b;
+}
+
+export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icone, aoEditar, estrela, editado, oculto, mover }) {
     const nome = umaLinha(texto);
     const item = criar('div', 'br-item queue-item');
     const rotulo = criar('span', 'queue-item-name', nome);
@@ -61,31 +83,29 @@ export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icon
             item.onkeydown = ativarComTeclado(selecao.aoSelecionar);
         }
     }
+    let botaoEstrela = null;
     if (estrela) {
-        const b = criar('button', 'camada-estrela' + (estrela.ligado ? ' is-ativa' : ''));
+        const b = botaoEstrela = criar('button', 'camada-estrela' + (estrela.ligado ? ' is-ativa' : ''));
         b.type = 'button';
         b.innerHTML = iconeHtml('star');
         b.title = estrela.ligado ? 'Padrão: já vem selecionado ao abrir o aplicativo. Clique para desmarcar.' : 'Marcar como padrão: já vem selecionado ao abrir o aplicativo.';
         b.setAttribute('aria-pressed', String(estrela.ligado));
         b.setAttribute('aria-label', (estrela.ligado ? 'Desmarcar padrão: ' : 'Marcar como padrão: ') + nome);
         b.onclick = (e) => { e.stopPropagation(); estrela.alternar(); };
-        item.append(b);
     }
     if (icone) { const w = criar('span', 'queue-item-icone'); w.innerHTML = icone; item.append(w); }
     // marca de texto depois do nome: "editado" ou, se o original mudou desde a edição, "original atualizado"
     const marca = editado ? criar('span', 'queue-item-editado' + (editado.desatualizado ? ' is-desatualizado' : ''), editado.desatualizado ? 'original atualizado' : 'editado') : null;
     if (marca) marca.title = editado.desatualizado ? 'Editado por você. O original do aplicativo mudou desde a sua edição: restaure para usar a versão nova.' : 'Editado por você (o original do aplicativo está guardado).';
-    if (aoEditar) {
-        const ed = criar('span', 'queue-item-move queue-item-edit');
-        ed.innerHTML = iconeHtml('edit');
-        ed.title = 'Editar';
-        ed.tabIndex = 0;
-        ed.setAttribute('role', 'button');
-        ed.setAttribute('aria-label', 'Editar ' + nome);
-        ed.onclick = (e) => { e.stopPropagation(); aoEditar(); };
-        ed.onkeydown = ativarComTeclado(aoEditar);
-        item.append(...[rotulo, marca, ed, remover].filter(Boolean));
-    } else item.append(...[rotulo, marca, remover].filter(Boolean));
+    const olho = oculto ? botaoLinha(oculto.ligado ? 'eye-slash' : 'eye', oculto.ligado ? 'Oculto nas listas do aplicativo. Clique para mostrar.' : 'Ocultar nas listas do aplicativo',
+        (oculto.ligado ? 'Mostrar ' : 'Ocultar ') + nome, oculto.alternar, 'queue-item-olho') : null;
+    if (olho) { olho.setAttribute('aria-pressed', String(!oculto.ligado)); item.classList.toggle('is-oculto', !!oculto.ligado); }
+    const ordem = mover ? [botaoLinha('chevron-up', 'Subir', 'Subir ' + nome, mover.subir, 'queue-item-ordem'), botaoLinha('chevron-down', 'Descer', 'Descer ' + nome, mover.descer, 'queue-item-ordem')] : [];
+    const ed = aoEditar ? botaoLinha('edit', 'Editar', 'Editar ' + nome, aoEditar, 'queue-item-edit') : null;
+    // comandos à direita, como no card Camadas: estrela, olho, subir, descer, editar e remover (ou cadeado)
+    const comandos = criar('div', 'queue-item-actions queue-item-comandos');
+    comandos.append(...[botaoEstrela, olho, ...ordem, ed, remover].filter(Boolean));
+    item.append(...[rotulo, marca, comandos].filter(Boolean));
     return item;
 }
 

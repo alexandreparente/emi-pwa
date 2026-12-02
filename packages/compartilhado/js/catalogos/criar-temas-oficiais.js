@@ -19,6 +19,7 @@ import { validateThemeCss } from '../nucleo/tema/theme-css.js';
  *     obrigatorias: MODELO.obrigatorias,
  *     doUsuario: () => userCatalog().themes,      // [{ id, name, css }]
  *     inicial: (padrao) => id,                    // tema que já vem selecionado (padrão: o do temas.json)
+ *     arranjar: (itens, chave) => itens,          // ordem e ocultos de Configurações (porta padroes: arranjar('themes', ...))
  *   })
  */
 const DIR = 'itens/temas/';
@@ -26,10 +27,10 @@ const DIR = 'itens/temas/';
 /** Aceita só nomes simples de arquivo .css (sem caminhos), para a lista não apontar para fora da pasta */
 const isCssName = (v) => typeof v === 'string' && /^[\w.-]+\.css$/i.test(v) && !v.includes('..');
 
-export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = (padrao) => padrao }) {
+export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = (padrao) => padrao, arranjar = (itens) => itens }) {
     const sel = () => document.getElementById(select);
     const tem = (el, id) => [...el.options].some(o => o.value === id);
-    const oficiais = [];
+    const oficiais = [], opcoesOficiais = [];
     let padrao = '', primeiraVez = true;
 
     const api = {
@@ -76,6 +77,7 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
                 opt.value = t.id;
                 opt.textContent = String(t.nome || t.id);
                 el.appendChild(opt);
+                opcoesOficiais.push(opt);
                 oficiais.push({ id: t.id, name: opt.textContent, arquivo: t.arquivo });
             });
             await Promise.all(carregando);
@@ -88,7 +90,7 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
         /**
          * Acrescenta ao combobox os temas do usuário (marcados com *) e injeta o CSS de cada um em um
          * <style data-user-theme>. O CSS é testado de novo (validateThemeCss): tema inválido ou com o id de um
-         * tema oficial é ignorado, com aviso.
+         * tema oficial é ignorado, com aviso. As opções ficam na ordem de Configurações, sem os temas ocultos lá.
          * @returns {boolean} true se o tema selecionado deixou de existir (voltou ao inicial)
          */
         sincronizarUsuario() {
@@ -98,6 +100,8 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
             primeiraVez = false;
             el.querySelectorAll('option[data-user]').forEach(o => o.remove());
             document.querySelectorAll('style[data-user-theme]').forEach(s => s.remove());
+            opcoesOficiais.forEach(o => { if (!o.parentNode) el.appendChild(o); });
+            const doUsuarioOk = [];
             doUsuario().forEach(t => {
                 const teste = validateThemeCss(t.css, obrigatorias);
                 if (!teste.ok || teste.id !== t.id) { showToast('Tema "' + t.name + '" ignorado: o CSS salvo não passou no teste.', 6000); return; }
@@ -111,7 +115,13 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
                 opt.textContent = t.name + ' *';
                 opt.dataset.user = 'true';
                 el.appendChild(opt);
+                doUsuarioOk.push(opt);
             });
+            const fixas = [...el.options].filter(o => !opcoesOficiais.includes(o) && !doUsuarioOk.includes(o));
+            const ordem = arranjar([...opcoesOficiais, ...doUsuarioOk], o => o.value);
+            [...el.options].forEach(o => o.remove());
+            [...fixas, ...ordem].forEach(o => el.appendChild(o));
+            if (!el.options.length && opcoesOficiais.length) el.appendChild(opcoesOficiais[0]);
             const mantem = tem(el, anterior);
             el.value = mantem ? anterior : inicial(padrao);
             // ao abrir, o tema marcado com a estrela pode ser um do usuário, que só agora entrou na lista

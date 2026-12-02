@@ -20,7 +20,7 @@ import { restoreDecoracoes } from './decoracoes.js';
 import { restoreLegendaColunas } from './legenda-colunas.js';
 import { restoreTema } from './aparencia.js';
 import { limparTitulosBloco } from '../nucleo/blocos/titulo.js';
-import { fontesSugeridas } from './configuracoes/app.js';
+import { fontesEfetivas } from './configuracoes/app.js';
 import { resizeCombobox } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
 import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
 import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
@@ -78,8 +78,9 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         const timbre = timbreOptions().find(o => o.label === nomeTimbre);
         if (timbre) state.timbre = timbre.value;
         sincronizarCampos();
-        const sugeridas = fontesSugeridas();
-        state.fontesLista = fontesValidas(padroesDe('fontes', state.fontesPadrao || []).filter(f => sugeridas.includes(f)));
+        // as marcadas com a estrela (chave do original ou id do item do usuário), com o texto que vale (a versão do usuário, se houver)
+        const efetivas = fontesEfetivas();
+        state.fontesLista = fontesValidas(padroesDe('fontes', state.fontesPadrao || []).map(k => (efetivas.find(e => e.chave === k) || {}).nome).filter(Boolean));
         renderFontes();
         semearDadosPadrao();
         renderDados();

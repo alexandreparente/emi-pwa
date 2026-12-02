@@ -4,6 +4,7 @@ import { buildPages } from '../nucleo/render/page-dom.js';
 import { parseKml } from '../nucleo/vector/readers.js';
 import { KML_AMOSTRA } from '../ui/amostra.js';
 import { userCatalog, addItem, updateItem } from '../persistencia/itens-usuario.js';
+import { arranjar } from '../persistencia/padroes.js';
 import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
 import { getJson } from '../catalogos/json.js';
 import { byId as $ } from '../../componentes/dom.js';
@@ -71,10 +72,11 @@ export function initModelos({ agendar, imagens, notas }) {
     }
 
     function montar() {
-        const doUsuario = userCatalog().modelos.map(i => ({ ...i.modelo, nome: i.name + ' *', categoria: 'Meus modelos' }));
-        state.modelos = [...state.modelosOficiais, ...doUsuario];
+        const doUsuario = userCatalog().modelos.map(i => ({ chave: i.id, m: { ...i.modelo, nome: i.name + ' *', categoria: 'Meus modelos' } }));
+        state.modelos = [...state.modelosOficiais, ...doUsuario.map(e => e.m)];
         const sel = $('modelo');
-        sel.innerHTML = opcoes(state.modelos);
+        // no seletor, a ordem de Configurações e sem os ocultos; state.modelos guarda todos (definições salvas ainda abrem)
+        sel.innerHTML = opcoes(arranjar('modelos', [...state.modelosOficiais.map(m => ({ chave: m.id, m })), ...doUsuario], e => e.chave).map(e => e.m));
         if (state.modelo) {
             const atual = state.modelos.find(m => m.id === state.modeloId);
             if (atual) { state.modelo = atual; sel.value = state.modeloId; } else if (state.modelos[0]) { state.modeloId = state.modelos[0].id; state.modelo = state.modelos[0]; sel.value = state.modeloId; }

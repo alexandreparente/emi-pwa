@@ -169,3 +169,35 @@ button.camada-estrela { cursor: pointer; }
 button.camada-estrela:hover, button.camada-estrela:focus-visible { background: var(--ui-fundo-sutil); color: var(--ui-texto-secundario); }
 .camada-estrela.is-ativa { color: var(--ui-aviso); }
 .camada-estrela-inline { color: var(--ui-aviso); width: 1em; height: 1em; vertical-align: -0.12em; margin-right: var(--ui-espaco-1); }
+
+/* Botão da linha sem efeito (seta de subir no primeiro item, de descer no último) */
+.queue-item-move.is-desabilitado,
+.queue-item-move.is-desabilitado:hover {
+    color: var(--ui-texto-desabilitado);
+    background: none;
+    cursor: default;
+}
+
+/* Item oculto (olho): sai das listas do aplicativo; na lista de Configurações fica em cinza e riscado */
+.queue-item.is-oculto .queue-item-name {
+    color: var(--ui-texto-desabilitado);
+    text-decoration: line-through;
+}
+
+.queue-item.is-oculto .queue-item-olho {
+    color: var(--ui-texto-desabilitado);
+}
+
+/* Comandos da linha (item-lista.js), no espaçamento do card Camadas: botões redondos do mesmo tamanho, lado a lado */
+.queue-item-comandos {
+    gap: var(--ui-espaco-1);
+}
+
+.queue-item-comandos > .queue-item-move,
+.queue-item-comandos > .queue-item-remove,
+.queue-item-comandos > .camada-estrela {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+}

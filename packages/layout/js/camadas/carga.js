@@ -1,6 +1,7 @@
 import { readVectorFile } from '../nucleo/vector/readers.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { mesclarOficiais, proprios } from '../nucleo/util/substituicoes.js';
+import { arranjar } from '../persistencia/padroes.js';
 import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
 import { avisosDaCamada, textoInvalidez } from '../nucleo/camadas/avisos.js';
 import { validarFeicoes } from '../nucleo/geo/geometria.js';
@@ -20,11 +21,10 @@ export function initCarga({ agendar, camadas, dados }) {
     const principalDe = () => state.arquivos.find(c => c.principal) || state.arquivos[0];
     const tiposPoli = (c) => c.features.some(f => f.kind === 'poly');
 
-    /** Modelos de camada: os do aplicativo e, depois, os do usuário (Configurações > Legenda) */
-    /** Modelos de camada: os do aplicativo (ou a versão do usuário que os substitui, com o mesmo id) e os do usuário */
+    /** Modelos de camada: os do aplicativo (ou a versão do usuário que os substitui, com o mesmo id) e os do usuário, na ordem de Configurações e sem os ocultos lá */
     const modelosCamada = () => {
         const u = userCatalog().legendas;
-        return todosModelos(mesclarOficiais(state.legendasOficiais, u, { id: m => (normalizarModelo(m) || {}).id, converter: c => ({ ...c, id: c.substitui }) }).map(e => e.item), proprios(u));
+        return arranjar('legendas', todosModelos(mesclarOficiais(state.legendasOficiais, u, { id: m => (normalizarModelo(m) || {}).id, converter: c => ({ ...c, id: c.substitui }) }).map(e => e.item), proprios(u)), m => m.id);
     };
 
     /** Aviso quando a camada principal (a primeira) não tem polígonos: sem eles não há layout */

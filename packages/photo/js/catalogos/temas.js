@@ -1,5 +1,5 @@
 import { userCatalog } from '../persistencia/itens-usuario.js';
-import { padroesDe } from '../persistencia/padroes.js';
+import { arranjar, padroesDe } from '../persistencia/padroes.js';
 import { criarTemasOficiais } from './criar-temas-oficiais.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
 
@@ -12,6 +12,7 @@ const temasOficiais = criarTemasOficiais({
     obrigatorias: MODELO.obrigatorias,
     doUsuario: () => userCatalog().themes,
     inicial: (padrao) => padroesDe('themes', [padrao])[0] || padrao,
+    arranjar: (itens, chave) => arranjar('themes', itens, chave),
 });
 
 export const officialThemes = temasOficiais.oficiais;

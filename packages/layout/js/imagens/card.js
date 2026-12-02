@@ -7,9 +7,9 @@ import { MAX_IMAGENS, reaplicarReceitas, textoDaLinha, mapaDaImagem, moverBloco,
 import { nomeDiferenca } from '../nucleo/stac/composicoes.js';
 import { stacToFonte, stacSobreOficial, userCatalog, composicaoParaReceita } from '../persistencia/itens-usuario.js';
 import { itemComComposicao } from '../nucleo/stac/composicoes.js';
-import { listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { entradasEfetivas, listaEfetiva } from '../nucleo/util/substituicoes.js';
 import { todosProvedores, XYZ_PADRAO } from '../catalogos/provedores.js';
-import { padroesDe } from '../persistencia/padroes.js';
+import { arranjar, padroesDe } from '../persistencia/padroes.js';
 import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
 import { initCombobox, setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
 import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
@@ -38,6 +38,8 @@ export function initImagens({ agendar, aviso }) {
     /** Receitas de composição: as do aplicativo (itens/stac/composicoes.json) e as de Configurações > Composições */
     /** Composições da janela de imagens: as do aplicativo (ou a versão do usuário que as substitui) e as próprias do usuário */
     const receitasComposicao = () => listaEfetiva(state.composicoesOficiais || [], userCatalog().composicoes, { converter: composicaoParaReceita });
+    /** As mesmas, na ordem de Configurações e sem as ocultas lá (para escolher; reaplicar usa todas) */
+    const receitasVisiveis = () => arranjar('composicoes', entradasEfetivas(state.composicoesOficiais || [], userCatalog().composicoes, { converter: composicaoParaReceita }), e => e.chave).map(e => e.item);
     const destino = (mapa) => (mapa ? `ao mapa “${rotuloBloco(mapa)}”` : 'à lista (fora do layout: o modelo não tem mais mapas)');
 
     /** O modelo mudou: os rótulos da lista (que mapa recebe cada imagem) mudam com ele */
@@ -49,7 +51,7 @@ export function initImagens({ agendar, aviso }) {
         $('img-stac').hidden = v !== 'stac'; $('img-xyz').hidden = v !== 'xyz'; $('img-arquivo').hidden = v !== 'arquivo';
     }
     function atualizarBases() {
-        const ps = todosProvedores(), sel = $('img-xyz-base'), atual = sel.value, pad = padroesDe('providers', XYZ_PADRAO ? [XYZ_PADRAO] : []).find(id => ps.some(p => p.id === id));
+        const ps = arranjar('providers', todosProvedores(), p => p.id), sel = $('img-xyz-base'), atual = sel.value, pad = padroesDe('providers', XYZ_PADRAO ? [XYZ_PADRAO] : []).find(id => ps.some(p => p.id === id));
         sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') : '<option value="">Nenhum mapa base (Configurações › XYZ)</option>';
         sel.value = ps.some(p => p.id === atual) ? atual : (pad || (ps[0] ? ps[0].id : ''));
         refreshSelect(sel); $('img-xyz-add').disabled = !ps.length;
@@ -133,8 +135,10 @@ export function initImagens({ agendar, aviso }) {
         // a versão do usuário de uma fonte do aplicativo fica no lugar dela, com o mesmo id (nucleo/util/substituicoes.js)
         state.stac.fontes = listaEfetiva(state.fonteStacOficiais, userCatalog().stacs, { converter: (u, o) => o ? stacSobreOficial(u, o) : stacToFonte(u) });
         const sel = $('stac-fonte');
-        sel.innerHTML = state.stac.fontes.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
-        sel.value = state.stac.fontes.some(f => f.id === atual) ? atual : (state.stac.fontes[0] ? state.stac.fontes[0].id : '');
+        // no seletor, a ordem de Configurações e sem as ocultas; state.stac.fontes guarda todas (definições salvas ainda abrem)
+        const visiveis = arranjar('stacs', state.stac.fontes, f => f.id);
+        sel.innerHTML = visiveis.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+        sel.value = visiveis.some(f => f.id === atual) ? atual : (visiveis[0] ? visiveis[0].id : '');
         refreshSelect(sel);
     }
     /** Coleções padrão da fonte (campo "colecoes" do catálogo ou do cadastro) vão para o campo Coleção */
@@ -190,7 +194,7 @@ export function initImagens({ agendar, aviso }) {
                 destino: () => { const m = proximoMapa(); return m ? { nome: rotuloBloco(m), enquadramento: enquadramentoGeo(m) } : null; },
                 jaAdicionado: (item, chave) => state.imagens.some(im => im.tipo === 'stac' && im.fonteId === fonte.id && im.item.id === item.id && (!chave || im.item.ativo.chave === chave)),
                 cheia,
-                receitas: receitasComposicao(),
+                receitas: receitasVisiveis(),
                 equivalencias: state.bandasEquivalentes,
                 /** Download para uma pasta escolhida (baixar.js), com os endereços do Azure assinados */
                 aoBaixar: (item, recursos, onStatus) => baixarRecursos({ item, recursos, fonte, onStatus }),

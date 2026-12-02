@@ -1,6 +1,6 @@
 import { setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
-import { cleanTimbre, cleanTimbreName, timbreNameFromText, userCatalog } from '../nucleo/util/portas.js';
-import { listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { arranjar, cleanTimbre, cleanTimbreName, timbreNameFromText, userCatalog } from '../nucleo/util/portas.js';
+import { entradasEfetivas } from '../nucleo/util/substituicoes.js';
 
 /**
  * Timbre: sugestões do campo "Texto do timbre" (combobox editável). Cada timbre tem nome (1 linha, mostrado na lista
@@ -36,10 +36,10 @@ export async function loadTimbreDefaults(notify = () => {}) {
     } catch (err) { notify('Não foi possível carregar a lista de timbres (' + err.message + ').'); }
 }
 
-/** Timbres oferecidos: os do aplicativo (ou a versão do usuário que os substitui) e, depois, os do usuário (sem repetir o nome), como { label: nome, value: texto } */
+/** Timbres oferecidos: os do aplicativo (ou a versão do usuário que os substitui) e os do usuário, na ordem de Configurações, sem os ocultos e sem repetir o nome, como { label: nome, value: texto } */
 export function timbreOptions() {
     const seen = new Set();
-    return listaEfetiva(defaultTimbres, userCatalog().timbres, { id: t => t.name, converter: (u, o) => o ? { ...o, name: u.name, text: u.text } : u })
+    return arranjar('timbres', entradasEfetivas(defaultTimbres, userCatalog().timbres, { id: t => t.name, converter: (u, o) => o ? { ...o, name: u.name, text: u.text } : u }), e => e.chave).map(e => e.item)
         .filter(t => !seen.has(t.name.toLowerCase()) && seen.add(t.name.toLowerCase()))
         .map(t => ({ label: t.name, value: t.text }));
 }

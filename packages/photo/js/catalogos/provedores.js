@@ -1,4 +1,5 @@
 import { userCatalog } from '../persistencia/itens-usuario.js';
+import { arranjar } from '../persistencia/padroes.js';
 import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
 import { customProvider, parseTileTemplate, providerCredit } from '../nucleo/util/mapa-xyz.js';
 import { lerProvedores } from './ler-provedores.js';
@@ -59,7 +60,8 @@ export function syncUserProviders() {
         opt.textContent = text;
         return opt;
     };
-    select.replaceChildren(...[...registry.values()].map(p => option(p.id, p.name)));
+    // no seletor, a ordem de Configurações e sem os ocultos; o registro guarda todos (definições salvas com um oculto ainda abrem)
+    select.replaceChildren(...arranjar('providers', [...registry.values()], p => p.id).map(p => option(p.id, p.name)));
     const keeps = registry.has(previous);
     select.value = keeps ? previous : defaultId;
     refreshSelect(select);

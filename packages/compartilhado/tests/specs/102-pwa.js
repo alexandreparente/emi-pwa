@@ -23,6 +23,9 @@ module.exports = {
         const m = JSON.parse(ler('manifest.webmanifest'));
         afirmar.ok(m.name && m.short_name && /^\d+\.\d+\.\d+$/.test(m.version), 'manifesto com nome e versão');
         afirmar.igual([m.start_url, m.display], ['app.html', 'standalone'], 'abre app.html como aplicativo');
+        // o id identifica o app instalado e é resolvido a partir da raiz do domínio, não da pasta do app: "./" daria o mesmo id
+        // aos dois apps (instalar um substituía o outro, com um só ícone). Cada app usa o nome da própria pasta (emilayout, emiphoto).
+        afirmar.igual(m.id, path.basename(RAIZ), 'id do manifesto = nome da pasta do app');
         const tamanhos = m.icons.map(i => i.sizes);
         afirmar.ok(tamanhos.includes('192x192') && tamanhos.includes('512x512'), 'ícones 192 e 512 (exigidos para instalar)');
         m.icons.forEach(i => afirmar.ok(fs.existsSync(path.join(RAIZ, i.src)), 'ícone existe: ' + i.src));

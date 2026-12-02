@@ -1,10 +1,10 @@
 import { defaultRoleList } from '../../equipe/team.js';
 import { defaultTimbreList } from '../../equipe/timbre.js';
-import { addItem, cleanRole, cleanTimbre, cleanTimbreName, cssTemaOficial, limitesDeItem, modeloTema, officialThemes } from '../../nucleo/util/portas.js';
+import { addItem, cleanRole, cleanTimbre, cleanTimbreName, cssTemaOficial, modeloTema, officialThemes } from '../../nucleo/util/portas.js';
 import { parseTileTemplate } from '../../nucleo/util/mapa-xyz.js';
-import { svgToDataUrl, svgProblem } from '../../nucleo/util/svg.js';
 import { validateThemeCss } from '../../nucleo/tema/theme-css.js';
 import { baixarArquivo } from '../../../componentes/dom.js';
+import { criarFormularioSvg } from './form-svg.js';
 import { $, config, editingId, editingItem, finish, message, oficialAberto, persist, readChosen, registrar } from './base.js';
 
 /**
@@ -43,58 +43,11 @@ async function exportTheme() {
 }
 
 // ---------------------------------------------------------------- logotipos
-
-/** SVG carregado, ainda não adicionado: { name, text } */
-let pendingLogo = null;
-
-function showPendingLogo() {
-    const img = $('settings-logo-preview');
-    $('settings-logo-preview-empty').hidden = !!pendingLogo;
-    img.hidden = !pendingLogo;
-    if (pendingLogo) img.src = svgToDataUrl(pendingLogo.text); else img.removeAttribute('src');
-    $('settings-logo-file-name').textContent = pendingLogo ? pendingLogo.name : ' ';
-    $('settings-logo-add').disabled = !pendingLogo;
-}
-
-async function chooseLogo(input) {
-    const chosen = await readChosen(input);
-    if (!chosen) return;
-    const problem = svgProblem(chosen.text, limitesDeItem().logoBytes);
-    if (problem) {
-        pendingLogo = null;
-        message('settings-logo-msg', 'Não foi possível usar o arquivo: ' + problem, true);
-    } else {
-        pendingLogo = chosen;
-        message('settings-logo-msg', editingId.logos
-            ? 'Logotipo carregado. Clique em Atualizar para atualizar o logotipo.'
-            : 'Logotipo carregado. Clique em Adicionar para incluí-lo na lista.');
-    }
-    showPendingLogo();
-}
-
-async function addLogo() {
-    if (!pendingLogo) return;
-    const name = $('settings-logo-name').value.trim() || pendingLogo.name.replace(/\.svg$/i, '');
-    const current = editingItem('logos');
-    try {
-        await persist('logos', current, { name, svg: pendingLogo.text });
-        if (current) { finish('logos', current); message('settings-logo-msg', 'Logotipo "' + name + '" atualizado.'); }
-        else { clearLogo(); message('settings-logo-msg', 'Logotipo "' + name + '" adicionado. Ele aparece no fim da galeria de logotipos, marcado com *.'); }
-    } catch (err) { message('settings-logo-msg', falhou(current, err), true); }
-}
-
-/** Abre um logotipo do usuário no formulário: o SVG dele fica como o arquivo carregado */
-function fillLogo(logo) {
-    pendingLogo = { name: logo.name + '.svg', text: logo.svg };
-    $('settings-logo-name').value = logo.name;
-    showPendingLogo();
-}
-
-function clearLogo() {
-    pendingLogo = null;
-    $('settings-logo-name').value = '';
-    showPendingLogo();
-}
+const logo = criarFormularioSvg({ kind: 'logos', p: 'logo', textos: {
+    carregado: 'Logotipo carregado',
+    adicionado: (nome) => 'Logotipo "' + nome + '" adicionado. Ele aparece no fim da galeria de logotipos, marcado com *.',
+    atualizado: (nome) => 'Logotipo "' + nome + '" atualizado.',
+} });
 
 // ---------------------------------------------------------------- mapas base
 
@@ -180,7 +133,7 @@ const form = (label, p, fill, clear) => ({ label, msg: `settings-${p}-msg`, butt
 export function registrarComuns() {
     registrar({ forms: {
         themes: form('tema', 'theme', () => {}, () => {}),
-        logos: form('logotipo', 'logo', fillLogo, clearLogo),
+        logos: form('logotipo', 'logo', logo.fill, logo.clear),
         providers: form('mapa base', 'provider', fillProvider, clearProvider),
         people: form('responsável', 'people', fillText('settings-person-name'), clearText('settings-person-name')),
         roles: form('cargo', 'roles', fillText('settings-role-name'), clearText('settings-role-name')),
@@ -197,8 +150,7 @@ export function registrarComuns() {
 export function iniciarComuns() {
     $('settings-theme-import').addEventListener('change', (e) => importTheme(e.target));
     $('settings-theme-export').addEventListener('click', exportTheme);
-    $('settings-logo-file').addEventListener('change', (e) => chooseLogo(e.target));
-    $('settings-logo-add').addEventListener('click', addLogo);
+    logo.iniciar();
     $('settings-provider-add').addEventListener('click', addProvider);
     $('settings-people-add').addEventListener('click', () => addTeamItem('people', 'settings-person-name', 'nome do responsável'));
     $('settings-roles-add').addEventListener('click', () => addTeamItem('roles', 'settings-role-name', 'cargo'));

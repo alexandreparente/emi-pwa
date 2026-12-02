@@ -8,7 +8,7 @@ import { validateThemeCss } from '../nucleo/tema/theme-css.js';
  * devolve o item limpo, ou `null` se for inválido. Os limites e o que depende do aplicativo entram por parâmetro:
  *
  *   criarSaneadores({
- *     limites,                // LIMITS do app: nameLength, creditLength, roleLength, roleLines, timbre*, logoBytes
+ *     limites,                // LIMITS do app: nameLength, creditLength, roleLength, roleLines, timbre*, svgBytes
  *     parseTileTemplate,      // valida o endereço XYZ de um mapa base
  *     obrigatorias,           // variáveis que um tema precisa definir (MODELO.obrigatorias do app)
  *   })
@@ -41,10 +41,10 @@ export function criarSaneadores({ limites, parseTileTemplate, obrigatorias }) {
             return tested.ok && tested.id === raw.id ? { id: raw.id, name, css: raw.css } : null;
         },
 
-        /** Logotipo: nome e o texto do SVG (regras de nucleo/util/svg.js) */
-        sanitizeLogo(raw) {
+        /** Imagem SVG (logotipo, seta de norte): nome e o texto do SVG (regras de nucleo/util/svg.js) */
+        sanitizeSvg(raw) {
             const name = nome(raw);
-            if (!raw || !idUsuarioValido(raw.id) || !name || svgProblem(raw.svg, L.logoBytes)) return null;
+            if (!raw || !idUsuarioValido(raw.id) || !name || svgProblem(raw.svg, L.svgBytes)) return null;
             return { id: raw.id, name, svg: raw.svg };
         },
 

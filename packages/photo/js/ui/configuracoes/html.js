@@ -19,7 +19,7 @@ montarConfiguracoes({
             id: 'logos', rotulo: 'Logotipos',
             blocos: [
                 { estrela: 'os <strong>logotipos padrão</strong>, que entram na lista de logotipos ao abrir o aplicativo. Você pode marcar vários.' },
-                { logo: true },
+                { svg: { p: 'logo', carregar: 'Carregar Logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
                 ...fimCadastro('logo', 'Logotipos'),
             ],
         },

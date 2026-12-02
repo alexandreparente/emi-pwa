@@ -15,12 +15,16 @@ montarConfiguracoes({
                 { selecao: { id: 'pref-reamostragem', rotulo: 'Reamostragem das imagens', opcoes: [['vizinho', 'Vizinho mais próximo — não suaviza, serrilha ao ampliar (padrão)'], ['bilinear', 'Bilinear — suave'], ['bicubica', 'Bicúbica — mais nítida, carregamento mais lento']], padrao: 'vizinho' } },
                 { selecao: { id: 'pref-compressao', rotulo: 'Compressão das imagens (tamanho do PDF)', opcoes: [['original', 'Sem compressão (PNG, 300 dpi)'], ['light', 'Leve — 200 dpi, JPEG 85%'], ['medium', 'Média — 150 dpi, JPEG 75%'], ['strong', 'Forte — 100 dpi, JPEG 60%']], padrao: 'original' } },
                 { nota: '300 dpi é mais lento e gera PDF maior. Para Sentinel-2, Média dá o mesmo resultado visual.' },
-                { sub: 'Escalas' },
+            ],
+        },
+        {
+            id: 'escalas', rotulo: 'Escalas',
+            blocos: [
                 { nota: 'Escalas oferecidas no campo Escala da seção Configurações do Layout e usadas na escala automática, que escolhe a maior em que os dados cabem. As que vêm com o aplicativo (cadeado) não podem ser removidas.' },
-                { campo: { id: 'geral-escala-nova', rotulo: 'Escala (denominador)', dica: 'Ex.: 15000', max: 9, attrs: { inputmode: 'numeric' } } },
-                { botoes: [{ id: 'geral-escala-add', rotulo: 'Adicionar' }] },
-                { msg: 'geral-escala-msg' },
-                { lista: { contagem: 'geral-escalas-count', titulo: 'Escalas (0)', lista: 'geral-escalas' } },
+                { campo: { id: 'settings-escala-nova', rotulo: 'Escala (denominador)', dica: 'Ex.: 15000', max: 9, attrs: { inputmode: 'numeric' } } },
+                { botoes: [{ id: 'settings-escala-add', rotulo: 'Adicionar' }] },
+                { msg: 'settings-escala-msg' },
+                { lista: { contagem: 'settings-escala-count', titulo: 'Escalas', lista: 'settings-escala-list' } },
             ],
         },
         {
@@ -96,8 +100,16 @@ montarConfiguracoes({
             id: 'logos', rotulo: 'Logotipos',
             blocos: [
                 { estrela: 'os <strong>logotipos padrão</strong>, que entram no layout ao abrir o aplicativo. Você pode marcar vários.' },
-                { logo: true },
+                { svg: { p: 'logo', carregar: 'Carregar Logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
                 ...fimCadastro('logo', 'Logotipos'),
+            ],
+        },
+        {
+            id: 'nortes', rotulo: 'Setas de Norte',
+            blocos: [
+                { estrela: 'a <strong>seta de norte padrão</strong>, usada ao abrir o aplicativo. Só uma pode ser a padrão.' },
+                { svg: { p: 'norte', carregar: 'Carregar Seta', vazio: 'Nenhuma seta selecionada', nome: 'Nome da seta' } },
+                ...fimCadastro('norte', 'Setas de norte'),
             ],
         },
         {

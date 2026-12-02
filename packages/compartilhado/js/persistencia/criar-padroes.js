@@ -6,7 +6,7 @@ import { armazenamento } from './armazenamento.js';
  * Quem não escolheu nada usa os padrões do aplicativo (marcados nos arquivos de itens/); depois da primeira escolha
  * do usuário, a lista dele vale no lugar. Ficam no armazenamento do navegador (armazenamento.js), na chave que o aplicativo informa; sem ele
  * (testes no Node) valem só na sessão.
- *   { [tipo]: [chave, ...] }   tipo: modelos, themes, providers, stacs, logos, timbres, fontes, dados
+ *   { [tipo]: [chave, ...] }   tipo: modelos, themes, providers, stacs, logos, nortes, timbres, fontes, dados
  *
  * Cada aplicativo cria o seu em persistencia/padroes.js: `export const { carregarPadroes, ... } = criarPadroes('emiapp.padroes');`
  */

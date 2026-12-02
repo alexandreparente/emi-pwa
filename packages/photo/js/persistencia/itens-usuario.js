@@ -27,7 +27,7 @@ import { criarItensUsuario } from './criar-itens-usuario.js';
 /** Limites: itens por lista, tamanho do nome e do SVG, para o armazenamento não crescer sem controle */
 export const LIMITS = {
     items: { themes: 50, logos: 50, providers: 50, people: 200, roles: 100, timbres: 50 },
-    nameLength: 60, creditLength: 120, roleLength: 120, roleLines: 3, timbreLength: 400, timbreLines: 4, timbreNameLength: 30, logoBytes: 512 * 1024
+    nameLength: 60, creditLength: 120, roleLength: 120, roleLines: 3, timbreLength: 400, timbreLines: 4, timbreNameLength: 30, svgBytes: 512 * 1024
 };
 
 const saneadores = criarSaneadores({ limites: LIMITS, parseTileTemplate, obrigatorias: MODELO.obrigatorias });
@@ -36,7 +36,7 @@ export const cleanTimbre = saneadores.cleanTimbre;
 export const cleanTimbreName = saneadores.cleanTimbreName;
 export const timbreNameFromText = saneadores.timbreNameFromText;
 export const sanitizeTheme = saneadores.sanitizeTheme;
-export const sanitizeLogo = saneadores.sanitizeLogo;
+export const sanitizeSvg = saneadores.sanitizeSvg;
 export const sanitizeProvider = saneadores.sanitizeProvider;
 export const sanitizeName = saneadores.sanitizeName;
 export const sanitizeRole = saneadores.sanitizeRole;
@@ -46,7 +46,7 @@ export const newId = novoIdUsuario;
 
 const itens = criarItensUsuario({
     chave: 'emiphoto.userCatalog', app: 'EMIPhoto', limites: LIMITS,
-    tipos: { themes: sanitizeTheme, logos: sanitizeLogo, providers: sanitizeProvider, people: sanitizeName, roles: sanitizeRole, timbres: sanitizeTimbre },
+    tipos: { themes: sanitizeTheme, logos: sanitizeSvg, providers: sanitizeProvider, people: sanitizeName, roles: sanitizeRole, timbres: sanitizeTimbre },
     nomeUnico: ['people', 'roles', 'timbres'],
     aoMudar: () => bus.emit('user-catalog-change'),
 });

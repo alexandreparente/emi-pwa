@@ -21,6 +21,7 @@ import { criarItensUsuario } from './criar-itens-usuario.js';
  *   { version: 1,
  *     themes:    [{ id, name, css }],
  *     logos:     [{ id, name, svg }],
+ *     nortes:    [{ id, name, svg }],       setas de norte (entram na galeria de setas)
  *     providers: [{ id, name, url, credit }],
  *     stacs:     [{ id, name, url, colecoes, recursos, miniatura, assinatura }],   recursos = os listados na janela de resultados ('' = todos);   miniatura = recurso de prévia (um só);
  *                assinatura = serviço de token SAS (https, com {colecao}), ou ''
@@ -37,7 +38,7 @@ import { criarItensUsuario } from './criar-itens-usuario.js';
  * Os ids começam com "u-".
  */
 
-export const LIMITS = { items: { logos: 50, providers: 50, stacs: 50, composicoes: 50, legendas: 100, fontes: 100, people: 200, roles: 100, timbres: 50, dados: 100, modelos: 30, themes: 50 }, nameLength: 60, roleLength: 120, roleLines: 3, timbreLength: 400, timbreLines: 4, timbreNameLength: 30, creditLength: 120, fieldLength: 200, logoBytes: 512 * 1024, modeloBytes: 400 * 1024 };
+export const LIMITS = { items: { logos: 50, nortes: 50, providers: 50, stacs: 50, composicoes: 50, legendas: 100, fontes: 100, people: 200, roles: 100, timbres: 50, dados: 100, modelos: 30, themes: 50 }, nameLength: 60, roleLength: 120, roleLines: 3, timbreLength: 400, timbreLines: 4, timbreNameLength: 30, creditLength: 120, fieldLength: 200, svgBytes: 512 * 1024, modeloBytes: 400 * 1024 };
 
 const clean = limpar;
 const isId = idUsuarioValido;
@@ -50,7 +51,7 @@ export const cleanTimbre = saneadores.cleanTimbre;
 export const cleanTimbreName = saneadores.cleanTimbreName;
 export const timbreNameFromText = saneadores.timbreNameFromText;
 export const sanitizeTheme = saneadores.sanitizeTheme;
-export const sanitizeLogo = saneadores.sanitizeLogo;
+export const sanitizeSvg = saneadores.sanitizeSvg;
 export const sanitizeProvider = saneadores.sanitizeProvider;
 export const sanitizeName = saneadores.sanitizeName;
 export const sanitizeRole = saneadores.sanitizeRole;
@@ -152,7 +153,7 @@ export function sanitizeModelo(raw) {
 
 const itens = criarItensUsuario({
     chave: 'emilayout.userCatalog', app: 'EMILayout', limites: LIMITS,
-    tipos: { themes: sanitizeTheme, logos: sanitizeLogo, providers: sanitizeProvider, stacs: sanitizeStac, composicoes: sanitizeComposicao, legendas: sanitizeLegenda, fontes: sanitizeFonte, people: sanitizeName, roles: sanitizeRole, timbres: sanitizeTimbre, dados: sanitizeDado, modelos: sanitizeModelo },
+    tipos: { themes: sanitizeTheme, logos: sanitizeSvg, nortes: sanitizeSvg, providers: sanitizeProvider, stacs: sanitizeStac, composicoes: sanitizeComposicao, legendas: sanitizeLegenda, fontes: sanitizeFonte, people: sanitizeName, roles: sanitizeRole, timbres: sanitizeTimbre, dados: sanitizeDado, modelos: sanitizeModelo },
     nomeUnico: ['composicoes', 'legendas', 'fontes', 'people', 'roles', 'timbres', 'dados', 'modelos'],
     aoMudar: () => bus.emit('user-catalog-change'),
 });

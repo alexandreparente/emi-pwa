@@ -2,12 +2,17 @@ import { listaNortes, findNorte, norteUrl } from '../catalogos/nortes.js';
 import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
 import { isSvgText, svgFromDataUrl, svgIntrinsicSize, svgTemConteudoAtivo, svgToDataUrl } from '../nucleo/util/svg.js';
 import { byId as $ } from '../../componentes/dom.js';
+import { userCatalog } from '../persistencia/itens-usuario.js';
+import { padroesDe } from '../persistencia/padroes.js';
 import { state } from '../nucleo/estado.js';
 
 /**
  * Seta de norte do layout: uma só, usada por todos os blocos Norte do modelo.
  * - state.norte: a seta escolhida (galeria ou arquivo), mostrada na miniatura e no layout:
- *     { src, width, height, kind: 'gallery' | 'custom', id?, name }
+ *     { src, width, height, kind: 'gallery' | 'custom', id?, userId?, name }
+ *   As setas salvas em Configurações > Setas de Norte entram no fim da galeria; escolhida, uma delas é 'custom' (o SVG vai inteiro
+ *   nas definições) com `userId`, que a destaca na galeria.
+ * - Ao abrir, vale a seta padrão (estrela em Configurações > Setas de Norte), do aplicativo ou do usuário.
  */
 const TAMANHO_MAX = 512 * 1024;   // bytes de um SVG carregado
 
@@ -24,8 +29,16 @@ function updateNorteUI() {
 
 const commit = () => { updateNorteUI(); onChange(); };
 
-/** Seta de um item da galeria (arquivo do aplicativo) */
+/** Seta salva pelo usuário em Configurações */
+const findUserNorte = (id) => userCatalog().nortes.find(n => n.id === id) || null;
+
+/** Id da seta padrão: a da estrela, se ainda existir; senão a padrão do aplicativo */
+const norteInicial = () => padroesDe('nortes', listaNortes.padrao ? [listaNortes.padrao] : []).find(id => findNorte(id) || findUserNorte(id)) || listaNortes.padrao;
+
+/** Seta de um item da galeria: arquivo do aplicativo ou seta salva pelo usuário */
 async function galleryEntry(id) {
+    const user = findUserNorte(id);
+    if (user) return { ...customEntry(svgToDataUrl(user.svg), user.name), userId: user.id };
     const item = findNorte(id);
     if (!item) throw new Error('seta de norte desconhecida');
     const url = norteUrl(item);
@@ -64,7 +77,7 @@ export async function restoreNorte(obj) {
     const d = obj.norte;
     try {
         if (d && d.mode === 'custom' && typeof d.src === 'string' && /^data:image\/svg\+xml/.test(d.src)) state.norte = customEntry(d.src, d.name);
-        else state.norte = await galleryEntry(d && d.mode === 'gallery' && d.id ? d.id : listaNortes.padrao);
+        else state.norte = await galleryEntry(d && d.mode === 'gallery' && d.id ? d.id : norteInicial());
     } catch (err) { showToast('Seta de norte ignorada: ' + err.message, 4000); }
     updateNorteUI();
 }
@@ -81,6 +94,6 @@ export function initNorte(change) {
         catch (err) { showToast('Não foi possível usar a seta: ' + err.message, 5000); }
     });
     updateNorteUI();
-    return galleryEntry(listaNortes.padrao).then(entry => { state.norte = entry; commit(); })
+    return galleryEntry(norteInicial()).then(entry => { state.norte = entry; commit(); })
         .catch(() => showToast('Não foi possível carregar a seta de norte padrão.'));
 }

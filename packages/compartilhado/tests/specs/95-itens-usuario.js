@@ -12,7 +12,7 @@ module.exports = {
     async run() {
         const { criarSaneadores } = await imp('js/persistencia/saneadores.js');
         const { criarItensUsuario } = await imp('js/persistencia/criar-itens-usuario.js');
-        const limites = { items: { themes: 2, logos: 2, people: 2, timbres: 2 }, nameLength: 10, creditLength: 20, roleLength: 30, roleLines: 2, timbreLength: 40, timbreLines: 2, timbreNameLength: 8, logoBytes: 2000 };
+        const limites = { items: { themes: 2, logos: 2, people: 2, timbres: 2 }, nameLength: 10, creditLength: 20, roleLength: 30, roleLines: 2, timbreLength: 40, timbreLines: 2, timbreNameLength: 8, svgBytes: 2000 };
         const s = criarSaneadores({ limites, parseTileTemplate: (t) => ({ ok: /^https:\/\//.test(t), template: t }), obrigatorias: ['--rp-a'] });
 
         // validadores
@@ -21,8 +21,8 @@ module.exports = {
         afirmar.igual(s.sanitizeRole({ id: 'u-abc123', name: 'a\n\nb\nc' }).name, 'a\nb', 'cargo: linhas vazias saem e roleLines limita');
         afirmar.igual(s.sanitizeTimbre({ id: 'u-abc123', text: 'Texto longo com mais de oito letras' }), { id: 'u-abc123', name: 'Texto lo', text: 'Texto longo com mais de oito letras' }, 'timbre sem nome: nome = 1ª linha do texto');
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
-        afirmar.ok(s.sanitizeLogo({ id: 'u-abc123', name: 'L', svg }), 'logotipo válido');
-        afirmar.igual(s.sanitizeLogo({ id: 'u-abc123', name: 'L', svg: svg.replace('></svg>', '><script/></svg>') }), null, 'logotipo com script é recusado');
+        afirmar.ok(s.sanitizeSvg({ id: 'u-abc123', name: 'L', svg }), 'logotipo válido');
+        afirmar.igual(s.sanitizeSvg({ id: 'u-abc123', name: 'L', svg: svg.replace('></svg>', '><script/></svg>') }), null, 'logotipo com script é recusado');
         afirmar.igual(s.sanitizeProvider({ id: 'u-abc123', name: 'M', url: 'http://x/{z}' }), null, 'mapa base com endereço inválido');
         const css = '.rpage[data-theme="t1"] { --rp-a: #fff; }';
         afirmar.ok(s.sanitizeTheme({ id: 't1', name: 'T', css }), 'tema válido');
@@ -33,7 +33,7 @@ module.exports = {
         let avisos = 0;
         const u = criarItensUsuario({
             chave: 'x', app: 'App', limites,
-            tipos: { themes: s.sanitizeTheme, logos: s.sanitizeLogo, people: s.sanitizeName, timbres: s.sanitizeTimbre },
+            tipos: { themes: s.sanitizeTheme, logos: s.sanitizeSvg, people: s.sanitizeName, timbres: s.sanitizeTimbre },
             nomeUnico: ['people', 'timbres'], aoMudar: () => avisos++,
         });
         afirmar.igual(u.KINDS, ['themes', 'logos', 'people', 'timbres'], 'KINDS segue a ordem dos tipos');
@@ -54,7 +54,7 @@ module.exports = {
         // exportar, importar e mesclar
         const arq = JSON.parse(JSON.stringify(u.exportCatalog()));
         afirmar.ok(arq.app === 'App' && arq.kind === 'catalogo-usuario', 'cabeçalho do arquivo de exportação');
-        const v = criarItensUsuario({ chave: 'y', app: 'App', limites, tipos: { themes: s.sanitizeTheme, logos: s.sanitizeLogo, people: s.sanitizeName, timbres: s.sanitizeTimbre }, nomeUnico: ['people', 'timbres'] });
+        const v = criarItensUsuario({ chave: 'y', app: 'App', limites, tipos: { themes: s.sanitizeTheme, logos: s.sanitizeSvg, people: s.sanitizeName, timbres: s.sanitizeTimbre }, nomeUnico: ['people', 'timbres'] });
         const r = await v.importCatalog(JSON.stringify(arq));
         afirmar.igual(r.added.sort(), ['Bia', 'T'], 'importar traz os itens');
         afirmar.igual((await v.importCatalog(JSON.stringify(arq))).added, [], 'importar de novo não duplica (o item local vale)');

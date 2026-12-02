@@ -16,7 +16,8 @@
  *   { botoes: [{ id, rotulo, estilo: 'primario', oculto, desabilitado, arquivo: '.css,text/css' }] }
  *   { msg: 'id' }                                 linha de mensagem
  *   { lista: { titulo, contagem, lista } }        título com contador e a lista (ids do contador e da lista)
- *   { logo: true }                                escolha de logotipo (arquivo SVG, nome e miniatura)
+ *   { svg: { p, carregar, vazio, nome } }        escolha de um SVG (arquivo, nome e miniatura), ids settings-<p>-preview|preview-empty|file-name|file|name;
+ *                                                 textos: o do botão (carregar), o da miniatura sem SVG (vazio) e o rótulo do nome
  */
 
 /** Cria um elemento: h('div', { class: 'x', hidden: true }, filho, ...); texto vira nó de texto */
@@ -70,19 +71,19 @@ function lista({ titulo, contagem, lista: id }) {
         h('div', { class: 'queue-items br-list', id }));
 }
 
-function logo() {
+function svg({ p, carregar, vazio, nome }) {
     return h('div', { class: 'logo-picker settings-logo-picker' },
         h('div', { class: 'logo-preview' },
             h('div', { class: 'logo-preview-box' },
-                h('img', { alt: 'Logotipo selecionado', hidden: true, id: 'settings-logo-preview' }),
-                h('span', { class: 'logo-preview-empty', id: 'settings-logo-preview-empty' }, 'Nenhum logotipo selecionado')),
-            h('span', { class: 'logo-name', id: 'settings-logo-file-name' }, ' ')),
+                h('img', { alt: 'SVG carregado', hidden: true, id: `settings-${p}-preview` }),
+                h('span', { class: 'logo-preview-empty', id: `settings-${p}-preview-empty` }, vazio)),
+            h('span', { class: 'logo-name', id: `settings-${p}-file-name` }, ' ')),
         h('div', { class: 'logo-picker-actions' },
             h('label', { class: 'drop-btn' },
-                h('span', { class: 'drop-btn-title' }, 'Carregar Logotipo'),
+                h('span', { class: 'drop-btn-title' }, carregar),
                 h('span', { class: 'drop-btn-sub' }, 'SVG com xmlns e viewBox, até 512 KB'),
-                h('input', { accept: '.svg,image/svg+xml', hidden: true, id: 'settings-logo-file', type: 'file' })),
-            campo({ id: 'settings-logo-name', rotulo: 'Nome do logotipo', max: 60, dica: 'Se vazio, vale o nome do arquivo' })));
+                h('input', { accept: '.svg,image/svg+xml', hidden: true, id: `settings-${p}-file`, type: 'file' })),
+            campo({ id: `settings-${p}-name`, rotulo: nome, max: 60, dica: 'Se vazio, vale o nome do arquivo' })));
 }
 
 function bloco(b) {
@@ -96,7 +97,7 @@ function bloco(b) {
     if (b.botoes) return botoes(b.botoes);
     if (b.msg) return h('p', { class: 'report-info', id: b.msg, role: 'status' });
     if (b.lista) return lista(b.lista);
-    if (b.logo) return logo();
+    if (b.svg) return svg(b.svg);
     throw new Error('bloco desconhecido: ' + JSON.stringify(b));
 }
 

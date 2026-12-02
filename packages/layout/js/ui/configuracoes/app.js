@@ -8,15 +8,17 @@ import { COR_PRINCIPAL, PADROES, TIPOS_GEOM, TRANSP_PADRAO, LARGURA_PRINCIPAL, t
 import { opcoesPadrao } from '../../camadas/campos.js';
 import { normalizarModelo } from '../../nucleo/camadas/modelo-camada.js';
 import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
+import { NORTES, listaNortes } from '../../catalogos/nortes.js';
 import { refreshSelect, initSelects } from '../../../componentes/govbr-ds-mod/select/select.js';
 import { baixarArquivo } from '../../../componentes/dom.js';
 import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from './base.js';
 import { fixosEditaveis, renderList } from './lista.js';
+import { criarFormularioSvg } from './form-svg.js';
 import { initUserSettings as iniciarJanelaComum } from './dialogo.js';
 
 /**
  * Configurações do EMILayout: a janela, as abas comuns e o que é comum aos dois aplicativos vêm de js/ui/configuracoes/ (compartilhado);
- * aqui ficam só as abas que o EMILayout tem a mais: serviços STAC, composições de bandas, modelos de camada (legendas), fontes, dados e modelos de layout.
+ * aqui ficam só as abas que o EMILayout tem a mais: serviços STAC, composições de bandas, setas de norte, modelos de camada (legendas), fontes, dados e modelos de layout.
  * Cada uma tem o formulário (adicionar, atualizar, importar, exportar), a lista e a ligação com o aplicativo.
  */
 
@@ -154,6 +156,13 @@ async function addComposicao() {
 /** Amostra da composição na lista: a rampa do índice ou as três letras das bandas */
 const rotuloComposicao = (nome, r) => nome + ' — ' + resumoReceita(r) + (permiteDiferenca(r) ? ' · forma ' + nomeDiferenca({ nome }) : '');
 
+// ---------------------------------------------------------------- setas de norte (galeria de setas, como os logotipos)
+const norte = criarFormularioSvg({ kind: 'nortes', p: 'norte', textos: {
+    carregado: 'Seta carregada',
+    adicionado: (nome) => 'Seta "' + nome + '" adicionada. Ela aparece no fim da galeria de setas de norte, marcada com *.',
+    atualizado: (nome) => 'Seta "' + nome + '" atualizada.',
+} });
+
 // ---------------------------------------------------------------- modelos de camada (legendas) e fontes
 const ROTULO_TIPO = Object.fromEntries(TIPOS_GEOM);
 const rotuloPadrao = (tipo, k) => ((PADROES[tipo] || []).find(([x]) => x === k) || [0, k])[1];
@@ -281,13 +290,14 @@ function exportModelo() {
 const FORM = (label, p, fill, clear) => ({ label, msg: `settings-${p}-msg`, button: `settings-${p}-add`, cancel: `settings-${p}-cancel`, fill, clear });
 
 /** Ordem das abas, da esquerda para a direita (os ids de html.js) */
-const ABAS = ['geral', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
+const ABAS = ['geral', 'escalas', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'nortes', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
 
 
 const extras = {
     forms: {
         stacs: FORM('serviço STAC', 'stac', fillStac, clearStac),
         composicoes: FORM('composição', 'composicao', fillComposicao, clearComposicao),
+        nortes: FORM('seta de norte', 'norte', norte.fill, norte.clear),
         legendas: FORM('modelo de camada', 'legenda', fillLegenda, clearLegenda),
         modelos: FORM('modelo', 'modelos', () => {}, () => {}),
         fontes: FORM('fonte', 'fonte', (f) => { $('settings-fonte-texto').value = f.name; $('settings-fonte-texto').focus(); }, () => { $('settings-fonte-texto').value = ''; }),
@@ -317,6 +327,11 @@ const extras = {
                 { rotulo: r => rotuloComposicao(r.nome, r), dica: resumoReceita, paraFormulario: r => ({ ...r, name: r.nome }) }),
             items: proprios(c.composicoes), empty: 'Nenhuma composição.', removeTitle: 'Remover composição',
             label: r => rotuloComposicao(r.name, r), tip: r => resumoReceita(r)
+        });
+        renderList({
+            listId: 'settings-norte-list', countId: 'settings-norte-count', kind: 'nortes', fixed: NORTES.map(n => n.name),
+            items: c.nortes, empty: 'Nenhuma seta.', label: n => n.name, removeTitle: 'Remover seta',
+            padrao: { tipo: 'nortes', multi: false, oficiais: listaNortes.padrao ? [listaNortes.padrao] : [], chaves: NORTES.map(n => n.id), chave: n => n.id },
         });
         renderList({
             listId: 'settings-legenda-list', countId: 'settings-legenda-count', kind: 'legendas',
@@ -349,6 +364,7 @@ const extras = {
     sincronizar() { $('settings-modelos-export').disabled = !editingId.modelos; },
 
     iniciar() {
+        norte.iniciar();
         $('settings-stac-add').addEventListener('click', addStac);
         $('settings-stac-test').addEventListener('click', testStac);
         preencherRampas();

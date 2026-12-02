@@ -8,11 +8,15 @@ import { gradeDe } from '../../nucleo/layout/model.js';
 import { esc } from '../../nucleo/util/texto.js';
 import { initSelects, refreshSelect } from '../../../componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
+import { criarAlternador, TELA_PEQUENA } from '../../../componentes/painel-alternar.js';
 
 /**
  * Editor de layout por blocos: janela aberta a partir de Configurações › Modelos.
  * Coluna esquerda: configurações (nome, páginas), caixa de ferramentas e lista de blocos e propriedades do bloco; direita: canvas.
  * Este arquivo só monta a janela e liga os módulos (estado, biblioteca, lista, propriedades, canvas).
+ * Em tela pequena (abaixo de 992 px) as duas colunas viram painéis por cima do canvas, um aberto por vez: o da esquerda
+ * (botão sanduíche) abre com o editor; o da direita (botão ferramentas) começa fechado. Esc recolhe o aberto.
+ * Desfazer, refazer e zoom ficam numa barra flutuante embaixo do canvas, com o visual da barra de zoom da janela principal.
  *
  * @param {object} o
  * @param {(m:object) => {pagina:{w,h}, paginas:string[], mapa:number[]}} o.paginas páginas do layout (HTML) para o modelo
@@ -29,22 +33,36 @@ export function initEditor(o) {
 <button aria-label="Fechar editor" class="br-button close circle" id="ed-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
 <div class="ed-barra-msg" id="ed-barra-msg" role="status" aria-live="polite" hidden><span class="icone ed-msg-ic" aria-hidden="true"></span><span class="ed-msg-txt" id="ed-msg-txt"></span><button type="button" class="ed-msg-x" id="ed-msg-x" aria-label="Fechar mensagem">×</button></div>
 <div class="br-modal-body ed-body">
-<aside class="ed-esq"><section class="ed-cfg"><h3>Configurações</h3>
+<aside class="ed-esq" id="ed-esq"><section class="ed-cfg"><h3>Configurações</h3>
 <div class="br-input small ed-nome"><label for="ed-nome">Nome do modelo</label><input id="ed-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Embargo A4 paisagem"></div>
 <div class="select-field ed-nome" id="ed-base-campo"><label for="ed-base">Partir de</label><select data-br-select id="ed-base"></select></div>
 <div class="ed-inserir"><div class="br-input small ed-nome"><label for="ed-pag-nome">Inserir página</label><input id="ed-pag-nome" type="text" maxlength="40" autocomplete="off" placeholder="Nome da página (opcional)"></div><button class="br-button secondary small" id="ed-pag-add" type="button">Inserir</button></div>
 <div class="br-table small camadas-tabela ed-pags"><div class="table-wrapper"><table aria-label="Páginas do modelo"><thead><tr><th class="col-camada" scope="col">Página</th><th class="col-acoes" scope="col"></th></tr></thead><tbody id="ed-pags"></tbody></table></div></div></section>
 <div class="ed-rodape"><p class="ed-info" id="ed-info">Arraste os blocos no canvas; use as alças para redimensionar. Ctrl + roda do mouse: zoom.</p><div class="ed-btns"><button class="br-button secondary small" id="ed-importar" type="button">Importar JSON</button><input accept=".json,application/json" hidden id="ed-arquivo" type="file"/><button class="br-button primary small" id="ed-salvar" type="button">Salvar</button></div></div></aside>
 <main class="ed-area"><div class="ed-barra">
-<button class="br-button secondary small" id="ed-undo" type="button" title="Desfazer (Ctrl+Z)">↶</button><button class="br-button secondary small" id="ed-redo" type="button" title="Refazer (Ctrl+Y)">↷</button>
-<span class="ed-sep"></span><button class="br-button secondary small" id="ed-zm" type="button" title="Diminuir">−</button><span id="ed-zoom" class="ed-zoom">100%</span><button class="br-button secondary small" id="ed-zp" type="button" title="Aumentar">+</button><button class="br-button secondary small" id="ed-fit" type="button">Ajustar</button>
-<span id="ed-msg" class="ed-msg"></span></div><div class="ed-vp" id="ed-vp"></div></main>
-<aside class="ed-lateral"><section class="ed-bib"><h3>Caixa de ferramentas</h3><div id="ed-bib" class="ed-bib-lista"></div></section>
+<button class="br-button secondary small" id="ed-undo" data-ed="undo" type="button" title="Desfazer (Ctrl+Z)">↶</button><button class="br-button secondary small" id="ed-redo" data-ed="redo" type="button" title="Refazer (Ctrl+Y)">↷</button>
+<span class="ed-sep"></span><button class="br-button secondary small" id="ed-zm" data-ed="zm" type="button" title="Diminuir">−</button><span id="ed-zoom" class="ed-zoom" data-ed="zoom">100%</span><button class="br-button secondary small" id="ed-zp" data-ed="zp" type="button" title="Aumentar">+</button><button class="br-button secondary small" id="ed-fit" data-ed="fit" type="button">Ajustar</button>
+<span id="ed-msg" class="ed-msg"></span></div>
+<div class="ed-vp-caixa"><div class="ed-vp" id="ed-vp"></div>
+<div class="viewport-toolbar ed-flutuante" role="toolbar" aria-label="Desfazer e zoom">
+<button class="toolbar-btn" data-ed="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">${iconeHtml('rotate-left')}</button><button class="toolbar-btn" data-ed="redo" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer">${iconeHtml('rotate-right')}</button>
+<div class="toolbar-sep"></div><button class="toolbar-btn" data-ed="zm" type="button" title="Diminuir zoom" aria-label="Diminuir zoom">${iconeHtml('minus')}</button><span class="toolbar-zoom" data-ed="zoom">100%</span><button class="toolbar-btn" data-ed="zp" type="button" title="Aumentar zoom" aria-label="Aumentar zoom">${iconeHtml('plus')}</button>
+<div class="toolbar-sep"></div><button class="toolbar-btn" data-ed="fit" type="button" title="Ajustar a página à tela" aria-label="Ajustar">${iconeHtml('expand')}</button></div></div></main>
+<aside class="ed-lateral" id="ed-lateral"><section class="ed-bib"><h3>Caixa de ferramentas</h3><div id="ed-bib" class="ed-bib-lista"></div></section>
 <section class="ed-blocos"><h3>Lista de blocos</h3><ul id="ed-lista" class="ed-lista"></ul></section>
 <section class="ed-prop"><h3>Propriedades do bloco</h3><div id="ed-props" class="ed-props"></div></section></aside></div></div>`;
     document.body.appendChild(dlg);
     initSelects(dlg);   // 'Partir de' (as opções são postas em abrir())
     const $ = (id) => dlg.querySelector('#' + id);
+    const acoes = (acao) => dlg.querySelectorAll(`[data-ed="${acao}"]`);
+    const mostrarZoom = () => acoes('zoom').forEach(z => { z.textContent = canvas.zoomPct() + '%'; });
+
+    // tela pequena: as duas colunas são painéis por cima do canvas; abrir um fecha o outro
+    const paineis = {};
+    const exclusivo = (qual) => (aberto) => { if (aberto) Object.entries(paineis).forEach(([k, p]) => { if (k !== qual && p.aberto()) p.definir(false); }); };
+    paineis.esq = criarAlternador({ painel: $('ed-esq'), icones: ['bars', 'arrow-left'], rotulos: ['Mostrar configurações', 'Ocultar configurações'], aoMudar: exclusivo('esq') });
+    paineis.dir = criarAlternador({ painel: $('ed-lateral'), icones: ['tools', 'arrow-right'], rotulos: ['Mostrar ferramentas e propriedades', 'Ocultar ferramentas e propriedades'], classe: 'ed-alternar-dir', aoMudar: exclusivo('dir') });
+    $('ed-esq').before(paineis.esq.botao, paineis.dir.botao);
     let estado = null, canvas = null, alvoId = null, original = null, estouros = [], depoisForm = false;
 
     function atualizar() {
@@ -55,8 +73,9 @@ export function initEditor(o) {
         const v = estado.paginasVista();
         $('ed-pags').innerHTML = v.map(p => `<tr class="camada-linha${p.id === estado.vista ? ' is-selected' : ''}" data-id="${esc(p.id)}" title="${p.tabela ? 'Página das tabelas (criada pelo bloco Tabela de dados)' : ''}"><td class="col-camada">${esc(p.nome)}</td><td class="col-acoes">${p.fixa || p.tabela ? '' : `<button class="br-button circle small camada-btn is-excluir" data-acao="del-pag" type="button" aria-label="Excluir ${esc(p.nome)}" title="Excluir a página e os blocos dela">${iconeHtml('trash-can')}</button>`}</td></tr>`).join('');
         canvas.render();
-        $('ed-zoom').textContent = canvas.zoomPct() + '%';
-        const p = estado.hist.pode(); $('ed-undo').disabled = !p.desfazer; $('ed-redo').disabled = !p.refazer;
+        mostrarZoom();
+        const p = estado.hist.pode();
+        acoes('undo').forEach(b => { b.disabled = !p.desfazer; }); acoes('redo').forEach(b => { b.disabled = !p.refazer; });
         const prob = estado.problemas().filter(x => !/^nome do modelo/.test(x));
         if (!estado.modelo.nome || !estado.modelo.nome.trim()) prob.unshift('Informe o nome do modelo');
         $('ed-msg').innerHTML = (prob.length ? `<span class="ed-prob">${esc(prob[0])}${prob.length > 1 ? ` (+${prob.length - 1})` : ''}</span> ` : '')
@@ -98,10 +117,12 @@ export function initEditor(o) {
     $('ed-pag-add').addEventListener('click', inserirPagina);
     $('ed-pag-nome').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); inserirPagina(); } });
     ligarDicas($('ed-bib'));
-    $('ed-undo').addEventListener('click', () => estado.desfazer()); $('ed-redo').addEventListener('click', () => estado.refazer());
-    $('ed-zm').addEventListener('click', () => { canvas.zoomOut(); $('ed-zoom').textContent = canvas.zoomPct() + '%'; });
-    $('ed-zp').addEventListener('click', () => { canvas.zoomIn(); $('ed-zoom').textContent = canvas.zoomPct() + '%'; });
-    $('ed-fit').addEventListener('click', () => { canvas.ajustar(); $('ed-zoom').textContent = canvas.zoomPct() + '%'; });
+    // desfazer, refazer e zoom: os da barra de cima (tela grande) e os da barra flutuante (tela pequena)
+    const ligar = (acao, fn) => acoes(acao).forEach(b => b.addEventListener('click', fn));
+    ligar('undo', () => estado.desfazer()); ligar('redo', () => estado.refazer());
+    ligar('zm', () => { canvas.zoomOut(); mostrarZoom(); });
+    ligar('zp', () => { canvas.zoomIn(); mostrarZoom(); });
+    ligar('fit', () => { canvas.ajustar(); mostrarZoom(); });
 
     dlg.addEventListener('keydown', (ev) => {
         if (!estado) return;
@@ -151,7 +172,12 @@ export function initEditor(o) {
     });
     const fechar = () => { if (estado && estado.modificado(original) && !confirm('Há alterações não salvas. Fechar o editor mesmo assim?')) return; dlg.close(); };
     $('ed-close').addEventListener('click', fechar);
-    dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); fechar(); });
+    dlg.addEventListener('cancel', (ev) => {
+        ev.preventDefault();
+        // em tela pequena, Esc primeiro recolhe o painel aberto
+        const aberto = matchMedia(TELA_PEQUENA).matches && Object.values(paineis).find(p => p.aberto());
+        if (aberto) { aberto.definir(false); aberto.botao.focus(); } else fechar();
+    });
     window.addEventListener('resize', () => { if (dlg.open && canvas) canvas.ajustar(); });
 
     return {
@@ -163,6 +189,7 @@ export function initEditor(o) {
             $('ed-base-campo').hidden = !!item;   // só em modelo novo
             $('ed-base').replaceChildren(new Option('Página em branco', ''), ...o.bases().map(b => new Option(b.nome, b.id)));
             $('ed-base').value = ''; refreshSelect($('ed-base'));
+            paineis.esq.definir(true);   // em tela pequena o editor abre com o painel da esquerda (e o da direita fechado)
             dlg.showModal();
             canvas.ajustar(); atualizar();
         },

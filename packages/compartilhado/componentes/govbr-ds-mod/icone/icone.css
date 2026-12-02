@@ -373,3 +373,23 @@
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe-africa.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe-africa.svg");
 }
+
+.icone-tools {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tools.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tools.svg");
+}
+
+.icone-arrow-right {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-right.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-right.svg");
+}
+
+.icone-rotate-right {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/rotate-right.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/rotate-right.svg");
+}
+
+.icone-expand {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand.svg");
+}

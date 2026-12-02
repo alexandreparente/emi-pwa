@@ -229,7 +229,7 @@ input[type="range"] {
 /* ==========================================================================
    TELA PEQUENA (abaixo de 992 px, o ponto de corte do GovBR-DS)
    A barra lateral fica recolhida e a pré-visualização ocupa o espaço entre o cabeçalho e o rodapé. O botão redondo
-   (.painel-alternar, criado por js/ui/painel.js, com o aspecto da barra de zoom) mostra o sanduíche; tocado, a barra
+   (.painel-alternar, de componentes/painel-alternar.js, com o aspecto da barra de zoom) mostra o sanduíche; tocado, a barra
    abre por cima da pré-visualização, com 90% da largura, e o botão vira a seta que a recolhe. Oculta, a barra fica com visibility: hidden, então os
    campos dela saem do Tab. Na tela grande a barra é fixa e o botão não aparece.
    ========================================================================== */
@@ -257,8 +257,8 @@ input[type="range"] {
         transition: transform 0.2s ease;
     }
 
-    main {
-        --alternar-lado: 38px;     /* a altura da barra de zoom (viewer.css) */
+    :root {
+        --alternar-lado: 38px;     /* a altura da barra de zoom (viewer.css); também nos botões do editor de modelos */
         --alternar-margem: 14px;   /* a mesma distância da borda que a barra de zoom */
     }
 

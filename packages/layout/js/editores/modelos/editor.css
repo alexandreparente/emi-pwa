@@ -34,7 +34,9 @@
 .ed-pag { font-size: var(--ui-fonte-sm); display: flex; align-items: center; gap: var(--ui-espaco-2); } .ed-pag select { font-size: var(--ui-fonte-sm); }
 .ed-sep { width: 10px; } .ed-zoom { font-size: var(--ui-fonte-sm); min-width: 40px; text-align: center; }
 .ed-msg { margin-left: auto; font-size: var(--ui-fonte-sm); } .ed-prob { color: var(--ui-perigo-escuro); } .ed-aviso { color: var(--ui-aviso-escuro); }
-.ed-vp { flex: 1; min-height: 0; overflow: auto; background: var(--ui-texto-fraco); border-radius: var(--ui-raio-sm); }
+.ed-vp-caixa { flex: 1; min-height: 0; position: relative; display: flex; }
+.ed-vp-caixa > .ed-flutuante { display: none; }   /* barra flutuante (viewport-toolbar, viewer.css): só em tela pequena */
+.ed-vp { flex: 1; min-height: 0; min-width: 0; overflow: auto; background: var(--ui-texto-fraco); border-radius: var(--ui-raio-sm); }
 .ed-palco { position: relative; margin: 0 auto; }
 .ed-pg { position: absolute; background: var(--ui-superficie); box-shadow: 0 1px 8px color-mix(in srgb, var(--ui-preto) 50%, transparent); }
 .ed-prev { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
@@ -81,3 +83,32 @@
 .ed-esq .ed-cfg { margin: -8px; }
 .ed-lista :focus-visible, .ed-pags :focus-visible { outline-offset: -3px; }
 
+
+/* Tela pequena (abaixo de 992 px): o canvas ocupa a janela e as duas colunas viram painéis por cima dele, com 90% da
+   largura, um aberto por vez (editor.js). Os botões (.painel-alternar, css/sidebar.css) ficam nos cantos de cima do
+   canvas: o da esquerda (sanduíche/seta) e o da direita (ferramentas/seta). O painel oculto fica com visibility: hidden
+   (fora do Tab). */
+@media (max-width: 991.98px) {
+    /* overflow: hidden também esconde o painel recolhido, que fica fora da janela (senão aparece rolagem horizontal) */
+    .editor-dialog[open] .br-modal > .ed-body { position: relative; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+    .ed-esq, .ed-lateral {
+        position: absolute; top: 0; bottom: 0; z-index: 30; width: 90%; margin: 0;
+        padding: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4)) var(--ui-espaco-7) var(--ui-espaco-4);
+        background: var(--ui-superficie); box-shadow: var(--ui-sombra-lg);
+        visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+    .ed-esq { left: 0; transform: translateX(-100%); }
+    .ed-lateral { right: 0; transform: translateX(100%); }
+    .ed-esq.aberta, .ed-lateral.aberta { transform: none; visibility: visible; transition: transform 0.2s ease; }
+    .ed-alternar-dir { left: auto; right: var(--alternar-margem); }
+    /* desfazer, refazer e zoom saem da barra de cima e vão para a barra flutuante, centrada embaixo do canvas (longe dos
+       dois botões dos cantos de cima); a barra de cima fica só com as mensagens, entre os dois botões */
+    .ed-barra > :not(.ed-msg) { display: none; }
+    .ed-barra { padding-left: calc(var(--alternar-lado) + var(--ui-espaco-4)); padding-right: calc(var(--alternar-lado) + var(--ui-espaco-4)); min-height: var(--alternar-lado); }
+    .ed-vp-caixa > .ed-flutuante { display: flex; top: auto; right: auto; bottom: var(--alternar-margem); left: 50%; transform: translateX(-50%); }
+    .ed-flutuante .toolbar-btn:disabled { opacity: 0.4; cursor: default; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ed-esq, .ed-lateral { transition: none; }
+}

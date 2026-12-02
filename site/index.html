@@ -1,39 +1,118 @@
 <!DOCTYPE html>
-<!-- Página inicial do site (GitHub Pages): leva a cada aplicativo. scripts/montar.mjs --site a copia para dist/site/. -->
+<!-- Página inicial do site (GitHub Pages): apresenta os dois aplicativos, com capturas de tela (capturas/), e leva a cada um.
+     scripts/montar.mjs --site a copia, com capturas/, para dist/site/. -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMI: EMILayout e EMIPhoto</title>
+    <title>EMILayout e EMIPhoto</title>
+    <meta name="description" content="Aplicativos que funcionam no navegador e geram layouts cartográficos e relatórios fotográficos em PDF.">
+    <link rel="icon" type="image/svg+xml" href="emilayout/assets/icons/icon.svg">
     <style>
-        body { font-family: system-ui, sans-serif; margin: 0; padding: 48px 24px; color: #1b1b1b; background: #f8f8f8; }
-        main { max-width: 720px; margin: 0 auto; }
-        h1 { font-size: 1.6rem; margin: 0 0 8px; }
-        .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
-        a.app { display: flex; gap: 16px; align-items: flex-start; padding: 20px; background: #fff; border-radius: 8px;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, .15); color: inherit; text-decoration: none; }
-        a.app:hover, a.app:focus-visible { box-shadow: 0 2px 10px rgba(19, 81, 180, .35); }
-        a.app img { width: 56px; height: 56px; flex: none; }
-        a.app strong { display: block; font-size: 1.15rem; color: #1351b4; margin-bottom: 4px; }
-        p { line-height: 1.5; margin: 0; }
-        footer { margin-top: 40px; font-size: .85rem; color: #555; }
+        :root { --azul: #1351b4; --azul-escuro: #0c326f; --texto: #1b1b1b; --suave: #555; --fundo: #f8f8f8; --borda: #dcdcdc; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.6; }
+        a { color: var(--azul); }
+        header { background: var(--azul-escuro); color: #fff; padding: 56px 24px 48px; }
+        header .conteudo, main, footer { max-width: 1040px; margin: 0 auto; }
+        header h1 { margin: 0 0 12px; font-size: 2.2rem; line-height: 1.2; }
+        header p { margin: 0; max-width: 760px; font-size: 1.1rem; opacity: .92; }
+        .atalhos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+        .botao { display: inline-flex; align-items: center; gap: 10px; padding: 10px 22px; border-radius: 100em; font-weight: 600;
+                 text-decoration: none; background: #fff; color: var(--azul-escuro); border: 2px solid #fff; }
+        .botao img { width: 24px; height: 24px; }
+        .botao:hover, .botao:focus-visible { background: #e6eefa; }
+        .botao.primario { background: var(--azul); color: #fff; border-color: var(--azul); }
+        .botao.primario:hover, .botao.primario:focus-visible { background: var(--azul-escuro); border-color: var(--azul-escuro); }
+        main { padding: 8px 24px 32px; }
+        h2 { font-size: 1.5rem; margin: 48px 0 16px; }
+        .app { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 28px; margin-bottom: 32px; }
+        .app-titulo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .app-titulo img { width: 48px; height: 48px; }
+        .app-titulo h3 { margin: 0; font-size: 1.4rem; flex: 1; }
+        .app > p { margin: 12px 0 20px; color: var(--suave); }
+        figure { margin: 0 0 20px; }
+        figure img { display: block; width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 6px; }
+        figcaption { font-size: .85rem; color: var(--suave); margin-top: 6px; }
+        ul { margin: 0; padding-left: 1.3em; }
+        li + li { margin-top: 8px; }
+        footer { padding: 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
+        @media (max-width: 600px) { header { padding: 40px 20px 36px; } header h1 { font-size: 1.7rem; } .app { padding: 20px; } }
     </style>
 </head>
 <body>
-<main>
-    <h1>EMI</h1>
-    <p>Aplicativos que rodam no navegador, sem instalação nem servidor: os arquivos que você abre não saem do seu computador.</p>
-    <div class="apps">
-        <a class="app" href="emilayout/app.html">
-            <img src="emilayout/assets/icons/icon.svg" alt="">
-            <span><strong>EMILayout</strong>Layouts cartográficos (A3/A4) em PDF a partir de feições KML/GeoJSON, com grade UTM, imagens STAC e GeoPDF.</span>
-        </a>
-        <a class="app" href="emiphoto/app.html">
-            <img src="emiphoto/assets/icons/icon.svg" alt="">
-            <span><strong>EMIPhoto</strong>Relatórios fotográficos em A4 a partir de fotos JPEG com GPS/EXIF.</span>
-        </a>
+<header>
+    <div class="conteudo">
+        <h1>EMILayout e EMIPhoto</h1>
+        <p>Este repositório reúne ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São dois aplicativos que
+            funcionam diretamente no navegador e permitem gerar documentos em PDF, sem necessidade de instalar programas ou manter um
+            servidor próprio.</p>
+        <div class="atalhos">
+            <a class="botao" href="emilayout/app.html"><img src="emilayout/assets/icons/icon.svg" alt="">Abrir o EMILayout</a>
+            <a class="botao" href="emiphoto/app.html"><img src="emiphoto/assets/icons/icon.svg" alt="">Abrir o EMIPhoto</a>
+        </div>
     </div>
-    <footer>Use no Chrome ou no Edge. Cada aplicativo pode ser instalado pelo ícone de instalação na barra de endereço e abre sem internet depois da primeira visita.</footer>
+</header>
+
+<main>
+    <h2>Os aplicativos</h2>
+
+    <section class="app" id="emilayout">
+        <div class="app-titulo">
+            <img src="emilayout/assets/icons/icon.svg" alt="">
+            <h3>EMILayout</h3>
+            <a class="botao primario" href="emilayout/app.html">Abrir o EMILayout</a>
+        </div>
+        <p>Aplicativo para criação de layouts cartográficos, com recursos para composição, edição e exportação de cartas-imagem.</p>
+        <figure>
+            <img src="capturas/emilayout.webp" width="1853" height="1020" loading="lazy"
+                 alt="Tela do EMILayout: painel de controle à esquerda e, à direita, a prévia de uma carta-imagem com mapa de área queimada sobre imagem de satélite, localização, dados e legenda">
+            <figcaption>Carta-imagem com imagem Sentinel-2 (índice de área queimada), localização, dados e legenda.</figcaption>
+        </figure>
+        <ul>
+            <li>Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.</li>
+            <li>Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.</li>
+            <li>Disponibiliza mapas-base XYZ (OpenStreetMap e outros) e imagens de satélite por meio de serviços STAC, como INPE Brazil Data Cube, AWS Earth Search e Microsoft Planetary Computer. Permite trabalhar com composições de bandas e índices espectrais, como NDVI.</li>
+            <li>Exporta documentos em PDF pela impressão do navegador e permite converter o resultado em <strong>GeoPDF</strong>, com georreferenciamento incorporado ao próprio arquivo. O documento pode ser aberto no QGIS e em outros programas de SIG, sem necessidade de arquivos auxiliares.</li>
+            <li>Oferece temas visuais editáveis e permite cadastrar itens próprios, como logotipos, cargos, timbres e mapas-base. As definições podem ser salvas e carregadas para continuar o trabalho posteriormente ou em outro computador.</li>
+        </ul>
+    </section>
+
+    <section class="app" id="emiphoto">
+        <div class="app-titulo">
+            <img src="emiphoto/assets/icons/icon.svg" alt="">
+            <h3>EMIPhoto</h3>
+            <a class="botao primario" href="emiphoto/app.html">Abrir o EMIPhoto</a>
+        </div>
+        <p>Aplicativo para elaboração de relatórios fotográficos com informações de localização e metadados das imagens.</p>
+        <figure>
+            <img src="capturas/emiphoto.webp" width="1853" height="1020" loading="lazy"
+                 alt="Tela do EMIPhoto: painel de controle à esquerda e, à direita, a prévia de um relatório fotográfico com fotos aéreas numeradas e os dados de GPS de cada uma">
+            <figcaption>Relatório fotográfico com fotos numeradas e os dados de GPS e EXIF de cada uma.</figcaption>
+        </figure>
+        <ul>
+            <li>Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.</li>
+            <li>Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.</li>
+            <li>Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML.</li>
+            <li>Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.</li>
+            <li>Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.</li>
+        </ul>
+    </section>
+
+    <h2>Como usar</h2>
+    <section class="app">
+        <ul>
+            <li>Utilize o <strong>Chrome</strong> ou o <strong>Edge</strong> em um computador. A impressão em PDF e a geração de GeoPDF dependem do mecanismo de impressão do Chrome.</li>
+            <li>Para instalar o aplicativo, abra-o no navegador e clique no ícone de instalação na barra de endereço. Após a primeira visita, ele pode funcionar sem internet, em uma janela própria. Mapas-base e imagens de satélite continuam dependendo de conexão.</li>
+            <li><strong>Privacidade:</strong> os arquivos utilizados (feições, fotografias e definições) são processados no próprio navegador e não são enviados a servidores. A conexão com a internet é utilizada para baixar o aplicativo, os mapas-base e as imagens de satélite.</li>
+            <li>Os itens cadastrados em Configurações ficam armazenados no navegador, associados a este site. A limpeza dos dados do site apaga esses itens. Para preservar o trabalho, salve também o arquivo de definições.</li>
+            <li>Mapas-base e servidores STAC cadastrados pelo usuário precisam permitir acesso entre sites (CORS). Os serviços incluídos no aplicativo já oferecem esse suporte.</li>
+        </ul>
+    </section>
 </main>
+
+<footer>
+    Código-fonte, licença (MIT) e créditos: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a>
+</footer>
 </body>
 </html>

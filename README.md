@@ -10,7 +10,7 @@ Aplicativo para criação de layouts cartográficos, com recursos para composiç
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emilayout/app.html
 
-![EMILayout: carta-imagem com mapa de área queimada, localização, dados e legenda](docs/capturas/emilayout.webp)
+![EMILayout: carta-imagem com mapa de área queimada, localização, dados e legenda](site/capturas/emilayout.webp)
 
 - Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.
 - Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.
@@ -24,7 +24,7 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emiphoto/app.html
 
-![EMIPhoto: relatório fotográfico com fotos numeradas e dados de GPS de cada uma](docs/capturas/emiphoto.webp)
+![EMIPhoto: relatório fotográfico com fotos numeradas e dados de GPS de cada uma](site/capturas/emiphoto.webp)
 
 - Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.
 - Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.
@@ -51,8 +51,7 @@ packages/
   compartilhado/   código, CSS, componentes e itens comuns aos dois apps
   layout/          EMILayout
   photo/           EMIPhoto
-site/              página inicial do site publicado
-docs/capturas/     capturas de tela usadas neste README
+site/              página inicial do site publicado e capturas de tela (usadas também neste README)
 scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)

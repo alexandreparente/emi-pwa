@@ -8,6 +8,14 @@ import { montarConfiguracoes, fimCadastro, fimArquivos } from '../../editores/co
 montarConfiguracoes({
     abas: [
         {
+            id: 'geral', rotulo: 'Geral',
+            blocos: [
+                { sub: 'Impressão' },
+                { selecao: { id: 'pref-compressao', rotulo: 'Compressão das imagens (tamanho do PDF)', opcoes: [['original', 'Sem compressão (qualidade máxima)'], ['light', 'Leve — 200 dpi, JPEG 85%'], ['medium', 'Média — 150 dpi, JPEG 75% (padrão)'], ['strong', 'Forte — 100 dpi, JPEG 60%']], padrao: 'medium' } },
+                { nota: 'Vale para todos os relatórios e fica guardada neste navegador.' },
+            ],
+        },
+        {
             id: 'themes', rotulo: 'Temas',
             blocos: [
                 { estrela: 'o <strong>tema padrão</strong>, aplicado ao abrir o aplicativo. Só um tema pode ser o padrão; clique de novo para desmarcar.' },

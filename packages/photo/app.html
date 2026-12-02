@@ -246,16 +246,6 @@
 <p class="report-info" id="report-sections-help">Cada subpasta será exibida em uma seção própria, iniciada em uma nova página.</p>
 <div class="br-checkbox small"><input aria-describedby="report-restart-help" id="report-restart" type="checkbox"/><label for="report-restart">Reiniciar numeração das imagens</label></div>
 <p class="report-info" id="report-restart-help">Reinicia a sequência das imagens em cada seção.</p>
-<span class="br-divider"></span>
-<div class="select-field">
-<label for="report-compress">Compressão das imagens (tamanho do PDF)</label>
-<select data-br-select="" id="report-compress">
-<option value="original">Sem compressão (qualidade máxima)</option>
-<option value="light">Leve — 200 dpi, JPEG 85%</option>
-<option selected="" value="medium">Média — 150 dpi, JPEG 75% (recomendado)</option>
-<option value="strong">Forte — 100 dpi, JPEG 60%</option>
-</select>
-</div>
 <p class="report-info" id="report-info"></p>
 </fieldset>
 </div>
@@ -661,7 +651,7 @@
 <section>
 <h3>Configurações da página</h3>
 <ul>
-<li>Orientação A4, imagens por página (colunas × linhas: 1×1, 1×2, 1×3, 2×1, 2×2 ou 2×3), enquadramento da imagem, espaçamento e compressão das imagens (reduz o tamanho do PDF).</li>
+<li>Orientação A4, imagens por página (colunas × linhas: 1×1, 1×2, 1×3, 2×1, 2×2 ou 2×3), enquadramento da imagem e espaçamento. A compressão das imagens (reduz o tamanho do PDF; padrão 150 dpi) fica em <strong>Configurações &gt; Geral</strong>.</li>
 <li><strong>Exibir títulos de seção</strong> (em <strong>3. Configurações da página</strong>, marcada por padrão) mostra a faixa de título dos mapas ("Mapa Geral", "Mapa de Localização") e o nome da pasta nas páginas de imagens. Sem ela, nenhum título é exibido. Só depois de marcá-la ficam disponíveis <strong>Numerar seções</strong> (1. Mapa Geral, 2. Seção, 2.1. Mapa de Localização, 2.2. Registros Fotográficos, e assim por diante; com <strong>Agrupar imagens por subpasta</strong> cada subpasta é uma seção e as pastas dentro dela são subseções, como 2.3. e 2.3.1.; não depende de <strong>Reiniciar numeração das imagens</strong>) e <strong>Agrupar imagens por subpasta</strong>, que cria uma seção para cada subpasta, começando em página nova, e <strong>Reiniciar numeração</strong>, que recomeça a numeração das imagens em cada seção (sem ela, a numeração é contínua). Dentro de cada seção vale a ordem relativa da lista.</li>
 <li>Em <strong>5. Cabeçalho</strong> ficam o <strong>timbre</strong>, o <strong>título</strong> e os <strong>dados do processo</strong> (número do processo, interessado etc.), cada um na primeira página ou em todas e com o alinhamento escolhido (os dados do processo ficam à esquerda por padrão).</li>
 <li><strong>Logotipos</strong> (em <strong>4. Logotipo Institucional</strong>): escolha um logotipo na <strong>galeria</strong> (a lista vem da pasta <code>itens/logotipos</code>) ou carregue um arquivo PNG ou SVG, escolha o <strong>alinhamento</strong> (esquerda, centro ou direita; o padrão é centro) e clique em <strong>Adicionar logomarca</strong>. A lista só permite excluir. O tamanho é comum a todos os logotipos; com um logotipo à esquerda e outro à direita, o timbre fica entre os dois.</li>

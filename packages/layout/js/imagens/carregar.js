@@ -25,7 +25,7 @@ const MAX_JANELA_COG = 6144;      // lado máximo (px) lido do GeoTIFF antes de 
 const MAX_PIXELS_COMPOSICAO = 16e6; // composições guardam cada banda em ponto flutuante: teto menor
 const MAX_PIXELS_DIFERENCA = 8e6;   // a diferença guarda as bandas das duas cenas
 const MAX_JANELA_BANDA = 4096;
-const nivelCompressao = (state) => NIVEIS_COMPRESSAO[state.compressao] || NIVEIS_COMPRESSAO.original;
+const nivelCompressao = (state) => NIVEIS_COMPRESSAO[state.compressao] || NIVEIS_COMPRESSAO.medium;
 export function carregarImagens(agendar) {
     const doc = state.doc; if (!doc) return;
     imagensDoLayout(state.modelo, state.imagens).forEach(([mapa, { im, par }]) => {

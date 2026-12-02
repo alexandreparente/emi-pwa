@@ -1,4 +1,4 @@
-import { altitudeSourceSelect, dateTimeFormatSelect, droneModelInput, fileNameFormatSelect, headingFormatSelect, showAltCheck, showFileNameCheck, showDateTimeCheck, showDroneCheck, showGpsCheck, showHeadingCheck, processAlign, processScope, processText, rpCompress, rpFit, rpGap, rpLayout, rpNumber, rpOrient, rpPrint, rpRestart, rpSecMaps, rpSecNumbers, rpSections, rpTitles, tAlign, tScope, timbreText, titleAlign, titleScope, titleText } from '../ui/elementos.js';
+import { altitudeSourceSelect, dateTimeFormatSelect, droneModelInput, fileNameFormatSelect, headingFormatSelect, showAltCheck, showFileNameCheck, showDateTimeCheck, showDroneCheck, showGpsCheck, showHeadingCheck, processAlign, processScope, processText, rpFit, rpGap, rpLayout, rpNumber, rpOrient, rpPrint, rpRestart, rpSecMaps, rpSecNumbers, rpSections, rpTitles, tAlign, tScope, timbreText, titleAlign, titleScope, titleText } from '../ui/elementos.js';
 import { clearAllEdits } from './editable.js';
 import { scheduleReport } from './render.js';
 import { bus, requestRefresh } from '../nucleo/estado.js';
@@ -29,7 +29,7 @@ export function initReport() {
     timbreText.addEventListener('input', requestRefresh);
     titleText.addEventListener('input', requestRefresh);
     processText.addEventListener('input', requestRefresh);
-    [rpLayout, rpOrient, rpFit, rpNumber, rpTitles, rpSections, rpSecNumbers, rpRestart, rpSecMaps, rpGap, rpCompress, tScope, tAlign, titleScope, titleAlign, processScope, processAlign]
+    [rpLayout, rpOrient, rpFit, rpNumber, rpTitles, rpSections, rpSecNumbers, rpRestart, rpSecMaps, rpGap, tScope, tAlign, titleScope, titleAlign, processScope, processAlign]
         .forEach(c => c.addEventListener('change', requestRefresh));
     // Conteúdo da descrição das fotos. Texto digitado no equipamento desativa o preenchimento automático;
     // apagar o campo volta ao modo automático (modelo do EXIF de cada foto)

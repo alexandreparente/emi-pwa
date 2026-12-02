@@ -30,6 +30,7 @@ import { showToast } from '../componentes/govbr-ds-mod/toast/toast.js';
 import { loadRoleDefaults, syncTeamLists } from './equipe/team.js';
 import { loadTimbreDefaults, syncTimbreList } from './equipe/timbre.js';
 import { initUserSettings } from './ui/configuracoes/app.js';
+import { initGeral } from './ui/geral.js';
 import { carregarVersao, showVersion } from './ui/version.js';
 import { registrarPortas } from './nucleo/util/portas.js';
 import { registrarServiceWorker } from './ui/pwa.js';
@@ -86,6 +87,7 @@ async function iniciar() {
     initConditional();
     initLock();
     initUserSettings();
+    await initGeral();   // compressão (Configurações > Geral), antes do primeiro relatório
     renderReport();
 }
 

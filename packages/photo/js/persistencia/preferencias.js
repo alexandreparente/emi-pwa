@@ -1,0 +1,18 @@
+/**
+ * Preferências do EMIPhoto (Configurações > Geral): compressão das imagens do relatório.
+ * Ficam no armazenamento do navegador (chave `emiphoto.preferencias`; mecanismo em criar-preferencias.js).
+ */
+import { criarPreferencias } from './criar-preferencias.js';
+
+export const COMPRESSAO = ['original', 'light', 'medium', 'strong'];
+export const PADRAO = { compressao: 'medium' };
+
+/** Aceita só valores conhecidos; o resto volta ao padrão */
+export function sanitizePreferencias(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    return { compressao: COMPRESSAO.includes(r.compressao) ? r.compressao : PADRAO.compressao };
+}
+
+const prefs = criarPreferencias({ chave: 'emiphoto.preferencias', sanear: sanitizePreferencias });
+export const carregarPreferencias = prefs.carregar;
+export const salvarPreferencias = prefs.salvar;

@@ -1,17 +1,13 @@
 /**
- * Preferências de imagem (Configurações > Geral): reamostragem, compressão do PDF e escalas próprias.
- * Ficam no armazenamento do navegador (chave `emilayout.preferencias`); sem ele (testes no Node) valem só na sessão.
+ * Preferências do EMILayout (Configurações > Geral e Escalas): reamostragem e compressão das imagens do mapa e escalas próprias.
+ * Ficam no armazenamento do navegador (chave `emilayout.preferencias`; mecanismo em criar-preferencias.js).
  */
 import { sanitizeEscalas } from '../nucleo/geo/scale.js';
-import { armazenamento } from './armazenamento.js';
-
-const STORAGE_KEY = 'emilayout.preferencias';
+import { criarPreferencias } from './criar-preferencias.js';
 
 export const REAMOSTRAGEM = ['vizinho', 'bilinear', 'bicubica'];
 export const COMPRESSAO = ['original', 'light', 'medium', 'strong'];
-export const PADRAO = { reamostragem: 'vizinho', compressao: 'original', escalas: [] };
-
-const storage = armazenamento;
+export const PADRAO = { reamostragem: 'vizinho', compressao: 'medium', escalas: [] };
 
 /** Aceita só valores conhecidos; o resto volta ao padrão */
 export function sanitizePreferencias(raw) {
@@ -24,15 +20,6 @@ export function sanitizePreferencias(raw) {
     };
 }
 
-/** Lê as preferências salvas; se o armazenamento falhar, valem as padrão e `notify` avisa */
-export async function carregarPreferencias(notify = () => {}) {
-    const s = storage();
-    if (!s) return { ...PADRAO };
-    try { const got = await s.get(STORAGE_KEY); return sanitizePreferencias(got && got[STORAGE_KEY]); }
-    catch (err) { notify('Não foi possível ler as preferências salvas (' + err.message + ').'); return { ...PADRAO }; }
-}
-
-export async function salvarPreferencias(p) {
-    const s = storage();
-    if (s) await s.set({ [STORAGE_KEY]: sanitizePreferencias(p) });
-}
+const prefs = criarPreferencias({ chave: 'emilayout.preferencias', sanear: sanitizePreferencias });
+export const carregarPreferencias = prefs.carregar;
+export const salvarPreferencias = prefs.salvar;

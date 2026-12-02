@@ -161,7 +161,7 @@ module.exports = {
         afirmar.igual(L.textoDaLinha(rec, { n: 1, mapa: null }), { titulo: '1. Fora do layout · visual', detalhe: '01/07/2024 · STAC · S2B_23LLF_20240701_0_L2A' }, 'recurso: a cena no detalhe');
         const [pa, pb] = ligadas.slice(0, 2).map(im => ({ ...im, item: { ...im.item, composicao: { ...im.item.composicao, fontes: { nir: { banda: 'B08' }, swir22: { banda: 'B12' } } } } }));
         afirmar.igual([L.textoDaLinha(pa, { n: 1, mapa: 'Mapa 1', par: pb }).detalhe, L.textoDaLinha(pb, { n: 2, mapa: 'Mapa 1', par: pa }).detalhe], ['07/07/2026 · STAC · dNBR até 13/09/2026', '13/09/2026 · STAC · dNBR desde 07/07/2026'], 'par: a diferença no detalhe');
-        afirmar.igual(L.textoDaLinha({ tipo: 'xyz', provider: { name: 'Esri' } }, { n: 3, mapa: 'Mapa 3' }), { titulo: '3. Mapa 3 · Esri', detalhe: 'Mapa base XYZ' }, 'mapa base XYZ');
+        afirmar.igual(L.textoDaLinha({ tipo: 'xyz', provider: { name: 'OpenStreetMap' } }, { n: 3, mapa: 'Mapa 3' }), { titulo: '3. Mapa 3 · OpenStreetMap', detalhe: 'Mapa base XYZ' }, 'mapa base XYZ');
         afirmar.igual(L.antesDepois(B, A).map(im => im.item.id), ['2026-07-07', '2026-09-13'], 'antes e depois pela data, não pela posição');
         // composição editada em Configurações chega às imagens da lista (F07-CA17): rampa, faixa e nome; o par acompanha
         const comFontes = (im) => ({ ...im, item: { ...im.item, composicao: { ...im.item.composicao, fontes: { nir: { chave: 'B08' }, swir22: { chave: 'B12' } } } } });

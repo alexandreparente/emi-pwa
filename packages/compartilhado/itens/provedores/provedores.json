@@ -2,24 +2,6 @@
   "padrao": "osm",
   "provedores": [
     {
-      "id": "esri-street",
-      "nome": "Esri Streets",
-      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-      "credito": "Esri, HERE, Garmin, © OpenStreetMap contributors"
-    },
-    {
-      "id": "esri-imagery",
-      "nome": "Esri Satellite",
-      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      "credito": "Esri, Maxar, Earthstar Geographics, and the GIS User Community"
-    },
-    {
-      "id": "esri-topo",
-      "nome": "Esri Topography",
-      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-      "credito": "Esri, HERE, Garmin, © OpenStreetMap contributors"
-    },
-    {
       "id": "osm",
       "nome": "OpenStreetMap",
       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",

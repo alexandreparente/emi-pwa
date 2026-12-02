@@ -23,8 +23,8 @@ module.exports = {
         const cp = customProvider(s, ' © Fulano ');
         afirmar.igual([cp.url(3, 4, 6), cp.attr, cp.credit], ['https://b.exemplo.com/3/4/6.png', '© Fulano', 'Mapa base: © Fulano'], '{s} alterna entre a, b e c; crédito sem espaços nas pontas');
         afirmar.igual(customProvider(ok, '').attr, 'tile.exemplo.com', 'sem crédito, vale o servidor');
-        const esri = parseTileTemplate('https://s.exemplo.com/tile/{z}/{y}/{x}');
-        afirmar.igual(customProvider(esri, '').url(1, 2, 3), 'https://s.exemplo.com/tile/1/3/2', 'a ordem dos marcadores é livre');
+        const zyx = parseTileTemplate('https://s.exemplo.com/tile/{z}/{y}/{x}');
+        afirmar.igual(customProvider(zyx, '').url(1, 2, 3), 'https://s.exemplo.com/tile/1/3/2', 'a ordem dos marcadores é livre');
 
         // lista de provedores (provedores.json)
         const lista = parseProviderList({ padrao: 'b', provedores: [
@@ -47,6 +47,6 @@ module.exports = {
         // lista real do aplicativo: sem entradas ignoradas
         const real = parseProviderList(JSON.parse(fs.readFileSync(path.join(RAIZ, 'itens/provedores/provedores.json'), 'utf8')));
         afirmar.igual(real.ignored, [], 'provedores.json sem entradas inválidas');
-        afirmar.ok(real.providers.length >= 4 && real.defaultId, 'provedores.json tem os provedores e o padrão');
+        afirmar.ok(real.providers.length >= 1 && real.defaultId, 'provedores.json tem os provedores e o padrão');
     }
 };

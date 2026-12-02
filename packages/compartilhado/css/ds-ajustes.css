@@ -39,7 +39,7 @@
 }
 
 /* O DS só troca o cursor dos botões desabilitados; no rodapé eles também ficam esmaecidos */
-.sidebar-footer .br-button:disabled {
+.app-footer .br-button:disabled {
     opacity: 0.55;
 }
 
@@ -50,7 +50,7 @@
     font-weight: var(--ui-peso-medio);
 }
 
-.sidebar-footer .br-button.small:not(.circle) { white-space: nowrap; }
+.app-footer .br-button.small:not(.circle) { white-space: nowrap; }
 
 /* Botões de ação dos cards (galeria, adicionar logomarca/responsável): do tamanho do texto, à direita */
 .sidebar .card-content > .br-button.secondary {
@@ -81,6 +81,7 @@
 /* Interface densa: textos dos componentes na base do DS (14px) em vez de 16,8px.
    A escala de texto da barra lateral está em sidebar.css. */
 .sidebar,
+.app-footer,
 .br-header.compact {
     --font-size-scale-up-01: var(--ui-fonte-base);   /* o DS (componentes) */
     --ui-fonte-maior: var(--ui-fonte-base);          /* a interface (tokens.css resolve no :root, por isso repete aqui) */
@@ -102,4 +103,31 @@
 .settings-panel.is-visualizando .br-button:disabled {
     opacity: .45;
     cursor: not-allowed;
+}
+
+/* Tela pequena: a janela tem o tamanho dado em base.css (entre o cabeçalho e o rodapé) e o br-modal a preenche;
+   só o corpo rola. Os botões do cabeçalho e do rodapé, só com ícone, ficam quadrados. */
+@media (max-width: 991.98px) {
+    dialog[open] > .br-modal {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    dialog[open] > .br-modal > .br-modal-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .header-actions .br-button.small,
+    .footer-acoes .br-button.small:not(.circle) {
+        padding: 0 var(--ui-espaco-4);
+        min-width: var(--ui-espaco-9);
+        justify-content: center;
+    }
 }

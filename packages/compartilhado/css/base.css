@@ -27,6 +27,7 @@ body {
             background-color: var(--ui-fundo);
             color: var(--ui-texto);
             height: 100vh;             /* Ocupa exatamente 100% da altura da janela visível */
+            height: 100dvh;            /* no celular, sem contar a barra de endereço do navegador */
             display: flex;
             flex-direction: column;    /* Organiza: Header -> Main (Sidebar + Canvas) -> Footer */
             overflow: hidden;          /* Evita rolagem na página inteira; as barras internas rolam */
@@ -180,18 +181,41 @@ main {
 /* ==========================================================================
            RODAPÉ INSTITUCIONAL (FOOTER)
            ========================================================================== */
-/* Rodapé: br-footer inverted (GovBR-DS), compacto e em três linhas centralizadas */
+/* Rodapé: br-footer inverted (GovBR-DS), com cerca de 90% da altura do cabeçalho. À esquerda, as ações do documento
+   (Salvar, Imprimir e, no layout, GeoPDF), centradas numa faixa da largura da barra lateral; o crédito, centrado sob a
+   área da pré-visualização (o resto da barra). */
 .app-footer {
-            --footer-padding: 6px 24px;
+            --footer-padding: 6px 0;   /* sem recuo lateral: as colunas coincidem com a barra lateral e a pré-visualização */
             font-size: var(--ui-fonte-mini);
             line-height: 1.5;
-            display: flex;
-            flex-direction: column;    /* Três linhas centralizadas: autoria, repositório e licença */
+            display: grid;
+            grid-template-columns: var(--ui-painel-largura) minmax(0, 1fr);
             align-items: center;
-            gap: var(--ui-espaco-1);
+            min-height: calc(var(--barra-topo, 56px) * 0.9);
+            position: relative;
             flex-shrink: 0;
             z-index: 10;
         }
+
+.footer-texto {
+            display: flex;
+            flex-direction: column;    /* duas linhas: autoria e licença */
+            align-items: center;
+            text-align: center;
+            gap: var(--ui-espaco-1);
+            min-width: 0;
+            grid-column: 2;
+        }
+
+.footer-acoes {
+            grid-column: 1;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: var(--ui-espaco-2);
+        }
+
 
 .footer-license {
             color: var(--ui-texto-fraco);
@@ -214,4 +238,40 @@ input,
 select,
 textarea {
     font-family: inherit;
+}
+
+/* ==========================================================================
+   TELA PEQUENA (abaixo de 992 px): botões do cabeçalho e do rodapé só com ícone (o nome fica no aria-label e no
+   title), o crédito do rodapé some e as janelas ocupam o espaço entre o cabeçalho e o rodapé, com margem de 5%.
+   --barra-topo e --barra-base são as alturas do cabeçalho e do rodapé, medidas por js/ui/painel.js.
+   ========================================================================== */
+@media (max-width: 991.98px) {
+    .header-actions button > span:not(.icone),
+    .footer-acoes button > span:not(.icone) {
+        display: none;
+    }
+
+    .footer-texto {
+        display: none;
+    }
+
+    .app-footer {
+        --footer-padding: 6px 16px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-acoes {
+        justify-content: flex-start;
+    }
+
+    dialog[open] {
+        --entre-barras: calc(100dvh - var(--barra-topo, 0px) - var(--barra-base, 0px));
+        position: fixed;
+        inset: calc(var(--barra-topo, 0px) + var(--entre-barras) * 0.05) 5vw calc(var(--barra-base, 0px) + var(--entre-barras) * 0.05) !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+    }
 }

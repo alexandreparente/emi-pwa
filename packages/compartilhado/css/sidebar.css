@@ -15,7 +15,7 @@
     --sidebar-text: var(--ui-fonte-base);
     --sidebar-text-sm: var(--ui-fonte-mini);
     --sidebar-gap: var(--ui-espaco-6);
-    --sidebar-width: 400px;
+    --sidebar-width: var(--ui-painel-largura);
 
     width: var(--sidebar-width);
     background: var(--ui-superficie);
@@ -26,31 +26,6 @@
     height: 100%;
     overflow: hidden;
     font-size: var(--sidebar-text);
-}
-
-.sidebar-header {
-    padding: var(--ui-espaco-6) var(--ui-espaco-7);
-    border-bottom: 1px solid var(--ui-borda);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--ui-painel);
-}
-
-.sidebar-title {
-    font-size: var(--sidebar-text);
-    font-weight: var(--ui-peso-negrito);
-    color: var(--ui-texto);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.batch-counter {
-    --background-dark: var(--ui-texto-fraco);
-}
-
-.batch-counter.active {
-    --background-dark: var(--ui-primaria);
 }
 
 /* Área de conteúdo rolável da barra lateral */
@@ -151,21 +126,8 @@ input[type="range"] {
 }
 
 /* ==========================================================================
-   RODAPÉ DA BARRA LATERAL E LOGOTIPO
+   LOGOTIPO
    ========================================================================== */
-.sidebar-footer {
-    padding: var(--ui-espaco-6) var(--ui-espaco-7);
-    background: var(--ui-superficie);
-    border-top: 1px solid var(--ui-borda);
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: flex-end;   /* salvar à esquerda do imprimir, os dois à direita; o menu ⋮ fecha a fila */
-    gap: var(--ui-espaco-2);
-}
-
-.sidebar-footer .tabela-menu { width: auto; flex: none; }
-
 /* Cartão 3: miniatura do logotipo atual e botões (galeria e carregar arquivo) */
 .logo-picker {
     display: flex;
@@ -232,7 +194,7 @@ input[type="range"] {
 
 /* Linha "Cor  [seletor] #HEX": rótulo à esquerda, seletor à direita */
 /* Títulos de cards e seções: sem margem e fonte do contêiner (baixa especificidade, o DS e os componentes prevalecem) */
-:where(.sidebar-header h2, .card-header-title h2, h3.section-title) {
+:where(.card-header-title h2, h3.section-title) {
     margin: 0;
     font: inherit;
 }
@@ -262,4 +224,79 @@ input[type="range"] {
     border-radius: var(--ui-raio-sm);
     background: var(--ui-superficie);
     color: var(--ui-texto);
+}
+
+/* ==========================================================================
+   TELA PEQUENA (abaixo de 992 px, o ponto de corte do GovBR-DS)
+   A barra lateral fica recolhida e a pré-visualização ocupa o espaço entre o cabeçalho e o rodapé. O botão redondo
+   (.painel-alternar, criado por js/ui/painel.js, com o aspecto da barra de zoom) mostra o sanduíche; tocado, a barra
+   abre por cima da pré-visualização, com 90% da largura, e o botão vira a seta que a recolhe. Oculta, a barra fica com visibility: hidden, então os
+   campos dela saem do Tab. Na tela grande a barra é fixa e o botão não aparece.
+   ========================================================================== */
+.painel-alternar {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        width: 90%;
+        box-shadow: var(--ui-sombra-lg);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .sidebar.aberta {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.2s ease;
+    }
+
+    main {
+        --alternar-lado: 38px;     /* a altura da barra de zoom (viewer.css) */
+        --alternar-margem: 14px;   /* a mesma distância da borda que a barra de zoom */
+    }
+
+    /* com a barra aberta, o botão fica no canto de cima dela: o primeiro cartão começa abaixo dele */
+    .sidebar-content {
+        padding-top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
+    }
+
+    /* quadrado de cantos arredondados no azul escuro, como a barra de zoom */
+    .painel-alternar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: var(--alternar-margem);
+        left: var(--alternar-margem);
+        z-index: 31;
+        width: var(--alternar-lado);
+        height: var(--alternar-lado);
+        padding: 0;
+        background: var(--ui-flutuante-fundo);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ui-flutuante-borda);
+        border-radius: var(--ui-raio-md);
+        box-shadow: var(--ui-sombra-lg);
+        color: var(--ui-fundo);
+        font-size: var(--ui-fonte-base);
+        cursor: pointer;
+    }
+
+    .painel-alternar:hover {
+        background: var(--ui-marca);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar.aberta {
+        transition: none;
+    }
 }

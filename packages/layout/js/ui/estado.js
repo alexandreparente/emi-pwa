@@ -1,6 +1,5 @@
 import { marcarEstouros } from '../nucleo/render/estouro.js';
 import { rotuloBloco } from '../nucleo/layout/model.js';
-import { textoMedida } from '../nucleo/util/dados-auto.js';
 import { formatNumberPt } from '../nucleo/geo/format.js';
 import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '../../componentes/dom.js';
@@ -37,19 +36,9 @@ export function atualizarEscala() {
 }
 
 /** Texto do contador: o que a camada principal tem e a medida dela */
-function contadorDoc(doc) {
-    const n = doc.principal.length, m = doc.medida;
-    if (m.tipo === 'poligono') return `${n} polígono(s) · ${formatNumberPt(m.valor, 2)} ha`;
-    if (m.tipo === 'linha') return `${n} linha(s) · ${textoMedida(m)}`;
-    return textoMedida(m);
-}
-
-/** Contador, botões e cartões que dependem de haver dados */
+/** Botões e cartões que dependem de haver dados */
 export function atualizarEstado(notas) {
     const tem = !!state.doc;
-    const tag = $('feature-counter');
-    tag.textContent = tem ? contadorDoc(state.doc) : 'Sem dados';
-    tag.classList.toggle('active', tem);
     document.querySelectorAll('fieldset[data-needs-data]').forEach(f => { f.disabled = !tem; });
     $('salvar').disabled = !tem; $('report-print-btn').disabled = !tem;
     atualizarCartoesDoModelo(notas);

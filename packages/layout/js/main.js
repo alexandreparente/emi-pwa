@@ -18,6 +18,7 @@ import { initEdicaoNoLayout } from './ui/edicao-layout.js';
 import { initSelects } from '../componentes/govbr-ds-mod/select/select.js';
 import { createZoom } from './ui/zoom.js';
 import { initHelp } from './ui/help.js';
+import { iniciarPainel } from './ui/painel.js';
 import { showToast } from '../componentes/govbr-ds-mod/toast/toast.js';
 import { state, bus } from './nucleo/estado.js';
 import { renderDados } from './report/dados.js';
@@ -118,7 +119,7 @@ async function init() {
 
     editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000) });
     initPagina({ agendar, render, modelos, imagens, carga, definicoes });
-    zoom.init(); initHelp(); initMenusTabela();
+    zoom.init(); initHelp(); iniciarPainel(); initMenusTabela();
     initEdicaoNoLayout({ raiz: $('report-pages'), aoMudar: agendar });
     initGeoPdf();
     definicoes.sincronizarCampos();

@@ -70,7 +70,7 @@ function medirPagina(PDFLib, page, w, h, ondeEsta) {
     }
     const [A, B] = medidas;
     if (Math.abs(A.sx - B.sx) > 0.003 || Math.abs(A.sy - B.sy) > 0.003 || Math.abs(A.tx - B.tx) > 0.8 || Math.abs(A.ty - B.ty) > 0.8)
-        return { problema: `${ondeEsta}as marcas de registro não concordam entre si (algum elemento da página pode estar confundindo a leitura). Imprima de novo, pelo botão "Imprimir / PDF" deste aplicativo.` };
+        return { problema: `${ondeEsta}as marcas de registro não concordam entre si (algum elemento da página pode estar confundindo a leitura). Imprima de novo, pelo botão "Imprimir" deste aplicativo.` };
     const medida = { sx: (A.sx + B.sx) / 2, sy: (A.sy + B.sy) / 2, dx: (A.tx + B.tx) / 2, dy: (A.ty + B.ty) / 2 };
     if (Math.abs(medida.sx - 1) > 0.004 || Math.abs(medida.sy - 1) > 0.004)
         return { problema: `${ondeEsta}a impressão não está a 100%: escala medida de ${(((medida.sx + medida.sy) / 2) * 100).toFixed(1).replace('.', ',')}%. Na janela de impressão, em Mais definições, deixe Escala em Padrão (100%) e desmarque "Ajustar à página".` };
@@ -90,10 +90,10 @@ function leitorDeBits({ medida: { sx, sy, dx, dy }, marcas }) {
 }
 
 const SEM_DADOS = {
-    'sem-dados': 'o PDF não traz os dados do layout. Imprima de novo pelo botão "Imprimir / PDF" deste aplicativo, com destino "Salvar como PDF".',
-    versao: 'os dados do layout gravados no PDF são de outra versão do aplicativo. Imprima de novo pelo botão "Imprimir / PDF".',
-    ilegivel: 'parte dos dados do layout gravados no PDF não pôde ser lida. Imprima de novo pelo botão "Imprimir / PDF", com Margens: Nenhuma e Escala: 100%.',
-    corrompido: 'os dados do layout gravados no PDF estão corrompidos. Imprima de novo pelo botão "Imprimir / PDF".'
+    'sem-dados': 'o PDF não traz os dados do layout. Imprima de novo pelo botão "Imprimir" deste aplicativo, com destino "Salvar como PDF".',
+    versao: 'os dados do layout gravados no PDF são de outra versão do aplicativo. Imprima de novo pelo botão "Imprimir".',
+    ilegivel: 'parte dos dados do layout gravados no PDF não pôde ser lida. Imprima de novo pelo botão "Imprimir", com Margens: Nenhuma e Escala: 100%.',
+    corrompido: 'os dados do layout gravados no PDF estão corrompidos. Imprima de novo pelo botão "Imprimir".'
 };
 
 /** Plano de georreferenciamento gravado no PDF, com a impressão de todas as páginas conferida */

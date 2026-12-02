@@ -353,3 +353,23 @@
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link-slash.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/link-slash.svg");
 }
+
+.icone-bars {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/bars.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/bars.svg");
+}
+
+.icone-arrow-left {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-left.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-left.svg");
+}
+
+.icone-floppy-disk {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/floppy-disk.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/floppy-disk.svg");
+}
+
+.icone-globe-africa {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe-africa.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe-africa.svg");
+}

@@ -208,3 +208,16 @@
     opacity: .5;
     pointer-events: none;
 }
+
+/* Tela pequena (abaixo de 992 px): a janela fica mais estreita que o conteúdo pensado para ela; as abas encolhem
+   para a largura disponível em vez de pedir rolagem horizontal */
+@media (max-width: 991.98px) {
+    .settings-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-buttons {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}

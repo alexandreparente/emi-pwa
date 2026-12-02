@@ -564,8 +564,8 @@ Regras:
 Entregar o layout em PDF fiel ao tamanho do modelo e, quando exigido, em **GeoPDF** (georreferenciado), que abre em QGIS, Acrobat e Avenza com medições corretas.
 
 ### Comportamento esperado
-- **F10-US01** Como analista, **Imprimir / PDF** usa a impressão do navegador no tamanho de página do modelo, com margens zero.
-- **F10-US02** Como analista, para GeoPDF: imprimo em PDF (destino "Salvar como PDF", Margens: Nenhuma, Escala: 100%) e, no diálogo "Georreferenciar PDF", escolho só o PDF impresso.
+- **F10-US01** Como analista, **Imprimir** usa a impressão do navegador no tamanho de página do modelo, com margens zero.
+- **F10-US02** Como analista, para GeoPDF: imprimo em PDF (destino "Salvar como PDF", Margens: Nenhuma, Escala: 100%) e, no diálogo "Georreferenciar PDF" (botão **GeoPDF** do rodapé), escolho só o PDF impresso.
 - **F10-US03** Como revisor, no GeoPDF cada mapa com "Georreferenciar" ligado tem coordenadas e medidas reais.
 
 Regras:
@@ -611,7 +611,7 @@ Regras:
 Permitir refazer um layout exatamente como foi feito (arquivo de definições) e manter padrões pessoais ou institucionais (catálogos do usuário) entre sessões.
 
 ### Comportamento esperado
-- **F11-US01** Como analista, **Salvar definições** grava em um `.json` os arquivos, os papéis das camadas, os campos e as imagens escolhidas; **Carregar definições** refaz o layout.
+- **F11-US01** Como analista, **Salvar** grava em um `.json` os arquivos, os papéis das camadas, os campos e as imagens escolhidas; **Carregar definições** refaz o layout.
 - **F11-US02** Como gestor, em Configurações defino: Geral (impressão, escalas), Modelos, Temas, STAC, Composições, XYZ, Logotipos, Timbres, Legenda (modelos de camada), Fontes, Dados, Equipe/cargos; com a **estrela** marco o padrão aplicado ao abrir.
 - **F11-US03** Como analista, os padrões estrelados entram sozinhos ao abrir o aplicativo.
 - **F11-US04** Como gestor, ao cadastrar um serviço STAC informo nome, endereço, coleções, **recursos selecionados**, **recurso de miniatura** e **serviço de token SAS** (os quatro últimos opcionais). Recursos selecionados (ex.: `TCI`) limitam a lista da janela de resultados a esses nomes, sem diferenciar maiúsculas; vazio lista todos. O recurso usado no mapa é escolhido na janela de resultados (F07-US02). O nome do serviço é também o texto da fonte na legenda da imagem (`{fonte}`). **Testar servidor** percorre o caminho do card Imagens e mostra cada etapa (✓ funciona, ! aviso, ✗ impede): página da API e busca, coleção com imagem RGB, busca de um item, recurso RGB, miniatura e leitura dos primeiros bytes da imagem. A coleção encontrada (com o campo vazio) e um serviço de token que funcionou são preenchidos no formulário.

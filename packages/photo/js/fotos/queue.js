@@ -1,4 +1,4 @@
-import { batchCounter, clearQueueBtn, filesUpload, folderUpload, queueCountLabel, queueList } from '../ui/elementos.js';
+import { clearQueueBtn, filesUpload, folderUpload, queueCountLabel, queueList } from '../ui/elementos.js';
 import { collectDropped } from './dropzone.js';
 import { resetInfoPanel, showPhotoInfo } from './info.js';
 import { applySavedOrder, compareFiles, fileKey, reorder, textoDaLinha } from '../nucleo/fotos/order.js';
@@ -147,16 +147,12 @@ export function updateQueueUI() {
     queueCountLabel.textContent = 'Imagens (' + total + ')';
     if (total === 0) {
         state.queueManualOrder = false;
-        batchCounter.textContent = '0 Imagens na Fila';
-        batchCounter.classList.remove('active');
         queueList.innerHTML = '<div class="queue-empty-msg">Nenhuma imagem carregada.<br>Arraste imagens aqui ou use os botões acima.</div>';
         resetInfoPanel();
         bus.emit('queue-change');
         requestRefresh();
         return;
     }
-    batchCounter.textContent = total + (total === 1 ? ' imagem na fila' : ' imagens na fila');
-    batchCounter.classList.add('active');
     queueList.innerHTML = '';
     state.batchFiles.forEach((file, idx) => queueList.appendChild(buildQueueItem(file, idx)));
     bus.emit('queue-change');

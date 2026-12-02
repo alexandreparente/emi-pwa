@@ -93,6 +93,11 @@
     --ui-sombra-lg: var(--surface-shadow-xl);
 }
 
+/* Largura da barra lateral (sidebar.css); o grupo de botões do rodapé tem a mesma largura, para ficar centrado sob ela */
+:root {
+    --ui-painel-largura: 400px;
+}
+
 /* Barra flutuante sobre a imagem (zoom) */
 :root {
     --ui-flutuante-fundo: rgba(7, 29, 65, 0.85);

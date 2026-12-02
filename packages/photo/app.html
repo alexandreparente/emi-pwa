@@ -82,12 +82,12 @@
 </div>
 <div class="header-actions">
 <!-- Configurações: meus temas, logotipos e mapas base (janela com os itens salvos pelo usuário) -->
-<button aria-haspopup="dialog" class="br-button secondary small" id="settings-btn" title="Configurações: meus temas, logotipos, mapas base, timbres e equipe" type="button">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: meus temas, logotipos, mapas base, timbres e equipe" type="button">
 <span aria-hidden="true" class="icone icone-gear"></span>
 <span>Configurações</span>
 </button>
 <!-- Botão de ajuda: abre o guia de uso embutido (também com F1) -->
-<button aria-haspopup="dialog" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
 <span aria-hidden="true" class="icone icone-circle-question"></span>
 <span>Ajuda</span>
 </button>
@@ -101,11 +101,7 @@
 <!-- ======================================================================
              COLUNA DA ESQUERDA: PAINEL DE CONTROLES E CONFIGURAÇÃO
              ====================================================================== -->
-<aside aria-labelledby="sidebar-title" class="sidebar">
-<div class="sidebar-header">
-<h2 class="sidebar-title" id="sidebar-title">Painel de Controle</h2>
-<span class="br-tag small batch-counter" id="batch-counter">0 Imagens na Fila</span>
-</div>
+<aside aria-label="Painel de controle" class="sidebar">
 <div class="sidebar-content">
 <!-- CARD 1: CARREGAMENTO DE IMAGENS E FILA -->
 <div class="br-card">
@@ -590,13 +586,6 @@
 </div>
 </div>
 <!-- RODAPÉ DA BARRA LATERAL: BOTÕES DE PROCESSAMENTO E DOWNLOAD -->
-<div class="sidebar-footer">
-<button class="br-button secondary small" disabled="" id="report-save-settings-btn" title="Salvar arquivo de definições (.json)" type="button">Salvar definições</button>
-<button class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o relatório ou salvá-lo como PDF" type="button">
-<span aria-hidden="true" class="icone icone-print"></span>
-<span>Imprimir / PDF</span>
-</button>
-</div>
 </aside>
 <!-- ======================================================================
              COLUNA DA DIREITA: VISUALIZADOR DE PREVIEW & CANVAS
@@ -626,8 +615,20 @@
          Créditos de desenvolvimento, repositório de código e termos de licença.
          ========================================================================== -->
 <footer class="br-footer inverted app-footer">
+<div class="footer-acoes">
+<button aria-label="Salvar definições" class="br-button secondary small" disabled="" id="report-save-settings-btn" title="Salvar arquivo de definições (.json)" type="button">
+<span aria-hidden="true" class="icone icone-floppy-disk"></span>
+<span>Salvar</span>
+</button>
+<button aria-label="Imprimir / PDF" class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o relatório ou salvá-lo como PDF" type="button">
+<span aria-hidden="true" class="icone icone-print"></span>
+<span>Imprimir</span>
+</button>
+</div>
+<div class="footer-texto">
 <span class="footer-credit">Desenvolvido por Alexandre Parente Lima</span>
 <span class="footer-license">MIT License · 2026</span>
+</div>
 </footer>
 <!-- ==========================================================================
          JANELA DE AJUDA
@@ -646,7 +647,7 @@
 <li>Carregue imagens JPEG em <strong>1. Carregamento de Imagens</strong>: selecione arquivos, uma pasta inteira (com subpastas, se "Incluir imagens das subpastas" estiver marcado) ou arraste para a janela.</li>
 <li>As imagens entram por pasta e em ordem alfabética. Arraste um item da lista, ou use os botões <span aria-hidden="true" class="icone icone-chevron-up"></span> <span aria-hidden="true" class="icone icone-chevron-down"></span>, para reordenar.</li>
 <li>Ajuste a página, o logotipo, o texto, os mapas, o estilo e os responsáveis nas opções à esquerda. A pré-visualização é atualizada na hora.</li>
-<li>Clique em <strong>Imprimir / PDF</strong> e escolha "Salvar como PDF" (tamanho A4, sem margens).</li>
+<li>Clique em <strong>Imprimir</strong> e escolha "Salvar como PDF" (tamanho A4, sem margens).</li>
 </ol>
 </section>
 <section>
@@ -688,7 +689,7 @@
 <h3>Responsáveis e arquivo de definições</h3>
 <ul>
 <li><strong>8. Responsável</strong> cria a última página, com localização e data à direita (por exemplo, "Brasília, 17 de outubro de 2026") e o nome e o cargo de cada responsável centralizados.</li>
-<li><strong>Salvar definições</strong> grava em um .json as configurações, o logotipo, as camadas KML, os responsáveis, a ordem das imagens e as descrições editadas. Para reutilizar, carregue as imagens e use <strong>Carregar definições salvas</strong> (card 1): a ordem salva é reaplicada e as imagens que o arquivo não cita ficam ocultas. Na lista de imagens, o olho oculta a imagem (ela sai do relatório) ou volta a exibi-la. Os botões de arquivo e pasta e o arrastar aceitam só imagens.</li>
+<li><strong>Salvar</strong> grava em um .json as configurações, o logotipo, as camadas KML, os responsáveis, a ordem das imagens e as descrições editadas. Para reutilizar, carregue as imagens e use <strong>Carregar definições salvas</strong> (card 1): a ordem salva é reaplicada e as imagens que o arquivo não cita ficam ocultas. Na lista de imagens, o olho oculta a imagem (ela sai do relatório) ou volta a exibi-la. Os botões de arquivo e pasta e o arrastar aceitam só imagens.</li>
 </ul>
 </section>
 <section>

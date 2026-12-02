@@ -81,11 +81,11 @@
 </div>
 </div>
 <div class="header-actions">
-<button aria-haspopup="dialog" class="br-button secondary small" id="settings-btn" title="Configurações: logotipos, mapas base e serviços STAC" type="button">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: logotipos, mapas base e serviços STAC" type="button">
 <span aria-hidden="true" class="icone icone-gear"></span>
 <span>Configurações</span>
 </button>
-<button aria-haspopup="dialog" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
 <span aria-hidden="true" class="icone icone-circle-question"></span>
 <span>Ajuda</span>
 </button>
@@ -95,11 +95,7 @@
 
 <main>
 <!-- COLUNA DA ESQUERDA: PAINEL DE CONTROLES -->
-<aside aria-labelledby="sidebar-title" class="sidebar">
-<div class="sidebar-header">
-<h2 class="sidebar-title" id="sidebar-title">Painel de Controle</h2>
-<span class="br-tag small batch-counter" id="feature-counter">Sem dados</span>
-</div>
+<aside aria-label="Painel de controle" class="sidebar">
 <div class="sidebar-content">
 
 <!-- CARD 1: DADOS VETORIAIS -->
@@ -488,15 +484,6 @@
 </div>
 
 <!-- RODAPÉ DA BARRA LATERAL -->
-<div class="sidebar-footer">
-<button class="br-button secondary small" disabled="" id="salvar" title="Salvar arquivo de definições (.json)" type="button">Salvar definições</button>
-<button class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o layout ou salvá-lo como PDF" type="button">
-<span aria-hidden="true" class="icone icone-print"></span>
-<span>Imprimir / PDF</span>
-</button>
-<div class="tabela-menu"><button aria-controls="print-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções de impressão" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="print-menu" role="menu"><button class="br-item" id="geopdf-abrir" role="menuitem" title="Grava a georreferência dos mapas em um PDF já impresso" type="button">Georreferenciar PDF impresso…</button></div></div>
-<input accept=".json" hidden="" id="arq-def" type="file"/>
-</div>
 </aside>
 
 <!-- COLUNA DA DIREITA: PRÉ-VISUALIZAÇÃO -->
@@ -522,8 +509,25 @@
 
 <!-- RODAPÉ INSTITUCIONAL -->
 <footer class="br-footer inverted app-footer">
+<div class="footer-acoes">
+<button aria-label="Salvar definições" class="br-button secondary small" disabled="" id="salvar" title="Salvar arquivo de definições (.json)" type="button">
+<span aria-hidden="true" class="icone icone-floppy-disk"></span>
+<span>Salvar</span>
+</button>
+<button aria-label="Imprimir / PDF" class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o layout ou salvá-lo como PDF" type="button">
+<span aria-hidden="true" class="icone icone-print"></span>
+<span>Imprimir</span>
+</button>
+<button aria-haspopup="dialog" aria-label="GeoPDF: georreferenciar PDF impresso" class="br-button secondary small" id="geopdf-abrir" title="Grava a georreferência dos mapas em um PDF já impresso" type="button">
+<span aria-hidden="true" class="icone icone-globe-africa"></span>
+<span>GeoPDF</span>
+</button>
+<input accept=".json" hidden="" id="arq-def" type="file"/>
+</div>
+<div class="footer-texto">
 <span class="footer-credit">EMILayout · estrutura derivada do EMIPhoto, de Alexandre Parente Lima</span>
 <span class="footer-license">MIT License · 2026</span>
+</div>
 </footer>
 
 <!-- JANELA DE AJUDA (abre pelo botão Ajuda ou F1) -->
@@ -543,7 +547,7 @@
 <li>Em <strong>9. Fontes de Dados Cartográficos</strong>, adicione as fontes do layout (por exemplo, IBGE): uma fonte vale para todo o layout, não para uma camada, e vai para o bloco "Fontes de dados cartográficos". As fontes das imagens são geradas automaticamente. Sugestões próprias: <strong>Configurações &gt; Fontes</strong>.</li>
 <li>A escala é <strong>automática</strong>: a maior escala da lista do modelo em que a feição cabe na moldura. Para fixar outra, escolha-a na lista.</li>
 <li>Em <strong>7. Dados</strong>, escolha o dado (Nome, CPF/CNPJ, Processo nº...), preencha o valor e clique em <strong>Adicionar</strong>: a lista compõe os blocos de dados do layout (tipos padrão em <strong>Configurações &gt; Dados</strong>). A cidade do rodapé é a <strong>Localização</strong> de 11. Responsável. Em <strong>10. Notas do Mapa</strong>, escolha o item Notas do layout e digite o texto dele (o card fica inativo se o modelo não tiver o bloco Notas; o subtítulo é definido no editor de modelos). Preencha também o <strong>Cabeçalho</strong> (timbre e título, com alinhamento) e o <strong>Responsável</strong> (local, data, nomes e cargos; as setas reordenam). Sugestões próprias de timbre, equipe e cargos: <strong>Configurações &gt; Timbres, Equipe e Cargos</strong>. A pré-visualização é atualizada na hora.</li>
-<li><strong>Imprimir / PDF</strong> usa a impressão do navegador, no tamanho de página do modelo (margens zero).</li>
+<li><strong>Imprimir</strong> usa a impressão do navegador, no tamanho de página do modelo (margens zero).</li>
 </ol>
 </section>
 <section>
@@ -558,7 +562,7 @@
 <section>
 <h3>Definições e atalhos</h3>
 <ul>
-<li><strong>Salvar definições</strong> grava os arquivos KML/GeoJSON, os papéis das camadas, os campos e as imagens escolhidas num <code>.json</code>; <strong>Carregar definições</strong> refaz o layout.</li>
+<li><strong>Salvar</strong> grava os arquivos KML/GeoJSON, os papéis das camadas, os campos e as imagens escolhidas num <code>.json</code>; <strong>Carregar definições</strong> refaz o layout.</li>
 <li>Zoom pelos botões ou por Ctrl + roda do mouse; clique e arraste para mover; "Ajustar" enquadra a página.</li>
 <li><kbd>F1</kbd> abre esta ajuda e <kbd>Esc</kbd> a fecha.</li>
 </ul>
@@ -593,7 +597,7 @@
 </div>
 <div class="br-modal-body geopdf-body">
 <ol class="geopdf-passos">
-<li>Imprima o layout em <strong>Imprimir / PDF</strong>, com destino "Salvar como PDF", <strong>Margens: Nenhuma</strong> e <strong>Escala: 100%</strong>.</li>
+<li>Imprima o layout em <strong>Imprimir</strong>, com destino "Salvar como PDF", <strong>Margens: Nenhuma</strong> e <strong>Escala: 100%</strong>.</li>
 <li>Escolha abaixo o PDF impresso.</li>
 </ol>
 <label class="drop-btn"><span class="drop-btn-title">PDF impresso</span><span class="drop-btn-sub" id="geopdf-pdf-nome">Nenhum arquivo</span><input accept=".pdf,application/pdf" hidden="" id="geopdf-pdf" type="file"/></label>

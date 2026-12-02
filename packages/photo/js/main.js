@@ -25,6 +25,7 @@ import { initSelects } from '../componentes/govbr-ds-mod/select/select.js';
 import { initConditional } from './ui/conditional.js';
 import { initDatePickers } from '../componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
 import { initHelp } from './ui/help.js';
+import { iniciarPainel } from './ui/painel.js';
 import { initLock } from './ui/lock.js';
 import { showToast } from '../componentes/govbr-ds-mod/toast/toast.js';
 import { loadRoleDefaults, syncTeamLists } from './equipe/team.js';
@@ -53,6 +54,7 @@ async function iniciar() {
     await carregarVersao();
     showVersion();
     initHelp();
+    iniciarPainel();
     initTelemetryToggle();
     // Listas de itens/ (temas, logotipos e provedores de mapa) e fontes, antes da aparência e do primeiro desenho
     const notify = (text) => showToast(text, 6000);

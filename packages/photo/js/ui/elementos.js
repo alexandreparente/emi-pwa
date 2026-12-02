@@ -4,7 +4,6 @@ export const folderUpload = document.getElementById('folder-upload');
 export const clearQueueBtn = document.getElementById('clear-queue-btn');
 export const queueList = document.getElementById('queue-list');
 export const queueCountLabel = document.getElementById('queue-count-label');
-export const batchCounter = document.getElementById('batch-counter');
 export const droneModelInput = document.getElementById('drone-model');
 export const showGpsCheck = document.getElementById('show-gps');
 export const showAltCheck = document.getElementById('show-altitude');

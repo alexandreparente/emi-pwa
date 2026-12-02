@@ -15,6 +15,11 @@ montarConfiguracoes({
                 { selecao: { id: 'pref-reamostragem', rotulo: 'Reamostragem das imagens', opcoes: [['vizinho', 'Vizinho mais próximo — não suaviza, serrilha ao ampliar (padrão)'], ['bilinear', 'Bilinear — suave'], ['bicubica', 'Bicúbica — mais nítida, carregamento mais lento']], padrao: 'vizinho' } },
                 { selecao: { id: 'pref-compressao', rotulo: 'Compressão das imagens (tamanho do PDF)', opcoes: [['original', 'Sem compressão (PNG, 300 dpi)'], ['light', 'Leve — 200 dpi, JPEG 85%'], ['medium', 'Média — 150 dpi, JPEG 75% (padrão)'], ['strong', 'Forte — 100 dpi, JPEG 60%']], padrao: 'medium' } },
                 { nota: '300 dpi é mais lento e gera PDF maior. Para Sentinel-2, Média dá o mesmo resultado visual.' },
+                { sub: 'Complementos' },
+                { nota: 'Instala catálogos extras de logotipos, setas de norte, timbres, cargos, temas, modelos e outros itens, que se somam aos do aplicativo.' },
+                { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },
+                { msg: 'pref-complementos-msg' },
+                { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
             ],
         },
         {

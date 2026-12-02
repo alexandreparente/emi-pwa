@@ -34,6 +34,7 @@ import { initGeral } from './ui/geral.js';
 import { carregarVersao, showVersion } from './ui/version.js';
 import { registrarPortas } from './nucleo/util/portas.js';
 import { registrarServiceWorker } from './ui/pwa.js';
+import { initComplementos } from './ui/complementos.js';
 import * as itensUsuario from './persistencia/itens-usuario.js';
 import * as padroes from './persistencia/padroes.js';
 import * as temas from './catalogos/temas.js';
@@ -87,6 +88,7 @@ async function iniciar() {
     initConditional();
     initLock();
     initUserSettings();
+    initComplementos();   // Configurações > Geral > Complementos
     await initGeral();   // compressão (Configurações > Geral), antes do primeiro relatório
     renderReport();
 }

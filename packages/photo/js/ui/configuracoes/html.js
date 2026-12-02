@@ -13,6 +13,11 @@ montarConfiguracoes({
                 { sub: 'Impressão' },
                 { selecao: { id: 'pref-compressao', rotulo: 'Compressão das imagens (tamanho do PDF)', opcoes: [['original', 'Sem compressão (qualidade máxima)'], ['light', 'Leve — 200 dpi, JPEG 85%'], ['medium', 'Média — 150 dpi, JPEG 75% (padrão)'], ['strong', 'Forte — 100 dpi, JPEG 60%']], padrao: 'medium' } },
                 { nota: 'Vale para todos os relatórios e fica guardada neste navegador.' },
+                { sub: 'Complementos' },
+                { nota: 'Instala catálogos extras de logotipos, timbres, cargos, temas e outros itens, que se somam aos do aplicativo.' },
+                { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },
+                { msg: 'pref-complementos-msg' },
+                { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
             ],
         },
         {

@@ -38,6 +38,7 @@ import { carregarCatalogos } from './inicio/catalogos.js';
 import { initPagina } from './inicio/pagina.js';
 import { registrarPortas } from './nucleo/util/portas.js';
 import { registrarServiceWorker } from './ui/pwa.js';
+import { initComplementos } from './ui/complementos.js';
 import * as itensUsuario from './persistencia/itens-usuario.js';
 import * as padroes from './persistencia/padroes.js';
 import * as temas from './catalogos/temas.js';
@@ -102,6 +103,7 @@ async function init() {
     bus.on('user-catalog-change', () => { imagens.montarFontes(); imagens.atualizarBases(); imagens.atualizarComposicoes(); modelos.montar(); });
     initUserSettings({ stacs: () => state.fonteStacOficiais, composicoes: () => state.composicoesOficiais, rampas: () => state.rampasCores, legendas: () => state.legendasOficiais, fontes: () => state.fontesOficiais, fontesPadrao: () => state.fontesPadrao || [], dados: () => state.dadosOficiais,
         modelos: { oficiais: () => state.modelosOficiais.map(m => ({ label: m.nome, key: m.id })), padrao: () => cat.padrao, oficial: (id) => state.modelosOficiais.find(m => m.id === id), abrirEditor: (item) => editor.abrir(item.modelo, item), novo: () => editor.abrir(modelos.modeloEmBranco(), null), importar: modelos.importar } });
+    initComplementos();   // Configurações > Geral > Complementos
     camadas = initCamadas({
         modelos: carga.modelosCamada, temArea: (c) => temArea(c), definirArea: (c, ligado) => definirArea(c, ligado),
         aoMudar: () => { renderDados(); carga.aoMudar(); }, aoRemover: carga.remover, aoMover: carga.mover, aoMunicipios: (v) => { state.municipiosVisivel = v; agendar(); }, aoPrincipal: (c) => { if (!c.principal) { carga.tornarPrincipal(c); carga.aoMudar(); } },

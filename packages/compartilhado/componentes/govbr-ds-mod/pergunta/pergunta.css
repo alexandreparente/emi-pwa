@@ -1,0 +1,21 @@
+/* Pergunta rápida (pergunta.js): a janela de Ajuda em tamanho pequeno, com o texto e os botões à direita */
+.help-dialog.pergunta-dialog {
+    width: min(440px, calc(100vw - 32px));
+}
+
+.pergunta-dialog .br-modal {
+    width: 100%;
+    max-width: none;
+}
+
+.pergunta-dialog .pergunta-texto {
+    margin: 0;
+    font-size: var(--ui-fonte-base);
+    line-height: 1.5;
+}
+
+.pergunta-dialog .br-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ui-espaco-4);
+}

@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="vendor/govbr-ds/rawline.css">
     <link rel="stylesheet" href="componentes/govbr-ds-mod/icone/icone.css">
     <link rel="stylesheet" href="componentes/govbr-ds-mod/select/select.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/pergunta/pergunta.css">
     <link rel="stylesheet" href="componentes/govbr-ds-mod/toast/toast.css">
     <link rel="stylesheet" href="componentes/govbr-ds-mod/carrossel/carrossel.css">
     <link rel="stylesheet" href="componentes/govbr-ds-mod/numero/numero.css">
@@ -693,6 +694,7 @@
 <section>
 <h3>Configurações: meus temas, logotipos, mapas base, timbres e equipe</h3>
 <ul>
+<li><strong>Geral:</strong> compressão das imagens e <strong>complementos</strong>, um pacote .zip com <code>itens_addons/NOME/</code> (logotipos, timbres, cargos, temas…, na estrutura da pasta <code>itens</code>), cujos itens se somam aos do aplicativo; a lixeira remove cada complemento.</li>
 <li>O botão <strong>Configurações</strong>, ao lado de Ajuda, guarda itens seus que continuam disponíveis quando você fecha e abre o aplicativo. Eles aparecem nas listas, marcados com <strong>*</strong>; os itens que já vêm com o aplicativo (lidos dos arquivos JSON da pasta <code>catalogo</code>) aparecem em cada lista com um cadeado, não mudam e não podem ser removidos. O contador de cada lista soma os itens do aplicativo e os seus. Cada aba tem um botão de adicionar e uma lista; para remover um item seu, clique no ×.</li>
 <li><strong>Temas:</strong> clique em <strong>Carregar Tema</strong>, escolha um arquivo <code>.css</code> e clique em <strong>Adicionar</strong>. O CSS é testado: precisa ter só regras que comecem com <code>.rpage[data-theme="id"]</code>, o mesmo <code>id</code> em todo o arquivo e as 12 variáveis <code>--rp-*</code>, sem <code>@import</code>, <code>@media</code> nem <code>url()</code>. Use <strong>Baixar modelo de tema</strong> para começar. O tema entra na lista de temas.</li>
 <li><strong>Logotipos:</strong> <strong>Carregar Logotipo</strong> (arquivo SVG com <code>xmlns</code> e <code>viewBox</code>, até 512 KB, sem scripts) e <strong>Adicionar</strong>. Ele entra no fim da <strong>galeria de logotipos</strong>.</li>

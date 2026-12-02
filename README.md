@@ -40,6 +40,34 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 - Os itens cadastrados em Configurações ficam armazenados no navegador, associados a este site. A limpeza dos dados do site apaga esses itens. Para preservar o trabalho, salve também o arquivo de definições.
 - Mapas-base e servidores STAC cadastrados pelo usuário precisam permitir acesso entre sites (CORS). Os serviços incluídos no aplicativo já oferecem esse suporte.
 
+## Complementos
+
+Os complementos acrescentam catálogos aos aplicativos (logotipos, setas de norte, timbres, cargos, temas, modelos e outros itens), sem alterar os que vêm com eles. São instalados em **Configurações > Geral > Instalar complementos** e ficam guardados no navegador, em cada aplicativo.
+
+Um complemento é um pacote `.zip` com a pasta `itens_addons` na raiz e, dentro dela, uma pasta por complemento, com a mesma estrutura da pasta `itens` do aplicativo. Um pacote pode trazer vários complementos:
+
+```text
+itens_addons/
+  EMI-PB/
+    logotipos/   logotipos.json e os .svg listados nele
+    timbres/     timbres.json
+  OUTRO/
+    nortes/      nortes.json e os .svg
+    equipe/      cargos.json
+```
+
+Para gerar o pacote, compacte a partir da pasta que contém `itens_addons`, para que ela fique na raiz do `.zip`:
+
+```bash
+zip -r EMI-PB.zip itens_addons/EMI-PB
+```
+
+Também é aceito um pacote com uma pasta em volta de `itens_addons` (`EMI-PB/itens_addons/EMI-PB/...`), como acontece ao compactar uma pasta pelo gerenciador de arquivos.
+
+- São aceitos apenas arquivos `.json` (válidos), `.svg` (com `xmlns` e `viewBox`, sem scripts) e `.css`; os demais são ignorados.
+- As listas `.json` do complemento se somam às do aplicativo, que continuam valendo (inclusive o item padrão). Um `.svg` ou `.css` só é usado se o aplicativo não tiver um arquivo com o mesmo nome.
+- Instalar de novo um complemento com o mesmo nome substitui a pasta dele. A lixeira, na lista de complementos instalados, remove a pasta.
+
 ## Desenvolvimento
 
 Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou etapa de build. O ambiente de desenvolvimento requer **Node.js** (versão 18 ou superior), **Python 3** para servir os arquivos e, para os testes de ponta a ponta, **Playwright** com Chromium.

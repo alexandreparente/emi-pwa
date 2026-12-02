@@ -122,8 +122,19 @@ Quem já utiliza o aplicativo recebe a nova versão na próxima visita com inter
 
 ## Licença e créditos
 
-O código está licenciado sob a licença MIT (`LICENSE`), de autoria de Alexandre Parente Lima.
+O código está licenciado sob a licença MIT ([`LICENSE`](LICENSE)), de autoria de Alexandre Parente Lima.
 
-O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte `packages/photo/LICENSE`). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte [`packages/photo/LICENSE`](packages/photo/LICENSE)). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
 
-As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença: Gov.br Design System, Font Awesome Free, geotiff.js, JSTS, pdf-lib, proj4js, topojson-client e exif-js. A malha municipal utilizada é fornecida pelo IBGE.
+As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença:
+
+- [Gov.br Design System](https://www.gov.br/ds/) (MIT; fonte Rawline sob OFL)
+- [Font Awesome Free](https://fontawesome.com/) (ícones sob CC BY 4.0)
+- [geotiff.js](https://github.com/geotiffjs/geotiff.js) (MIT)
+- [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 e EDL 1.0)
+- [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)
+- [proj4js](https://github.com/proj4js/proj4js) (MIT)
+- [topojson-client](https://github.com/topojson/topojson-client) (ISC)
+- [exif-js](https://github.com/exif-js/exif-js) (MIT)
+
+A malha municipal utilizada é fornecida pelo [IBGE](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html) (Fonte: IBGE, Malha Municipal).

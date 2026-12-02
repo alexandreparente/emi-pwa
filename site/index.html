@@ -36,6 +36,10 @@
         figcaption { font-size: .85rem; color: var(--suave); margin-top: 6px; }
         ul { margin: 0; padding-left: 1.3em; }
         li + li { margin-top: 8px; }
+        .creditos > p { margin: 0 0 14px; color: var(--texto); }
+        .creditos > ul { margin-bottom: 14px; }
+        .creditos > p:last-child { margin-bottom: 0; }
+        .creditos .licenca { color: var(--suave); }
         footer { padding: 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
         @media (max-width: 600px) { header { padding: 40px 20px 36px; } header h1 { font-size: 1.7rem; } .app { padding: 20px; } }
     </style>
@@ -108,10 +112,34 @@
             <li>Mapas-base e servidores STAC cadastrados pelo usuário precisam permitir acesso entre sites (CORS). Os serviços incluídos no aplicativo já oferecem esse suporte.</li>
         </ul>
     </section>
+
+    <h2 id="licenca">Licença e créditos</h2>
+    <section class="app creditos">
+        <p>O código está licenciado sob a <a href="https://github.com/alexandreparente/emi-pwa/blob/main/LICENSE">licença MIT</a>,
+            de autoria de Alexandre Parente Lima.</p>
+        <p>O EMIPhoto é uma obra derivada de <a href="https://github.com/KuriakinToscan/Geotag_Studio">Geotag &amp; EXIF Studio</a>,
+            de Kuriakin Humberto Toscan, também sob licença MIT (consulte o
+            <a href="https://github.com/alexandreparente/emi-pwa/blob/main/packages/photo/LICENSE">LICENSE do EMIPhoto</a>).
+            O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.</p>
+        <p>As bibliotecas de terceiros, cada uma sob a sua própria licença:</p>
+        <ul>
+            <li><a href="https://www.gov.br/ds/">Gov.br Design System</a> <span class="licenca">(MIT; fonte Rawline sob OFL)</span></li>
+            <li><a href="https://fontawesome.com/">Font Awesome Free</a> <span class="licenca">(ícones sob CC BY 4.0)</span></li>
+            <li><a href="https://github.com/geotiffjs/geotiff.js">geotiff.js</a> <span class="licenca">(MIT)</span></li>
+            <li><a href="https://github.com/bjornharrtell/jsts">JSTS</a> <span class="licenca">(EPL 1.0 e EDL 1.0)</span></li>
+            <li><a href="https://github.com/Hopding/pdf-lib">pdf-lib</a> <span class="licenca">(MIT)</span></li>
+            <li><a href="https://github.com/proj4js/proj4js">proj4js</a> <span class="licenca">(MIT)</span></li>
+            <li><a href="https://github.com/topojson/topojson-client">topojson-client</a> <span class="licenca">(ISC)</span></li>
+            <li><a href="https://github.com/exif-js/exif-js">exif-js</a> <span class="licenca">(MIT)</span></li>
+        </ul>
+        <p>A malha municipal utilizada é fornecida pelo
+            <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html">IBGE</a>
+            (Fonte: IBGE, Malha Municipal).</p>
+    </section>
 </main>
 
 <footer>
-    Código-fonte, licença (MIT) e créditos: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a>
 </footer>
 </body>
 </html>

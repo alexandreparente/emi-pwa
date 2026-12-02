@@ -1,8 +1,8 @@
 MIT License
 
 Copyright (c) 2026 Alexandre Parente Lima
-Copyright (c) Kuriakin Humberto Toscan (projeto original "Geotag & EXIF Studio",
-https://github.com/KuriakinToscan)
+Copyright (c) 2026 Kuriakin Humberto Toscan (projeto original "Geotag & EXIF Studio",
+https://github.com/KuriakinToscan/Geotag_Studio)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,5 +22,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Nota: o texto acima segue o modelo MIT padrão. O arquivo de licença do projeto
-original deve ser conferido no repositório citado e mantido junto a este.
+Nota: o projeto original é distribuído sob a mesma licença MIT, com o aviso
+"Copyright (c) 2026 Kuriakin Humberto Toscan" (arquivo LICENSE de
+https://github.com/KuriakinToscan/Geotag_Studio, conferido em 01/12/2026).

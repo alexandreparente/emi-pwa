@@ -3,7 +3,7 @@ import { gradeSvg, molduraSvg, larguraMoldura } from '../render/moldura.js';
 import { esc } from '../util/texto.js';
 
 /**
- * Malha municipal do IBGE (vendor/ibge/municipios_br.topojson, gerada por `npm run malha`): consulta do
+ * Malha municipal do IBGE (vendor/ibge/municipios_br.topojson; origem em vendor/ibge/LEIAME.md): consulta do
  * município/UF de um ponto e mapa de localização. A leitura do TopoJSON é do topojson-client (vendor/).
  * Coordenadas em graus (SIRGAS 2000 ≈ WGS84 na escala do mapa).
  */

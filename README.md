@@ -84,7 +84,7 @@ Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, 
 
 Há três categorias de testes:
 
-- **Arquitetura (sem navegador):** verifica dependências entre camadas, resolução de imports, uso exclusivo de tokens no CSS, ausência de marcas oficiais e de APIs de extensão (`chrome.*`), além dos requisitos mínimos de um PWA, como manifesto, service worker e política de segurança.
+- **Arquitetura (sem navegador):** verifica dependências entre camadas, resolução de imports, uso exclusivo de tokens no CSS, ausência de marcas oficiais e de APIs de extensão (`chrome.*`), licença junto de cada biblioteca de `vendor/`, além dos requisitos mínimos de um PWA, como manifesto, service worker e política de segurança.
 - **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ.
 - **Ponta a ponta (Playwright):** verificam a abertura da interface, a execução dos fluxos e a ausência de erros no console.
 
@@ -124,6 +124,6 @@ Quem já utiliza o aplicativo recebe a nova versão na próxima visita com inter
 
 O código está licenciado sob a licença MIT (`LICENSE`), de autoria de Alexandre Parente Lima.
 
-O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan), de Kuriakin Humberto Toscan, também sob licença MIT (consulte `packages/photo/LICENSE`). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte `packages/photo/LICENSE`). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
 
 As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença: Gov.br Design System, Font Awesome Free, geotiff.js, JSTS, pdf-lib, proj4js, topojson-client e exif-js. A malha municipal utilizada é fornecida pelo IBGE.

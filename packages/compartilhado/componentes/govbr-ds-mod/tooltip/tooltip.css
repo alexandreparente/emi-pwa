@@ -6,3 +6,4 @@
 }
 .dica-tooltip[hidden] { display: none; }
 .dica-tooltip strong { font-weight: 600; }
+@media print { .dica-tooltip { display: none !important; } }   /* a dica do botão Imprimir não sai no papel */

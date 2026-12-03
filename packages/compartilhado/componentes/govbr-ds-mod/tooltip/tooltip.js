@@ -7,7 +7,7 @@
  * navegador não mostrar a dele; ao sair, o `title` volta (leitores de tela continuam lendo o nome do botão).
  *
  * Uso: nenhum, vale para toda a página, inclusive elementos criados depois. A dica é posta dentro da janela
- * (<dialog>) aberta, se houver, senão no body, para ficar na frente de tudo.
+ * (<dialog>) aberta, se houver, senão no body, para ficar na frente de tudo. Some ao imprimir (beforeprint e @media print).
  */
 const ATRASO = 350;
 let dica = null, alvo = null, timer = null;
@@ -56,4 +56,6 @@ export function iniciarTooltip() {
     document.addEventListener('mouseout', sair, true);
     document.addEventListener('focusout', sair, true);
     ['mousedown', 'keydown', 'scroll', 'wheel'].forEach(ev => document.addEventListener(ev, esconder, true));
+    // ao imprimir, a dica do botão que chamou a impressão (ainda com foco) não fica na tela nem no papel
+    addEventListener('beforeprint', esconder);
 }

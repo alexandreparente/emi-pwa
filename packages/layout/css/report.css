@@ -64,7 +64,7 @@
 .report-viewport.is-empty { display: flex; align-items: center; justify-content: center; padding: 0; cursor: default; }
 
 @media print {
-    header, .app-footer, .sidebar, #toast, .viewport-toolbar { display: none !important; }
+    /* a interface que some na impressão está em css/base.css (compartilhado) */
     html, body, main, .preview-workspace { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
     .report-viewport { overflow: visible !important; height: auto !important; padding: 0 !important; }
     #report-pages { zoom: 1 !important; }

@@ -292,13 +292,7 @@
 }
 
 @media print {
-    header,
-    .app-footer,
-    .sidebar,
-    #toast {
-        display: none !important;
-    }
-
+    /* a interface que some na impressão está em css/base.css (compartilhado) */
     html,
     body,
     main,

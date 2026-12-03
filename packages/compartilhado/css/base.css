@@ -275,3 +275,17 @@ textarea {
         margin: 0 !important;
     }
 }
+
+/* Impressão (Imprimir / PDF, nos dois apps): só as páginas do relatório saem no papel. Some toda a interface:
+   cabeçalho, rodapé, barra lateral, botão que a mostra em tela pequena, barra de zoom e avisos. O que é do papel
+   (zoom 1, sem sombra, quebra de página) fica no report.css de cada app. */
+@media print {
+    body > header,
+    .app-footer,
+    .sidebar,
+    .painel-alternar,
+    .viewport-toolbar,
+    #toast {
+        display: none !important;
+    }
+}

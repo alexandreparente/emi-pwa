@@ -26,7 +26,7 @@ module.exports = {
         await page.waitForSelector('#ed-lista', { state: 'visible' });
         let inv = await inventario(page, '#editor-layout');
         afirmar.igual(inv.selectsNativosVisiveis, 0, 'select nativo visível no editor de modelos');
-        afirmar.ok(inv.brSelect >= 3, `br-select no editor de modelos: ${inv.brSelect}`);   // Partir de, Formato, Orientação
+        afirmar.ok(inv.brSelect >= 3, `br-select no editor de modelos: ${inv.brSelect}`);   // A partir do modelo, Formato, Orientação
         afirmar.igual([inv.numeroSemComponente, inv.checkboxSemDS, inv.textoSemDS], [0, 0, 0], 'campos fora do DS no editor de modelos');
         // trocar a orientação pelo br-select altera o modelo
         await page.evaluate(() => { const s = document.getElementById('pg-ori'); s.value = 'paisagem'; s.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -73,7 +73,7 @@ module.exports = {
         await page.waitForTimeout(500);
         afirmar.ok(await page.evaluate(() => document.getElementById('tema-dialog').open), 'editar tema deve abrir o editor');
         afirmar.igual(await page.inputValue('#tema-nome'), 'Tema de teste', 'nome do tema ao editar');
-        afirmar.ok(await page.evaluate(() => document.getElementById('tema-base-campo').hidden), '"Partir de" só aparece em tema novo');
+        afirmar.ok(await page.evaluate(() => document.getElementById('tema-base-campo').hidden), '"A partir do modelo" só aparece em tema novo');
         afirmar.semErros(erros);
         await page.close();
     }

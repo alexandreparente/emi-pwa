@@ -8,16 +8,13 @@ export const htmlDialogo = (previa) => `<div class="br-modal auto">
 <div class="br-modal-body settings-body">
 <div class="tema-topo">
 <div class="br-input small"><label for="tema-nome">Nome do tema</label><input autocomplete="off" id="tema-nome" maxlength="60" type="text"/></div>
-<div class="select-field tema-base" id="tema-base-campo"><label for="tema-base">Partir de</label><select data-br-select="" id="tema-base"></select></div>
+<div class="select-field tema-base" id="tema-base-campo"><label for="tema-base">A partir do modelo</label><select data-br-select="" id="tema-base"></select></div>
 </div>
-<p class="report-info">Escolha as cores, fontes e medidas de cada variável; a prévia mostra o resultado.</p>
+<p class="report-info">Escolha as cores, fontes e medidas de cada variável; a aba Pré-visualização mostra o resultado.</p>
 <div class="tema-corpo">
-<div class="tema-esq">
 <div aria-label="Grupos de variáveis" class="settings-tabs" id="tema-abas" role="tablist"></div>
 <div class="tema-linhas" id="tema-linhas"></div>
-</div>
-<div class="tema-dir">
-<span class="tema-previa-rot">Prévia</span>
+<div aria-label="Pré-visualização" class="tema-previa-aba" hidden id="tema-previa-painel" role="tabpanel">
 <style id="tema-previa-css"></style>
 ${previa}
 </div>

@@ -1,16 +1,16 @@
 /* Editor de temas (js/editores/temas; janela aberta de Configurações > Temas): nome, abas de variáveis e prévia.
-   A janela tem tamanho fixo; só a lista de variáveis e a prévia rolam. Os campos são os componentes do DS
+   A prévia é a última aba (Pré-visualização). A janela tem tamanho fixo; só o painel da aba rola. Os campos são os componentes do DS
    (br-input, br-select, br-checkbox) e de componentes/govbr-ds-mod (numero, cor): aqui só o arranjo. */
-.tema-dialog { width: min(1040px, calc(100vw - 32px)); height: min(780px, calc(100vh - 32px)); }
+.tema-dialog { width: min(820px, calc(100vw - 32px)); height: min(780px, calc(100vh - 32px)); }
 .tema-dialog[open] { display: flex; }
 .tema-dialog .br-modal { display: flex; flex-direction: column; width: 100%; height: 100%; max-height: none; }
 .tema-dialog .br-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .tema-topo { display: flex; gap: var(--sidebar-gap); align-items: flex-end; flex-wrap: wrap; }
 .tema-topo .br-input { flex: 1 1 16rem; }
 .tema-base { flex: 1 1 14rem; }
-.tema-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sidebar-gap); }
-.tema-esq { display: flex; flex-direction: column; gap: var(--ui-espaco-4); min-width: 0; min-height: 0; }
-.tema-esq .settings-tabs { flex: none; flex-wrap: wrap; }
+/* corpo: abas (as de variáveis e, por último, Pré-visualização) e o painel da aba mostrada, que rola */
+.tema-corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--ui-espaco-4); min-width: 0; }
+.tema-corpo .settings-tabs { flex: none; flex-wrap: wrap; }
 .tema-linhas { flex: 1; min-height: 0; overflow-y: auto; padding-right: var(--ui-espaco-3); }
 .tema-painel { display: flex; flex-direction: column; }
 .tema-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-espaco-6); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--ui-borda-suave); }
@@ -23,9 +23,18 @@
 .tema-grupo > .br-checkbox { margin-top: var(--ui-espaco-6); }
 .tema-sel { width: 12rem; }
 .tema-sel-p { width: 8.5rem; }
-.tema-dir { min-height: 0; overflow: auto; padding: var(--ui-espaco-1); display: flex; flex-direction: column; gap: var(--ui-espaco-2); }
-.tema-previa-rot { font-size: var(--sidebar-text-sm); font-weight: 700; }
-.tema-previa { margin: 0; flex: none; box-shadow: 0 0 0 1px var(--ui-borda-forte); zoom: .8; }
-@media (max-width: 900px) { .tema-corpo { grid-template-columns: 1fr; } }
+.tema-previa-aba { flex: 1; min-height: 0; overflow: auto; padding: var(--ui-espaco-1); display: flex; flex-direction: column; align-items: center; }
+.tema-previa-aba[hidden], .tema-linhas[hidden] { display: none; }
+.tema-previa { margin: 0; flex: none; box-shadow: 0 0 0 1px var(--ui-borda-forte); }
 .tema-t { width: 16rem; }
 .tema-previa { overflow: hidden; }
+
+/* Tela pequena (abaixo de 992 px): a janela rola inteira (nome, "A partir do modelo", abas e o painel da aba); as abas
+   ficam numa linha que rola de lado (css/settings.css) */
+@media (max-width: 991.98px) {
+    .tema-dialog .br-modal-body { overflow-y: auto; overflow-x: hidden; }
+    .tema-corpo { flex: none; }
+    .tema-corpo .settings-tabs { flex-wrap: nowrap; }
+    .tema-linhas, .tema-previa-aba { flex: none; overflow: visible; padding-right: 0; }
+    .tema-previa-aba { overflow-x: auto; align-items: flex-start; }
+}

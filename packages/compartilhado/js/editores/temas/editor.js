@@ -2,6 +2,7 @@ import { validateThemeCss } from '../../nucleo/tema/theme-css.js';
 import { idDoNome, lerTemaCss } from '../../nucleo/tema/tema-vars.js';
 import { initSelects, refreshSelect } from '../../../componentes/govbr-ds-mod/select/select.js';
 import { criar, fecharPeloFundo } from '../../../componentes/dom.js';
+import { faixaRolavel } from '../../../componentes/faixa-abas.js';
 import { htmlDialogo } from './dialogo.js';
 import { TIPOS } from './campos.js';
 
@@ -9,6 +10,10 @@ import { TIPOS } from './campos.js';
  * Editor de temas: uma janela com o nome, as abas de variáveis --rp-* (cada uma com descrição e um campo do tipo certo:
  * seletor de cor, de fonte, medida...) e uma prévia que reflete as escolhas na hora. O resultado é o mesmo CSS que o
  * teste de temas (theme-css.js) aceita e que o usuário também pode importar e exportar como arquivo .css.
+ *
+ * A prévia é a última aba, "Pré-visualização" (o CSS dela é refeito a cada alteração, então está sempre em dia).
+ * Em tela pequena (abaixo de 992 px) a janela rola inteira (nome, "A partir do modelo", abas e variáveis) e as abas
+ * ficam numa linha que rola de lado (componentes/faixa-abas.js).
  *
  * Não conhece o catálogo do usuário: quem o usa informa os ids em uso, os temas-base e como gravar (como o editor de modelos).
  *
@@ -29,6 +34,9 @@ export function initEditorTemas(o) {
     dlg.innerHTML = htmlDialogo(o.previa);
     document.body.appendChild(dlg);
     const $ = (id) => dlg.querySelector('#' + id);
+
+    const ABA_PREVIA = 'previa';   // última aba: a prévia, que acompanha as escolhas das outras abas
+    const faixa = faixaRolavel($('tema-abas'));
 
     let atual = null;          // item do usuário em edição ({ id, name, css }) ou null (tema novo)
     let extras = '';           // regras do tema aberto que não são a de variáveis (preservadas ao salvar)
@@ -96,10 +104,17 @@ export function initEditorTemas(o) {
             g.vars.forEach(x => p.append(linha(x)));
             corpo.append(p);
         });
+        const b = criar('button', 'settings-tab', 'Pré-visualização');
+        b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.tabIndex = -1; b.dataset.aba = ABA_PREVIA;
+        b.addEventListener('click', () => mostrarAba(ABA_PREVIA));
+        abas.append(b);
     }
     function mostrarAba(id) {
         dlg.querySelectorAll('#tema-abas .settings-tab').forEach(b => { const on = b.dataset.aba === id; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
         dlg.querySelectorAll('#tema-linhas .tema-painel').forEach(p => { p.hidden = p.dataset.painel !== id; });
+        $('tema-linhas').hidden = id === ABA_PREVIA;
+        $('tema-previa-painel').hidden = id !== ABA_PREVIA;
+        if (dlg.open) faixa.revelar(dlg.querySelector(`#tema-abas [data-aba="${id}"]`));
     }
 
     function msg(t, erro) { const p = $('tema-msg'); p.textContent = t; p.classList.toggle('is-error', !!erro); }
@@ -131,7 +146,7 @@ export function initEditorTemas(o) {
     fecharPeloFundo(dlg);
     $('tema-abas').addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        const ids = GRUPOS.map(g => g.id), i = ids.indexOf(dlg.querySelector('#tema-abas .is-active').dataset.aba), j = (i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length;
+        const ids = [...GRUPOS.map(g => g.id), ABA_PREVIA], i = ids.indexOf(dlg.querySelector('#tema-abas .is-active').dataset.aba), j = (i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length;
         mostrarAba(ids[j]); dlg.querySelector(`#tema-abas [data-aba="${ids[j]}"]`).focus();
     });
 
@@ -146,8 +161,9 @@ export function initEditorTemas(o) {
             $('tema-base-campo').hidden = !!item;
             if (item) { const l = lerTemaCss(item.css, item.id); extras = l.extras; carregarValores(l.valores); }
             else carregarValores(valoresIniciais());
-            mostrarAba(GRUPOS[0].id);
             if (!dlg.open) dlg.showModal();
+            mostrarAba(GRUPOS[0].id);   // com a janela aberta, para a faixa das abas ter tamanho
+            dlg.querySelector('.br-modal-body').scrollTop = 0;
             $('tema-nome').focus();
         }
     };

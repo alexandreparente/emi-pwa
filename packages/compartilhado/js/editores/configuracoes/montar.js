@@ -54,14 +54,17 @@ function marcar({ id, rotulo, idCampo, oculto }) {
     return h('div', { class: 'br-checkbox small', id: idCampo, hidden: oculto }, h('input', { id, type: 'checkbox' }), comHtml(h('label', { for: id }), rotulo));
 }
 
+/** Botões de uma aba. O rótulo é curto (o contexto é a aba: "Importar", não "Importar tema"); `nome`, se houver, é o nome
+ *  completo, dado como title (dica) e aria-label (leitor de tela). Com `arquivo`, o botão abre o seletor de arquivo. */
 function botoes(lista) {
     return h('div', { class: 'settings-buttons' }, lista.map(b => {
         const cls = 'br-button ' + (b.estilo === 'primario' ? 'primary' : 'secondary') + ' small';
+        const nome = { title: b.nome, 'aria-label': b.nome };
         if (b.arquivo) {
-            const entrada = h('input', { accept: b.arquivo, hidden: true, id: b.id, type: 'file' });
-            return h('label', { class: cls, for: b.id, style: 'cursor:pointer' }, b.rotulo, entrada);
+            const entrada = h('input', { accept: b.arquivo, hidden: true, id: b.id, type: 'file', 'aria-label': b.nome });
+            return h('label', { class: cls, for: b.id, style: 'cursor:pointer', ...nome }, b.rotulo, entrada);
         }
-        return h('button', { class: cls, hidden: b.oculto, disabled: b.desabilitado, id: b.id, type: 'button' }, b.rotulo);
+        return h('button', { class: cls, hidden: b.oculto, disabled: b.desabilitado, id: b.id, type: 'button', ...nome }, b.rotulo);
     }));
 }
 
@@ -71,7 +74,7 @@ function lista({ titulo, contagem, lista: id }) {
         h('div', { class: 'queue-items br-list', id }));
 }
 
-function svg({ p, carregar, vazio, nome }) {
+function svg({ p, carregar = 'Carregar', carregarNome, vazio, nome }) {
     return h('div', { class: 'logo-picker settings-logo-picker' },
         h('div', { class: 'logo-preview' },
             h('div', { class: 'logo-preview-box' },
@@ -79,7 +82,7 @@ function svg({ p, carregar, vazio, nome }) {
                 h('span', { class: 'logo-preview-empty', id: `settings-${p}-preview-empty` }, vazio)),
             h('span', { class: 'logo-name', id: `settings-${p}-file-name` }, ' ')),
         h('div', { class: 'logo-picker-actions' },
-            h('label', { class: 'drop-btn' },
+            h('label', { class: 'drop-btn', title: carregarNome, 'aria-label': carregarNome },
                 h('span', { class: 'drop-btn-title' }, carregar),
                 h('span', { class: 'drop-btn-sub' }, 'SVG com xmlns e viewBox, até 512 KB'),
                 h('input', { accept: '.svg,image/svg+xml', hidden: true, id: `settings-${p}-file`, type: 'file' })),
@@ -102,22 +105,23 @@ function bloco(b) {
 }
 
 /**
- * Fim de uma aba de cadastro: Restaurar padrão do aplicativo (só na versão do usuário de um item do aplicativo), Cancelar (só na
+ * Fim de uma aba de cadastro: Restaurar padrão (só na versão do usuário de um item do aplicativo), Cancelar (só na
  * edição), Adicionar, mensagem e lista. Ids: settings-<p>-restaurar|cancel|add|msg|count|list
  */
 export const fimCadastro = (p, titulo) => [
-    { botoes: [{ id: `settings-${p}-restaurar`, rotulo: 'Restaurar padrão do aplicativo', oculto: true }, { id: `settings-${p}-cancel`, rotulo: 'Cancelar', oculto: true }, { id: `settings-${p}-add`, rotulo: 'Adicionar' }] },
+    { botoes: [{ id: `settings-${p}-restaurar`, rotulo: 'Restaurar padrão', nome: 'Restaurar o padrão do aplicativo (apaga a sua versão)', oculto: true }, { id: `settings-${p}-cancel`, rotulo: 'Cancelar', oculto: true }, { id: `settings-${p}-add`, rotulo: 'Adicionar' }] },
     { msg: `settings-${p}-msg` },
     { lista: { titulo, contagem: `settings-${p}-count`, lista: `settings-${p}-list` } },
 ];
 
-/** Fim de uma aba de itens que também se importam e exportam (arquivo): Criar <item>, Importar, Exportar e Cancelar */
+/** Fim de uma aba de itens que também se importam e exportam (arquivo): Criar, Importar, Exportar e Cancelar (o `item`,
+ *  ex.: 'tema', só entra no nome completo, que é a dica e o aria-label) */
 export const fimArquivos = (p, item, aceita, titulo) => [
     { botoes: [
         { id: `settings-${p}-cancel`, rotulo: 'Cancelar', oculto: true },
-        { id: `settings-${p}-export`, rotulo: 'Exportar ' + item, desabilitado: true },
-        { id: `settings-${p}-import`, rotulo: 'Importar ' + item, arquivo: aceita },
-        { id: `settings-${p}-add`, rotulo: 'Criar ' + item, estilo: 'primario' },
+        { id: `settings-${p}-export`, rotulo: 'Exportar', nome: 'Exportar ' + item, desabilitado: true },
+        { id: `settings-${p}-import`, rotulo: 'Importar', nome: 'Importar ' + item, arquivo: aceita },
+        { id: `settings-${p}-add`, rotulo: 'Criar', nome: 'Criar ' + item, estilo: 'primario' },
     ] },
     { msg: `settings-${p}-msg` },
     { lista: { titulo, contagem: `settings-${p}-count`, lista: `settings-${p}-list` } },

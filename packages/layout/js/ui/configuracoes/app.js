@@ -62,7 +62,7 @@ async function addStac() {
     } catch (err) { message('settings-stac-msg', 'Não foi possível ' + (current ? 'atualizar' : 'adicionar') + ': ' + err.message, true); }
 }
 
-/** Testar servidor: percorre busca e leitura (nucleo/stac/teste.js), mostra cada etapa e preenche o que o teste descobriu */
+/** Testar (servidor STAC): percorre busca e leitura (nucleo/stac/teste.js), mostra cada etapa e preenche o que o teste descobriu */
 async function testStac() {
     const parsed = validarStac(false);
     if (!parsed) return;
@@ -318,7 +318,7 @@ const extras = {
         fontes: (id) => hooks.fontes().includes(id),
         stacs: (id) => hooks.stacs().some(f => f.id === id), legendas: (id) => modelosOficiais().some(m => m.id === id), dados: (id) => hooks.dados().some(d => d.rotulo === id),
     },
-    especiais: { modelos: { mensagem: (m) => 'Modelo "' + m.name + '" em edição: use Exportar modelo para gravar o arquivo.', abrir: (m) => hooks.modelos.abrirEditor(m) } },
+    especiais: { modelos: { mensagem: (m) => 'Modelo "' + m.name + '" em edição: use Exportar para gravar o arquivo.', abrir: (m) => hooks.modelos.abrirEditor(m) } },
 
     listas() {
         const c = userCatalog();

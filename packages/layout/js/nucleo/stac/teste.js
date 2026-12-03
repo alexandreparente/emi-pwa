@@ -2,7 +2,7 @@ import { searchItems, listarColecoes, ATIVOS_PADRAO, ehGeoTiff, recursosVisiveis
 import { criarAssinador, ehAzureBlob, urlDoToken } from './assinatura.js';
 
 /**
- * Teste de um servidor STAC (Configurações > STAC > Testar servidor): percorre o caminho que o card Imagens fará e diz,
+ * Teste de um servidor STAC (Configurações > STAC > Testar): percorre o caminho que o card Imagens fará e diz,
  * em cada etapa, o que funcionou e o que falta.
  *   1. página inicial da API;  2. coleção com imagem RGB;  3. busca de um item;  4. recurso RGB no item (sem ele, um GeoTIFF qualquer);
  *   5. miniatura;  6. leitura dos primeiros bytes da imagem (com assinatura SAS, se a fonte informa ou se o servidor pede).

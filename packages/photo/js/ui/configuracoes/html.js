@@ -24,7 +24,7 @@ montarConfiguracoes({
             id: 'themes', rotulo: 'Temas',
             blocos: [
                 { estrela: 'o <strong>tema padrão</strong>, aplicado ao abrir o aplicativo. Só um tema pode ser o padrão; clique de novo para desmarcar.' },
-                { nota: '<strong>Criar tema</strong> abre o editor, com as cores, fontes e medidas do relatório e uma prévia; <strong>Importar tema</strong> lê um arquivo CSS (baixe o <a download="modelo-tema.css" href="itens/temas/_modelo.css">modelo</a>); <strong>Exportar tema</strong> grava o selecionado. Os temas salvos entram em 2. Estilo Visual e Cores (*).' },
+                { nota: '<strong>Criar</strong> abre o editor, com as cores, fontes e medidas do relatório e uma prévia; <strong>Importar</strong> lê um arquivo CSS (baixe o <a download="modelo-tema.css" href="itens/temas/_modelo.css">modelo</a>); <strong>Exportar</strong> grava o selecionado. Os temas salvos entram em 2. Estilo Visual e Cores (*).' },
                 ...fimArquivos('theme', 'tema', '.css,text/css', 'Temas'),
             ],
         },
@@ -32,7 +32,7 @@ montarConfiguracoes({
             id: 'logos', rotulo: 'Logotipos',
             blocos: [
                 { estrela: 'os <strong>logotipos padrão</strong>, que entram na lista de logotipos ao abrir o aplicativo. Você pode marcar vários.' },
-                { svg: { p: 'logo', carregar: 'Carregar Logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
+                { svg: { p: 'logo', carregarNome: 'Carregar logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
                 ...fimCadastro('logo', 'Logotipos'),
             ],
         },

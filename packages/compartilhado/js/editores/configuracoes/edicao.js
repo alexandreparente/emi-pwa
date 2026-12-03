@@ -84,7 +84,7 @@ export function criarEdicao({ formularios, listar, redesenhar, gravar, ehFixo = 
     }
 
     const textoEdicao = (form, it) => 'Editando ' + (it.substitui ? 'a sua versão de ' : '') + form.label + ' "' + umaLinha(it.name) + '". Altere os dados e clique em Atualizar, ou em Cancelar para desistir.'
-        + (it.substitui ? ' Restaurar padrão do aplicativo apaga a sua versão.' : '');
+        + (it.substitui ? ' Restaurar padrão apaga a sua versão.' : '');
     const textoEdicaoOficial = (form, item) => 'Editando ' + form.label + ' "' + umaLinha(item.name) + '", que vem com o aplicativo. Ao clicar em Atualizar, a sua versão passa a valer no lugar do original, que fica guardado e pode ser restaurado.';
     const textoVer = (form, nome, extra) => 'Visualizando ' + form.label + ' "' + umaLinha(nome) + '"' + extra;
 

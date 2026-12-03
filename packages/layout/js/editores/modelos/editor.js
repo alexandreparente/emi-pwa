@@ -35,7 +35,7 @@ export function initEditor(o) {
 <div class="br-modal-body ed-body">
 <aside class="ed-esq" id="ed-esq"><section class="ed-cfg"><h3>Configurações</h3>
 <div class="br-input small ed-nome"><label for="ed-nome">Nome do modelo</label><input id="ed-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Embargo A4 paisagem"></div>
-<div class="select-field ed-nome" id="ed-base-campo"><label for="ed-base">Partir de</label><select data-br-select id="ed-base"></select></div>
+<div class="select-field ed-nome" id="ed-base-campo"><label for="ed-base">A partir do modelo</label><select data-br-select id="ed-base"></select></div>
 <div class="ed-inserir"><div class="br-input small ed-nome"><label for="ed-pag-nome">Inserir página</label><input id="ed-pag-nome" type="text" maxlength="40" autocomplete="off" placeholder="Nome da página (opcional)"></div><button class="br-button secondary small" id="ed-pag-add" type="button">Inserir</button></div>
 <div class="br-table small camadas-tabela ed-pags"><div class="table-wrapper"><table aria-label="Páginas do modelo"><thead><tr><th class="col-camada" scope="col">Página</th><th class="col-acoes" scope="col"></th></tr></thead><tbody id="ed-pags"></tbody></table></div></div></section>
 <div class="ed-rodape"><p class="ed-info" id="ed-info">Arraste os blocos no canvas; use as alças para redimensionar. Ctrl + roda do mouse: zoom.</p><div class="ed-btns"><button class="br-button secondary small" id="ed-importar" type="button">Importar JSON</button><input accept=".json,application/json" hidden id="ed-arquivo" type="file"/><button class="br-button primary small" id="ed-salvar" type="button">Salvar</button></div></div></aside>
@@ -52,7 +52,7 @@ export function initEditor(o) {
 <section class="ed-blocos"><h3>Lista de blocos</h3><ul id="ed-lista" class="ed-lista"></ul></section>
 <section class="ed-prop"><h3>Propriedades do bloco</h3><div id="ed-props" class="ed-props"></div></section></aside></div></div>`;
     document.body.appendChild(dlg);
-    initSelects(dlg);   // 'Partir de' (as opções são postas em abrir())
+    initSelects(dlg);   // 'A partir do modelo' (as opções são postas em abrir())
     const $ = (id) => dlg.querySelector('#' + id);
     const acoes = (acao) => dlg.querySelectorAll(`[data-ed="${acao}"]`);
     const mostrarZoom = () => acoes('zoom').forEach(z => { z.textContent = canvas.zoomPct() + '%'; });
@@ -97,7 +97,7 @@ export function initEditor(o) {
         });
     }
 
-    // "Partir de": troca o conteúdo do modelo novo pelo de um modelo existente (o padrão é a página em branco); Ctrl+Z desfaz
+    // "A partir do modelo": troca o conteúdo do modelo novo pelo de um modelo existente (o padrão é a página em branco); Ctrl+Z desfaz
     $('ed-base').addEventListener('change', async () => {
         try {
             const m = await o.base($('ed-base').value);

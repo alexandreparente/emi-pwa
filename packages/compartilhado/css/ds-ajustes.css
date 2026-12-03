@@ -124,6 +124,11 @@
         overflow: auto;
     }
 
+    /* botões das abas de Configurações (rótulos curtos: Exportar, Importar, Criar): menos folga dos lados, para caberem numa linha */
+    .settings-buttons .br-button.small {
+        padding: 0 var(--ui-espaco-6);
+    }
+
     .header-actions .br-button.small,
     .footer-acoes .br-button.small:not(.circle) {
         padding: 0 var(--ui-espaco-4);

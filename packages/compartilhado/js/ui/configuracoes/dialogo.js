@@ -15,7 +15,7 @@ import { renderComuns, restaurarOficial } from './lista.js';
  *
  * Edição: o lápis de um item do usuário leva os dados dele ao formulário (o botão vira "Atualizar" e aparece "Cancelar").
  * Nas listas que usam `fixosEditaveis`, o lápis também abre um item do aplicativo: gravar cria a versão do usuário, que o
- * substitui na interface, e "Restaurar padrão do aplicativo" (ou a seta na lista) a apaga.
+ * substitui na interface, e "Restaurar padrão" (ou a seta na lista) a apaga.
  * Fechar a janela cancela as edições abertas.
  *
  * Atalhos: um link com `data-config="<aba>"` em qualquer ponto da página (textos ao fim dos cartões, galeria vazia) abre a

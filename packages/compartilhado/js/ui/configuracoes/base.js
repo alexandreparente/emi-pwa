@@ -26,7 +26,7 @@ const oficiais = { themes: (id) => officialThemes().some(t => t.id === id) };
 export const ehOficial = (kind, id) => !!(oficiais[kind] && oficiais[kind](id));
 
 const especiais = {
-    themes: { mensagem: (t) => 'Tema "' + t.name + '" selecionado: use Exportar tema para gravar o arquivo CSS.', abrir: (t) => hooks.editorTemas.abrir(t) },
+    themes: { mensagem: (t) => 'Tema "' + t.name + '" selecionado: use Exportar para gravar o arquivo CSS.', abrir: (t) => hooks.editorTemas.abrir(t) },
 };
 
 /** Estado de edição (qual item de cada lista está aberto): ver editores/configuracoes/edicao.js */

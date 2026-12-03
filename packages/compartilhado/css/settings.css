@@ -167,7 +167,7 @@
 
 /* Aba Logotipos: a miniatura tem as mesmas proporções e dimensões fixas da barra lateral (quadro de 96 x 96 px,
    .logo-preview-box em sidebar.css) e não muda de tamanho ao carregar outro logotipo: a imagem é encaixada no
-   quadro (contain), seja qual for o tamanho ou a proporção do SVG. O botão Carregar Logotipo e o campo do nome
+   quadro (contain), seja qual for o tamanho ou a proporção do SVG. O botão Carregar e o campo do nome
    ficam no topo e no fim da coluna ao lado. */
 .settings-logo-picker .logo-preview {
     position: relative;

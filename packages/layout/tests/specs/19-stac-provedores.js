@@ -3,7 +3,7 @@ const { pathToFileURL } = require('url');
 const { afirmar, RAIZ } = require('../lib');
 
 /* Provedores STAC (ESPECIFICACAO F07 regras 7 a 9, F11-US04): miniatura por recurso de prévia, assinatura SAS (Planetary
- * Computer), campos novos do serviço do usuário e o Testar servidor. Roda no Node, com um servidor STAC simulado (fetch falso). */
+ * Computer), campos novos do serviço do usuário e o botão Testar. Roda no Node, com um servidor STAC simulado (fetch falso). */
 const importar = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 const PC = 'https://pc.exemplo/api/stac/v1/', BLOB = 'https://conta.blob.core.windows.net/c/T25MBN_TCI.tif';
 const TOKEN = 'https://pc.exemplo/api/sas/v1/token/{colecao}';

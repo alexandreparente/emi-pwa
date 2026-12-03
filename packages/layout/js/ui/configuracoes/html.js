@@ -36,7 +36,7 @@ montarConfiguracoes({
             id: 'modelos', rotulo: 'Modelos',
             blocos: [
                 { estrela: 'o <strong>modelo padrão</strong>, usado ao abrir o aplicativo. Só um modelo pode ser o padrão; clique de novo para desmarcar.' },
-                { nota: '<strong>Criar modelo</strong> abre o editor; <strong>Importar modelo</strong> lê um JSON; <strong>Exportar modelo</strong> grava o selecionado. Os modelos salvos entram em 3. Configurações do Layout (*).' },
+                { nota: '<strong>Criar</strong> abre o editor; <strong>Importar</strong> lê um JSON; <strong>Exportar</strong> grava o selecionado. Os modelos salvos entram em 3. Configurações do Layout (*).' },
                 ...fimArquivos('modelos', 'modelo', '.json,application/json', 'Modelos'),
             ],
         },
@@ -44,7 +44,7 @@ montarConfiguracoes({
             id: 'themes', rotulo: 'Temas',
             blocos: [
                 { estrela: 'o <strong>tema padrão</strong>, aplicado ao abrir o aplicativo. Só um tema pode ser o padrão; clique de novo para desmarcar.' },
-                { nota: '<strong>Criar tema</strong> abre o editor, com as variáveis do tema (cores, fontes, medidas) e uma prévia; <strong>Importar tema</strong> lê um arquivo CSS (baixe o <a download="modelo-tema.css" href="itens/temas/_tema.css">modelo</a>); <strong>Exportar tema</strong> grava o selecionado. Os temas salvos entram em 2. Estilo Visual e Cores (*).' },
+                { nota: '<strong>Criar</strong> abre o editor, com as variáveis do tema (cores, fontes, medidas) e uma prévia; <strong>Importar</strong> lê um arquivo CSS (baixe o <a download="modelo-tema.css" href="itens/temas/_tema.css">modelo</a>); <strong>Exportar</strong> grava o selecionado. Os temas salvos entram em 2. Estilo Visual e Cores (*).' },
                 ...fimArquivos('theme', 'tema', '.css,text/css', 'Temas'),
             ],
         },
@@ -59,7 +59,7 @@ montarConfiguracoes({
                 { campo: { id: 'settings-stac-recursos', rotulo: 'Selecionar recursos (opcional, separados por vírgula; vazio lista todos em Imagens encontradas)', dica: 'TCI', max: 200, attrs: { spellcheck: 'false' } } },
                 { campo: { id: 'settings-stac-miniatura', rotulo: 'Recurso de miniatura (opcional; sem ele, ou se o item não o tiver, tenta thumbnail e rendered_preview)', dica: 'thumbnail', max: 60, attrs: { spellcheck: 'false' } } },
                 { campo: { id: 'settings-stac-assinatura', rotulo: 'Serviço de token SAS (opcional; só para imagens no Azure, como no Planetary Computer)', dica: 'https://servidor/api/sas/v1/token/{colecao}', max: 200, attrs: { spellcheck: 'false' } } },
-                { botoes: [{ id: 'settings-stac-cancel', rotulo: 'Cancelar', oculto: true }, { id: 'settings-stac-test', rotulo: 'Testar servidor' }, { id: 'settings-stac-add', rotulo: 'Adicionar' }] },
+                { botoes: [{ id: 'settings-stac-cancel', rotulo: 'Cancelar', oculto: true }, { id: 'settings-stac-test', rotulo: 'Testar', nome: 'Testar servidor STAC' }, { id: 'settings-stac-add', rotulo: 'Adicionar' }] },
                 { msg: 'settings-stac-msg' },
                 { lista: { titulo: 'Serviços STAC', contagem: 'settings-stac-count', lista: 'settings-stac-list' } },
             ],
@@ -105,7 +105,7 @@ montarConfiguracoes({
             id: 'logos', rotulo: 'Logotipos',
             blocos: [
                 { estrela: 'os <strong>logotipos padrão</strong>, que entram no layout ao abrir o aplicativo. Você pode marcar vários.' },
-                { svg: { p: 'logo', carregar: 'Carregar Logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
+                { svg: { p: 'logo', carregarNome: 'Carregar logotipo', vazio: 'Nenhum logotipo selecionado', nome: 'Nome do logotipo' } },
                 ...fimCadastro('logo', 'Logotipos'),
             ],
         },
@@ -113,7 +113,7 @@ montarConfiguracoes({
             id: 'nortes', rotulo: 'Setas de Norte',
             blocos: [
                 { estrela: 'a <strong>seta de norte padrão</strong>, usada ao abrir o aplicativo. Só uma pode ser a padrão.' },
-                { svg: { p: 'norte', carregar: 'Carregar Seta', vazio: 'Nenhuma seta selecionada', nome: 'Nome da seta' } },
+                { svg: { p: 'norte', carregarNome: 'Carregar seta de norte', vazio: 'Nenhuma seta selecionada', nome: 'Nome da seta' } },
                 ...fimCadastro('norte', 'Setas de norte'),
             ],
         },

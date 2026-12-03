@@ -1,7 +1,22 @@
 /** Escolha de escala, grade e barra de escala. Funções puras. */
 
-/** Intervalo da grade (m) por denominador; usado quando o modelo não define o seu */
-export const GRADE_PADRAO = { 1000: 100, 2000: 200, 2500: 250, 5000: 500, 10000: 500, 25000: 1000, 50000: 2000, 100000: 5000, 250000: 10000 };
+/** Distância mínima (mm, no papel) entre as linhas da grade de coordenadas */
+export const GRADE_MIN_MM = 40;
+
+/**
+ * Intervalo da grade (m) para a escala 1:den: o menor valor redondo (1, 2, 2,5 ou 5 × 10^k m) cujas linhas ficam a pelo
+ * menos `minMm` uma da outra no papel. Uma regra só para todas as escalas, sem depender do tamanho do mapa.
+ * Ex.: 1:5000 → 200 m (40 mm); 1:7500 → 500 m (67 mm); 1:10000 → 500 m (50 mm); 1:25000 → 1000 m (40 mm).
+ */
+export function gradeAuto(den, minMm = GRADE_MIN_MM) {
+    const alvo = minMm * den / 1000;   // metros no terreno que correspondem a minMm no papel
+    for (let k = Math.floor(Math.log10(alvo)) - 1; ; k++) {
+        for (const m of [1, 2, 2.5, 5]) { const v = m * Math.pow(10, k); if (v >= alvo - 1e-9) return v; }
+    }
+}
+
+/** Intervalo da grade (m) de um mapa: o que o modelo define para essa escala, senão gradeAuto */
+export const intervaloGrade = (den, intervalosDoModelo) => (intervalosDoModelo && intervalosDoModelo[den]) || gradeAuto(den);
 
 /** Extensão no terreno (m) de um lado de `mm` milímetros na escala 1:den */
 export const groundMeters = (mm, den) => mm * den / 1000;

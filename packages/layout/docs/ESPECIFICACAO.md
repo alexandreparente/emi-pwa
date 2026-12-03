@@ -262,7 +262,8 @@ Regras:
 5. **Enquadramento:** caixa da principal, centrada na moldura, com a margem definida no modelo; pontos muito próximos (ou um só) enquadram pelo menos 1.000 m.
 6. **Escala:** escolhida entre as escalas permitidas (Configurações > Geral); se a feição não cabe nem na menor, o layout sinaliza estouro.
 7. **Múltiplas molduras:** todas as molduras sem escala própria compartilham a escala global, calculada para a menor delas; molduras com escala fixa usam a sua.
-8. **Tabela de vértices:** vértices numerados em sequência por camada com tabela ligada; coordenadas geográficas e UTM.
+8. **Intervalo da grade:** uma expressão só para qualquer escala 1:E, sem tabela e sem depender do tamanho do mapa: o menor valor de {1; 2; 2,5; 5} × 10^k metros tal que intervalo / E × 1000 ≥ `GRADE_MIN_MM` (40 mm entre as linhas no papel; `nucleo/geo/scale.js`). Ex.: 1:5000 → 200 m; 1:7500 → 500 m; 1:25000 → 1000 m. Um intervalo definido no modelo para a escala (`grade.intervalos`) tem prioridade.
+9. **Tabela de vértices:** vértices numerados em sequência por camada com tabela ligada; coordenadas geográficas e UTM.
 
 ### Critérios de aceite
 | ID | Critério | Verificação |
@@ -273,6 +274,7 @@ Regras:
 | F04-CA04 | A conversão geográfica ↔ Albers por proj4 reproduz a função própria anterior com diferença < 0,1 mm. | inspeção (verificado na migração) |
 | F04-CA05 | Área de referência: uma ou duas áreas calculadas no QGIS/GDAL (elipsoidal) coincidem com a do aplicativo dentro de tolerância a definir. | **pendente** (Q02) |
 | F04-CA06 | Fixar uma escala na lista a aplica a todos os mapas sem escala própria. | manual |
+| F04-CA07 | O intervalo da grade é sempre redondo (1; 2; 2,5 ou 5 × 10^k m) e deixa pelo menos `GRADE_MIN_MM` entre as linhas no papel, em qualquer escala (1:7500 → 500 m). | spec 23 |
 
 ### Casos de borda
 - **F04-CB01** Camada na fronteira entre zonas UTM: usa a zona do centro; as feições do outro lado são projetadas na mesma zona (aceita distorção maior).

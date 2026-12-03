@@ -1,7 +1,7 @@
 import { toUtm, utmZone } from '../geo/utm.js';
 import { areaM2 as areaDasFeicoes, pontoSuperficie } from '../geo/geometria.js';
 import { bboxOf, bboxCenter } from '../geo/polygon.js';
-import { chooseScale, frameBox, GRADE_PADRAO } from '../geo/scale.js';
+import { chooseScale, frameBox, intervaloGrade } from '../geo/scale.js';
 import { fromUtm } from '../geo/utm.js';
 import { molduras as molduraDe_ } from './blocos-geom.js';
 import { medidaDaCamada } from '../util/dados-auto.js';
@@ -90,8 +90,8 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem }) {
     if (escala > 0) den = escala;
     else ({ den, overflow } = chooseScale(box, mapW, mapH, escalas, modelo.margemEnquadramento));
     const quadro = frameBox(bboxCenter(box), mapW, mapH, den);
-    const gradeDe_ = (d, q) => (modelo.grade && modelo.grade.intervalos && modelo.grade.intervalos[d]) || GRADE_PADRAO[d] || Math.pow(10, Math.floor(Math.log10((q.x1 - q.x0) / 3)));
-    const molduras = mapas.map(m => { const d = m.escalaFixa || den, q = m.escalaFixa ? frameBox(bboxCenter(box), m.mapW, m.mapH, d) : frameBox(bboxCenter(box), m.mapW, m.mapH, den); return { ...m, escala: d, quadro: q, grade: gradeDe_(d, q) }; });
+    const gradeDe_ = (d) => intervaloGrade(d, modelo.grade && modelo.grade.intervalos);
+    const molduras = mapas.map(m => { const d = m.escalaFixa || den, q = m.escalaFixa ? frameBox(bboxCenter(box), m.mapW, m.mapH, d) : frameBox(bboxCenter(box), m.mapW, m.mapH, den); return { ...m, escala: d, quadro: q, grade: gradeDe_(d) }; });
 
     // Todas as camadas, em UTM e com o estilo resolvido (o mapa e a legenda desenham a partir daqui)
     const camadasDoc = lista.map((c, i) => {
@@ -109,7 +109,7 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem }) {
         centroide: { lat: cg.lat, lon: cg.lon, e: cen[0], n: cen[1] },
         principal, areas: areasUtm, tabelas, camadas: camadasDoc, ordem: reconciliar(ordem, lista), bbox: box,
         escala: den, escalaAuto: !(escala > 0), overflow,
-        quadro, grade: gradeDe_(den, quadro),
+        quadro, grade: gradeDe_(den),
         molduras, mapW, mapH,
         linhas: tabelas.flatMap(t => t.linhas)
     };

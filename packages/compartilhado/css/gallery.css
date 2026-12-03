@@ -5,10 +5,12 @@
     max-width: calc(100vw - 32px);
 }
 
-/* Caixa das miniaturas: uma página de tamanho fixo (3 colunas × 2 linhas), com ou sem carrossel (mais de 6 itens).
+/* Caixa das miniaturas: uma página de tamanho fixo (3 colunas × 2 linhas; em tela pequena, 1 coluna × 2 linhas),
+   com ou sem carrossel (mais itens que uma página; a conta por página fica em editores/galeria/galeria.js).
    Cada quadro tem a miniatura quadrada (--galeria-lado) com o nome embaixo. O lado é de 120 px, ou menor se a janela
    do navegador for baixa: a página inteira, com o indicador do carrossel, cabe na janela sem barra de rolagem. */
 .gallery-caixa {
+    --galeria-colunas: 3;
     --galeria-gap: var(--ui-espaco-6);
     --galeria-nome: 14px;                     /* altura da linha do nome */
     --galeria-borda: calc(2 * var(--ui-espaco-4) + 4px);   /* padding e borda do quadro, somando os dois lados */
@@ -21,14 +23,14 @@
     --galeria-linha: calc(var(--galeria-lado) + var(--ui-espaco-3) + var(--galeria-nome) + var(--galeria-borda));
     --galeria-altura: calc(2 * var(--galeria-linha) + var(--galeria-gap) + 2 * var(--ui-espaco-1));
     --ui-carrossel-altura: calc(var(--galeria-altura) + var(--galeria-indicador));
-    width: calc(3 * var(--galeria-coluna) + 2 * var(--galeria-gap) + 2 * (var(--galeria-seta) + var(--ui-espaco-1)));
+    width: calc(var(--galeria-colunas) * var(--galeria-coluna) + (var(--galeria-colunas) - 1) * var(--galeria-gap) + 2 * (var(--galeria-seta) + var(--ui-espaco-1)));
     max-width: 100%;
     min-height: var(--galeria-altura);
 }
 
 .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(3, var(--galeria-coluna));
+    grid-template-columns: repeat(var(--galeria-colunas), var(--galeria-coluna));
     grid-template-rows: repeat(2, var(--galeria-linha));
     justify-content: center;
     gap: var(--galeria-gap);
@@ -102,4 +104,14 @@
     font-weight: var(--ui-peso-semi);
     color: var(--ui-texto);
     text-align: center;
+}
+
+/* Tela pequena (abaixo de 992 px): uma coluna de 2 miniaturas por página; a proporção das imagens não muda (contain) */
+@media (max-width: 991.98px) {
+    .gallery-caixa {
+        --galeria-colunas: 1;
+        /* a janela fica entre o cabeçalho e o rodapé (90% de --entre-barras, css/base.css), não na altura toda */
+        --galeria-lado: min(120px, calc((var(--entre-barras, 100dvh) * 0.9 - var(--galeria-cabecalho) - var(--galeria-indicador)
+            - 2 * var(--ui-espaco-1) - var(--galeria-gap)) / 2 - var(--galeria-nome) - var(--ui-espaco-3) - var(--galeria-borda)));
+    }
 }

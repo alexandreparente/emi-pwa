@@ -1,6 +1,6 @@
 /**
- * Galeria genérica: um diálogo com miniaturas clicáveis, em grade de tamanho fixo (3 colunas e 2 linhas, 6 por página).
- * Com mais de 6 itens, as páginas vão num carrossel do GovBR-DS; sem itens, mostra a mensagem `vazio`.
+ * Galeria genérica: um diálogo com miniaturas clicáveis, em grade de tamanho fixo (3 colunas e 2 linhas, 6 por página;
+ * em tela pequena, abaixo de 992 px, 1 coluna e 2 linhas, 2 por página). Com mais itens que uma página, as páginas vão num carrossel do GovBR-DS; sem itens, mostra a mensagem `vazio`.
  *
  * Não conhece logotipos, setas nem o estado do aplicativo: recebe o que mostrar e o que fazer ao escolher.
  *
@@ -21,9 +21,10 @@ import { showToast } from '../../../componentes/govbr-ds-mod/toast/toast.js';
 
 import { byId, fecharPeloFundo } from '../../../componentes/dom.js';
 import { montarCarrossel } from '../../../componentes/govbr-ds-mod/carrossel/carrossel.js';
+import { TELA_PEQUENA } from '../../../componentes/painel-alternar.js';
 
-/** Miniaturas por página: 3 colunas × 2 linhas */
-const POR_PAGINA = 6;
+/** Miniaturas por página: 3 colunas × 2 linhas; em tela pequena, 1 coluna × 2 linhas (o CSS faz a mesma troca) */
+const porPagina = () => (matchMedia(TELA_PEQUENA).matches ? 2 : 6);
 
 function miniatura({ id, nome, src }) {
     const b = document.createElement('button');
@@ -40,7 +41,7 @@ export function iniciarGaleria({ dialogo, grade, abrir, fechar, itens, seleciona
     const dlg = byId(dialogo), caixa = byId(grade);
 
     function montar() {
-        const lista = itens();
+        const lista = itens(), POR_PAGINA = porPagina();
         if (!lista.length) {
             const p = document.createElement('p');
             p.className = 'gallery-vazia';

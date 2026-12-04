@@ -4,3 +4,11 @@
 /CLAUDE.md
 /AGENTS.md
 /complementos/
+# app Android (packages/android): saída do Gradle, configuração local e chaves
+/packages/android/.gradle/
+/packages/android/.kotlin/
+/packages/android/app/build/
+/packages/android/build/
+/packages/android/local.properties
+*.jks
+*.keystore

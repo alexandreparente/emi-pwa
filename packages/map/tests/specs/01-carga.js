@@ -1,0 +1,124 @@
+/* Carga (Chromium): o app abre sem erros, com o mapa (sem o zoom do Leaflet), a caixa de ferramentas em uma coluna,
+ * a barra flutuante e a janela de Configurações; em tela pequena, a barra lateral se esconde, a caixa fica estreita e
+ * a barra flutuante desce. */
+const fs = require('fs'), path = require('path');
+const { afirmar, RAIZ } = require('../lib');
+
+async function abrirMapa(ctx, largura, altura) {
+    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura } });
+    const erros = [];
+    page.on('pageerror', e => erros.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|Failed to load resource/.test(m.text())) erros.push(m.text()); });
+    await page.goto(ctx.url + '/app.html');
+    await page.waitForSelector('.leaflet-container');
+    await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+    return { page, erros };
+}
+
+module.exports = {
+    nome: 'Carga: mapa, caixa de ferramentas, barra flutuante e Configurações, em tela grande e pequena',
+    abrirMapa,
+    async run(ctx) {
+        const v = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8')).version;
+        afirmar.ok(fs.readFileSync(path.join(RAIZ, 'app.html'), 'utf8').includes('Versão ' + v), 'versão do manifesto no app.html');
+
+        const { page, erros } = await abrirMapa(ctx, 1400, 850);
+        const r = await page.evaluate(() => {
+            const caixa = document.querySelector('.caixa-ferramentas').getBoundingClientRect();
+            const botoes = [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].map(b => b.getBoundingClientRect());
+            return {
+                zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
+                n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
+                direita: caixa.right === innerWidth, ativa: [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
+                ordem: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].slice(0, 4).map(b => b.id),
+                inativas: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].filter(b => b.disabled).map(b => b.id),
+                titulos: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
+                base: (document.querySelector('#mapa-base-menu [aria-checked="true"]') || {}).dataset?.base, naBarra: !!document.querySelector('.sidebar #mapa-base, .sidebar .mapa-base'), gps: document.getElementById('gps-texto').textContent,
+            };
+        });
+        afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
+        afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
+        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna, à direita');
+        afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
+        afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
+        afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-pan', 'ferr-selecionar', 'ferr-editar'], 'Pan, Selecionar e Editar, nessa ordem, depois de Adicionar camada');
+        afirmar.igual(r.inativas.length, 13, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
+        afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
+        afirmar.ok(r.base === 'osm' && !r.naBarra, 'mapa base padrão, fora da barra lateral');
+        // mapa base: botão no canto do mapa, menu com os mapas base; escolher troca os blocos
+        await page.click('#mapa-base-btn');
+        await page.waitForSelector('#mapa-base-menu:not([hidden])');
+        const bases = await page.evaluate(() => [...document.querySelectorAll('#mapa-base-menu .br-item')].map(b => b.dataset.base));
+        afirmar.ok(bases.length >= 1 && bases[0] === 'osm', 'lista de mapas base: ' + bases.join(', '));
+        const outra = bases[bases.length - 1];
+        await page.click(`#mapa-base-menu .br-item[data-base="${outra}"]`);
+        const troca = await page.evaluate(() => ({ menu: document.getElementById('mapa-base-menu').hidden, marcado: document.querySelector('#mapa-base-menu [aria-checked="true"]').dataset.base,
+            blocos: document.querySelectorAll('.leaflet-tile-pane .leaflet-layer').length }));
+        afirmar.ok(troca.menu && troca.marcado === outra && troca.blocos === 1, 'mapa base escolhido no menu: ' + JSON.stringify(troca));
+        afirmar.igual(r.gps, 'GPS desligado.', 'rodapé do GPS');
+        // Adicionar camada (caixa de ferramentas): janela com Nome e Tipo; Cancelar não cria; OK cria a camada já em edição
+        await page.click('#ferr-adicionar');
+        await page.waitForSelector('#camada-nova-dialog[open]');
+        await page.click('#camada-nova-dialog .br-button.secondary');
+        afirmar.ok(!(await page.$('.camada-item')), 'Cancelar não cria camada');
+        await page.click('#ferr-adicionar');
+        await page.fill('#camada-nova-nome', 'Cercas');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('#camada-nova-tipo .br-radio input')].map(r => r.value + (r.checked ? '*' : ''))), ['poligono*', 'linha', 'ponto'], 'Tipo em radio, Polígono marcado');
+        await page.click('label[for="camada-nova-tipo-linha"]');
+        await page.click('#camada-nova-ok');
+        await page.waitForSelector('.camada-em-edicao');
+        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].filter(b => b.disabled).map(b => b.id), nome: document.querySelector('.camada-item').innerText }));
+        afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
+        afirmar.igual(ed.inativas.sort(), ['ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-unir'], 'na camada de linhas, polígono, ponto, dividir e unir ficam inativos');
+        afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true' && getComputedStyle(document.querySelector('#ferr-linha .icone')).maskImage.includes('vector-line.svg')), 'Editar ligado; Desenhar linha com o ícone vector-line');
+        afirmar.ok(/Cercas/.test(ed.nome) && /Camada em edição/.test(ed.nome) && !/feições/.test(ed.nome), 'linha da camada: ' + ed.nome);
+        afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
+        afirmar.ok(!(await page.$('.camada-opacidade')), 'sem a opacidade na lista');
+        await page.click('#ferr-selecionar');
+        afirmar.igual(await page.evaluate(() => document.querySelector('.ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'ferramenta ativa destacada');
+        await page.click('#ferr-linha');
+        await page.keyboard.press('Escape');
+        afirmar.igual(await page.evaluate(() => document.querySelector('.ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'Esc volta a Selecionar');
+        await page.click('#ferr-editar');   // sem mudança: sai sem perguntar
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-selecionar'], 'fora da edição, Selecionar continua (Pan e Selecionar valem sem edição)');
+        await page.click('#ferr-pan');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-pan'], 'Pan e Selecionar: um exclui o outro');
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        afirmar.ok(await page.isVisible('#pref-coordenadas + .br-select, #settings-panel-geral .br-select'), 'Configurações > Geral');
+        await page.click('#settings-tab-rotulos');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('#settings-panel-rotulos input[type=checkbox]')].filter(c => c.checked).map(c => c.id)),
+            ['rot-poligono-area', 'rot-linha-segmento', 'rot-ponto-numero'], 'Configurações > Rótulos: padrão');
+        await page.click('#settings-close');
+        await page.click('#help-btn');
+        await page.waitForSelector('#help-dialog[open]');
+        await page.click('#help-close');
+        afirmar.semErros(erros);
+        await page.close();
+
+        const p2 = await abrirMapa(ctx, 400, 800);
+        const s = await p2.page.evaluate(() => {
+            const caixa = document.querySelector('.caixa-ferramentas').getBoundingClientRect(), barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
+            const mapa = document.getElementById('mapa').getBoundingClientRect(), lateral = document.querySelector('.sidebar');
+            return { caixa: caixa.width, visivel: caixa.right === innerWidth && caixa.height > 300, lateral: getComputedStyle(lateral).visibility,
+                barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + mapa.right) / 2) < 2 };
+        });
+        afirmar.ok(s.caixa <= 48 && s.visivel, `caixa estreita e à vista em tela pequena (${s.caixa} px)`);
+        afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
+        afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa');
+        await p2.page.click('.painel-alternar');
+        await p2.page.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));
+        afirmar.semErros(p2.erros);
+        await p2.page.close();
+
+        // posição do GPS no mapa: o ícone location-crosshairs
+        const p3 = await ctx.browser.newPage({ viewport: { width: 1000, height: 700 }, permissions: ['geolocation'], geolocation: { latitude: -7.1, longitude: -34.9, accuracy: 5 } });
+        await p3.goto(ctx.url + '/app.html');
+        await p3.waitForSelector('.leaflet-container');
+        await p3.click('#mapa-posicao');
+        await p3.waitForSelector('.leaflet-gps-pane .marca-gps .icone-location-crosshairs');
+        afirmar.ok(/±5,0 m/.test(await p3.innerText('#gps-texto')), 'GPS ligado: ' + await p3.innerText('#gps-texto'));
+        await p3.close();
+    }
+};

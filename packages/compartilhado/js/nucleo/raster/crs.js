@@ -4,6 +4,8 @@
  */
 export const DEF_ALBERS_BDC = '+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs';
 export const DEF_GEO = '+proj=longlat +datum=WGS84 +no_defs';
+/** Web Mercator (EPSG:3857): o dos mapas na web (blocos XYZ, Leaflet) */
+export const DEF_MERCATOR = '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +no_defs';
 
 /** UTM sul/norte com datum WGS84 (a diferença para SIRGAS 2000 é < 1 m) */
 export const defUtm = (zona, sul) => `+proj=utm +zone=${zona}${sul ? ' +south' : ''} +datum=WGS84 +units=m +no_defs`;
@@ -17,6 +19,8 @@ export function defEpsg(epsg) {
     if (e >= 32701 && e <= 32760) return defUtm(e - 32700, true);
     if (e >= 31978 && e <= 31985) return defUtm(e - 31978 + 18, true);   // SIRGAS 2000 / UTM 18S–25S
     if (e === 10857) return DEF_ALBERS_BDC;
+    if (e === 3857 || e === 900913 || e === 102100) return DEF_MERCATOR;
+    if (e >= 31965 && e <= 31976) return defUtm(e - 31965 + 11, false);   // SIRGAS 2000 / UTM 11N–22N
     return null;
 }
 

@@ -1,11 +1,12 @@
 const fs = require('fs'), path = require('path');
-const { abrir, afirmar } = require('../lib');
+const { abrir, afirmar, RAIZ } = require('../lib');
 
 /* Galeria genérica (editores/galeria/galeria.js): abre, lista o catálogo, escolher fecha o diálogo e a escolha fica destacada
  * na abertura seguinte. Vale para a galeria de logotipos (os dois apps) e, se existir, para a de setas de norte. */
 module.exports = {
     nome: 'Galeria genérica: logotipos (e setas de norte) abrem, escolhem e destacam',
     async run(ctx) {
+        if (!fs.readFileSync(path.join(RAIZ, 'app.html'), 'utf8').includes('logo-gallery')) return;   // aplicativo sem logotipos (EMIMap)
         const { page, erros } = await abrir(ctx, fs.existsSync(path.join(__dirname, '../fixtures/area.kml')) ? { kml: 'area.kml' } : {});   // no EMILayout os cartões só habilitam com uma camada
         // sem dados os cartões ficam desabilitados; a galeria não depende disso (no EMIPhoto não há camada para carregar)
         await page.evaluate(() => document.querySelectorAll('fieldset[disabled]').forEach(f => f.disabled = false));

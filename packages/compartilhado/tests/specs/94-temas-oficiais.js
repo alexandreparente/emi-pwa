@@ -6,6 +6,7 @@ const { abrir, afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'Temas oficiais: opções, CSS e variáveis obrigatórias de cada tema oficial',
     async run(ctx) {
+        if (!fs.existsSync(path.join(RAIZ, 'itens/temas/temas.json'))) return;   // aplicativo sem temas (EMIMap)
         const dir = path.join(RAIZ, 'itens/temas');
         const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'temas.json'), 'utf8'));
         const { page, erros } = await abrir(ctx, fs.existsSync(path.join(__dirname, '../fixtures/area.kml')) ? { kml: 'area.kml' } : {});

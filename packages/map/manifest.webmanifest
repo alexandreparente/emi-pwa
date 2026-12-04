@@ -1,0 +1,30 @@
+{
+  "name": "EMIMap",
+  "short_name": "EMIMap",
+  "version": "0.0.1",
+  "description": "Mapa de campo: posição do GPS, camadas KML, GeoJSON e GPKG, edição e divisão de polígonos, área e ponto na superfície.",
+  "lang": "pt-BR",
+  "id": "emimap",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1351b4",
+  "icons": [
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/icons/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

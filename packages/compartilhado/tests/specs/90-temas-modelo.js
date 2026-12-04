@@ -9,6 +9,7 @@ const listar = (dir) => fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes
 module.exports = {
     nome: 'Temas: campos do editor, validador, modelo de tema e CSS do papel dizem o mesmo',
     async run() {
+        if (!fs.existsSync(path.join(RAIZ, 'js/nucleo/tema/campos-tema.js'))) return;   // aplicativo sem temas (EMIMap)
         const { MODELO } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/tema/campos-tema.js')).href);
         const { validateThemeCss } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/tema/theme-css.js')).href);
         const problemas = [];

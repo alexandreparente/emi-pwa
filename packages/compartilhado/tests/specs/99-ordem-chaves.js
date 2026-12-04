@@ -9,8 +9,10 @@ module.exports = {
     async run() {
         const { ordenarChaves, ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/util/ordem-chaves.js')).href);
         const arq = path.join(RAIZ, 'itens/temas/temas.json');
-        const lido = JSON.parse(fs.readFileSync(arq, 'utf8'));
-        afirmar.igual(JSON.stringify(lido), JSON.stringify(ordenarIndice(lido, 'temas')), 'itens/temas/temas.json fora da ordem (rode `npm run ordenar`)');
+        if (fs.existsSync(arq)) {   // o EMIMap não tem temas
+            const lido = JSON.parse(fs.readFileSync(arq, 'utf8'));
+            afirmar.igual(JSON.stringify(lido), JSON.stringify(ordenarIndice(lido, 'temas')), 'itens/temas/temas.json fora da ordem (rode `npm run ordenar`)');
+        }
 
         const bruto = { z: 1, b: { y: 1, x: 2 }, a: [3, 1, 2], c: 0 };
         const copia = JSON.stringify(bruto);

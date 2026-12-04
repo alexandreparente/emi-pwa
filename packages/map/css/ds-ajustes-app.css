@@ -1,0 +1,36 @@
+/* Ajustes de componentes do DS (.br-*) que só o EMIMap usa. O que é comum está em css/ds-ajustes.css. */
+
+/* GPS ligado: o botão do rodapé fica preenchido */
+.gps-rodape .br-button.ativo {
+    background: var(--ui-superficie);
+    color: var(--ui-primaria);
+}
+
+.gps-rodape .br-button {
+    flex-shrink: 0;
+}
+
+/* campos da janela Propriedades ocupam a largura da janela */
+.propriedades-corpo .br-input,
+.propriedades-corpo .br-textarea {
+    width: 100%;
+}
+
+/* janelas Adicionar camada e Propriedades da camada: campos um abaixo do outro, na largura da janela */
+.camada-dialog .br-modal-body > * + * {
+    margin-top: var(--ui-espaco-6);
+}
+
+.camada-dialog .br-input {
+    width: 100%;
+}
+
+.camada-dialog [hidden] {
+    display: none !important;
+}
+
+/* Tipo da camada nova (Adicionar camada, .camada-tipos em app.css): os radios ficam lado a lado, sem a margem que o DS põe
+   entre radios empilhados */
+.camada-tipos .br-radio + .br-radio {
+    margin-top: 0;
+}

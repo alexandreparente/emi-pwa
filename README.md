@@ -1,6 +1,6 @@
-# EMILayout e EMIPhoto
+# EMILayout, EMIPhoto e EMIMap
 
-Este repositório reúne ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São dois aplicativos que funcionam diretamente no navegador e permitem gerar documentos em PDF, sem necessidade de instalar programas ou manter um servidor próprio.
+Este repositório reúne ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos e o trabalho de campo. São três aplicativos que funcionam diretamente no navegador, sem necessidade de instalar programas ou manter um servidor próprio: dois geram documentos em PDF e o terceiro é um mapa de campo com GPS e edição de polígonos.
 
 ## Os aplicativos
 
@@ -31,6 +31,19 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 - Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML.
 - Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.
 - Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.
+
+### EMIMap (versão inicial, 0.0.1)
+
+Mapa de campo para o celular e o computador: posição do GPS, camadas e edição de polígonos.
+
+**Acesse:** https://alexandreparente.github.io/emi-pwa/emimap/app.html
+
+- Mostra a posição do GPS (graus e UTM, com a precisão), grava a trilha (com a tela acesa) e coleta polígonos, linhas e pontos pela média das leituras em cada vértice; leituras piores que 15 m são descartadas.
+- Sobrepõe ao mapa base (OpenStreetMap) camadas KML, KMZ, GeoJSON e GPKG, com visibilidade, ordem e opacidade.
+- Seleciona polígonos e mostra a área (Albers, a mesma conta do EMILayout), o perímetro geodésico e o ponto na superfície.
+- Desenha e edita polígonos, linhas e pontos: vértices (mover, inserir e apagar), **divisão de um polígono por uma linha** (por exemplo, entre dois proprietários), união de vizinhos, desfazer e refazer, proprietário e observação.
+- Guarda o trabalho no navegador e exporta em GeoJSON e KML (com área e perímetro) e a trilha em GPX, tudo em WGS84.
+- Ainda não tem: mapa sem internet, GeoPDF como camada e mapas base do usuário.
 
 ## Como usar
 
@@ -76,9 +89,10 @@ Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou 
 
 ```text
 packages/
-  compartilhado/   código, CSS, componentes e itens comuns aos dois apps
+  compartilhado/   código, CSS, componentes e itens comuns aos apps
   layout/          EMILayout
   photo/           EMIPhoto
+  map/             EMIMap
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
 scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)
@@ -87,7 +101,7 @@ dist/              saída gerada (não versionada)
 
 Cada aplicativo contém `app.html`, `manifest.webmanifest` (nome, ícones e versão), `js/`, `css/`, `itens/` (modelos, temas, escalas e listas), `vendor/` (bibliotecas de terceiros) e `tests/`.
 
-O código compartilhado é copiado para o mesmo caminho relativo utilizado pelos aplicativos. O script `scripts/montar.mjs` combina `packages/compartilhado` e, em seguida, `packages/<app>` em `dist/emi<app>`, sem transformar os arquivos. A existência de um mesmo arquivo nos dois diretórios é considerada um erro.
+O código compartilhado é copiado para o mesmo caminho relativo utilizado pelos aplicativos. O script `scripts/montar.mjs` combina `packages/compartilhado` e, em seguida, `packages/<app>` em `dist/emi<app>`, sem transformar os arquivos. A existência de um mesmo arquivo nos dois diretórios é considerada um erro. Geometria (`nucleo/geo/geometria.js`, `utm.js`, `format.js`), leitores de KML, KMZ, GeoJSON e GPKG (`nucleo/vector/`), JSTS e proj4 estão no compartilhado, usados pelo EMILayout e pelo EMIMap.
 
 **Abra sempre os arquivos em `dist/`, nunca diretamente em `packages/`.**
 
@@ -97,9 +111,9 @@ Na raiz do repositório:
 
 | Comando | O que faz |
 |---|---|
-| `npm run montar` | Monta `dist/emilayout` e `dist/emiphoto`. Para montar apenas um, use `node scripts/montar.mjs layout` ou `photo`. |
-| `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000`, com os aplicativos em `/emilayout/app.html` e `/emiphoto/app.html`. |
-| `npm run test:layout` e `npm run test:photo` | Monta e executa os testes do respectivo aplicativo. |
+| `npm run montar` | Monta `dist/emilayout`, `dist/emiphoto` e `dist/emimap`. Para montar apenas um, use `node scripts/montar.mjs layout`, `photo` ou `map`. |
+| `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000`, com os aplicativos em `/emilayout/app.html`, `/emiphoto/app.html` e `/emimap/app.html`. |
+| `npm run test:layout`, `npm run test:photo` e `npm run test:map` | Monta e executa os testes do respectivo aplicativo. |
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |
@@ -108,15 +122,15 @@ Execute novamente a montagem após qualquer alteração em `packages/`.
 
 ### Testes
 
-Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, em `compartilhado/tests/specs/` (a partir do número 90), são executados nos dois aplicativos.
+Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, em `compartilhado/tests/specs/` (a partir do número 90), são executados em todos os aplicativos; os que dependem de algo que um aplicativo não tem (temas, logotipos, abas de Configurações) não se aplicam a ele.
 
 Há três categorias de testes:
 
 - **Arquitetura (sem navegador):** verifica dependências entre camadas, resolução de imports, uso exclusivo de tokens no CSS, ausência de marcas oficiais e de APIs de extensão (`chrome.*`), licença junto de cada biblioteca de `vendor/`, além dos requisitos mínimos de um PWA, como manifesto, service worker e política de segurança.
-- **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ.
+- **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ; no EMIMap, perímetro, divisão, união, exportação e regras do GPS.
 - **Ponta a ponta (Playwright):** verificam a abertura da interface, a execução dos fluxos e a ausência de erros no console.
 
-Após alterações em `packages/compartilhado`, execute os testes dos dois aplicativos.
+Após alterações em `packages/compartilhado`, execute os testes de todos os aplicativos.
 
 ### Arquitetura em poucas linhas
 
@@ -152,7 +166,7 @@ Quem já utiliza o aplicativo recebe a nova versão na próxima visita com inter
 
 O código está licenciado sob a licença MIT ([`LICENSE`](LICENSE)), de autoria de Alexandre Parente Lima.
 
-O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte [`packages/photo/LICENSE`](packages/photo/LICENSE)). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte [`packages/photo/LICENSE`](packages/photo/LICENSE)). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto, e o EMIMap, da estrutura dos dois.
 
 As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença:
 
@@ -160,8 +174,12 @@ As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua
 - [Font Awesome Free](https://fontawesome.com/) (ícones sob CC BY 4.0)
 - [geotiff.js](https://github.com/geotiffjs/geotiff.js) (MIT)
 - [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 e EDL 1.0)
+- [Leaflet](https://leafletjs.com/) (BSD-2)
+- [Terra Draw](https://github.com/JamesLMilner/terra-draw) (MIT)
 - [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)
+- [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0; desenho dos GeoPDF no EMIMap)
 - [proj4js](https://github.com/proj4js/proj4js) (MIT)
+- [GeographicLib](https://geographiclib.sourceforge.io/) (MIT; geodésicas e área elipsoidal no EMIMap)
 - [topojson-client](https://github.com/topojson/topojson-client) (ISC)
 - [exif-js](https://github.com/exif-js/exif-js) (MIT)
 

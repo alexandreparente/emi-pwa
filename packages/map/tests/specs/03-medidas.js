@@ -1,0 +1,69 @@
+/* Medidas (Node): distância geodésica (GeographicLib; caso clássico Flinders Peak–Buninyong, GRS80), perímetro e comprimento
+ * geodésicos e a área de Albers do painel da seleção (a mesma do EMILayout, nucleo/geo/geometria.js); métodos de
+ * Configurações > Medições (nucleo/geo/medicao.js): o padrão igual ao de antes, área elipsoidal, plana em UTM e em outra
+ * projeção, comprimento plano, definição recusada e preferência saneada. */
+const { afirmar, modulo } = require('../lib');
+
+module.exports = {
+    nome: 'Medidas: distância geodésica, perímetro e comprimento, área e ponto na superfície em Albers; métodos de medição (padrão, elipsoidal, UTM, EPSG)',
+    async run() {
+        const { distanciaM, perimetroM, comprimentoM } = await modulo('js/nucleo/geo/geodesia.js');
+        const { medir } = await modulo('js/nucleo/geo/feicoes.js');
+        const { deAlbers, paraAlbers, areaM2 } = await modulo('js/nucleo/geo/geometria.js');
+        const gms = (g, m, s) => -(g + m / 60 + s / 3600);
+        // ICSM (o caso de Vincenty, 1975): Flinders Peak → Buninyong, 54 972,271 m no GRS80
+        const d = distanciaM([gms(37, 57, 3.72030), 144 + 25 / 60 + 29.52440 / 3600], [gms(37, 39, 10.15610), 143 + 55 / 60 + 35.38390 / 3600]);
+        afirmar.perto(d, 54972.271, 0.001, 'distância Flinders Peak–Buninyong');
+        afirmar.igual(distanciaM([-10, -50], [-10, -50]), 0, 'mesmo ponto');
+        afirmar.perto(distanciaM([0, 0], [0, 1]), 111319.491, 0.01, '1° de longitude no equador');
+
+        // quadrado de 100 m × 100 m em Albers, perto de Brasília: área 10 000 m², perímetro ≈ 400 m (Albers não é conforme)
+        const [x0, y0] = paraAlbers([-15.8, -47.9]);
+        const anel = [[x0, y0], [x0 + 100, y0], [x0 + 100, y0 + 100], [x0, y0 + 100]].map(deAlbers);
+        const geom = { type: 'Polygon', coordinates: [[...anel, anel[0]].map(([lat, lon]) => [lon, lat])] };
+        const m = medir(geom);
+        afirmar.igual(m.tipo, 'poligono', 'tipo');
+        afirmar.perto(m.areaM2, 10000, 0.01, 'área em Albers');
+        afirmar.perto(m.areaM2, areaM2([{ kind: 'poly', rings: [anel] }]), 1e-6, 'a mesma área do EMILayout');
+        afirmar.perto(m.perimetroM, 400, 1, 'perímetro geodésico');
+        afirmar.perto(m.perimetroM, perimetroM([anel]), 1e-9, 'perímetro = soma dos lados');
+        const [plat, plon] = m.ponto;
+        afirmar.ok(plat > anel[0][0] && plat < anel[2][0] && plon > anel[0][1] && plon < anel[2][1], 'ponto na superfície dentro do quadrado');
+
+        // furo: a área desconta, o perímetro soma o anel do furo
+        const furo = [[x0 + 25, y0 + 25], [x0 + 75, y0 + 25], [x0 + 75, y0 + 75], [x0 + 25, y0 + 75]].map(deAlbers);
+        const comFuro = medir({ type: 'Polygon', coordinates: [geom.coordinates[0], [...furo, furo[0]].map(([lat, lon]) => [lon, lat])] });
+        afirmar.perto(comFuro.areaM2, 7500, 0.01, 'área com furo');
+        afirmar.perto(comFuro.perimetroM, 600, 1.5, 'perímetro com furo');
+
+        // linha e ponto
+        const linha = medir({ type: 'LineString', coordinates: [[0, 0], [1, 0], [1, 1]] });
+        afirmar.perto(linha.comprimentoM, comprimentoM([[0, 0], [0, 1], [1, 1]]), 1e-9, 'comprimento da linha');
+        afirmar.igual(medir({ type: 'Point', coordinates: [-47.9, -15.8] }).ponto, [-15.8, -47.9], 'ponto: [lat, lon]');
+
+        // métodos de medição
+        const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('js/nucleo/geo/medicao.js');
+        const padrao = medidorDe(sanearMedicao({}));
+        afirmar.igual(sanearMedicao({}), { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento } }, 'padrão: área plana em Albers, comprimento elipsoidal');
+        const mp = medir(geom, padrao);
+        afirmar.ok(mp.areaM2 === m.areaM2 && mp.perimetroM === m.perimetroM, 'o padrão dá as mesmas medidas de antes');
+        afirmar.igual(padrao.descricao, { area: 'plana em Albers (IBGE)', comprimento: 'elipsoidal (GRS80)' }, 'descrição do padrão');
+        const com = (area, comprimento = MEDICAO_PADRAO.comprimento) => medidorDe({ area, comprimento });
+        const elip = medir(geom, com({ metodo: 'elipsoidal', projecao: 'albers', def: '' }));
+        afirmar.perto(elip.areaM2, 10000, 0.01, 'área elipsoidal = a de Albers (que é de área igual)');
+        const utm = medir(geom, com({ metodo: 'plano', projecao: 'utm', def: '' }));
+        // fuso 23S (meridiano central -45°), a ~3° dele: fator de escala ≈ 0,9996 · (1 + 3²·(π/180)²·cos²(φ)/2) ≈ 1,0008 → área ≈ ×1,0016
+        afirmar.ok(utm.areaM2 > 10010 && utm.areaM2 < 10025, 'área plana em UTM (deformação do fuso): ' + utm.areaM2);
+        const epsg = medir(geom, com({ metodo: 'plano', projecao: 'outra', def: 'EPSG:31983' }));
+        afirmar.perto(epsg.areaM2, utm.areaM2, 0.001, 'EPSG:31983 (SIRGAS 2000 / UTM 23S) = UTM no fuso da feição');
+        const proj = medir(geom, com({ metodo: 'plano', projecao: 'outra', def: '+proj=utm +zone=23 +south +ellps=GRS80 +units=m +no_defs' }));
+        afirmar.perto(proj.areaM2, utm.areaM2, 0.001, 'definição proj4 digitada');
+        const planoC = medidorDe({ area: MEDICAO_PADRAO.area, comprimento: { metodo: 'plano', projecao: 'albers', def: '' } });
+        afirmar.perto(medir(geom, planoC).perimetroM, 400, 1e-6, 'perímetro plano em Albers: exatamente os 400 m do quadrado');
+        afirmar.igual(medidorDe({ area: { metodo: 'plano', projecao: 'outra', def: '31983' }, comprimento: MEDICAO_PADRAO.comprimento }).descricao.area, 'plana em EPSG:31983', 'descrição com EPSG');
+        const motivo = (t) => { try { definicaoProjecao(t); return ''; } catch (e) { return e.message; } };
+        afirmar.ok(/geográfico/.test(motivo('EPSG:4674')) && /não está entre/.test(motivo('EPSG:9999')) && /código EPSG/.test(motivo('qualquer'))
+            && /proj4 não reconheceu/.test(motivo('+proj=naoexiste')) && /metros/.test(motivo('+proj=utm +zone=23 +south +units=ft')), 'definições recusadas, com o motivo');
+        afirmar.igual(sanearMedicao({ area: { metodo: 'plano', projecao: 'outra', def: 'EPSG:4674' }, comprimento: { metodo: 'x' } }).area.projecao, 'albers', 'preferência com definição inválida volta ao padrão');
+    }
+};

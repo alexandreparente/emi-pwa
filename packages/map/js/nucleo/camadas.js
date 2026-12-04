@@ -1,0 +1,182 @@
+import { paraGeometria } from './geo/feicoes.js';
+
+/**
+ * Camadas do EMIMap (regras, sem tela). Camada = { id, nome, tipo, origem, visivel, cor, feicoes }:
+ *   tipo     'poligono' | 'linha' | 'ponto' (criada no app: MultiPolygon, MultiLineString ou MultiPoint na exportação)
+ *            ou 'misto' (arquivo com tipos diferentes)
+ *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG)
+ *   feicoes  GeoJSON Feature com geometria simples (Polygon, LineString, Point), properties { nome, observacao, ...colunas }
+ *   campos   colunas criadas na tabela de atributos: [{ nome, tipo: 'texto' | 'numero' }] (valor '' quando vazio)
+ *   rotulos, medidas  rótulos e rótulos das medidas ligados na camada (botões Rótulos e Rotular medidas), guardados com ela
+ *   rotulo   coluna mostrada nos rótulos (Propriedades > Rótulo); sem ela, ou se a coluna saiu, a primeira (Nome): colunaRotulo
+ *   estilo   cor, espessura (px), traco ('continuo' | 'tracejado' | 'pontilhado'), transparencia (do preenchimento, %, como no EMILayout: 0 = opaco, 100 = vazio), raio (px)
+ * Funções puras.
+ */
+export const TIPOS = { poligono: 'Polygon', linha: 'LineString', ponto: 'Point' };
+export const ROTULO_TIPO = { poligono: 'Polígono', linha: 'Linha', ponto: 'Ponto', misto: 'Misto', imagem: 'Imagem' };
+const MULTI = { poligono: 'MultiPolygon', linha: 'MultiLineString', ponto: 'MultiPoint' };
+/** Cores das camadas, em rodízio (contrastam com o mapa base; o laranja fica para a camada em edição) */
+export const CORES = ['#ffd400', '#00b4d8', '#e040fb', '#76ff03', '#ff5252', '#ffffff'];
+
+/** A camada aceita a geometria (tipo GeoJSON)? A mista aceita as três */
+export const aceita = (tipo, geometria) => tipo === 'misto' ? Object.values(TIPOS).includes(geometria) : TIPOS[tipo] === geometria;
+
+/** Tipo de uma lista de feições GeoJSON: o único presente ou 'misto' (lista vazia: 'misto') */
+export function tipoDasFeicoes(feicoes) {
+    const tipos = new Set(feicoes.map(f => Object.keys(TIPOS).find(k => TIPOS[k] === f.geometry.type)));
+    return tipos.size === 1 ? [...tipos][0] : 'misto';
+}
+
+/** Nome livre entre os das camadas: "Nome", "Nome (2)", "Nome (3)"... */
+export function nomeUnico(nome, camadas) {
+    const base = String(nome || '').trim() || 'Camada';
+    const usados = new Set(camadas.map(c => c.nome));
+    if (!usados.has(base)) return base;
+    let i = 2;
+    while (usados.has(`${base} (${i})`)) i++;
+    return `${base} (${i})`;
+}
+
+
+/** Colunas fixas da tabela de atributos (toda feição tem) e nomes que uma coluna nova não pode usar (os da exportação e os internos) */
+export const COLUNAS_FIXAS = [{ nome: 'nome', rotulo: 'Nome', tipo: 'texto' }, { nome: 'observacao', rotulo: 'Observação', tipo: 'texto' }];
+const RESERVADOS = ['nome', 'observacao', 'area_ha', 'area_m2', 'perimetro_m', 'comprimento_m', 'id', 'mode', 'selected', 'alvo', 'apagada', 'coordinatePointIds'];
+export const TIPOS_COLUNA = { texto: 'Texto', numero: 'Número' };
+const NOME_COLUNA = /^[a-z][a-z0-9_]{0,29}$/;
+
+/** Medidas que a exportação grava (calculadas da geometria): ao carregar o arquivo de volta, não viram colunas */
+const MEDIDAS_EXPORTADAS = ['area_ha', 'area_m2', 'perimetro_m', 'comprimento_m'];
+
+/** Nome de coluna para um atributo do arquivo: sem acento, minúsculas, o que não é letra, número ou "_" vira "_", começando
+ * por letra (senão, "c_" antes), até 30; se for reservado ou já usado, ganha "_2", "_3"... */
+function colunaDoArquivo(chave, usados) {
+    let base = String(chave).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!/^[a-z]/.test(base)) base = 'c_' + base;
+    base = base.slice(0, 30).replace(/_+$/, '');
+    let nome = base, i = 2;
+    while (RESERVADOS.includes(nome) || usados.has(nome)) { const suf = '_' + i++; nome = base.slice(0, 30 - suf.length) + suf; }
+    usados.add(nome);
+    return nome;
+}
+
+/**
+ * Feições dos leitores (nucleo/vector/readers.js, com os atributos do arquivo em `attrs`) → { feicoes, campos } da camada.
+ * Os atributos viram colunas da tabela: número quando todos os valores preenchidos são números, senão texto; vazio = ''.
+ * O atributo "observacao" (ou "Observação") vai para a coluna fixa Observação; as medidas que o próprio app exporta (area_ha,
+ * area_m2, perimetro_m, comprimento_m) ficam de fora, porque são calculadas da geometria. O Nome (o rótulo no mapa) é o nome da feição
+ * no arquivo (name, nome ou Name; o <name> do KML); se nenhuma feição tem nome, é o valor da primeira coluna de texto
+ * preenchida; sem coluna de texto, fica vazio.
+ */
+export function camadaDaLeitura(lidas) {
+    const chaves = [], tipos = new Map();
+    lidas.forEach(f => Object.entries(f.attrs || {}).forEach(([k, v]) => {
+        if (MEDIDAS_EXPORTADAS.includes(k)) return;
+        if (!tipos.has(k)) { chaves.push(k); tipos.set(k, null); }
+        if (v === null || v === undefined || v === '') return;
+        const t = typeof v === 'number' && Number.isFinite(v) ? 'numero' : 'texto';
+        tipos.set(k, tipos.get(k) === 'texto' || t === 'texto' ? 'texto' : 'numero');
+    }));
+    const ehObs = (k) => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === 'observacao';
+    const chaveObs = chaves.find(ehObs);
+    const usados = new Set(), campos = [], coluna = new Map();
+    chaves.filter(k => k !== chaveObs).forEach(k => {
+        const nome = colunaDoArquivo(k, usados), tipo = tipos.get(k) || 'texto';
+        coluna.set(k, nome);
+        campos.push({ nome, tipo });
+    });
+    const texto = (v) => (v === null || v === undefined ? '' : String(v).trim());
+    const chaveNome = lidas.some(f => f.name) ? null
+        : chaves.find(k => k !== chaveObs && tipos.get(k) === 'texto' && lidas.some(f => texto((f.attrs || {})[k])));
+    const feicoes = lidas.map(f => {
+        const a = f.attrs || {}, props = { nome: f.name || (chaveNome ? texto(a[chaveNome]) : ''), observacao: chaveObs ? texto(a[chaveObs]) : '' };
+        coluna.forEach((nome, k) => {
+            const v = a[k];
+            props[nome] = v === null || v === undefined || v === '' ? '' : tipos.get(k) === 'numero' ? v : String(v);
+        });
+        return { type: 'Feature', properties: props, geometry: paraGeometria(f) };
+    });
+    return { feicoes, campos };
+}
+
+/** Colunas da tabela de atributos da camada: as fixas e as criadas ({ nome, rotulo, tipo }) */
+export const colunasDe = (c) => [...COLUNAS_FIXAS, ...(c.campos || []).map(x => ({ nome: x.nome, rotulo: x.nome, tipo: x.tipo }))];
+
+/** Coluna dos rótulos da camada: a escolhida, se ainda existe; senão a primeira (Nome) */
+export function colunaRotulo(c) {
+    const cols = colunasDe(c);
+    return cols.some(x => x.nome === c.rotulo) ? c.rotulo : cols[0].nome;
+}
+
+/** Texto do rótulo de uma feição na coluna dada ('' quando vazio) */
+export function textoRotulo(f, coluna) {
+    const v = f.properties ? f.properties[coluna] : undefined;
+    return v === undefined || v === null ? '' : String(v).trim();
+}
+
+/** Nome de coluna nova a partir do texto digitado: sem acento, minúsculas, espaço vira "_"; erro se vazio, inválido ou repetido */
+export function nomeColuna(texto, camada) {
+    const nome = String(texto || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s-]+/g, '_');
+    if (!nome) throw new Error('Dê um nome à coluna.');
+    if (!NOME_COLUNA.test(nome)) throw new Error('Use letras, números e "_" (até 30), começando por letra.');
+    if (RESERVADOS.includes(nome) || (camada.campos || []).some(x => x.nome === nome)) throw new Error(`A coluna "${nome}" já existe.`);
+    return nome;
+}
+
+/** Valor digitado numa célula, conforme o tipo da coluna: texto aparado, ou número (vírgula ou ponto; vazio = ''); erro se não for número */
+export function valorColuna(tipo, texto) {
+    const t = String(texto ?? '').trim();
+    if (tipo !== 'numero' || t === '') return t;
+    const n = Number(t.replace(/\./g, (m, i) => (t.includes(',') ? '' : m)).replace(',', '.'));
+    if (!Number.isFinite(n)) throw new Error(`"${t}" não é um número.`);
+    return n;
+}
+
+/** Colunas criadas, saneadas (nome válido, tipo conhecido, sem repetir) */
+export function sanearCampos(lista) {
+    const vistos = new Set();
+    return (Array.isArray(lista) ? lista : []).filter(x => x && NOME_COLUNA.test(x.nome) && !RESERVADOS.includes(x.nome) && TIPOS_COLUNA[x.tipo] && !vistos.has(x.nome) && vistos.add(x.nome))
+        .map(x => ({ nome: x.nome, tipo: x.tipo }));
+}
+
+/** Propriedades da feição na camada: nome, observação e as colunas, sem as marcas do desenho (mode, selected, alvo, apagada, coordinatePointIds) */
+export function propriedadesDe(f) {
+    const { mode, selected, alvo, apagada, coordinatePointIds, nome, observacao, ...p } = (f && f.properties) || {};
+    return { nome: nome || '', observacao: observacao || '', ...p };
+}
+
+/** Geometria da exportação: na camada de um tipo só, a forma múltipla (um Polygon vira MultiPolygon de uma parte) */
+export function geometriaExportada(tipo, g) {
+    if (!MULTI[tipo] || g.type.startsWith('Multi')) return g;
+    return { type: MULTI[tipo], coordinates: [g.coordinates] };
+}
+
+/** Camada da trilha (para exportar em GeoJSON e KML): uma linha por trecho, na mesma feição */
+export function camadaDaTrilha(trechos) {
+    const partes = trechos.filter(t => t.length >= 2);
+    return { nome: 'Trilha do GPS', tipo: 'linha', feicoes: partes.length ? [{ type: 'Feature', properties: { nome: 'Trilha', observacao: '' },
+        geometry: { type: 'MultiLineString', coordinates: partes.map(t => t.map(p => [p.lon, p.lat])) } }] : [] };
+}
+
+/** Estilo de camada: padrões, limites e opções do traço */
+export const TRACOS = { continuo: 'Contínuo', tracejado: 'Tracejado', pontilhado: 'Pontilhado' };
+export const ESTILO_PADRAO = { espessura: 2, traco: 'continuo', transparencia: 85, raio: 5 };
+export const LIMITES_ESTILO = { espessura: [0.5, 10], transparencia: [0, 100], raio: [2, 15] };
+const limitar = (v, [min, max], padrao) => (Number.isFinite(Number(v)) && String(v).trim() !== '' ? Math.min(max, Math.max(min, Number(v))) : padrao);
+
+/** Estilo saneado da camada (os campos que faltam ou estão fora dos limites voltam ao padrão) */
+export function estiloDe(c) {
+    return {
+        cor: /^#[0-9a-f]{6}$/i.test(c.cor || '') ? c.cor.toLowerCase() : CORES[0],
+        espessura: limitar(c.espessura, LIMITES_ESTILO.espessura, ESTILO_PADRAO.espessura),
+        traco: TRACOS[c.traco] ? c.traco : ESTILO_PADRAO.traco,
+        transparencia: limitar(c.transparencia, LIMITES_ESTILO.transparencia, ESTILO_PADRAO.transparencia),
+        raio: limitar(c.raio, LIMITES_ESTILO.raio, ESTILO_PADRAO.raio),
+    };
+}
+
+/** Opções de caminho do Leaflet para o estilo da camada (o tracejado acompanha a espessura) */
+export function opcoesLeaflet(c) {
+    const e = estiloDe(c), w = e.espessura;
+    const dash = e.traco === 'tracejado' ? `${w * 4} ${w * 3}` : e.traco === 'pontilhado' ? `0.1 ${w * 2.5}` : null;
+    return { color: e.cor, weight: w, dashArray: dash, lineCap: e.traco === 'pontilhado' ? 'round' : 'butt', fillColor: e.cor, fillOpacity: (100 - e.transparencia) / 100, radius: e.raio };
+}

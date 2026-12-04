@@ -35,7 +35,7 @@ module.exports = {
                 if (/\.br-[\w-]/.test(l) && !/^componentes[\\/]/.test(f) && !/^js[\\/]editores[\\/]/.test(f) && !/ds-ajustes(-app)?\.css$/.test(f) && /\{|,\s*$/.test(l)) falhas.push(`${onde} seletor .br-* fora de componentes/, editores/ e ds-ajustes.css`);
             });
         }
-        const papel = lerCss('css/report.css');
+        const papel = fs.existsSync(path.join(RAIZ, 'css/report.css')) ? lerCss('css/report.css') : '';   // o EMIMap não tem papel
         if (/var\(--ui-/.test(papel)) falhas.push('css/report.css usa token da interface (--ui-*)');
         papel.split('\n').forEach((l, i) => { if (/\.br-[\w-]/.test(l) && /\{|,\s*$/.test(l)) falhas.push(`css/report.css:${i + 1} seletor .br-* no papel (a interface fica em app.css e ds-ajustes-app.css)`); });
         for (const f of INTERFACE) if (/var\(--rp-/.test(lerCss(f))) falhas.push(`${f} usa variável do papel (--rp-*)`);

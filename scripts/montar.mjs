@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto): copia packages/compartilhado e, por cima, packages/<app>.
+/* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto, emimap): copia packages/compartilhado e, por cima, packages/<app>.
  * Sem bundler nem transformação: a parte compartilhada é copiada para a mesma posição em que o código a importa.
  * Um arquivo existir nos dois lugares é erro: o compartilhado não pode ser sobrescrito por um app.
  * Um app é toda pasta de packages/ (menos compartilhado) com manifest.webmanifest.

@@ -1,0 +1,43 @@
+import { armazenamento } from './armazenamento.js';
+import { sanearCampos } from '../nucleo/camadas.js';
+
+/**
+ * Trabalho de campo guardado no navegador (IndexedDB, persistencia/armazenamento.js): as camadas (criadas e carregadas de
+ * arquivo, com o estilo, as colunas criadas na tabela e as feições salvas; as de imagem, com a descrição da imagem, e o
+ * arquivo dela em persistencia/arquivos.js) e a trilha do GPS, cada uma na sua chave, lidas ao abrir o aplicativo. Sem armazenamento
+ * (testes no Node), não guarda nada.
+ *   await lerProjeto()   → { camadas: [], trilha: [] }
+ *   await gravarCamadas(lista), await gravarTrilha(pontos)
+ */
+const CAMADAS = 'emimap.camadas', TRILHA = 'emimap.trilha';
+const TIPOS = ['poligono', 'linha', 'ponto', 'misto', 'imagem'];
+const imagemOk = (im) => im && ['pdf', 'tif'].includes(im.formato) && typeof im.arquivo === 'string';
+
+async function ler(chave) {
+    const s = armazenamento();
+    if (!s) return [];
+    const got = await s.get(chave);
+    return Array.isArray(got && got[chave]) ? got[chave] : [];
+}
+
+async function gravar(chave, valor) {
+    const s = armazenamento();
+    if (s) await s.set({ [chave]: valor });
+}
+
+const feicaoOk = (f) => f && f.type === 'Feature' && f.geometry && /^(Polygon|LineString|Point)$/.test(f.geometry.type);
+
+export async function lerProjeto() {
+    const [camadas, trilha] = await Promise.all([ler(CAMADAS), ler(TRILHA)]);
+    return {
+        camadas: camadas.filter(c => c && typeof c.id === 'string' && typeof c.nome === 'string' && TIPOS.includes(c.tipo) && Array.isArray(c.feicoes) && (c.tipo !== 'imagem' || imagemOk(c.imagem)))
+            .map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem === 'arquivo' ? 'arquivo' : 'criada', visivel: c.visivel !== false, cor: String(c.cor || ''),
+                espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}) })),
+        trilha: trilha.filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)),
+    };
+}
+
+/** Grava as camadas (só os dados: id, nome, tipo, origem, visibilidade, estilo, colunas criadas, rótulos e medidas ligados, coluna dos rótulos, feições e, na de imagem, a descrição) */
+export const gravarCamadas = (lista) => gravar(CAMADAS, lista.map(({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos, rotulos, rotulo, medidas, feicoes, imagem }) =>
+    ({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos: campos || [], rotulos: !!rotulos, rotulo: rotulo || '', medidas: !!medidas, feicoes, ...(imagem ? { imagem } : {}) })));
+export const gravarTrilha = (pontos) => gravar(TRILHA, pontos);

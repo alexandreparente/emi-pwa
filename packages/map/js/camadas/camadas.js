@@ -1,0 +1,533 @@
+import { readVectorFile } from '../nucleo/vector/readers.js';
+import { CORES, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas.js';
+import { trechosTrilha } from '../nucleo/exportar.js';
+import { textoDistancia } from '../nucleo/geo/textos.js';
+import { gravarCamadas } from '../persistencia/projeto.js';
+import { apagarArquivo, guardarArquivo, lerArquivo } from '../persistencia/arquivos.js';
+import { abrirFonte, criarCamadaImagem, lerQuadrosPdf } from './imagem.js';
+import { byId, criar, fecharPeloFundo } from '../../componentes/dom.js';
+import { refreshSelect, sincronizarSelect } from '../../componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { perguntar } from '../../componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
+
+/**
+ * Card 1. Camadas: a lista das camadas (state.camadas) e o desenho delas no mapa.
+ *  - Adicionar camada (botão da caixa de ferramentas): janela com Nome e Tipo (polígono, linha ou ponto); a camada nova vai
+ *    para o topo, selecionada e em edição.
+ *  - Carregar camadas: KML, KMZ, GeoJSON e GPKG (nucleo/vector/readers.js); o tipo vem das feições (ou "misto"). GeoTIFF/COG
+ *    e GeoPDF viram camadas de imagem (imagem.js), guardadas com o arquivo no navegador (persistencia/arquivos.js): ficam
+ *    juntas no fim da lista, acima do mapa base e abaixo das vetoriais; sobem e descem entre si; sem edição, tabela nem
+ *    exportação. GeoPDF com vários quadros georreferenciados: pergunta qual; sem georreferência ISO 32000: avisa.
+ *  - Cada linha: olho, subir, descer, enquadrar, propriedades (ícone de ferramentas: janela com nome, cor e largura do traço, padrão do traço, transparência do preenchimento
+ *    e raio do ponto) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
+ *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa Leaflet: quem a desenha é a edição.
+ *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
+ *  - Cada camada tem um painel Leaflet próprio (a de cima fica por cima). Tudo é guardado no navegador a cada mudança.
+ *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
+ *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
+ *    camadas, e todas com o Pan, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
+ *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
+ * Escuta: 'salvar-camada' (id, feições), 'criar-centroide' ([lon, lat]), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
+ * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'mostrar-feicao' (feição: enquadra se estiver fora da tela).
+ * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
+ */
+const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const CENTROIDES = 'Centroides';
+const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
+const COR_ATUAL = '#e52207';
+const ehImagem = (c) => c.tipo === 'imagem';
+const FORMATO = (nome) => (/\.pdf$/i.test(nome) ? 'pdf' : /\.tiff?$/i.test(nome) ? 'tif' : null);
+
+export function iniciarCamadas(mapa, guardadas, notify) {
+    const lista = byId('camadas-lista'), contagem = byId('camadas-contagem');
+    const vazio = lista.querySelector('.queue-empty-msg');
+    /** Desenho Leaflet de cada camada: id → { painel, grupo, itens (camada Leaflet de cada feição, na ordem) } */
+    const vistas = new Map();
+    let detalheTrilha = null;
+    state.camadas = guardadas;
+
+    const proximaCor = () => CORES[state.camadas.length % CORES.length];
+
+    function guardar() {
+        gravarCamadas(state.camadas).catch(e => notify('Não foi possível guardar as camadas (' + e.message + ').'));
+    }
+
+    /** Camada de imagem: abre o arquivo guardado (uma vez) e põe a grade de blocos no painel dela; mostra, oculta e aplica a transparência */
+    function desenharImagem(c, v) {
+        if (!v.abrindo) {
+            v.abrindo = (v.arquivo ? Promise.resolve(v.arquivo) : lerArquivo(c.imagem.arquivo)).then(blob => {
+                if (!blob) throw new Error('o arquivo da imagem não está mais guardado neste navegador; carregue-o de novo');
+                return abrirFonte(blob, c.imagem);
+            }).then(fonte => {
+                v.fonte = fonte;
+                let avisou = false;
+                v.grupo = criarCamadaImagem(fonte, { pane: v.painel, opacity: 1, aoErro: (e) => { if (!avisou) { avisou = true; notify(`"${c.nome}": ${e.message}`); } } });
+                if (vistas.get(c.id) === v) { desenhar(c); mostrarLista(); }
+                return fonte;
+            }).catch(e => { v.erro = e.message; notify(`"${c.nome}": ${e.message}`); mostrarLista(); });
+        }
+        if (!v.grupo) return;
+        const e = estiloDe(c);
+        v.grupo.setOpacity((100 - e.transparencia) / 100);
+        if (v.fonte.formato === 'pdf' && v.fonte.recorte !== (c.imagem.recorte || 'folha')) {
+            v.fonte.recorte = c.imagem.recorte || 'folha';
+            v.grupo.options.bounds = v.fonte.limites();
+            v.grupo.redraw();
+        }
+        if (c.visivel && !mapa.hasLayer(v.grupo)) v.grupo.addTo(mapa);
+        if (!c.visivel && mapa.hasLayer(v.grupo)) mapa.removeLayer(v.grupo);
+    }
+
+    /** (Re)desenha uma camada no painel dela; a camada em edição e a oculta ficam fora do mapa */
+    function desenhar(c) {
+        let v = vistas.get(c.id);
+        if (ehImagem(c)) {
+            if (!v) {
+                const painel = 'camada-' + c.id;
+                if (!mapa.getPane(painel)) mapa.createPane(painel);
+                v = { painel };
+                vistas.set(c.id, v);
+            }
+            desenharImagem(c, v);
+            return;
+        }
+        if (!v) {
+            const painel = 'camada-' + c.id;
+            if (!mapa.getPane(painel)) mapa.createPane(painel);
+            v = { painel, grupo: L.featureGroup() };
+            vistas.set(c.id, v);
+        }
+        v.grupo.clearLayers();
+        v.itens = [];
+        const estilo = { ...opcoesLeaflet(c), pane: v.painel };
+        L.geoJSON({ type: 'FeatureCollection', features: c.feicoes }, {
+            style: () => estilo,
+            pointToLayer: (f, ll) => L.circleMarker(ll, { ...estilo, dashArray: null, fillOpacity: 0.85 }),
+            onEachFeature: (f, camada) => {
+                const i = v.itens.length;
+                v.itens.push(camada);
+                if (f.properties.nome) camada.bindTooltip(f.properties.nome, { sticky: true });
+                camada.on('click', () => escolher(c, i));
+            },
+        }).addTo(v.grupo);
+        destacarAtual();
+        interatividade();
+        const noMapa = c.visivel && state.editando !== c.id;
+        if (noMapa && !mapa.hasLayer(v.grupo)) v.grupo.addTo(mapa);
+        if (!noMapa && mapa.hasLayer(v.grupo)) mapa.removeLayer(v.grupo);
+    }
+
+    /** Feição tocada no mapa com a ferramenta Selecionar: vira a atual, se é da camada selecionada na lista */
+    let tocouFeicao = false;
+    function escolher(c, i) {
+        if (state.ferramenta !== 'selecionar' || c.id !== state.selecionada) return;
+        tocouFeicao = true;
+        state.feicaoAtual = { camada: c.id, chave: i };
+        bus.emit('feicao-atual', state.feicaoAtual);
+    }
+    /** Toque no mapa fora das feições, com Selecionar e fora da edição: tira a escolha */
+    mapa.on('click', () => {
+        const tocou = tocouFeicao;
+        tocouFeicao = false;
+        const a = state.feicaoAtual;
+        if (tocou || state.ferramenta !== 'selecionar' || !a || a.camada === state.editando) return;
+        state.feicaoAtual = null;
+        bus.emit('feicao-atual', null);
+    });
+    /** Só a camada selecionada responde ao toque, e só com Selecionar */
+    function interatividade() {
+        state.camadas.forEach(c => {
+            const v = vistas.get(c.id);
+            if (v && v.grupo) mapa.getPane(v.painel).classList.toggle('camada-inerte', !(state.ferramenta === 'selecionar' && c.id === state.selecionada));
+        });
+    }
+
+    /** Destaca a feição atual (fora da edição) e devolve as outras ao estilo da camada */
+    let destacada = null;
+    function destacarAtual() {
+        if (destacada) { const { camada, item } = destacada; item.setStyle(camada); destacada = null; }
+        const a = state.feicaoAtual, c = a && camadaPorId(a.camada), v = c && vistas.get(c.id);
+        const item = v && a.camada !== state.editando && v.itens[a.chave];
+        if (!item) return;
+        const o = opcoesLeaflet(c);
+        destacada = { item, camada: item instanceof L.CircleMarker ? { ...o, dashArray: null, fillOpacity: 0.85 } : o };
+        item.setStyle({ color: COR_ATUAL, fillColor: COR_ATUAL, weight: o.weight + 2 });
+        item.bringToFront();
+    }
+
+    /** z-index dos painéis pela posição na lista (o primeiro, por cima), abaixo da trilha (590) e do desenho (600+); as imagens,
+     * entre o mapa base (200) e as camadas vetoriais (410+) */
+    function ordenar() {
+        const n = state.camadas.length;
+        state.camadas.forEach((c, i) => { mapa.getPane(vistas.get(c.id).painel).style.zIndex = String((ehImagem(c) ? 300 : 410) + n - i); });
+    }
+
+    function enquadrarImagem(c) {
+        const v = vistas.get(c.id);
+        if (v && v.fonte) mapa.fitBounds(v.fonte.limites(), { padding: [24, 24] });
+        else if (v && v.abrindo) v.abrindo.then(f => { if (f) mapa.fitBounds(f.limites(), { padding: [24, 24] }); });
+    }
+
+    function enquadrar(feicoes) {
+        const b = L.geoJSON({ type: 'FeatureCollection', features: feicoes }).getBounds();
+        if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
+        else notify('A camada está vazia.');
+    }
+
+    function selecionar(id) {
+        if (state.selecionada === id) return;
+        state.selecionada = id;
+        if (state.feicaoAtual && state.feicaoAtual.camada !== id) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
+        mostrarLista();
+        interatividade();
+        bus.emit('selecionada', id);
+    }
+
+    async function remover(c) {
+        const n = c.feicoes.length;
+        const r = await perguntar({
+            titulo: 'Remover camada', texto: ehImagem(c) ? `Remover a imagem "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
+                : `Remover a camada "${c.nome}"${n ? ` e ${n === 1 ? 'a feição' : `as ${n} feições`} dela` : ''}? Não dá para desfazer. Exporte antes, se precisar.`,
+            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Remover', primario: true }],
+        });
+        if (r !== 'sim') return;
+        if (state.editando === c.id) bus.emit('encerrar-edicao');
+        const v = vistas.get(c.id);
+        if (v) { if (v.grupo) mapa.removeLayer(v.grupo); vistas.delete(c.id); }
+        if (ehImagem(c)) apagarArquivo(c.imagem.arquivo).catch(() => {});
+        state.camadas.splice(state.camadas.indexOf(c), 1);
+        if (state.selecionada === c.id) { state.selecionada = null; bus.emit('selecionada', null); }
+        mudou();
+    }
+
+    function mover(c, d) {
+        const i = state.camadas.indexOf(c), j = i + d;
+        if (!podeMover(c, d)) return;
+        [state.camadas[i], state.camadas[j]] = [state.camadas[j], state.camadas[i]];
+        mudou();
+    }
+
+    /** Sobe ou desce só entre as do mesmo grupo: as imagens ficam juntas no fim da lista */
+    function podeMover(c, d) {
+        const o = state.camadas[state.camadas.indexOf(c) + d];
+        return !!o && ehImagem(o) === ehImagem(c);
+    }
+
+    function botao(icone, titulo, fn, classe = 'queue-item-move') {
+        const b = criar('button', classe);
+        b.type = 'button';
+        b.innerHTML = iconeHtml(icone);
+        b.title = titulo;
+        b.setAttribute('aria-label', titulo);
+        b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        return b;
+    }
+
+    /** Linha da lista: nome e detalhe à esquerda, comandos à direita; tocar seleciona */
+    function linhaBase(id, titulo, detalhe, comandos, oculta) {
+        const item = criar('div', 'br-item queue-item camada-item');
+        item.dataset.camada = id;
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
+        item.setAttribute('aria-pressed', String(state.selecionada === id));
+        item.classList.toggle('active', state.selecionada === id);
+        item.classList.toggle('camada-oculta', !!oculta);
+        const nome = criar('div', 'queue-item-name queue-item-linhas');
+        const t = criar('span', null, titulo);
+        t.title = titulo;
+        const d = criar('span', 'queue-item-detalhe', detalhe);
+        nome.append(t, d);
+        const acoes = criar('div', 'queue-item-actions queue-item-comandos');
+        acoes.append(...comandos);
+        item.append(nome, acoes);
+        item.addEventListener('click', () => selecionar(id));
+        item.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === item) { e.preventDefault(); selecionar(id); } });
+        return { item, detalhe: d };
+    }
+
+    const detalheCamada = (c, n, editando) => editando ? 'Camada em edição' : `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)}`;
+    function detalheImagem(c) {
+        const v = vistas.get(c.id);
+        if (v && v.erro) return 'Imagem · erro: ' + v.erro;
+        const f = v && v.fonte;
+        return c.imagem.formato === 'pdf' ? `GeoPDF · ${f ? f.quadro.nome + (c.imagem.recorte === 'mapa' ? ' · só o mapa' : ' · folha inteira') : 'abrindo…'}` : `GeoTIFF${f ? '' : ' · abrindo…'}`;
+    }
+
+    function linha(c, i) {
+        const editando = state.editando === c.id;
+        const ed = botao('tools', ehImagem(c) ? 'Propriedades: nome e transparência' : 'Propriedades: nome, cor e traço', () => abrirPropriedades(c), 'queue-item-move queue-item-edit');
+        const olho = botao(c.visivel ? 'eye' : 'eye-slash', editando ? 'Camada em edição: não pode ser ocultada' : c.visivel ? 'Ocultar' : 'Mostrar', () => { c.visivel = !c.visivel; mudou(); });
+        olho.disabled = editando;
+        const comandos = [
+            olho,
+            botao('chevron-up', 'Subir (desenhar por cima)', () => mover(c, -1)),
+            botao('chevron-down', 'Descer', () => mover(c, 1)),
+            botao('expand', 'Enquadrar a camada', () => (ehImagem(c) ? enquadrarImagem(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
+            ed,
+            botao('trash-can', 'Remover a camada', () => remover(c), 'queue-item-remove'),
+        ];
+        comandos[1].disabled = !podeMover(c, -1);
+        comandos[2].disabled = !podeMover(c, 1);
+        const detalhe = ehImagem(c) ? detalheImagem(c) : detalheCamada(c, editando ? state.rascunho.length : c.feicoes.length, editando);
+        const { item } = linhaBase(c.id, c.nome, detalhe, comandos, !c.visivel);
+        item.classList.toggle('camada-imagem', ehImagem(c));
+        item.classList.toggle('camada-em-edicao', editando);
+        return item;
+    }
+
+    function textoTrilha() {
+        const m = trechosTrilha(state.trilha).reduce((s, t) => s + medidor().comprimento(t.map(p => [p.lat, p.lon])), 0);
+        return `Linha · ${state.trilha.length} pontos · ${textoDistancia(m, state.preferencias.comprimento)}${state.gravandoTrilha ? ' · gravando' : ''}`;
+    }
+
+    function linhaTrilha() {
+        const { item, detalhe } = linhaBase('trilha', 'Trilha do GPS', textoTrilha(), [
+            botao(state.trilhaVisivel ? 'eye' : 'eye-slash', state.trilhaVisivel ? 'Ocultar' : 'Mostrar', () => {
+                state.trilhaVisivel = !state.trilhaVisivel;
+                bus.emit('trilha-visivel', state.trilhaVisivel);
+                mostrarLista();
+            }),
+            botao('expand', 'Enquadrar a trilha', () => {
+                const b = L.latLngBounds(state.trilha.map(p => [p.lat, p.lon]));
+                if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
+            }),
+            botao('trash-can', 'Apagar a trilha', async () => {
+                const r = await perguntar({
+                    titulo: 'Apagar trilha', texto: 'Apagar a trilha do GPS guardada neste navegador? Não dá para desfazer. Exporte antes, se precisar.',
+                    botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Apagar', primario: true }],
+                });
+                if (r === 'sim') bus.emit('limpar-trilha');
+            }, 'queue-item-remove'),
+        ], !state.trilhaVisivel);
+        item.classList.add('camada-trilha');
+        detalheTrilha = detalhe;
+        return item;
+    }
+
+    const temTrilha = () => state.trilha.length > 0 || state.gravandoTrilha;
+
+    function mostrarLista() {
+        const linhas = state.camadas.map(linha);
+        detalheTrilha = null;
+        if (temTrilha()) linhas.unshift(linhaTrilha());
+        contagem.textContent = `Camadas (${state.camadas.length + (temTrilha() ? 1 : 0)})`;
+        lista.replaceChildren(...(linhas.length ? linhas : [vazio]));
+    }
+
+    /** Depois de qualquer mudança nas camadas: mapa, lista, armazenamento e aviso */
+    function mudou() {
+        state.camadas.forEach(desenhar);
+        ordenar();
+        mostrarLista();
+        guardar();
+        bus.emit('camadas', state.camadas);
+    }
+
+    function adicionar(camada, editar) {
+        if (ehImagem(camada)) {   // a imagem nova vai para o topo das imagens (abaixo das vetoriais)
+            const i = state.camadas.findIndex(ehImagem);
+            state.camadas.splice(i < 0 ? state.camadas.length : i, 0, camada);
+        } else state.camadas.unshift(camada);
+        state.selecionada = camada.id;
+        mudou();
+        bus.emit('selecionada', camada.id);
+        if (editar) bus.emit('pedir-edicao', camada.id);
+    }
+
+    // --- janela Adicionar camada (botão da caixa de ferramentas)
+    const dlgNova = byId('camada-nova-dialog'), nomeNovo = byId('camada-nova-nome');
+    const tipoNovo = () => dlgNova.querySelector('input[name="camada-nova-tipo"]:checked').value;   // Tipo: radio (Polígono, Linha, Ponto)
+    [dlgNova, byId('camada-dialog')].forEach(d => {
+        d.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => d.close()));
+        fecharPeloFundo(d);
+    });
+    byId('ferr-adicionar').addEventListener('click', () => {
+        nomeNovo.value = '';
+        dlgNova.showModal();
+        nomeNovo.focus();
+    });
+    byId('camada-nova-ok').addEventListener('click', () => {
+        const nome = nomeUnico(nomeNovo.value, state.camadas);
+        dlgNova.close();
+        adicionar({ id: novoId(), nome, tipo: tipoNovo(), origem: 'criada', visivel: true, cor: proximaCor(), feicoes: [] }, true);
+    });
+    nomeNovo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); byId('camada-nova-ok').click(); } });
+
+    // --- janela Propriedades da camada (botão de ferramentas da lista)
+    const dlg = byId('camada-dialog'), campo = (n) => byId('camada-' + n);
+    let editada = null;
+    const lerCampos = () => ({ cor: campo('cor').value, espessura: campo('espessura').value, traco: campo('traco').value, transparencia: campo('transparencia').value, raio: campo('raio').value });
+    /** Blocos só das camadas vetoriais (estilo do traço, coluna dos rótulos e prévia); a de imagem só tem nome e transparência */
+    const BLOCOS_VETOR = ['cor-bloco', 'traco-grupo', 'rotulo-bloco', 'previa'];
+
+    /** Prévia do estilo, à esquerda do Nome: o polígono, a linha e/ou o ponto, conforme o tipo da camada, lado a lado (cada um
+     * numa casa de 64 × 48; o quadro se alarga na camada mista) */
+    function previa() {
+        if (ehImagem(editada)) return;
+        const o = opcoesLeaflet({ ...lerCampos() }), t = editada.tipo, partes = [];
+        const traco = `stroke="${o.color}" stroke-width="${o.weight}" stroke-linecap="${o.lineCap}"${o.dashArray ? ` stroke-dasharray="${o.dashArray}"` : ''}`;
+        const x = () => 4 + partes.length * 64;
+        if (t === 'poligono' || t === 'misto') partes.push(`<rect x="${x() + 6}" y="8" width="52" height="32" fill="${o.color}" fill-opacity="${o.fillOpacity}" ${traco}/>`);
+        if (t === 'linha' || t === 'misto') { const a = x(); partes.push(`<path d="M${a + 6} 38 L${a + 24} 12 L${a + 40} 30 L${a + 58} 10" fill="none" ${traco}/>`); }
+        if (t === 'ponto' || t === 'misto') partes.push(`<circle cx="${x() + 32}" cy="24" r="${o.radius}" fill="${o.color}" fill-opacity="0.85" stroke="${o.color}" stroke-width="${o.weight}"/>`);
+        const svg = campo('previa');
+        svg.setAttribute('viewBox', `0 0 ${8 + partes.length * 64} 48`);
+        svg.innerHTML = partes.join('');
+    }
+
+    /** Opções do Rótulo: as colunas da camada (Nome, Observação e as do arquivo ou criadas na tabela), marcada a dos rótulos */
+    function opcoesRotulo(c) {
+        const sel = campo('rotulo');
+        sel.replaceChildren(...colunasDe(c).map(x => new Option(x.rotulo, x.nome)));
+        sel.value = colunaRotulo(c);
+        refreshSelect(sel);
+        sincronizarSelect(sel);
+    }
+
+    function abrirPropriedades(c) {
+        editada = c;
+        const e = estiloDe(c), img = ehImagem(c);
+        campo('nome').value = c.nome;
+        ['cor', 'espessura', 'traco', 'transparencia', 'raio'].forEach(k => { campo(k).value = String(e[k]); });
+        BLOCOS_VETOR.forEach(b => { campo(b).toggleAttribute('hidden', img); });   // atributo: a prévia é um <svg>, que não tem a propriedade hidden
+        if (!img) {
+            sincronizarSelect(campo('traco'));
+            campo('traco-bloco').hidden = c.tipo === 'ponto';
+            campo('raio-bloco').hidden = !['ponto', 'misto'].includes(c.tipo);
+            opcoesRotulo(c);
+        }
+        campo('transparencia-bloco').hidden = !img && !['poligono', 'misto'].includes(c.tipo);
+        campo('recorte-bloco').hidden = !img || c.imagem.formato !== 'pdf';
+        if (img) { campo('recorte').value = c.imagem.recorte || 'folha'; sincronizarSelect(campo('recorte')); }
+        campo('erro').hidden = true;
+        previa();
+        dlg.showModal();
+        campo('nome').focus();
+    }
+    ['cor', 'espessura', 'traco', 'transparencia', 'raio'].forEach(k => campo(k).addEventListener(k === 'traco' ? 'change' : 'input', () => { if (editada) previa(); }));
+    campo('salvar').addEventListener('click', () => {
+        const nome = campo('nome').value.trim();
+        if (!nome) { campo('erro').textContent = 'Dê um nome à camada.'; campo('erro').hidden = false; return; }
+        if (nome !== editada.nome && state.camadas.some(x => x !== editada && x.nome === nome)) { campo('erro').textContent = 'Já existe uma camada com esse nome.'; campo('erro').hidden = false; return; }
+        if (ehImagem(editada)) {
+            Object.assign(editada, { nome, transparencia: estiloDe(lerCampos()).transparencia });
+            if (editada.imagem.formato === 'pdf') editada.imagem = { ...editada.imagem, recorte: campo('recorte').value === 'mapa' ? 'mapa' : 'folha' };
+        } else Object.assign(editada, { nome, rotulo: campo('rotulo').value }, estiloDe(lerCampos()));
+        dlg.close();
+        mudou();
+    });
+    dlg.addEventListener('close', () => { editada = null; });
+    campo('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); campo('salvar').click(); } });
+
+    // --- carregar arquivos
+    byId('camadas-arquivo').addEventListener('change', async (e) => {
+        const arquivos = [...e.target.files];
+        e.target.value = '';
+        const novas = [];
+        for (const arq of arquivos) {
+            if (FORMATO(arq.name)) { await carregarImagem(arq); continue; }
+            try {
+                const { features } = await readVectorFile(arq);
+                const { feicoes, campos } = camadaDaLeitura(features);
+                if (!feicoes.length) { notify(`${arq.name}: nenhuma feição.`); continue; }
+                novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, ''), [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', visivel: true, cor: '', campos, feicoes });
+            } catch (err) { notify(`${arq.name}: ${err.message}`); }
+        }
+        if (!novas.length) return;
+        novas.forEach(c => { c.cor = proximaCor(); state.camadas.unshift(c); });
+        state.selecionada = novas[novas.length - 1].id;
+        mudou();
+        bus.emit('selecionada', state.selecionada);
+        enquadrar(novas.flatMap(c => c.feicoes));
+    });
+
+    /** GeoTIFF/COG ou GeoPDF: confere a georreferência, guarda o arquivo no navegador e põe a camada de imagem na lista */
+    async function carregarImagem(arq) {
+        const formato = FORMATO(arq.name), nomeBase = arq.name.replace(/\.[^.]+$/, '');
+        try {
+            const imagem = { formato, arquivo: '', nomeArquivo: arq.name, recorte: 'folha' };
+            let nome = nomeBase;
+            if (formato === 'pdf') {
+                const info = await lerQuadrosPdf(arq);
+                if (!info.quadros.length) {
+                    notify(info.terrago ? `${arq.name}: GeoPDF no formato antigo da TerraGo, que o EMIMap não lê. Gere de novo como GeoPDF ISO 32000 (no QGIS: Exportar como PDF, com "Criar PDF georreferenciado").`
+                        : `${arq.name}: o PDF não tem georreferência (GeoPDF ISO 32000), por isso não pode ser posto no mapa.`);
+                    return;
+                }
+                let k = 0;
+                if (info.quadros.length > 1) {
+                    const r = await perguntar({
+                        titulo: 'Qual mapa do PDF?', texto: `"${arq.name}" tem ${info.quadros.length} mapas georreferenciados. Qual deve ir para o mapa? A folha é posta pela georreferência dele.`,
+                        botoes: info.quadros.map((q, i) => ({ valor: String(i), rotulo: (info.paginas > 1 ? `Página ${q.pagina + 1} · ` : '') + q.nome, primario: i === 0 })),
+                    });
+                    if (r == null) return;
+                    k = Number(r);
+                    nome = `${nomeBase} (${info.quadros[k].nome})`;
+                }
+                Object.assign(imagem, { quadro: k, pagina: info.quadros[k].pagina });
+            }
+            const c = { id: novoId(), nome: nomeUnico(nome, state.camadas), tipo: 'imagem', origem: 'arquivo', visivel: true, cor: '', transparencia: 0, campos: [], feicoes: [], imagem };
+            imagem.arquivo = c.id;
+            await guardarArquivo(c.id, arq).catch(e => notify(`${arq.name}: não foi possível guardar no navegador (${e.message}); a imagem vale só até fechar o aplicativo.`));
+            const painel = 'camada-' + c.id;
+            if (!mapa.getPane(painel)) mapa.createPane(painel);
+            vistas.set(c.id, { painel, arquivo: arq });
+            adicionar(c, false);
+            enquadrarImagem(c);
+        } catch (err) { notify(`${arq.name}: ${err.message}`); }
+    }
+
+    // --- avisos das outras seções
+    bus.on('salvar-camada', (id, feicoes) => {
+        const c = camadaPorId(id);
+        if (!c) return;
+        c.feicoes = feicoes;
+        mudou();
+    });
+    bus.on('edicao', () => { state.camadas.forEach(desenhar); mostrarLista(); });
+    bus.on('feicao-atual', destacarAtual);
+    bus.on('ferramenta', interatividade);
+    /** Botões Rótulos e Rotular medidas: liga ou desliga na camada (rotulos | medidas) e guarda */
+    bus.on('alternar-rotulos', (id, chave) => {
+        const c = camadaPorId(id);
+        if (!c || !['rotulos', 'medidas'].includes(chave)) return;
+        c[chave] = !c[chave];
+        guardar();
+    });
+    bus.on('campos-camada', (id, campos) => {
+        const c = camadaPorId(id);
+        if (!c) return;
+        c.campos = sanearCampos(campos);
+        mudou();
+    });
+    bus.on('mostrar-feicao', (f) => {
+        const b = L.geoJSON(f).getBounds();
+        if (b.isValid() && !mapa.getBounds().contains(b)) mapa.fitBounds(b, { padding: [48, 48], maxZoom: Math.max(mapa.getZoom(), 16) });
+    });
+    bus.on('trilha', () => {
+        if (temTrilha() !== !!detalheTrilha) mostrarLista();
+        else if (detalheTrilha) detalheTrilha.textContent = textoTrilha();
+    });
+    /** Menu de contexto "Criar camada da seleção": a feição (como está no desenho) numa camada nova do mesmo tipo */
+    bus.on('criar-camada-da-feicao', (origem, f) => {
+        const tipo = { Polygon: 'poligono', LineString: 'linha', Point: 'ponto' }[f.geometry.type];
+        const nome = nomeUnico(`${origem.nome} (seleção)`, state.camadas);
+        const copia = { type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) };
+        adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...(origem.campos || [])], feicoes: [copia] }, false);
+        notify(`Camada "${nome}" criada com a feição selecionada.`);
+    });
+    bus.on('criar-centroide', ([lon, lat]) => {
+        const ponto = { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { nome: '', observacao: 'Centroide' } };
+        const editada = camadaPorId(state.editando);
+        if (editada && editada.tipo === 'ponto') { bus.emit('criar-feicao', ponto); notify(`Ponto criado na camada "${editada.nome}" (em edição).`); return; }
+        const c = state.camadas.find(x => x.nome === CENTROIDES && x.tipo === 'ponto');
+        if (c) { c.feicoes = [...c.feicoes, ponto]; c.visivel = true; mudou(); }
+        else adicionar({ id: novoId(), nome: CENTROIDES, tipo: 'ponto', origem: 'criada', visivel: true, cor: proximaCor(), feicoes: [ponto] }, false);
+        notify(`Ponto criado na camada "${CENTROIDES}".`);
+    });
+
+    state.camadas.forEach(desenhar);
+    ordenar();
+    mostrarLista();
+}

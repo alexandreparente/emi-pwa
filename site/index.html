@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMILayout e EMIPhoto</title>
+    <title>EMILayout, EMIPhoto e EMIMap</title>
     <meta name="description" content="Aplicativos que funcionam no navegador e geram layouts cartográficos e relatórios fotográficos em PDF.">
     <link rel="icon" type="image/svg+xml" href="emilayout/assets/icons/icon.svg">
     <style>
@@ -47,12 +47,13 @@
 <body>
 <header>
     <div class="conteudo">
-        <h1>EMILayout e EMIPhoto</h1>
-        <p>São ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São dois aplicativos que funcionam
-            diretamente no navegador e permitem gerar documentos em PDF.</p>
+        <h1>EMILayout, EMIPhoto e EMIMap</h1>
+        <p>São ferramentas desenvolvidas para auxiliar a elaboração de documentos técnicos. São aplicativos que funcionam
+            diretamente no navegador e permitem gerar documentos em PDF e trabalhar em campo.</p>
         <div class="atalhos">
             <a class="botao" href="emilayout/app.html"><img src="emilayout/assets/icons/icon.svg" alt="">Abrir o EMILayout</a>
             <a class="botao" href="emiphoto/app.html"><img src="emiphoto/assets/icons/icon.svg" alt="">Abrir o EMIPhoto</a>
+            <a class="botao" href="emimap/app.html"><img src="emimap/assets/icons/icon.svg" alt="">Abrir o EMIMap</a>
         </div>
     </div>
 </header>
@@ -102,6 +103,22 @@
         </ul>
     </section>
 
+    <section class="app" id="emimap">
+        <div class="app-titulo">
+            <img src="emimap/assets/icons/icon.svg" alt="">
+            <h3>EMIMap</h3>
+            <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
+        </div>
+        <p>Aplicativo de campo, em primeira versão (0.0.1): mapa com a posição do GPS, camadas e edição de polígonos.</p>
+        <ul>
+            <li>Mostra a posição do GPS do celular, com a precisão, em graus (WGS84) e UTM, e grava trilhas.</li>
+            <li>Carrega camadas KML, KMZ, GeoJSON e GPKG sobre o OpenStreetMap, com ordem, visibilidade e opacidade.</li>
+            <li>Calcula a área (Albers, como no EMILayout), o perímetro e o ponto na superfície do polígono selecionado.</li>
+            <li>Desenha e corrige polígonos e linhas, divide um polígono por uma linha e une polígonos, com a área de cada parte.</li>
+            <li>Exporta o resultado em GeoJSON e KML, e a trilha também em GPX. O GPS do celular não substitui um levantamento de precisão.</li>
+        </ul>
+    </section>
+
     <h2>Como usar</h2>
     <section class="app">
         <ul>
@@ -131,6 +148,8 @@
             <li><a href="https://github.com/proj4js/proj4js">proj4js</a> <span class="licenca">(MIT)</span></li>
             <li><a href="https://github.com/topojson/topojson-client">topojson-client</a> <span class="licenca">(ISC)</span></li>
             <li><a href="https://github.com/exif-js/exif-js">exif-js</a> <span class="licenca">(MIT)</span></li>
+            <li><a href="https://leafletjs.com/">Leaflet</a> <span class="licenca">(BSD de 2 cláusulas)</span></li>
+            <li><a href="https://github.com/JamesLMilner/terra-draw">Terra Draw</a> <span class="licenca">(MIT)</span></li>
         </ul>
         <p>A malha municipal utilizada é fornecida pelo
             <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html">IBGE</a>

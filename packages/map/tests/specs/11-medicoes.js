@@ -1,0 +1,88 @@
+/* Configurações > Medições (Chromium): a aba vem logo depois de Geral; padrão = área plana em Albers e comprimento
+ * elipsoidal (a projeção só aparece no método plano); trocar a área para UTM (EPSG:31983) muda a tabela e a dica do
+ * cabeçalho; definição inválida mostra o motivo e não grava; a escolha fica guardada ao recarregar; Restaurar padrões
+ * volta aos valores de antes. */
+const { afirmar, escolher } = require('../lib');
+const { abrirMapa } = require('./01-carga');
+
+// quadrado de ~1 km perto de Brasília (fuso UTM 23S)
+const QUADRADO = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Q' }, geometry: { type: 'Polygon',
+    coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] };
+
+module.exports = {
+    nome: 'Medições: aba depois de Geral, padrão de antes, UTM/EPSG na tabela, definição inválida, guardada e Restaurar padrões',
+    async run(ctx) {
+        const { page, erros } = await abrirMapa(ctx, 1400, 850);
+        await page.setInputFiles('#camadas-arquivo', { name: 'quadrado.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(QUADRADO)) });
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
+        await page.click('.camada-item:nth-child(1) .queue-item-name');
+        await page.click('#tabela-abrir');
+        await page.waitForSelector('#tabela-corpo tr');
+        /** Área e perímetro da 1ª linha da tabela e as dicas dos cabeçalhos */
+        const tabela = () => page.evaluate(() => {
+            const ths = [...document.querySelectorAll('#tabela-quadro thead th')];
+            const i = ths.findIndex(t => t.innerText.trim() === 'Área'), j = ths.findIndex(t => t.innerText.trim() === 'Perímetro');
+            const tds = document.querySelectorAll('#tabela-corpo tr:first-child td');
+            return { area: tds[i].innerText.trim(), perimetro: tds[j].innerText.trim(), dicaArea: ths[i].title, dicaPerimetro: ths[j].title };
+        });
+        const antes = await tabela();
+        afirmar.ok(/Albers/.test(antes.dicaArea) && /elipsoidal/.test(antes.dicaPerimetro), 'dicas do padrão: ' + JSON.stringify(antes));
+
+        const abrirAba = async () => {
+            await page.click('#settings-btn');
+            await page.waitForSelector('#settings-dialog[open]');
+            await page.click('#settings-tab-medicoes');
+        };
+        await abrirAba();
+        const abas = await page.$$eval('#settings-dialog [id^="settings-tab-"]', ts => ts.map(t => t.textContent.trim()));
+        afirmar.igual(abas.slice(0, 3), ['Geral', 'Medições', 'Rótulos'], 'aba Medições depois de Geral');
+        const vis = () => page.evaluate(() => Object.fromEntries(['area', 'comprimento'].flatMap(q => [
+            [q + '-metodo', document.getElementById(`med-${q}-metodo`).value], [q + '-projecao', !document.getElementById(`med-${q}-projecao-campo`).hidden],
+            [q + '-def', !document.getElementById(`med-${q}-def-campo`).hidden]])));
+        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false },
+            'padrão: área plana (com a projeção), comprimento elipsoidal (sem projeção)');
+
+        // outra projeção: inválida mostra o motivo e não grava; EPSG:31983 grava e muda a área
+        await escolher(page, 'med-area-projecao', 'outra');
+        afirmar.ok((await vis())['area-def'], 'campo da definição em "Outra"');
+        await page.fill('#med-area-def', 'EPSG:4674');
+        await page.press('#med-area-def', 'Tab');
+        afirmar.ok(/geográfico/.test(await page.innerText('#med-area-msg')), 'motivo da recusa: ' + await page.innerText('#med-area-msg'));
+        const guardada = () => page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.preferencias.medicao.area);
+        afirmar.igual((await guardada()).projecao, 'albers', 'definição inválida não grava');
+        await page.fill('#med-area-def', 'EPSG:31983');
+        await page.press('#med-area-def', 'Tab');
+        afirmar.igual(await guardada(), { metodo: 'plano', projecao: 'outra', def: 'EPSG:31983' }, 'EPSG:31983 gravado');
+        await page.click('#settings-close');
+        await page.waitForTimeout(300);
+        const utm = await tabela();
+        afirmar.ok(utm.area !== antes.area && /EPSG:31983/.test(utm.dicaArea) && utm.perimetro === antes.perimetro, 'área em UTM na tabela: ' + JSON.stringify([antes, utm]));
+
+        // comprimento plano em Albers: a projeção aparece; o perímetro muda
+        await abrirAba();
+        await escolher(page, 'med-comprimento-metodo', 'plano');
+        afirmar.ok((await vis())['comprimento-projecao'], 'projeção do comprimento aparece no método plano');
+        await page.click('#settings-close');
+        await page.waitForTimeout(300);
+        const plano = await tabela();
+        afirmar.ok(plano.perimetro !== antes.perimetro && /Albers/.test(plano.dicaPerimetro), 'perímetro plano: ' + JSON.stringify(plano));
+
+        // guardada ao recarregar
+        await page.reload();
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
+        afirmar.igual(await guardada(), { metodo: 'plano', projecao: 'outra', def: 'EPSG:31983' }, 'escolha guardada');
+        await abrirAba();
+        afirmar.ok(await page.inputValue('#med-area-def') === 'EPSG:31983' && (await vis())['area-def'], 'aba mostra a escolha guardada');
+
+        // restaurar padrões: volta à tabela de antes
+        await page.click('#med-restaurar');
+        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false }, 'padrões restaurados na aba');
+        await page.click('#settings-close');
+        await page.click('.camada-item:nth-child(1) .queue-item-name');
+        await page.click('#tabela-abrir');   // depois de recarregar, a tabela começa desligada
+        await page.waitForSelector('#tabela-corpo tr');
+        afirmar.igual(await tabela(), antes, 'medidas de antes');
+        afirmar.semErros(erros);
+        await page.close();
+    }
+};

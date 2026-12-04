@@ -393,3 +393,94 @@
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand.svg");
 }
+
+.icone-draw-polygon {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/draw-polygon.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/draw-polygon.svg");
+}
+
+.icone-location-crosshairs {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/location-crosshairs.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/location-crosshairs.svg");
+}
+
+.icone-scissors {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/scissors.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/scissors.svg");
+}
+
+.icone-object-group {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/object-group.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/object-group.svg");
+}
+
+.icone-hand {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/hand.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/hand.svg");
+}
+
+.icone-arrow-pointer {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-pointer.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/arrow-pointer.svg");
+}
+
+.icone-route {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/route.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/route.svg");
+}
+
+.icone-layer-group {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/layer-group.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/layer-group.svg");
+}
+
+.icone-file-export {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-export.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-export.svg");
+}
+
+.icone-copy {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/copy.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/copy.svg");
+}
+
+.icone-circle-dot {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-dot.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-dot.svg");
+}
+
+.icone-map-pin {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/map-pin.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/map-pin.svg");
+}
+
+.icone-tag {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tag.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tag.svg");
+}
+
+.icone-tags {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tags.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tags.svg");
+}
+
+.icone-table-list {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table-list.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table-list.svg");
+}
+
+.icone-table-columns {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table-columns.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/table-columns.svg");
+}
+
+.icone-check {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/check.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/check.svg");
+}
+
+.icone-pen {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/pen.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/pen.svg");
+}
+

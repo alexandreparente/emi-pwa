@@ -154,7 +154,7 @@ function reprojetar(g, conv) {
     return { type: g.type, coordinates: f(g.coordinates, nivel) };
 }
 
-/** Lê um GeoPackage (ArrayBuffer) e devolve um FeatureCollection GeoJSON (WGS84/SIRGAS, [lon, lat]) */
+/** Lê um GeoPackage (ArrayBuffer) e devolve um FeatureCollection GeoJSON (WGS84/SIRGAS, [lon, lat]), com as colunas da tabela nas propriedades */
 export function gpkgParaGeoJson(buf) {
     const db = new Sqlite(buf);
     const mestre = db.linhas(1, ['type', 'name', 'tbl_name', 'rootpage', 'sql']);
@@ -187,7 +187,14 @@ export function gpkgParaGeoJson(buf) {
             if (!gg) continue;
             const conv = conversor(gg.srs ?? g.srs_id);
             const geometry = conv ? reprojetar(gg.geom, conv) : gg.geom;
-            features.push({ type: 'Feature', properties: { name: nomeCol && r[nomeCol] != null ? String(r[nomeCol]) : '', layer: g.table_name }, geometry });
+            // as colunas da tabela (menos a geometria, a chave fid e os binários), o nome e a camada
+            const atributos = {};
+            cols.forEach(c => {
+                const v = r[c];
+                if (c === g.column_name || c === alias || (v !== null && typeof v === 'object')) return;
+                atributos[c] = typeof v === 'bigint' ? Number(v) : v;
+            });
+            features.push({ type: 'Feature', properties: { ...atributos, name: nomeCol && r[nomeCol] != null ? String(r[nomeCol]) : '', layer: g.table_name }, geometry });
         }
     }
     if (!features.length) throw new Error('O GeoPackage não tem feições (pontos, linhas ou polígonos).');

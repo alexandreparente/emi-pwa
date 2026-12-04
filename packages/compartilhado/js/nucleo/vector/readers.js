@@ -7,7 +7,9 @@ import { gpkgParaGeoJson } from './gpkg.js';
  *   { kind: 'poly',  name, layer, rings: [[ [lat, lon], … ], …] }   (1º anel = externo, demais = furos)
  *   { kind: 'line',  name, layer, coords: [[lat, lon], …] }
  *   { kind: 'point', name, layer, c: [lat, lon] }
- * O anel é devolvido sem o ponto final repetido.
+ * O anel é devolvido sem o ponto final repetido. Cada feição leva também `attrs`, os atributos do arquivo (texto, número ou
+ * verdadeiro/falso), sem o nome e a camada: no KML, o ExtendedData (Data/value e SchemaData/SimpleData); no GeoJSON, as
+ * propriedades simples; no GPKG, as colunas da tabela.
  */
 
 function openRing(r) {
@@ -19,6 +21,29 @@ function openRing(r) {
 const coordsKml = (txt) => txt.replace(/\s*,\s*/g, ',').trim().split(/\s+/).map(t => t.split(',').map(Number))
     .filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
 
+/** Nome e atributos de um Placemark: o <name> (ou, sem ele, o dado name/nome) e o ExtendedData (Data name/value e
+ * SchemaData/SimpleData), na ordem do arquivo, sem o nome */
+function dadosKml(pm) {
+    const a = {};
+    descendants(pm, 'ExtendedData').forEach(ed => {
+        descendants(ed, 'Data').forEach(d => { if (d.attrs.name) a[d.attrs.name] = textOf(d, 'value'); });
+        descendants(ed, 'SimpleData').forEach(d => { if (d.attrs.name) a[d.attrs.name] = d.text.trim(); });
+    });
+    let name = textOf(pm, 'name');
+    Object.keys(a).filter(k => /^(name|nome)$/i.test(k)).forEach(k => { if (!name) name = a[k]; delete a[k]; });
+    return { name, attrs: a };
+}
+
+/** Atributos simples das propriedades de uma feição GeoJSON, sem o nome (name/nome) e a camada (layer/camada) */
+function dadosGeoJson(p) {
+    const a = {};
+    Object.entries(p).forEach(([k, v]) => {
+        if (/^(name|nome)$/i.test(k) || k === 'layer' || k === 'camada') return;
+        if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) a[k] = v;
+    });
+    return a;
+}
+
 /** KML: Point, LineString, Polygon e MultiGeometry; a camada é a pasta (Folder) mais próxima */
 export function parseKml(text, fileName = 'KML') {
     const root = parseXml(text);
@@ -28,14 +53,14 @@ export function parseKml(text, fileName = 'KML') {
             if (c.tag === 'Folder' || c.tag === 'Document') {
                 walk(c, textOf(c, 'name') || layer);
             } else if (c.tag === 'Placemark') {
-                const name = textOf(c, 'name');
-                descendants(c, 'Point').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length) features.push({ kind: 'point', name, layer, c: k[0] }); });
-                descendants(c, 'LineString').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length > 1) features.push({ kind: 'line', name, layer, coords: k }); });
+                const { name, attrs } = dadosKml(c);
+                descendants(c, 'Point').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length) features.push({ kind: 'point', name, layer, attrs, c: k[0] }); });
+                descendants(c, 'LineString').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length > 1) features.push({ kind: 'line', name, layer, attrs, coords: k }); });
                 descendants(c, 'Polygon').forEach(g => {
                     const outer = child(g, 'outerBoundaryIs'), inner = g.children.filter(x => x.tag === 'innerBoundaryIs');
                     const ring = (b) => { const lr = b && child(b, 'LinearRing'); return lr ? openRing(coordsKml(textOf(lr, 'coordinates'))) : null; };
                     const rings = [ring(outer), ...inner.map(ring)].filter(r => r && r.length > 2);
-                    if (rings.length) features.push({ kind: 'poly', name, layer, rings });
+                    if (rings.length) features.push({ kind: 'poly', name, layer, attrs, rings });
                 });
             } else if (c.children.length) {
                 walk(c, layer);
@@ -52,20 +77,21 @@ export function parseGeoJson(text, fileName = 'GeoJSON') {
     const gj = typeof text === 'string' ? JSON.parse(text) : text;
     const out = [];
     const ll = (p) => [p[1], p[0]];
-    const geom = (g, name, layer) => {
+    const geom = (g, name, layer, attrs = {}) => {
         if (!g) return;
         const t = g.type, c = g.coordinates;
-        if (t === 'Point') out.push({ kind: 'point', name, layer, c: ll(c) });
-        else if (t === 'MultiPoint') c.forEach(p => out.push({ kind: 'point', name, layer, c: ll(p) }));
-        else if (t === 'LineString') out.push({ kind: 'line', name, layer, coords: c.map(ll) });
-        else if (t === 'MultiLineString') c.forEach(l => out.push({ kind: 'line', name, layer, coords: l.map(ll) }));
-        else if (t === 'Polygon') out.push({ kind: 'poly', name, layer, rings: c.map(r => openRing(r.map(ll))) });
-        else if (t === 'MultiPolygon') c.forEach(pg => out.push({ kind: 'poly', name, layer, rings: pg.map(r => openRing(r.map(ll))) }));
-        else if (t === 'GeometryCollection') g.geometries.forEach(x => geom(x, name, layer));
+        if (t === 'Point') out.push({ kind: 'point', name, layer, attrs, c: ll(c) });
+        else if (t === 'MultiPoint') c.forEach(p => out.push({ kind: 'point', name, layer, attrs, c: ll(p) }));
+        else if (t === 'LineString') out.push({ kind: 'line', name, layer, attrs, coords: c.map(ll) });
+        else if (t === 'MultiLineString') c.forEach(l => out.push({ kind: 'line', name, layer, attrs, coords: l.map(ll) }));
+        else if (t === 'Polygon') out.push({ kind: 'poly', name, layer, attrs, rings: c.map(r => openRing(r.map(ll))) });
+        else if (t === 'MultiPolygon') c.forEach(pg => out.push({ kind: 'poly', name, layer, attrs, rings: pg.map(r => openRing(r.map(ll))) }));
+        else if (t === 'GeometryCollection') g.geometries.forEach(x => geom(x, name, layer, attrs));
     };
     const feat = (f) => {
         const p = f.properties || {};
-        geom(f.geometry, String(p.name ?? p.nome ?? p.Name ?? ''), String(p.layer ?? p.camada ?? fileName));
+        const chaveNome = ['name', 'nome'].find(k => p[k] != null) || Object.keys(p).find(k => /^(name|nome)$/i.test(k) && p[k] != null);
+        geom(f.geometry, String(chaveNome ? p[chaveNome] : ''), String(p.layer ?? p.camada ?? fileName), dadosGeoJson(p));
     };
     if (gj.type === 'FeatureCollection') (gj.features || []).forEach(feat);
     else if (gj.type === 'Feature') feat(gj);

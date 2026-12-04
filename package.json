@@ -2,13 +2,14 @@
   "name": "emi-pwa",
   "private": true,
   "type": "module",
-  "description": "EMILayout e EMIPhoto: aplicativos web (PWA) que compartilham componentes (packages/compartilhado).",
+  "description": "EMILayout, EMIPhoto e EMIMap: aplicativos web (PWA) que compartilham componentes (packages/compartilhado).",
   "scripts": {
     "montar": "node scripts/montar.mjs",
     "test:layout": "node scripts/montar.mjs layout && cd dist/emilayout/tests && node run.js",
     "modelo-tema:layout": "node scripts/montar.mjs layout && node scripts/gerar-modelo-tema.mjs layout && node scripts/montar.mjs layout",
     "modelo-tema:photo": "node scripts/montar.mjs photo && node scripts/gerar-modelo-tema.mjs photo && node scripts/montar.mjs photo",
     "test:photo": "node scripts/montar.mjs photo && cd dist/emiphoto/tests && node run.js",
+    "test:map": "node scripts/montar.mjs map && cd dist/emimap/tests && node run.js",
     "ordenar": "node scripts/ordenar-itens.mjs",
     "site": "node scripts/montar.mjs --site",
     "servir": "node scripts/montar.mjs && python3 -m http.server 8000 -d dist"

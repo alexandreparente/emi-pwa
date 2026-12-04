@@ -32,7 +32,8 @@ module.exports = {
         const e = entradasEfetivas([{ id: 'o1', name: 'O1' }], [{ id: 'u1', substitui: 'o1', name: 'C' }, { id: 'u2', name: 'U2' }], { converter: (u, o) => ({ ...(o || {}), name: u.name }) });
         afirmar.ok(e.map(x => x.chave).join() === 'o1,u2' && e[0].item.name === 'C', 'a cópia do usuário fica com a chave do oficial; o item próprio, com o seu id');
 
-        // listas de Configurações com arranjo e as listas do aplicativo que o seguem
+        // listas de Configurações com arranjo e as listas do aplicativo que o seguem (o EMIMap não tem essas listas)
+        if (!fs.existsSync(path.join(RAIZ, 'js/catalogos/temas.js'))) return;
         const lista = ler('js/ui/configuracoes/lista.js');
         ['logos', 'themes', 'providers', 'roles', 'timbres'].forEach(t => afirmar.ok(lista.includes(`arranjo: { tipo: '${t}'`), 'Configurações > ' + t + ' sem arranjo'));
         [['js/logotipos/gallery.js', "arranjar('logos'"], ['js/equipe/team.js', "arranjar('roles'"], ['js/equipe/timbre.js', "arranjar('timbres'"],

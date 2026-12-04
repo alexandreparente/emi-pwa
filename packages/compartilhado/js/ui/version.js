@@ -1,5 +1,5 @@
 /**
- * Versão do aplicativo: lida uma vez do manifesto (manifest.webmanifest, campo `version`, fonte única da versão) por
+ * Versão do aplicativo (comum aos aplicativos que mostram a versão por data-version): lida uma vez do manifesto (manifest.webmanifest, campo `version`, fonte única da versão) por
  * `carregarVersao`, chamada no início do main.js; `appVersion` devolve a versão já lida ('dev' se não deu para ler).
  */
 let versao = 'dev';

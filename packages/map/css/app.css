@@ -1,0 +1,680 @@
+/* Interface do EMIMap: área do mapa, caixa de ferramentas, painéis sobre o mapa e rodapé do GPS.
+   O que é comum aos aplicativos (cabeçalho, barra lateral, barra flutuante, janelas) está nos CSS do compartilhado. */
+
+/* ÁREA DO MAPA: o mapa ocupa tudo; a barra flutuante (viewport-toolbar, viewer.css) e os painéis ficam por cima.
+   isolation: os painéis internos do Leaflet (z-index 400+) ficam dentro do mapa, abaixo da barra e dos painéis. */
+.mapa-area {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    background: var(--ui-fundo-sutil);
+}
+
+.mapa {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    z-index: 0;
+}
+
+.mapa .aviso {
+    margin: var(--ui-espaco-8);
+    color: var(--ui-perigo-escuro);
+}
+
+/* CAIXA DE FERRAMENTAS: uma coluna de botões quadrados, à direita */
+.caixa-ferramentas {
+    width: var(--mapa-caixa-largura);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+    padding: var(--ui-espaco-4) 0;
+    background: var(--ui-superficie);
+    border-left: 1px solid var(--ui-borda);
+    overflow-y: auto;
+}
+
+.ferramenta {
+    width: var(--mapa-ferramenta-lado);
+    height: var(--mapa-ferramenta-lado);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--ui-raio-sm);
+    background: transparent;
+    color: var(--ui-primaria);
+    font-size: var(--ui-fonte-lg);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.ferramenta:hover {
+    background: var(--ui-fundo-sutil);
+    border-color: var(--ui-borda);
+}
+
+.ferramenta.ativa,
+.ferramenta.ativa:hover {
+    background: var(--ui-primaria);
+    border-color: var(--ui-primaria);
+    color: var(--ui-superficie);
+}
+
+.ferramenta:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: transparent;
+    border-color: transparent;
+}
+
+.ferramenta-sep {
+    width: 28px;
+    height: 1px;
+    flex-shrink: 0;
+    margin: var(--ui-espaco-2) 0;
+    background: var(--ui-borda);
+}
+
+/* Salvar com mudança não salva: em destaque */
+.ferramenta.pendente:not(:disabled) {
+    background: var(--ui-aviso-claro);
+    border-color: var(--ui-aviso-borda);
+}
+
+/* PAINEL SOBRE O MAPA (coleta pelo GPS) e janela Propriedades */
+.painel-mapa {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 25;
+    width: min(var(--mapa-painel-largura), calc(100% - 28px));
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
+    background: var(--ui-superficie);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-lg);
+    font-size: var(--ui-fonte-sm);
+}
+
+.painel-coleta {
+    left: auto;
+    right: 14px;
+    top: 66px;
+}
+
+.propriedades-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-4);
+    font-size: var(--ui-fonte-sm);
+}
+
+.painel-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-espaco-4);
+    padding: var(--ui-espaco-3) var(--ui-espaco-4) var(--ui-espaco-3) var(--ui-espaco-6);
+    border-bottom: 1px solid var(--ui-borda);
+    background: var(--ui-painel);
+}
+
+.painel-titulo {
+    font-size: var(--ui-fonte-base);
+    font-weight: var(--ui-peso-negrito);
+    color: var(--ui-marca);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.painel-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-4);
+    padding: var(--ui-espaco-6);
+}
+
+.info-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ui-espaco-6);
+}
+
+.info-rotulo {
+    color: var(--ui-texto-secundario);
+    flex-shrink: 0;
+}
+
+.info-valor {
+    font-weight: var(--ui-peso-semi);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.painel-botoes,
+/* CARD 1 (camadas) ocupa a altura toda da barra lateral (no computador e no celular), com os mesmos afastamentos: é uma
+   coluna em que Carregar camadas e a lista ficam com a altura do conteúdo (a lista tem altura máxima, lista-itens.css) e a
+   tabela de atributos fica com todo o resto, rolando só dentro dela. Segue o tamanho da tela e o redimensionamento. */
+.card-camadas {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-camadas > .card-content {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.card-camadas .drop-btn,
+.card-camadas .queue-container,
+.card-camadas .tabela-abrir-linha,
+.card-camadas .tabela-titulo,
+.card-camadas .tabela-botoes,
+.card-camadas .tabela-paginas,
+.card-camadas .identificar-cabeca {
+    flex-shrink: 0;
+}
+
+/* TABELA DE ATRIBUTOS (js/tabela/), no card 1 abaixo da lista: os botões Tabela de atributos e Identificar feição e, ligado
+   um deles, o painel: título, botões no formato da caixa de ferramentas (uma linha), a tabela e as páginas */
+.tabela-abrir-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+    margin-top: var(--ui-espaco-4);
+}
+
+.tabela[hidden] {
+    display: none;
+}
+
+.tabela {
+    margin-top: var(--ui-espaco-4);
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tabela-titulo {
+    margin: 0 0 var(--ui-espaco-2);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tabela-botoes,
+.tabela-paginas {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.tabela-botoes .ferramenta-sep {
+    width: 1px;
+    height: 24px;
+    margin: 0 var(--ui-espaco-2);
+}
+
+.tabela-paginas {
+    justify-content: center;
+    margin-top: var(--ui-espaco-2);
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-secundario);
+    font-variant-numeric: tabular-nums;
+}
+
+.tabela-paginas[hidden] {
+    display: none;
+}
+
+.tabela-atributos {
+    margin-top: var(--ui-espaco-3);
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--ui-borda);
+}
+
+.tabela-atributos table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: var(--ui-fonte-mini);
+}
+
+.tabela-atributos thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ui-painel);
+    color: var(--ui-primaria);
+    font-weight: var(--ui-peso-semi);
+    text-align: left;
+    white-space: nowrap;
+    padding: var(--ui-espaco-3) var(--ui-espaco-4);
+    border-bottom: 1px solid var(--ui-borda);
+}
+
+.tabela-atributos tbody td {
+    padding: var(--ui-espaco-2) var(--ui-espaco-4);
+    border-bottom: 1px solid var(--ui-borda);
+    white-space: nowrap;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tabela-atributos .col-marcar,
+.tabela-atributos .col-numero {
+    width: 1%;
+    text-align: center;
+}
+
+.tabela-atributos thead .col-calculada,
+.tabela-atributos tbody .col-calculada {
+    color: var(--ui-texto-secundario);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabela-linha {
+    cursor: pointer;
+}
+
+.tabela-linha:hover td {
+    background: var(--ui-fundo-sutil);
+}
+
+.tabela-linha.is-atual td {
+    background: var(--ui-selecao-clara);
+}
+
+.tabela-vazia td {
+    color: var(--ui-texto-secundario);
+    text-align: center;
+    padding: var(--ui-espaco-6);
+}
+
+/* célula editável: campo baixo, na largura da coluna */
+.tabela-campo {
+    width: 100%;
+    min-width: 96px;
+    padding: var(--ui-espaco-1) var(--ui-espaco-2);
+    border: 1px solid var(--ui-borda);
+    border-radius: 2px;
+    font: inherit;
+    background: var(--ui-superficie);
+}
+
+.tabela-campo:focus {
+    outline: 2px solid var(--ui-primaria);
+    outline-offset: -1px;
+}
+
+/* MAPA BASE: botão quadrado no canto do mapa, abaixo da barra flutuante, com o aspecto dela; o menu lista os mapas base
+   e marca o escolhido */
+.mapa-base {
+    position: absolute;
+    top: 64px;
+    right: 14px;
+    z-index: 20;
+}
+
+.mapa-base-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: var(--ui-flutuante-fundo);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-flutuante-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-lg);
+    color: var(--ui-fundo);
+    font-size: var(--ui-fonte-base);
+    cursor: pointer;
+}
+
+.mapa-base-btn:hover,
+.mapa-base-btn[aria-expanded="true"] {
+    background: var(--ui-primaria);
+}
+
+.mapa-base-item .icone-check {
+    visibility: hidden;
+    margin-right: var(--ui-espaco-2);
+}
+
+.mapa-base-item[aria-checked="true"] {
+    font-weight: var(--ui-peso-semi);
+}
+
+.mapa-base-item[aria-checked="true"] .icone-check {
+    visibility: visible;
+}
+
+.mapa-base-vazio {
+    margin: 0;
+    padding: var(--ui-espaco-4) var(--ui-espaco-7);
+    font-size: var(--ui-fonte-mini);
+}
+
+/* botão Exportar do rodapé (menu de js/ui/menu-tabela.js) */
+.exportar-menu {
+    flex-shrink: 0;
+}
+
+.coleta-estado {
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+}
+
+.aviso-gps {
+    font-size: var(--ui-fonte-mini);
+    padding: var(--ui-espaco-3) var(--ui-espaco-4);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-aviso-claro);
+    border: 1px solid var(--ui-aviso-borda);
+    color: var(--ui-texto);
+}
+
+/* LISTA DE CAMADAS: as linhas da lista (lista-itens.css) */
+.camada-item button {
+    border: 0;
+    background: none;
+    font: inherit;
+}
+
+.camada-item button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.camada-oculta .queue-item-name {
+    opacity: 0.5;
+}
+
+/* camada em edição: uma faixa à esquerda */
+.camada-em-edicao {
+    box-shadow: inset 3px 0 0 var(--ui-aviso);
+}
+
+/* janelas Adicionar camada e Propriedades da camada: campos em pares (cor e transparência, largura e padrão do traço); prévia do estilo */
+.camada-par {
+    display: flex;
+    gap: var(--ui-espaco-6);
+    align-items: flex-end;
+}
+
+.camada-par > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* prévia à esquerda do Nome, na altura do campo; a largura segue a do desenho (viewBox) */
+.camada-cabeca {
+    display: flex;
+    gap: var(--ui-espaco-6);
+    align-items: flex-end;
+}
+
+.camada-nome-campo {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.camada-previa {
+    display: block;
+    flex: 0 0 auto;
+    height: 56px;
+    width: auto;
+    max-width: 50%;
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-fundo-sutil);
+}
+
+/* sem estilo de traço nas camadas de imagem: o hidden precisa vencer o display acima */
+.camada-previa[hidden] {
+    display: none;
+}
+
+/* posição do GPS: o ícone location-crosshairs em azul, com contorno branco para aparecer sobre qualquer mapa */
+.marca-gps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-primaria);
+    font-size: 26px;
+    filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 2px var(--ui-superficie));
+}
+
+/* ícone provisório da ferramenta Desenhar linha (assets/icons/ferramentas/vector-line.svg) */
+.icone-vector-line {
+    -webkit-mask-image: url("../assets/icons/ferramentas/vector-line.svg");
+    mask-image: url("../assets/icons/ferramentas/vector-line.svg");
+}
+
+.camada-trilha .queue-item-name > span:first-child {
+    font-style: italic;
+}
+
+/* menu de contexto do mapa (lista de menu de lista-itens.css), aberto no ponto tocado */
+.menu-contexto .icone {
+    width: 1.1em;
+    margin-right: var(--ui-espaco-3);
+    color: var(--ui-primaria);
+}
+
+.menu-contexto .menu-contexto-perigo,
+.menu-contexto .menu-contexto-perigo .icone {
+    color: var(--ui-perigo);
+}
+
+/* RODAPÉ: GPS (botão e texto da posição) */
+.gps-rodape {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-6);
+    padding: 0 var(--ui-espaco-7);
+    min-width: 0;
+}
+
+.gps-texto {
+    font-size: var(--ui-fonte-sm);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+}
+
+.gps-texto.gps-ruim {
+    color: var(--ui-aviso);
+}
+
+/* TELA PEQUENA: a caixa de ferramentas fica estreita e sempre à vista; a barra flutuante desce para o meio da base do
+   mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
+@media (max-width: 991.98px) {
+    .caixa-ferramentas {
+        width: var(--mapa-caixa-largura-estreita);
+        gap: 1px;
+        padding: var(--ui-espaco-2) 0;
+    }
+
+    .ferramenta-sep {
+        margin: 1px 0;
+        width: 24px;
+    }
+
+    .mapa-base {
+        top: 14px;
+    }
+
+    .mapa-flutuante {
+        top: auto;
+        right: auto;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .painel-mapa,
+    .painel-coleta {
+        top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
+        left: var(--alternar-margem);
+        right: var(--alternar-margem);
+        width: auto;
+        max-height: calc(100% - var(--alternar-margem) - var(--alternar-lado) - 90px);
+    }
+
+    .gps-rodape {
+        padding: 0;
+        gap: var(--ui-espaco-4);
+    }
+
+    .gps-texto {
+        font-size: var(--ui-fonte-mini);
+    }
+}
+
+/* telas de altura média: a caixa (16 botões) cabe sem rolar */
+@media (max-height: 900px) {
+    .caixa-ferramentas {
+        --mapa-ferramenta-lado: 36px;
+        gap: 1px;
+    }
+
+    .ferramenta-sep {
+        margin: var(--ui-espaco-1) 0;
+    }
+}
+
+/* telas muito baixas (celular deitado): botões da caixa menores */
+@media (max-height: 560px) {
+    .caixa-ferramentas {
+        --mapa-ferramenta-lado: 32px;
+    }
+}
+
+/* RÓTULOS NO MAPA (js/rotulos/): texto escuro com contorno branco, centrado no ponto, sem receber cliques */
+.rotulo-mapa {
+    overflow: visible;
+}
+
+.rotulo-mapa > span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    text-align: center;
+    font-size: var(--ui-fonte-sm);
+    line-height: 1.25;
+    color: var(--ui-texto);
+    text-shadow: 0 0 2px var(--ui-superficie), 0 0 2px var(--ui-superficie), 0 0 3px var(--ui-superficie), 0 0 4px var(--ui-superficie);
+    pointer-events: none;
+}
+
+.rotulo-mapa.rotulo-segmento > span {
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-secundario);
+}
+
+.rotulo-mapa.rotulo-ponto > span {
+    transform: translate(10px, -50%);
+    text-align: left;
+}
+
+/* Nº do vértice: acima e à direita do vértice, para não cobri-lo */
+.rotulo-mapa.rotulo-vertice > span {
+    transform: translate(4px, calc(-100% - 4px));
+    font-size: var(--ui-fonte-mini);
+    font-weight: var(--ui-peso-semi);
+}
+
+/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela; título e o botão Editar/Salvar numa linha; os campos
+   numa coluna, como o Identificar feições do QGIS (nome à esquerda, valor à direita) */
+.identificar-cabeca {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.identificar-cabeca .tabela-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.identificar-vazio {
+    margin: var(--ui-espaco-3) 0 0;
+    font-size: var(--ui-fonte-sm);
+    color: var(--ui-texto-secundario);
+}
+
+.identificar-tabela {
+    width: 100%;
+}
+
+.identificar-tabela th {
+    width: 40%;
+    padding: var(--ui-espaco-2) var(--ui-espaco-4);
+    border-bottom: 1px solid var(--ui-borda);
+    color: var(--ui-primaria);
+    font-weight: var(--ui-peso-semi);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.tabela-atributos .identificar-tabela td {
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.identificar-calculada th,
+.identificar-calculada td {
+    color: var(--ui-texto-secundario);
+}
+
+.tabela-atributos[hidden] {
+    display: none;
+}
+
+/* camadas que não respondem ao toque (js/camadas/: com o Pan, e com Selecionar as que não são a selecionada na lista); o
+   Leaflet põe pointer-events nos traços interativos, então a regra precisa chegar a eles */
+.camada-inerte .leaflet-interactive {
+    pointer-events: none !important;
+}
+
+/* Tipo da camada nova (Adicionar camada): radio do DS, as três opções numa linha, com alvo de toque confortável */
+.camada-tipos {
+    margin: var(--ui-espaco-6) 0 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-espaco-4) var(--ui-espaco-8);
+}
+
+.camada-tipos legend {
+    width: 100%;
+    margin-bottom: var(--ui-espaco-2);
+    padding: 0;
+    font-size: var(--ui-fonte-lg);   /* como o rótulo do Nome (label do DS) */
+}

@@ -3,14 +3,17 @@ import { defDaImagem, defUtm } from './crs.js';
 
 /**
  * Lê de um GeoTIFF/COG (por HTTP Range) só o trecho que cobre a moldura e o reprojeta para o UTM do
- * layout. Usa `GeoTIFF` e `proj4` (vendor/) — injetáveis para teste.
+ * layout (ou para outro sistema, `defDestino`, como o Web Mercator dos blocos do EMIMap). Usa `GeoTIFF` e `proj4`
+ * (vendor/) — injetáveis para teste.
  *
  * @param {object} p
  * @param {string|Blob|ArrayBuffer} p.fonte URL do ativo, arquivo local (File/Blob, lido por trechos) ou ArrayBuffer (testes)
  * @param {{epsg?:number|null, codigo?:string|null}} [p.item]
- * @param {{x0:number,y0:number,x1:number,y1:number}} p.quadro área do mapa em UTM (m)
+ * @param {{x0:number,y0:number,x1:number,y1:number}} p.quadro área do mapa em UTM (m), ou no sistema `defDestino`
  * @param {number} p.zona zona UTM
  * @param {boolean} p.sul hemisfério sul
+ * @param {string} [p.defDestino] definição proj4 do destino, no lugar do UTM de `zona` e `sul`
+ * @param {object} [p.tiff] GeoTIFF já aberto (abrirTiff), para não abrir o arquivo de novo a cada leitura
  * @param {number} p.dw largura de saída (px)
  * @param {number} p.dh altura de saída (px)
  * @param {number} [p.maxPx] lado máximo da janela lida (px); acima disso usa nível mais grosso
@@ -56,16 +59,15 @@ export async function lerBanda(p) {
  * Abre o GeoTIFF e escolhe o nível da pirâmide e a janela que cobrem o quadro: o nível mais grosso cuja resolução
  * ainda atende ao destino e cuja janela cabe em maxPx. Devolve { im, w, sw, sh, gt, fwd, nivel }.
  */
-async function abrirJanela({ fonte, item = {}, quadro: q, zona, sul, dw, dh, maxPx = 4096, GeoTIFF = globalThis.GeoTIFF, proj4 = globalThis.proj4, onStatus = () => {} }) {
+async function abrirJanela({ fonte, tiff: aberto, item = {}, quadro: q, zona, sul, defDestino, dw, dh, maxPx = 4096, GeoTIFF = globalThis.GeoTIFF, proj4 = globalThis.proj4, onStatus = () => {} }) {
     if (!GeoTIFF || !proj4) throw new Error('Bibliotecas geotiff/proj4 não carregadas');
     onStatus('Abrindo imagem…');
-    const tiff = typeof fonte === 'string' ? await GeoTIFF.fromUrl(fonte, { allowFullFile: false })
-        : (typeof Blob !== 'undefined' && fonte instanceof Blob ? await GeoTIFF.fromBlob(fonte) : await GeoTIFF.fromArrayBuffer(fonte));
+    const tiff = aberto || await abrirTiff(fonte, GeoTIFF);
     const n = await tiff.getImageCount();
     const base = await tiff.getImage(0);
     const baseOrigem = base.getOrigin();
     const defSrc = defDaImagem(item, base.getGeoKeys() || {});
-    const conv = proj4(defUtm(zona, sul), defSrc);
+    const conv = proj4(defDestino || defUtm(zona, sul), defSrc);
     const fwd = (e, nn) => conv.forward([e, nn]);
 
     // Caixa do quadro no CRS da imagem (amostrando as bordas)
@@ -101,6 +103,12 @@ async function abrirJanela({ fonte, item = {}, quadro: q, zona, sul, dw, dh, max
     if (j.vazia) throw Object.assign(new Error('A imagem não cobre a área do mapa'), { foraDaArea: true });   // marca lida pelos avisos (nucleo/layout/imagens.js)
     const gt = { x0: j.ox + j.w[0] * nv.rx, y0: j.oy - j.w[1] * nv.ry, dx: nv.rx, dy: -nv.ry };
     return { im: nv.im, w: j.w, sw: j.w[2] - j.w[0], sh: j.w[3] - j.w[1], gt, fwd, nivel: esc };
+}
+
+/** Abre o GeoTIFF/COG: endereço (lido por trechos, HTTP Range), arquivo local (Blob, também por trechos) ou ArrayBuffer */
+export function abrirTiff(fonte, GeoTIFF = globalThis.GeoTIFF) {
+    if (typeof fonte === 'string') return GeoTIFF.fromUrl(fonte, { allowFullFile: false });
+    return typeof Blob !== 'undefined' && fonte instanceof Blob ? GeoTIFF.fromBlob(fonte) : GeoTIFF.fromArrayBuffer(fonte);
 }
 
 /** Banda(s) → RGBA 8 bits. Estica 2–98 % quando a imagem não é de 8 bits; 0 (ou nodata) fica transparente. */

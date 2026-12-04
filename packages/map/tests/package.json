@@ -1,0 +1,8 @@
+{
+  "name": "emimap-tests",
+  "private": true,
+  "description": "Testes de regressão do EMIMap (Playwright + Chromium). Não faz parte do aplicativo publicado.",
+  "license": "GPL-3.0-or-later",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": { "playwright": "^1.40.0" }
+}

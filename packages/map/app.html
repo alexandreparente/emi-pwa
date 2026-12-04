@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<!--
+    EMIMap - Versão 0.0.1
+    Desenvolvido por: Alexandre Parente Lima
+    Mapa de campo: GPS, camadas KML/GeoJSON/GPKG e edição de polígonos (área, divisão e união).
+    Licença GPL-3.0-or-later (ver LICENSE).
+-->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <title>EMIMap</title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="theme-color" content="#1351b4">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon192.png">
+    <link rel="stylesheet" href="vendor/govbr-ds/core-tokens.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/button.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/input.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/textarea.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/checkbox.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/radio.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/message.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/select.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/item.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/list.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/card.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/modal.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/divider.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/header.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/footer.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/rawline.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/select/select.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/cor/cor.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/numero/numero.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/pergunta/pergunta.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/toast/toast.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/tooltip/tooltip.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="componentes/govbr-ds-mod/upload/upload.css">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/tokens-app.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/viewer.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/ds-ajustes.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/ds-ajustes-app.css">
+</head>
+<body>
+<!-- CABEÇALHO: ícone, nome, versão, Configurações e Ajuda -->
+<header class="br-header compact">
+<div class="header-top">
+<div class="brand-container">
+<div class="brand-icon is-logo">
+<img alt="EMIMap" height="36" src="assets/icons/icon.svg" width="36"/>
+</div>
+<div>
+<h1 class="brand-title">EMIMap</h1>
+<p class="brand-sub" data-version="Versão {v}">Versão 0.0.1</p>
+</div>
+</div>
+<div class="header-actions">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: formato das coordenadas, unidade de área e complementos" type="button">
+<span aria-hidden="true" class="icone icone-gear"></span>
+<span>Configurações</span>
+</button>
+<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<span aria-hidden="true" class="icone icone-circle-question"></span>
+<span>Ajuda</span>
+</button>
+</div>
+</div>
+</header>
+
+<main>
+<!-- ESQUERDA: camadas (em tela pequena, oculta; abre pelo botão do canto, js/ui/painel.js) -->
+<aside aria-label="Camadas" class="sidebar">
+<div class="sidebar-content">
+<!-- CARD 1: camadas e a tabela de atributos da camada selecionada; ocupa a altura toda da barra (a tabela cresce com a tela) -->
+<div class="br-card card-camadas">
+<div class="card-header">
+<div class="card-header-title">
+<span aria-hidden="true" class="icone icone-layer-group card-header-icon"></span>
+<h2>1. Camadas</h2>
+</div>
+</div>
+<div class="card-content">
+<label class="drop-btn">
+<span class="drop-btn-title">Carregar camadas</span>
+<span class="drop-btn-sub">KML, KMZ, GeoJSON, GPKG, GeoTIFF ou GeoPDF</span>
+<input accept=".kml,.kmz,.geojson,.json,.gpkg,.tif,.tiff,.pdf,image/tiff,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/geo+json" hidden="" id="camadas-arquivo" multiple="" type="file"/>
+</label>
+<div class="queue-container">
+<div class="queue-header-bar"><span id="camadas-contagem">Camadas (0)</span></div>
+<div class="queue-items br-list" id="camadas-lista">
+<div class="queue-empty-msg">Nenhuma camada.<br/>Crie uma camada com <strong>Adicionar camada</strong>, na caixa de ferramentas, ou carregue um arquivo.</div>
+</div>
+</div>
+<!-- Tabela de atributos da camada selecionada e Identificar feição (js/tabela/): dois botões de alternância, um exclui o outro; desligados, nada é montado -->
+<div aria-label="Tabela de atributos e Identificar feição" class="tabela-abrir-linha" id="tabela-abrir-linha" role="toolbar">
+<button aria-controls="tabela" aria-label="Tabela de atributos" aria-pressed="false" class="ferramenta" disabled="" id="tabela-abrir" title="Tabela de atributos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-table"></span></button>
+<button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" id="identificar-abrir" title="Identificar feição: mostra os campos da feição escolhida no mapa" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
+</div>
+<section aria-labelledby="identificar-titulo" class="tabela identificar" hidden="" id="identificar">
+<div class="identificar-cabeca">
+<h3 class="tabela-titulo" id="identificar-titulo">Identificar feição</h3>
+<button aria-label="Editar" class="ferramenta" disabled="" id="identificar-editar" title="Editar os campos da feição" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+</div>
+<p class="identificar-vazio" id="identificar-vazio">Escolha uma feição da camada selecionada com Selecionar para ver os campos dela.</p>
+<div class="tabela-atributos" hidden="" id="identificar-quadro">
+<table aria-label="Campos da feição" class="identificar-tabela">
+<tbody id="identificar-corpo"></tbody>
+</table>
+</div>
+</section>
+<section aria-labelledby="tabela-titulo" class="tabela" hidden="" id="tabela">
+<h3 class="tabela-titulo" id="tabela-titulo">Tabela</h3>
+<div aria-label="Ações da tabela" class="tabela-botoes" role="toolbar">
+<button aria-label="Editar" aria-pressed="false" class="ferramenta" id="tabela-editar" title="Ligar ou desligar a edição da camada da tabela (a mesma do botão Editar da caixa de ferramentas)" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar as mudanças da camada em edição" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
+<button aria-label="Excluir" class="ferramenta" id="tabela-excluir" title="Excluir as linhas marcadas (ou a escolhida)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Criar linha" class="ferramenta" id="tabela-criar-linha" title="Criar linha: desenhe a feição nova no mapa" type="button"><span aria-hidden="true" class="icone icone-table-list"></span></button>
+<button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna (texto ou número) em todas as feições" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
+</div>
+<div class="tabela-atributos" id="tabela-quadro">
+<table aria-label="Tabela de atributos">
+<thead id="tabela-cabecalho"></thead>
+<tbody id="tabela-corpo"></tbody>
+</table>
+</div>
+<div class="tabela-paginas">
+<button aria-label="Página anterior" class="ferramenta" id="tabela-anterior" title="Página anterior" type="button"><span aria-hidden="true" class="icone icone-chevron-left"></span></button>
+<span id="tabela-pagina">1–100 de 100</span>
+<button aria-label="Próxima página" class="ferramenta" id="tabela-proxima" title="Próxima página" type="button"><span aria-hidden="true" class="icone icone-chevron-right"></span></button>
+</div>
+</section>
+</div>
+</div>
+</div>
+</aside>
+
+<!-- CENTRO: o mapa, a barra flutuante e o painel da coleta (o menu de contexto e a janela Propriedades são criados por js/contexto/) -->
+<section aria-label="Mapa" class="mapa-area">
+<div class="mapa" id="mapa"></div>
+<div class="viewport-toolbar mapa-flutuante">
+<button aria-label="Diminuir zoom" class="toolbar-btn" id="mapa-menos" title="Diminuir zoom" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button>
+<span class="toolbar-zoom" id="mapa-nivel" title="Nível de zoom">4</span>
+<button aria-label="Aumentar zoom" class="toolbar-btn" id="mapa-mais" title="Aumentar zoom" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
+<div class="toolbar-sep"></div>
+<button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar as camadas, os desenhos e a trilha" type="button">Ajustar</button>
+<div class="toolbar-sep"></div>
+<button aria-label="Minha posição" class="toolbar-btn" id="mapa-posicao" title="Minha posição (liga o GPS)" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
+</div>
+<!-- Mapa base: botão no canto do mapa com a lista dos mapas base (js/mapa/; menu de js/ui/menu-tabela.js) -->
+<div class="tabela-menu mapa-base">
+<button aria-controls="mapa-base-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mapa base" class="mapa-base-btn" id="mapa-base-btn" title="Mapa base" type="button"><span aria-hidden="true" class="icone icone-map"></span></button>
+<div aria-labelledby="mapa-base-btn" class="br-list tabela-menu-lista mapa-base-lista" hidden="" id="mapa-base-menu" role="menu"></div>
+</div>
+<!-- Coleta pelo GPS (js/gps/) -->
+<div class="painel-mapa painel-coleta" hidden="" id="coleta">
+<div class="painel-topo">
+<h2 class="painel-titulo">Coleta pelo GPS</h2>
+<button aria-label="Cancelar coleta" class="br-button circle small" id="coleta-fechar" title="Cancelar coleta" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="painel-corpo">
+<div class="select-field">
+<label for="coleta-tipo">Desenhar</label>
+<select data-br-select="" id="coleta-tipo">
+<option value="poligono">Polígono</option>
+<option value="linha">Linha</option>
+<option value="ponto">Ponto</option>
+</select>
+</div>
+<div class="select-field">
+<label for="coleta-tempo">Média de cada vértice</label>
+<select data-br-select="" id="coleta-tempo">
+<option value="5">5 segundos</option>
+<option selected="" value="10">10 segundos</option>
+<option value="30">30 segundos</option>
+</select>
+</div>
+<p class="coleta-estado" id="coleta-estado">Nenhum vértice.</p>
+<div class="painel-botoes">
+<button class="br-button primary small" id="coleta-vertice" type="button">Coletar vértice</button>
+<button class="br-button secondary small" id="coleta-desfazer" type="button">Desfazer vértice</button>
+<button class="br-button secondary small" id="coleta-concluir" type="button">Concluir</button>
+</div>
+<p class="aviso-gps">O GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão). Leituras piores que 15 m são descartadas.</p>
+</div>
+</div>
+</section>
+
+<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, uma faixa estreita sempre à vista) -->
+<nav aria-label="Ferramentas" class="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
+<button aria-label="Adicionar camada" aria-haspopup="dialog" class="ferramenta" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Mover o mapa" aria-pressed="true" class="ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa (pan): arrastar e aproximar, sem selecionar feições" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
+<button aria-label="Selecionar feição" aria-pressed="false" class="ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar: toque numa feição da camada selecionada na lista; ela aparece em Identificar feição. Em edição, é a feição em que as ferramentas atuam (arraste os vértices para mover, o ponto do meio para inserir)" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
+<button aria-label="Editar a camada selecionada" aria-pressed="false" class="ferramenta" id="ferr-editar" title="Editar a camada selecionada na lista (liga e desliga a edição)" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Desenhar polígono" class="ferramenta" data-ferramenta="poligono" id="ferr-poligono" title="Desenhar polígono (toque no primeiro vértice para fechar)" type="button"><span aria-hidden="true" class="icone icone-draw-polygon"></span></button>
+<button aria-label="Desenhar linha" class="ferramenta" data-ferramenta="linha" id="ferr-linha" title="Desenhar linha (toque no último vértice para terminar)" type="button"><span aria-hidden="true" class="icone icone-vector-line"></span></button>
+<button aria-label="Marcar ponto" class="ferramenta" data-ferramenta="ponto" id="ferr-ponto" title="Marcar ponto" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Dividir polígono" class="ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir o polígono selecionado: desenhe uma linha que o atravesse (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
+<button aria-label="Unir polígonos" class="ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir o polígono selecionado a um vizinho: depois, toque no vizinho (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
+<button aria-label="Excluir" class="ferramenta" id="ferr-excluir" title="Excluir a feição selecionada (Delete)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Salvar" class="ferramenta" id="ferr-salvar" title="Salvar a camada em edição (Ctrl+S)" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
+<button aria-label="Desfazer" class="ferramenta" id="ferr-desfazer" title="Desfazer (Ctrl+Z)" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span></button>
+<button aria-label="Refazer" class="ferramenta" id="ferr-refazer" title="Refazer (Ctrl+Y)" type="button"><span aria-hidden="true" class="icone icone-rotate-right"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Coletar pelo GPS" class="ferramenta" data-ferramenta="coleta" id="ferr-coleta" title="Coletar pelo GPS, na camada em edição (média das leituras em cada vértice)" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
+<button aria-label="Gravar trilha" aria-pressed="false" class="ferramenta" id="ferr-trilha" title="Gravar a trilha do GPS (a tela fica acesa)" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
+<button aria-label="Rótulos" aria-pressed="false" class="ferramenta" disabled="" id="ferr-rotulos" title="Rótulos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
+<button aria-label="Rotular medidas" aria-pressed="false" class="ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
+</nav>
+</main>
+
+<!-- RODAPÉ: GPS (ligar e desligar, coordenada em graus e UTM, precisão e trilha) -->
+<footer class="br-footer inverted app-footer">
+<div class="gps-rodape">
+<button aria-label="Ligar GPS" aria-pressed="false" class="br-button secondary small" id="gps-ligar" title="Ligar ou desligar o GPS" type="button">
+<span aria-hidden="true" class="icone icone-location-crosshairs"></span>
+<span>GPS</span>
+</button>
+<div class="tabela-menu exportar-menu">
+<button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Exportar" class="br-button secondary small" id="exportar-btn" title="Exportar a camada selecionada (GeoJSON, KML) ou a trilha (GPX)" type="button">
+<span aria-hidden="true" class="icone icone-file-export"></span>
+<span>Exportar</span>
+</button>
+<div aria-labelledby="exportar-btn" class="br-list tabela-menu-lista" hidden="" id="exportar-menu" role="menu">
+<button class="br-item" id="exportar-geojson" role="menuitem" type="button">Camada em GeoJSON</button>
+<button class="br-item" id="exportar-kml" role="menuitem" type="button">Camada em KML</button>
+<button class="br-item" id="exportar-gpx" role="menuitem" type="button">Trilha em GPX</button>
+</div>
+</div>
+<p class="gps-texto" id="gps-texto">GPS desligado.</p>
+</div>
+</footer>
+
+<!-- AJUDA (F1) -->
+<dialog aria-labelledby="help-title" class="help-dialog" id="help-dialog">
+<div class="br-modal auto">
+<div class="br-modal-header">
+<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIMap {v}">Ajuda — EMIMap 0.0.1</h2>
+<button aria-label="Fechar ajuda" class="br-button close circle" id="help-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body help-body">
+<section>
+<h3>Para que serve</h3>
+<p>Mapa de campo: mostra onde você está, sobrepõe camadas KML, KMZ, GeoJSON e GPKG ao mapa base e permite criar camadas de polígonos, linhas ou pontos e desenhar e corrigir feições, inclusive dividir uma área e unir áreas vizinhas. Tudo em WGS84 (graus de latitude e longitude).</p>
+</section>
+<section>
+<h3>Tela</h3>
+<ul>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada. No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
+</ul>
+</section>
+<section>
+<h3>Camadas</h3>
+<ul>
+<li><strong>Adicionar camada</strong> <span aria-hidden="true" class="icone icone-plus"></span> (o primeiro botão da caixa de ferramentas): informe o <strong>Nome</strong> e o <strong>Tipo</strong> (polígono, linha ou ponto) e toque em OK. A camada nova vai para o topo da lista, já em edição, e guarda só o seu tipo (na exportação, multipolígono, multilinha ou multiponto).</li>
+<li><strong>Carregar camadas</strong> aceita KML, KMZ, GeoJSON e GPKG (vários de uma vez). Um arquivo com polígonos, linhas e pontos vira uma camada <strong>mista</strong>.</li>
+<li>Os <strong>atributos do arquivo</strong> vão para a tabela de atributos como colunas (número, quando todos os valores são números; senão, texto): as propriedades do GeoJSON, as colunas da tabela do GPKG e os dados (ExtendedData) do KML. O <strong>Nome</strong> de cada feição vem do nome dela no arquivo (o campo name ou nome; no KML, o nome do marcador). Se o arquivo não tem nome, o Nome recebe a primeira coluna de texto (ex. NM_MUN, nos municípios do IBGE); sem coluna de texto, fica vazio (dá para escrever o Nome na tabela). O rótulo mostra o Nome, ou outra coluna escolhida em Propriedades &gt; Rótulo. Área, perímetro e comprimento de um arquivo exportado pelo EMIMap não viram colunas: são calculados de novo.</li>
+<li>Cada camada tem o olho (mostrar ou ocultar), as setas (ordem: a de cima fica por cima), o enquadramento, as ferramentas <span aria-hidden="true" class="icone icone-tools"></span> (propriedades: o <strong>nome</strong> da camada na lista; a cor e a transparência do preenchimento (0% = opaco, 100% = só o contorno); o traço, com largura e padrão (e o tamanho do ponto); o <strong>Rótulo</strong>, a coluna que os rótulos mostram no mapa; e a prévia. Em px de tela, como no EMILayout) e a lixeira. Toque no nome para selecionar a camada: é ela que o botão Editar edita, que aparece na tabela e que vai para a exportação.</li>
+<li>A <strong>trilha do GPS</strong> aparece no topo da lista, com o comprimento, o olho, o enquadramento e a lixeira.</li>
+<li>A camada em edição mostra "Camada em edição" na lista e não pode ser ocultada (o olho fica inativo).</li>
+<li>O <strong>mapa base</strong> se escolhe no botão <span aria-hidden="true" class="icone icone-map"></span> do canto do mapa, abaixo da barra de zoom (OpenStreetMap por padrão); o crédito dele fica no canto de baixo do mapa. Ele precisa de internet. Sem internet, use um GeoPDF ou uma ortofoto carregados antes (abaixo).</li>
+</ul>
+</section>
+<section>
+<h3>Imagens: GeoPDF e ortofoto (GeoTIFF)</h3>
+<ul>
+<li><strong>Carregar camadas</strong> também aceita <strong>GeoPDF</strong> (.pdf) e imagens <strong>GeoTIFF/COG</strong> (.tif, como as ortofotos), vários de uma vez. Cada arquivo vira uma <strong>camada de imagem</strong>, posta sobre o mapa base, como no QGIS ou no 2GeoPDF.</li>
+<li>O <strong>GeoPDF</strong> aparece com a <strong>folha inteira</strong> (margens, título, legenda), na posição e na escala do terreno, encaixada pelo quadro do mapa georreferenciado. A folha pode aparecer um pouco girada: o PDF está em UTM e o mapa base, em Web Mercator, e os dois nortes diferem um pouco. Em Propriedades, <strong>Mostrar: Só o mapa</strong> recorta a folha no quadro do mapa.</li>
+<li>Um PDF com vários mapas georreferenciados (por exemplo, Mapa 1 e Mapa 2 de um layout do EMILayout) pergunta qual deles posiciona a folha. De um PDF com várias páginas, entra a página desse mapa.</li>
+<li>Vale o GeoPDF ISO 32000, o que o EMILayout, o QGIS e o GDAL gravam. O formato antigo da TerraGo e o PDF sem georreferência são recusados, com um aviso.</li>
+<li>A imagem é desenhada aos pedaços, só o que aparece na tela e na resolução do zoom: o PDF fica nítido ao aproximar, e numa ortofoto COG só se lê o nível de detalhe necessário.</li>
+<li>As camadas de imagem ficam juntas no fim da lista: sempre abaixo das camadas vetoriais, do desenho e do GPS, e acima do mapa base. As setas mudam a ordem entre elas (a de cima cobre as de baixo). Há também o olho, o enquadramento, as propriedades (nome, <strong>transparência</strong> e, no GeoPDF, Mostrar) e a lixeira. Não se editam, não têm tabela e não se exportam.</li>
+<li>O arquivo fica guardado neste navegador, com as camadas: a imagem volta ao abrir o aplicativo, mesmo sem internet. Remover a camada apaga essa cópia.</li>
+</ul>
+</section>
+<section>
+<h3>Pan e Selecionar</h3>
+<ul>
+<li>Na caixa de ferramentas, logo abaixo de Adicionar camada: <strong>Pan</strong> <span aria-hidden="true" class="icone icone-hand"></span>, <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> e <strong>Editar</strong>. Pan e Selecionar valem com ou sem edição, e um desliga o outro. Ao abrir o aplicativo, a ferramenta é o Pan.</li>
+<li><strong>Pan</strong> só move o mapa (arrastar e aproximar): tocar numa feição não faz nada.</li>
+<li><strong>Selecionar</strong> escolhe feições só da camada selecionada na lista (a camada ativa), em edição ou não; as feições das outras camadas não respondem, mesmo que estejam por cima. A feição escolhida fica destacada e é a que aparece em <strong>Identificar feição</strong>. Tocar fora das feições tira a escolha, e trocar a camada selecionada na lista também.</li>
+<li>Com a camada em edição, a feição selecionada é aquela em que as ferramentas de edição atuam: mover e inserir vértices, Dividir, Unir e Excluir.</li>
+</ul>
+</section>
+<section>
+<h3>Editar uma camada</h3>
+<ul>
+<li>Selecione a camada na lista e toque em <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na caixa de ferramentas: as feições dela passam ao desenho (em laranja) e as ferramentas de desenho são ligadas. Sem camada em edição, elas ficam inativas (Pan e Selecionar continuam valendo). Só uma camada é editada por vez.</li>
+<li><strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> (Ctrl+S) grava as mudanças na camada; o botão fica destacado enquanto houver mudança não salva. Para terminar, toque de novo em Editar: se houver mudança não salva, o aplicativo pergunta se deve salvar.</li>
+<li><strong>Polígono</strong> <span aria-hidden="true" class="icone icone-draw-polygon"></span>: toque nos vértices e, para fechar, no primeiro. <strong>Linha</strong> <span aria-hidden="true" class="icone icone-vector-line"></span>: toque no último vértice para terminar. <strong>Ponto</strong> <span aria-hidden="true" class="icone icone-map-pin"></span>: um toque. Só fica ativa a ferramenta do tipo da camada.</li>
+<li><strong>Polígono válido:</strong> ao traçar um polígono ou uma linha, cada vértice aparece como um círculo. O vértice que faria as bordas do polígono se cruzarem é recusado, com um aviso; o mesmo vale ao arrastar um vértice. Ao <strong>Salvar</strong>, os polígonos novos ou alterados são conferidos (por exemplo, um polígono vindo de arquivo com as bordas cruzadas, em forma de 8, com um laço ou com menos de 3 vértices). Se algum for inválido, a janela explica o motivo e o ponto do erro fica marcado no mapa, com duas escolhas: <strong>Voltar a editar</strong> seleciona o polígono para você corrigir os vértices; <strong>Salvar assim mesmo</strong> grava como está, com o risco de a área sair errada e de outros programas (como o QGIS) recusarem a camada.</li>
+<li><strong>Editar vértices:</strong> com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span>, toque na feição e arraste um vértice para movê-lo; arraste o ponto do meio de um lado para inserir um vértice. Para apagar um vértice, abra o menu de contexto sobre ele e escolha <strong>Excluir vértice</strong>.</li>
+<li><strong>Dividir</strong> <span aria-hidden="true" class="icone icone-scissors"></span> e <strong>Unir</strong> ficam inativos até um polígono ser selecionado. Durante a divisão e a união, o polígono escolhido fica em vermelho e as demais feições, acinzentadas. Para dividir, selecione o polígono, toque em Dividir e desenhe uma linha (tracejada) que o atravesse de um lado a outro (passe um pouco da borda). Cada parte vira um polígono, e o aviso mostra a área de cada uma. Uma linha em zigue-zague pode criar mais de duas partes.</li>
+<li><strong>Unir</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione um polígono, toque em Unir e depois no vizinho, da mesma camada. Os dois precisam se tocar (frestas de até 5 cm são fechadas).</li>
+<li><strong>Excluir</strong> apaga a feição selecionada. <strong>Desfazer</strong> e <strong>Refazer</strong> (Ctrl+Z e Ctrl+Y) valem para tudo o que foi feito desde que a edição começou.</li>
+</ul>
+</section>
+<section>
+<h3>Menu de contexto: propriedades, coordenada e centroide</h3>
+<ul>
+<li>Clique com o <strong>botão direito</strong> numa feição ou, na tela de toque, <strong>toque e mantenha o dedo</strong> sobre ela.</li>
+<li><strong>Propriedades:</strong> a camada, o tipo, a <strong>área</strong>, o <strong>perímetro</strong> ou o comprimento (pelo método de Configurações &gt; Medições, mostrado na linha <strong>Medição</strong>), o <strong>centroide</strong>, o <strong>nome</strong> e a <strong>observação</strong>. Nome e observação se mudam com a camada em edição (e valem depois de Salvar).</li>
+<li><strong>Copiar coordenada:</strong> a do ponto, ou a do lugar tocado.</li>
+<li><strong>Criar centroide</strong> (polígono): marca o centroide na camada "Centroides" (criada na primeira vez) ou, se uma camada de pontos está em edição, nela.</li>
+<li><strong>Como o centroide é calculado:</strong> o EMIMap usa o <strong>ponto na superfície</strong> do polígono (a função <em>interiorPoint</em> do JSTS, a mesma do QGIS e do GEOS), e não o centro de massa. O centro de massa de um polígono em forma de L, de C ou com furo pode cair fora dele; o ponto na superfície fica sempre dentro do polígono, perto do meio da sua parte mais larga. É o mesmo centroide do EMILayout.</li>
+<li>Na camada em edição, o menu tem ainda <strong>Criar camada da seleção</strong> (copia a feição, como está no desenho, para uma camada nova do mesmo tipo, sem mudar a original), <strong>Excluir vértice</strong> (o mais perto do toque) e <strong>Excluir feição</strong>.</li>
+</ul>
+</section>
+<section>
+<h3>Rótulos</h3>
+<ul>
+<li>Os rótulos se ligam <strong>por camada</strong>: selecione a camada na lista e use os botões. Sem camada selecionada, ou com uma camada de imagem selecionada, os botões ficam inativos. O botão <strong>azul cheio</strong> mostra que o rótulo está ligado na camada selecionada; com o desenho azul e sem preenchimento, desligado. Cada camada guarda o seu estado (vale ao trocar a seleção e ao abrir o aplicativo de novo).</li>
+<li><strong>Rótulos</strong> <span aria-hidden="true" class="icone icone-tag"></span> mostra ou oculta, em cada feição da camada, o valor da coluna escolhida em <strong>Propriedades &gt; Rótulo</strong>: qualquer coluna da tabela de atributos (Nome, Observação, as do arquivo e as criadas, de texto ou número). O padrão é a primeira, <strong>Nome</strong>; se a coluna escolhida for apagada, volta ao Nome. Feição com o valor vazio fica sem rótulo; o nome da camada não entra.</li>
+<li><strong>Rotular medidas</strong> <span aria-hidden="true" class="icone icone-tags"></span> mostra, na camada, as medidas marcadas em <strong>Configurações &gt; Rótulos</strong>: no polígono, área, perímetro, comprimento de cada lado e nº de cada vértice; na linha, comprimento total, de cada segmento e nº de cada vértice; no ponto, o nº dele na camada e as coordenadas geográficas. Sem mudar nada, o polígono mostra a área, a linha o comprimento de cada segmento e o ponto o seu nº. Valem as unidades e o formato de coordenadas da aba Geral, nas camadas visíveis e na camada em edição.</li>
+<li>Para não encher o mapa, só aparecem os rótulos das feições à vista e grandes o bastante na tela: aproxime o mapa para ver os lados menores.</li>
+</ul>
+</section>
+<section>
+<h3>GPS</h3>
+<ul>
+<li><strong>GPS</strong> (no rodapé) ou <strong>Minha posição</strong> ligam o GPS do aparelho em alta precisão. O rodapé mostra a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar), a precisão em metros e a trilha. No mapa, a posição é a mira <span aria-hidden="true" class="icone icone-location-crosshairs"></span>, e o círculo azul em volta é a precisão informada pelo aparelho.</li>
+<li><strong>Coletar pelo GPS</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: escolha polígono, linha ou ponto e, em cada vértice, fique parado e toque em <strong>Coletar vértice</strong>: o vértice é a média das leituras do tempo escolhido, a melhor pesando mais. <strong>Concluir</strong> cria a feição na camada em edição (do tipo dela).</li>
+<li><strong>Trilha</strong> <span aria-hidden="true" class="icone icone-route"></span>: grava o caminho (um ponto a cada 3 m ou mais) e mantém a tela acesa. Num aplicativo web, a gravação para se a tela for desligada ou outro aplicativo ficar na frente.</li>
+<li>Leituras com precisão pior que 15 m são descartadas na coleta e na trilha.</li>
+<li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>
+<li>O navegador só libera o GPS em endereço seguro (https) e pede a sua permissão.</li>
+</ul>
+</section>
+<section>
+<h3>Tabela de atributos</h3>
+<ul>
+<li>Abaixo da lista há dois botões, um exclui o outro: <strong>Tabela de atributos</strong> <span aria-hidden="true" class="icone icone-table"></span> e <strong>Identificar feição</strong> <span aria-hidden="true" class="icone icone-circle-info"></span>. Ligado (azul cheio), o botão mostra o seu painel; tocado de novo, desliga e o painel some. Ligar um desliga o outro.</li>
+<li>Com a <strong>Tabela de atributos</strong> ligada, aparece a tabela da camada selecionada na lista (o nome dela fica no título); selecionar outra camada troca a tabela. Sem camada selecionada, ou com uma camada de imagem ou a trilha, o botão fica inativo.</li>
+<li><strong>Identificar feição</strong> mostra os campos da feição escolhida com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> (ou na tabela), como o Identificar feições do QGIS: uma linha por campo, o nome à esquerda e o valor à direita (Nome, Observação e as colunas), e as medidas, só para ler. O botão <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga a edição da camada (se ainda não está em edição) e abre os valores para digitar; ele vira <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span>, que grava na feição e salva a camada. Se a edição foi ligada por ele, ela termina ao salvar; se a camada já estava em edição, continua.</li>
+
+<li>Uma linha por feição: nº, nome, observação, as colunas (as do arquivo carregado e as criadas) e, só para ler, as medidas (área e perímetro do polígono, comprimento da linha, nas unidades das Configurações). Camadas grandes aparecem em páginas de 100 linhas (setas abaixo da tabela).</li>
+<li>Toque numa linha para achar a feição: ela fica destacada no mapa (selecionada, na camada em edição) e o mapa a enquadra se estiver fora da tela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>
+<li>Os botões da tabela seguem os da caixa de ferramentas. <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga e desliga a edição da camada (o mesmo botão Editar da caixa de ferramentas). Em edição, as células de nome, observação e colunas criadas viram campos: digite e saia da célula (ou tecle Enter). <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> grava, como o Salvar da caixa de ferramentas.</li>
+<li><strong>Excluir</strong> <span aria-hidden="true" class="icone icone-trash-can"></span> apaga as linhas marcadas na primeira coluna (ou, sem marca, a escolhida), depois de confirmar. Dá para desfazer até salvar.</li>
+<li><strong>Criar linha</strong> <span aria-hidden="true" class="icone icone-table-list"></span>: toda linha é uma feição, então o botão liga a ferramenta de desenho do tipo da camada; a feição desenhada entra como linha nova, com os atributos vazios.</li>
+<li><strong>Criar coluna</strong> <span aria-hidden="true" class="icone icone-table-columns"></span>: dê o nome e o tipo (texto ou número). A coluna entra vazia em todas as feições, fica na camada na hora (mesmo sem Salvar) e vai para a exportação.</li>
+</ul>
+</section>
+<section>
+<h3>Guardar e exportar</h3>
+<ul>
+<li>As camadas (com o que foi salvo; as de imagem, com o arquivo) e a trilha ficam guardadas neste navegador e voltam ao abrir o aplicativo.</li>
+<li><strong>Exportar</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé, ao lado do GPS) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto. Da camada em edição sai o que foi salvo.</li>
+</ul>
+</section>
+<section>
+<h3>Configurações</h3>
+<ul>
+<li><strong>Geral:</strong> formato das coordenadas (graus decimais ou graus, minutos e segundos), unidade da área, unidade de comprimento (automática, metros ou quilômetros) e complementos (um pacote .zip com <code>itens_addons/NOME/</code>, que soma mapas base à lista).</li>
+<li><strong>Medições:</strong> como a área e os comprimentos (perímetro, comprimento da linha, lados, trilha) são calculados, cada um com a sua escolha. <strong>Método plano</strong>: as coordenadas vão para um <strong>sistema de projeção</strong> e a medida é feita no plano; escolha <strong>Albers de área igual do Brasil</strong> (parâmetros do IBGE, a mesma conta do EMILayout; boa para áreas em qualquer parte do país), <strong>UTM no fuso da feição</strong> (SIRGAS 2000; o fuso do centro de cada feição, como em muitos memoriais) ou <strong>Outra</strong> (um código EPSG que o aplicativo conhece, como EPSG:31984, ou a definição proj4 copiada do epsg.io; precisa ser projetada e em metros). <strong>Método elipsoidal</strong>: a medida é feita no elipsoide GRS80 (o do SIRGAS 2000), sem projeção, como a medida elipsoidal do QGIS (GeographicLib). <strong>Padrão</strong>: área plana em Albers e comprimentos elipsoidais. <strong>Restaurar padrões</strong> volta a eles. O método em uso aparece nas propriedades da feição e na dica do cabeçalho das colunas de medidas da tabela.</li>
+<li><strong>Rótulos:</strong> o que o botão Rotular medidas mostra em cada tipo de feição (polígono, linha e ponto).</li>
+</ul>
+</section>
+<section>
+<h3>Privacidade</h3>
+<p>A posição, os arquivos e as camadas ficam no seu aparelho; nada é enviado a servidor. Só os blocos do mapa base são baixados da internet.</p>
+<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.0.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
+</section>
+</div>
+</div>
+</dialog>
+
+<!-- Adicionar camada (caixa de ferramentas; js/camadas/) -->
+<dialog aria-labelledby="camada-nova-titulo" class="help-dialog pergunta-dialog camada-dialog" id="camada-nova-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="camada-nova-titulo">Adicionar camada</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="br-input small">
+<label for="camada-nova-nome">Nome</label>
+<input autocomplete="off" id="camada-nova-nome" maxlength="80" placeholder="Nova camada" type="text"/>
+</div>
+<fieldset class="camada-tipos" id="camada-nova-tipo">
+<legend>Tipo</legend>
+<div class="br-radio">
+<input checked="" id="camada-nova-tipo-poligono" name="camada-nova-tipo" type="radio" value="poligono"/>
+<label for="camada-nova-tipo-poligono">Polígono</label>
+</div>
+<div class="br-radio">
+<input id="camada-nova-tipo-linha" name="camada-nova-tipo" type="radio" value="linha"/>
+<label for="camada-nova-tipo-linha">Linha</label>
+</div>
+<div class="br-radio">
+<input id="camada-nova-tipo-ponto" name="camada-nova-tipo" type="radio" value="ponto"/>
+<label for="camada-nova-tipo-ponto">Ponto</label>
+</div>
+</fieldset>
+<p class="report-info">A camada guarda só feições do tipo escolhido e sai na exportação como multipolígono, multilinha ou multiponto. Ela já começa em edição.</p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
+<button class="br-button primary small" id="camada-nova-ok" type="button">OK</button>
+</div>
+</div>
+</dialog>
+
+<!-- Criar coluna (card Tabela; js/tabela/) -->
+<dialog aria-labelledby="coluna-titulo" class="help-dialog pergunta-dialog camada-dialog" id="coluna-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="coluna-titulo">Criar coluna</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="br-input small">
+<label for="coluna-nome">Nome</label>
+<input autocomplete="off" id="coluna-nome" maxlength="30" placeholder="matricula" type="text"/>
+</div>
+<div class="select-field">
+<label for="coluna-tipo">Tipo</label>
+<select data-br-select="" id="coluna-tipo">
+<option value="texto">Texto</option>
+<option value="numero">Número</option>
+</select>
+</div>
+<p class="report-info">O nome fica sem acento, em minúsculas e com "_" no lugar do espaço. A coluna entra vazia em todas as feições da camada e vai para a exportação.</p>
+<p class="aviso erro" hidden="" id="coluna-erro" role="alert"></p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
+<button class="br-button primary small" id="coluna-ok" type="button">OK</button>
+</div>
+</div>
+</dialog>
+
+<!-- Propriedades da camada (lápis da lista; js/camadas/) -->
+<dialog aria-labelledby="camada-titulo" class="help-dialog pergunta-dialog camada-dialog" id="camada-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="camada-titulo">Propriedades da camada</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="camada-cabeca">
+<svg aria-label="Prévia do estilo" class="camada-previa" id="camada-previa" role="img" viewBox="0 0 72 48"></svg>
+<div class="br-input small camada-nome-campo">
+<label for="camada-nome">Nome</label>
+<input autocomplete="off" id="camada-nome" maxlength="80" type="text"/>
+</div>
+</div>
+<div class="camada-par">
+<div class="br-input small camada-cor-campo" id="camada-cor-bloco">
+<label for="camada-cor">Cor</label>
+<input class="br-cor" id="camada-cor" type="color" value="#ffd400"/>
+</div>
+<div class="br-input small" id="camada-transparencia-bloco">
+<label for="camada-transparencia" title="Do preenchimento, na camada vetorial: 0% = opaco, 100% = só o contorno">Transparência (%)</label>
+<input id="camada-transparencia" max="100" min="0" step="5" type="number" value="85"/>
+</div>
+</div>
+<div id="camada-traco-grupo">
+<h3 class="settings-sub">Traço</h3>
+<div class="camada-par">
+<div class="br-input small">
+<label for="camada-espessura">Largura (px)</label>
+<input id="camada-espessura" max="10" min="0.5" step="0.5" type="number" value="2"/>
+</div>
+<div class="select-field" id="camada-traco-bloco">
+<label for="camada-traco">Padrão</label>
+<select data-br-select="" id="camada-traco">
+<option value="continuo">Contínuo</option>
+<option value="tracejado">Tracejado</option>
+<option value="pontilhado">Pontilhado</option>
+</select>
+</div>
+<div class="br-input small" id="camada-raio-bloco">
+<label for="camada-raio">Tamanho do ponto (raio, px)</label>
+<input id="camada-raio" max="15" min="2" step="1" type="number" value="5"/>
+</div>
+</div>
+</div>
+<div class="select-field" id="camada-rotulo-bloco">
+<label for="camada-rotulo">Rótulo</label>
+<select data-br-select="" id="camada-rotulo">
+<option value="nome">Nome</option>
+</select>
+</div>
+<div class="select-field" id="camada-recorte-bloco">
+<label for="camada-recorte">Mostrar</label>
+<select data-br-select="" id="camada-recorte">
+<option value="folha">Folha inteira</option>
+<option value="mapa">Só o mapa</option>
+</select>
+</div>
+<p class="aviso erro" hidden="" id="camada-erro" role="alert"></p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
+<button class="br-button primary small" id="camada-salvar" type="button">OK</button>
+</div>
+</div>
+</dialog>
+
+<!-- A janela de Configurações é montada por js/ui/configuracoes/html.js (HTML gerado em editores/configuracoes/montar.js) -->
+<div aria-live="polite" class="toast br-message info" id="toast" role="status">
+<div class="icon"><span aria-hidden="true" class="icone icone-circle-info"></span></div>
+<div class="content"><span class="message-title">Notificação</span></div>
+</div>
+
+    <!-- Bibliotecas (scripts clássicos, objetos globais L, proj4, jsts, terraDraw e terraDrawLeafletAdapter) e aplicação (módulos ES) -->
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/proj4/proj4.js"></script>
+    <script src="vendor/geotiff/geotiff.js"></script>
+    <script src="vendor/jsts/jsts.min.js"></script>
+    <script src="vendor/geographiclib/geographiclib-geodesic.min.js"></script>
+    <script src="vendor/terra-draw/terra-draw.umd.js"></script>
+    <script src="vendor/terra-draw/terra-draw-leaflet-adapter.umd.js"></script>
+    <script src="vendor/govbr-ds/core.min.js"></script>
+    <script type="module" src="js/ui/configuracoes/html.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

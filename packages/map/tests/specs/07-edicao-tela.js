@@ -1,0 +1,337 @@
+/* Edição na tela (Chromium): cria a camada "Lotes" (Adicionar camada), desenha um quadrado, divide com o mouse (aviso com a área das partes),
+ * une de volta, desfaz e refaz; menu de contexto (botão direito) com Propriedades (área, nome editável); sair da edição
+ * pergunta se deve salvar; camada KML: propriedades só de leitura, centroide numa camada de pontos; excluir
+ * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
+ * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
+const fs = require('fs'), os = require('os'), path = require('path');
+const { afirmar } = require('../lib');
+const { abrirMapa } = require('./01-carga');
+
+const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
+
+module.exports = {
+    nome: 'Edição na tela: camada criada, dividir, unir, desfazer, menu de contexto, Salvar ao sair; camada KML; guardar e exportar',
+    async run(ctx) {
+        const { page, erros } = await abrirMapa(ctx, 1400, 850);
+        const estado = () => page.evaluate(async () => {
+            const { state } = await import('./js/nucleo/estado.js');
+            return { n: state.rascunho.length, ferramenta: state.ferramenta, editando: state.editando && state.camadas.find(c => c.id === state.editando).nome,
+                camadas: state.camadas.map(c => `${c.nome}:${c.tipo}:${c.feicoes.length}`) };
+        });
+        const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
+        const menu = async (x, y) => {
+            await page.mouse.click(x, y, { button: 'right' });
+            await page.waitForSelector('.menu-contexto:not([hidden])');
+            return page.evaluate(() => [...document.querySelectorAll('.menu-contexto .br-item')].map(b => b.textContent.trim()));
+        };
+        const itemMenu = (texto) => page.click(`.menu-contexto .br-item:has-text("${texto}")`);
+
+        await page.click('#ferr-adicionar');
+        await page.fill('#camada-nova-nome', 'Lotes');
+        await page.click('#camada-nova-ok');
+        await page.waitForSelector('.camada-em-edicao');
+        afirmar.igual((await estado()).editando, 'Lotes', 'camada criada e em edição');
+        await page.evaluate(async () => {
+            const { bus } = await import('./js/nucleo/estado.js');
+            const q = [[-34.90, -7.10], [-34.89, -7.10], [-34.89, -7.09], [-34.90, -7.09], [-34.90, -7.10]];
+            bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Polygon', coordinates: [q] }, properties: {} });
+            bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Point', coordinates: [-34.895, -7.095] }, properties: {} });
+            bus.emit('ajustar');
+        });
+        await page.waitForTimeout(500);
+        afirmar.igual((await estado()).n, 1, 'a camada de polígonos recusa o ponto');
+        afirmar.ok(!(await page.isDisabled('#ferr-salvar')), 'Salvar ativo com mudança não salva');
+        afirmar.ok(!(await page.$('#selecao')), 'sem o painel da seleção');
+
+        const m = await page.evaluate(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+        const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
+        await page.click('#ferr-selecionar');
+        afirmar.ok(await page.isDisabled('#ferr-dividir') && await page.isDisabled('#ferr-unir'), 'Dividir e Unir inativos sem polígono selecionado');
+        await page.mouse.click(cx, cy); await page.waitForTimeout(300);
+        afirmar.ok(!(await page.isDisabled('#ferr-dividir')) && !(await page.isDisabled('#ferr-unir')), 'Dividir e Unir ativos com o polígono selecionado');
+        await page.click('#ferr-dividir');
+        await page.mouse.click(cx, m.y + 20); await page.waitForTimeout(200);
+        await page.mouse.move(cx + 3, m.y + m.h / 2); await page.waitForTimeout(200);
+        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke') === '#e52207' && p.getAttribute('stroke-dasharray') === '8 6')), 'linha de corte tracejada');
+        await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(200);
+        await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(500);
+        afirmar.ok((await estado()).n === 2 && (await estado()).ferramenta === 'selecionar', 'dividido em 2, volta a Selecionar');
+        afirmar.ok(/dividido em 2 partes: [\d,]+ ha; [\d,]+ ha/.test(await toast()), 'aviso com a área das partes: ' + await toast());
+        afirmar.ok(!(await page.evaluate(() => [...document.querySelectorAll('.painel-mapa')].some(p => !p.hidden))), 'nenhum painel aberto depois de editar');
+
+        await page.mouse.click(cx - 100, cy); await page.waitForTimeout(300);
+        await page.click('#ferr-unir');
+        await page.waitForTimeout(300);
+        const cores = await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].map(p => p.getAttribute('stroke')).filter(c => ['#9e9e9e', '#e52207'].includes(c)).sort());
+        afirmar.igual(cores, ['#9e9e9e', '#e52207'], 'em Unir, o polígono escolhido em destaque e o outro acinzentado');
+        await page.mouse.click(cx + 100, cy); await page.waitForTimeout(500);
+        afirmar.ok(!(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke') === '#9e9e9e'))), 'depois de unir, nada acinzentado');
+        afirmar.igual((await estado()).n, 1, 'unido');
+        afirmar.ok(/unidos: 122,17\d\d ha/.test(await toast()), 'a união tem a área original');
+        await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
+        afirmar.igual((await estado()).n, 2, 'desfazer a união');
+        await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
+        afirmar.igual((await estado()).n, 1, 'desfazer a divisão');
+        await page.click('#ferr-refazer'); await page.waitForTimeout(200);
+        afirmar.igual((await estado()).n, 2, 'refazer a divisão');
+
+        // menu de contexto na camada em edição e Propriedades com o nome editável
+        const itens = await menu(cx - 100, cy);
+        afirmar.igual(itens, ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar camada da seleção', 'Excluir vértice', 'Excluir feição'], 'menu da feição em edição');
+        await itemMenu('Propriedades');
+        await page.waitForSelector('.propriedades-dialog[open]');
+        const props = await page.evaluate(() => document.querySelector('.propriedades-dialog').innerText);
+        afirmar.ok(/Camada\s+Lotes/.test(props) && /Área\s+\d/.test(props) && /Perímetro/.test(props) && /Centroide/.test(props) && !/Propriet/.test(props), 'propriedades: ' + props.replace(/\s+/g, ' '));
+        await page.fill('#propriedades-nome', 'Lote 1');
+        await page.click('#propriedades-aplicar');
+
+        // rótulos: nome e medidas da camada em edição; padrão do polígono: só a área; Configurações > Rótulos acrescenta
+        // perímetro, lados e nº dos vértices
+        const rotulos = () => page.evaluate(() => ({ area: [...document.querySelectorAll('.rotulo-area')].map(e => e.innerText.replace(/\s+/g, ' ')),
+            lados: document.querySelectorAll('.rotulo-segmento').length, vertices: [...document.querySelectorAll('.rotulo-vertice')].map(e => e.innerText) }));
+        await page.click('#ferr-rotulos');
+        await page.click('#ferr-medidas');
+        await page.waitForTimeout(300);
+        let rot = await rotulos();
+        afirmar.ok(rot.area.some(t => /^Lote 1 \d+,\d+ ha$/.test(t)) && rot.lados === 0 && rot.vertices.length === 0, 'rótulos padrão (nome e área): ' + JSON.stringify(rot));
+        const marcarRotulos = async (ids) => {
+            await page.click('#settings-btn');
+            await page.waitForSelector('#settings-dialog[open]');
+            await page.click('#settings-tab-rotulos');
+            for (const id of ids) await page.click(`label[for="${id}"]`);
+            await page.click('#settings-close');
+            await page.waitForTimeout(300);
+        };
+        const OPCOES = ['rot-poligono-perimetro', 'rot-poligono-segmento', 'rot-poligono-vertice'];
+        await marcarRotulos(OPCOES);
+        rot = await rotulos();
+        afirmar.ok(rot.area.some(t => /Lote 1 \d+,\d+ ha Perímetro \d/.test(t)) && rot.lados >= 6 && rot.vertices.includes('1') && rot.vertices.includes('4'),
+            'rótulos com perímetro, lados e vértices: ' + JSON.stringify(rot));
+        await marcarRotulos(OPCOES);   // volta ao padrão
+        afirmar.igual((await rotulos()).lados, 0, 'opções desmarcadas');
+        await page.click('#ferr-rotulos');
+        await page.click('#ferr-medidas');
+        await page.waitForTimeout(200);
+        afirmar.igual(await page.evaluate(() => document.querySelectorAll('.rotulo-mapa').length), 0, 'rótulos desligados');
+
+        // sair da edição (botão Editar) pergunta; Salvar grava na camada
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.pergunta-dialog[open]');
+        await page.click('.pergunta-dialog[open] .br-button.primary');
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+        const depois = await estado();
+        afirmar.ok(!depois.editando && depois.n === 0 && ['pan', 'selecionar'].includes(depois.ferramenta), 'fora da edição: desenho vazio, só Pan ou Selecionar: ' + depois.ferramenta);
+        afirmar.igual(depois.camadas, ['Lotes:poligono:2'], 'camada salva com as 2 partes');
+        afirmar.ok(await page.isDisabled('#ferr-poligono'), 'ferramentas inativas fora da edição');
+
+        // propriedades da camada (lápis da lista): nome, cor, espessura e traço
+        await page.click('.camada-item[data-camada] .queue-item-edit');
+        await page.waitForSelector('#camada-dialog[open]');
+        afirmar.ok(!(await page.$('#camada-resumo')) && await page.isHidden('#camada-raio-bloco') && await page.isVisible('#camada-transparencia-bloco') && await page.isVisible('#camada-previa'), 'janela da camada de polígonos (com a prévia do estilo)');
+        await page.fill('#camada-nome', 'Lotes A');
+        await page.fill('#camada-cor', '#00ff00');
+        const nomesCampos = await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim()));
+        afirmar.igual(nomesCampos, ['Nome', 'Cor', 'Transparência (%)', 'Largura (px)', 'Padrão', 'Rótulo'], 'campos na ordem: nome, cor e transparência, traço (largura e padrão), rótulo');
+        afirmar.igual(await page.evaluate(() => [...document.getElementById('camada-rotulo').options].map(o => [o.value, o.text, o.selected])),
+            [['nome', 'Nome', true], ['observacao', 'Observação', false]], 'Rótulo: as colunas da camada, padrão a primeira (Nome)');
+        afirmar.ok(await page.evaluate(() => { const p = document.getElementById('camada-previa').getBoundingClientRect(), n = document.getElementById('camada-nome').getBoundingClientRect();
+            return p.right <= n.left && p.bottom >= n.top && p.top <= n.bottom; }), 'prévia à esquerda do Nome, na mesma linha');
+        afirmar.ok(await page.evaluate(() => ['espessura', 'transparencia', 'raio'].every(n => document.getElementById('camada-' + n).closest('.numero-campo'))), 'campos numéricos com o componente comum (setas)');
+        await page.fill('#camada-espessura', '4');
+        await page.fill('#camada-transparencia', '60');
+        await page.evaluate(() => { const s = document.getElementById('camada-traco'); s.value = 'tracejado'; s.dispatchEvent(new Event('change')); });
+        afirmar.ok(/stroke-dasharray="16 12"/.test(await page.innerHTML('#camada-previa')), 'prévia com o traço tracejado');
+        await page.evaluate(() => { const s = document.getElementById('camada-rotulo'); s.value = 'observacao'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+        await page.click('#camada-salvar');
+        const estilo = await page.evaluate(async () => {
+            const { state } = await import('./js/nucleo/estado.js');
+            const c = state.camadas[0], p = document.querySelector(`.leaflet-camada-${c.id}-pane path`);
+            return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
+        });
+        afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, traco: 'tracejado', transparencia: 60, mapa: ['#00ff00', '4', '16 12', '0.4'] }, 'estilo salvo e aplicado no mapa');
+
+        // Rótulo = Observação: o rótulo do mapa mostra a observação, não o nome (nem o nome da camada)
+        const textos = await page.evaluate(async () => {
+            const { state, bus } = await import('./js/nucleo/estado.js');
+            const c = state.camadas[0];
+            window.__props = c.feicoes.map(f => ({ ...f.properties }));
+            c.feicoes.forEach((f, i) => { f.properties.nome = 'Nome ' + i; f.properties.observacao = 'Obs ' + i; });
+            bus.emit('camadas');
+            return { rotulo: c.rotulo };
+        });
+        afirmar.igual(textos.rotulo, 'observacao', 'coluna do rótulo guardada na camada');
+        await page.click('.camada-item[data-camada] .queue-item-name');
+        await page.click('#ferr-rotulos');
+        await page.waitForSelector('.rotulo-mapa strong', { state: 'attached' });
+        const textosRotulo = await page.$$eval('.rotulo-mapa strong', ls => ls.map(l => l.textContent).sort());
+        afirmar.ok(textosRotulo.length > 0 && textosRotulo.every(t => /^Obs \d$/.test(t)), 'rótulos com a observação: ' + textosRotulo.join(', '));
+        await page.click('#ferr-rotulos');
+        await page.evaluate(async () => {   // devolve nome e observação, que o resto do teste confere
+            const { state, bus } = await import('./js/nucleo/estado.js');
+            state.camadas[0].feicoes.forEach((f, i) => { f.properties = window.__props[i]; });
+            bus.emit('camadas');
+        });
+
+        // camada KML: propriedades só de leitura e centroide
+        const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'emimap-')), 'fazenda.kml');
+        fs.writeFileSync(arq, KML);
+        await page.setInputFiles('#camadas-arquivo', arq);
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
+        const alvo = await page.evaluate(() => { const r = document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect(); return [r.x + r.width / 2 + 20, r.y + r.height / 2 + 20]; });
+        afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide'], 'menu da feição de outra camada');
+        await itemMenu('Propriedades');
+        await page.waitForSelector('.propriedades-dialog[open]');
+        afirmar.ok(await page.isDisabled('#propriedades-nome') && (await page.inputValue('#propriedades-nome')) === 'Fazenda A', 'nome só de leitura fora da edição');
+        await page.click('.propriedades-dialog .br-button.primary');
+        await menu(...alvo);
+        await itemMenu('Criar centroide');
+        await page.waitForTimeout(300);
+        afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'centroide numa camada de pontos');
+
+        // editar a camada KML (selecionar na lista e Editar), excluir a feição pelo menu e descartar
+        await page.click('.camada-item[data-camada]:nth-child(2) .queue-item-name');
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        afirmar.igual((await estado()).editando, 'fazenda', 'editando a camada do arquivo');
+        await menu(...alvo);
+        await itemMenu('Excluir feição');
+        afirmar.igual((await estado()).n, 0, 'feição excluída pelo menu');
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.pergunta-dialog[open]');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.pergunta-dialog[open] .br-modal-footer .br-button')].map(b => b.textContent.trim())), ['Descartar alterações', 'Salvar'], 'botões de "Salvar a edição?"');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+        afirmar.ok((await estado()).editando === 'fazenda' && (await estado()).n === 0, 'fechar a janela (Esc) continua a edição');
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.pergunta-dialog[open]');
+        await page.click('.pergunta-dialog[open] .br-button:has-text("Descartar alterações")');
+        await page.waitForTimeout(300);
+        afirmar.igual((await estado()).camadas[1], 'fazenda:poligono:1', 'descartar mantém a camada como estava');
+
+        // trilha na lista
+        await page.evaluate(async () => {
+            const { bus, state } = await import('./js/nucleo/estado.js');
+            state.trilha = [{ lat: -7.1, lon: -34.9, precisao: 4, t: 1 }, { lat: -7.1009, lon: -34.9, precisao: 4, t: 2 }];
+            bus.emit('trilha', state.trilha);
+        });
+        afirmar.ok(/Trilha do GPS\s+Linha · 2 pontos · 99,\d\d m/.test(await page.innerText('.camada-trilha')), 'trilha na lista: ' + await page.innerText('.camada-trilha'));
+
+        // guardar e ler de novo; exportar a camada selecionada
+        await page.waitForTimeout(300);
+        await page.reload();
+        await page.waitForSelector('.leaflet-container');
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length >= 3);
+        afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
+        await page.click('.camada-item[data-camada]:nth-child(3) .queue-item-name');
+
+        // tabela de atributos da camada selecionada: linhas, medidas, escolher a feição, editar, criar coluna, salvar, excluir e criar linha
+        const tabela = () => page.evaluate(async () => {
+            const { state } = await import('./js/nucleo/estado.js');
+            return { titulo: document.getElementById('tabela-titulo').innerText, aberta: !document.getElementById('tabela').hidden, linhas: document.querySelectorAll('#tabela-corpo .tabela-linha').length,
+                colunas: [...document.querySelectorAll('#tabela-cabecalho th')].map(t => t.innerText.trim()).filter(Boolean),
+                campos: document.querySelectorAll('#tabela-corpo .tabela-campo').length, atual: state.feicaoAtual && state.feicaoAtual.chave,
+                inativos: ['editar', 'salvar', 'excluir', 'criar-linha', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
+        });
+        let tab = await tabela();
+        afirmar.ok(!tab.aberta && tab.linhas === 0, 'fechada, a tabela não é montada');
+        await page.click('#tabela-abrir');
+        tab = await tabela();
+        afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.isVisible('#tabela-abrir') && await page.evaluate(() => document.getElementById('tabela-abrir').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
+        afirmar.igual(tab.colunas, ['Nº', 'Nome', 'Observação', 'Área', 'Perímetro'], 'colunas da tabela');
+        afirmar.igual(tab.inativos, ['salvar', 'excluir', 'criar-linha', 'criar-coluna'], 'fora da edição, só Editar ativo');
+        afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
+        await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
+        afirmar.igual((await tabela()).atual, 0, 'linha escolhida = feição atual');
+        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].some(p => p.getAttribute('stroke') === '#e52207')), 'feição atual destacada no mapa');
+        await page.click('#tabela-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        tab = await tabela();
+        afirmar.ok(tab.campos === 4 && tab.inativos.join() === 'salvar' && typeof tab.atual === 'string', 'em edição, células editáveis e a feição escolhida continua escolhida (Excluir ativo): ' + JSON.stringify(tab));
+        afirmar.ok(await page.evaluate(() => document.querySelector('#tabela-corpo .tabela-linha:nth-child(1)').classList.contains('is-atual')), 'linha 1 continua marcada');
+        await page.click('#tabela-criar-coluna');
+        await page.waitForSelector('#coluna-dialog[open]');
+        await page.fill('#coluna-nome', 'Matrícula');
+        await page.evaluate(() => { const s = document.getElementById('coluna-tipo'); s.value = 'numero'; s.dispatchEvent(new Event('change')); });
+        await page.click('#coluna-ok');
+        tab = await tabela();
+        afirmar.ok(tab.colunas.includes('matricula') && tab.campos === 6, 'coluna criada: ' + JSON.stringify(tab));
+        await page.evaluate(() => document.querySelectorAll('#tabela-corpo .tabela-linha').forEach(tr => { tr.marca = true; }));
+        await page.fill('#tabela-corpo .tabela-linha:nth-child(1) .tabela-campo[data-coluna="matricula"]', '12,5');
+        await page.press('#tabela-corpo .tabela-linha:nth-child(1) .tabela-campo[data-coluna="matricula"]', 'Enter');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('#tabela-corpo .tabela-linha')].map(tr => !!tr.marca)), [false, true], 'só a linha mudada é trocada');
+        await page.fill('#tabela-corpo .tabela-linha:nth-child(2) .tabela-campo[data-coluna="matricula"]', 'abc');
+        await page.press('#tabela-corpo .tabela-linha:nth-child(2) .tabela-campo[data-coluna="matricula"]', 'Enter');
+        afirmar.ok(/"abc" não é um número/.test(await toast()), 'número inválido recusado: ' + await toast());
+        afirmar.ok(!(await page.isDisabled('#tabela-salvar')), 'Salvar ativo com atributo mudado');
+        await page.click('#tabela-salvar');
+        await page.waitForTimeout(200);
+        const salvos = await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); const c = state.camadas.find(x => x.nome === 'Lotes A'); return { campos: c.campos, valores: c.feicoes.map(f => f.properties.matricula ?? '') }; });
+        afirmar.igual(salvos, { campos: [{ nome: 'matricula', tipo: 'numero' }], valores: [12.5, ''] }, 'coluna e valor salvos na camada');
+        afirmar.ok(await page.isDisabled('#tabela-salvar'), 'Salvar inativo depois de salvar');
+        afirmar.ok(await page.evaluate(() => !!document.querySelector('#tabela-corpo .tabela-linha:nth-child(2) .br-checkbox.small > input.tabela-marcar + label')), 'caixa de marcar do DS (br-checkbox)');
+        await page.click('#tabela-corpo .tabela-linha:nth-child(2) .tabela-marcar-bloco label');
+        await page.click('#tabela-excluir');
+        await page.waitForSelector('.pergunta-dialog[open]');
+        await page.click('.pergunta-dialog[open] .br-button.primary');
+        await page.waitForTimeout(200);
+        afirmar.igual((await tabela()).linhas, 1, 'linha marcada excluída');
+        await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
+        afirmar.igual((await tabela()).linhas, 2, 'desfazer devolve a linha');
+        await page.click('#tabela-criar-linha');
+        afirmar.igual((await estado()).ferramenta, 'poligono', 'Criar linha liga o desenho do polígono');
+        await page.click('#tabela-editar');
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+        // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava
+        await page.click('#identificar-abrir');
+        afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('#identificar') && await page.evaluate(() => !document.getElementById('tabela-abrir').classList.contains('ativa')
+            && document.getElementById('identificar-abrir').classList.contains('ativa')), 'Identificar liga e desliga a tabela');
+        await page.evaluate(async () => {
+            const { state, bus } = await import('./js/nucleo/estado.js');
+            state.feicaoAtual = { camada: state.camadas.find(c => c.nome === 'Lotes A').id, chave: 1 };
+            bus.emit('feicao-atual', state.feicaoAtual);
+        });
+        const ident = () => page.evaluate(() => [...document.querySelectorAll('#identificar-corpo tr')].map(tr => [tr.querySelector('th').innerText.trim(), tr.querySelector('input') ? 'campo:' + tr.querySelector('input').value : tr.querySelector('td').innerText.trim()]));
+        let id1 = await ident();
+        afirmar.igual(id1.map(x => x[0]), ['Nome', 'Observação', 'matricula', 'Área', 'Perímetro'], 'campos da feição numa coluna: ' + JSON.stringify(id1));
+        afirmar.ok(/^Lotes A: feição 2$/.test(await page.innerText('#identificar-titulo')) && /ha$/.test(id1[3][1]), 'título e área');
+        await page.click('#identificar-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('#identificar-corpo .tabela-campo');
+        id1 = await ident();
+        afirmar.ok(id1.slice(0, 3).every(x => x[1].startsWith('campo:')) && !id1[3][1].startsWith('campo:'), 'Editar: campos editáveis, medidas só leitura');
+        await page.fill('#identificar-corpo .tabela-campo[data-coluna="matricula"]', '7,5');
+        await page.click('#identificar-editar');
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+        const salvoId = await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); return state.camadas.find(c => c.nome === 'Lotes A').feicoes[1].properties.matricula; });
+        id1 = await ident();
+        afirmar.ok(salvoId === 7.5 && id1[2][1] === '7,5', 'Salvar grava na feição, sai da edição que ligou e volta à leitura: ' + JSON.stringify(id1));
+        await page.click('#tabela-abrir');
+        afirmar.ok(await page.isVisible('#tabela') && await page.isHidden('#identificar'), 'Tabela desliga o Identificar');
+        await page.click('#tabela-abrir');
+        afirmar.ok(await page.isHidden('#tabela') && await page.evaluate(() => !document.querySelector('#tabela-corpo tr')) && await page.isVisible('#tabela-abrir'), 'desligar a tabela pelo mesmo botão');
+
+        // exportar pelo menu do rodapé
+        await page.click('#exportar-btn');
+        await page.waitForSelector('#exportar-menu:not([hidden])');
+        const itensExportar = await page.evaluate(() => [...document.querySelectorAll('#exportar-menu .br-item')].map(b => `${b.textContent}|${b.disabled}|${b.title}`));
+        afirmar.ok(itensExportar.length === 3 && /^Camada em GeoJSON\|false/.test(itensExportar[0]) && /^Camada em KML\|false\|"Lotes A": 2 feições/.test(itensExportar[1]) && /^Trilha em GPX\|/.test(itensExportar[2]), 'menu Exportar: ' + JSON.stringify(itensExportar));
+        const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportar-geojson')]);
+        afirmar.igual(dl.suggestedFilename().replace(/\d{4}-\d\d-\d\d/, 'DATA'), 'lotes-a-DATA.geojson', 'nome do arquivo');
+        const gj = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+        afirmar.ok(gj.features.length === 2 && gj.features.every(f => f.geometry.type === 'MultiPolygon') && gj.features.some(f => f.properties.nome === 'Lote 1' && f.properties.area_ha > 0) && gj.features.some(f => f.properties.matricula === 12.5), 'GeoJSON exportado: ' + JSON.stringify(gj.features.map(f => f.properties)));
+
+        // Criar camada da seleção: a feição em edição vai para uma camada nova; a original não muda
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        const alvoLote = await page.evaluate(() => { const r = [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#ff7a00').map(p => p.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.x + r.width / 2, r.y + r.height / 2]; });
+        await menu(...alvoLote);
+        await itemMenu('Criar camada da seleção');
+        await page.waitForTimeout(300);
+        afirmar.igual((await estado()).camadas, ['Lotes A (seleção):poligono:1', 'Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camada criada da seleção');
+        afirmar.igual((await estado()).editando, 'Lotes A', 'a edição continua na camada original');
+        await page.click('#ferr-editar');
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+        afirmar.semErros(erros);
+        await page.close();
+    }
+};

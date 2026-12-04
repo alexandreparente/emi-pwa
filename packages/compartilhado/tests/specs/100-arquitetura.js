@@ -16,10 +16,11 @@ const CAMADAS = ['nucleo', 'catalogos', 'persistencia', 'ui', 'editores', 'inici
 const COMPOSICAO = ['inicio', 'main.js'];
 /** Arquivos pelos quais o resto do app usa os editores (o interior de cada editor é dele) */
 const ENTRADA = /^js\/editores\/(temas\/(editor|previa)|galeria\/galeria|configuracoes\/(janela|montar|item-lista|edicao|apoio)|modelos\/editor|imagens\/dialogo)\.js$/;
-/** Dívida conhecida (CLAUDE.md, seção 12): [origem, destino], prefixos de caminho na árvore montada */
+/** Dívida conhecida (CLAUDE.md, seção 12): [origem, destino, sinal], prefixos de caminho na árvore montada; o desvio só vale
+ *  no app que tem o `sinal` (por padrão, o destino) */
 const DESVIOS = [
     ['js/report/', 'js/mapas/'],                 // photo: o relatório desenha o mapa com o código da seção Mapas
-    ['js/catalogos/', 'js/persistencia/'],       // temas e mapas base: a lista junta os oficiais e os do usuário
+    ['js/catalogos/', 'js/persistencia/', 'js/catalogos/temas.js'],   // temas e mapas base: a lista junta os oficiais e os do usuário
     ['js/catalogos/', 'componentes/'],           // temas e mapas base: a carga preenche o <select> e avisa por toast
 ];
 /** O núcleo não fala com o navegador (o DOMParser é só um leitor de XML e fica liberado) */
@@ -69,8 +70,8 @@ module.exports = {
             }
         }
         afirmar.ok(!achadas.length, `${achadas.length} dependência(s) proibida(s):\n  ` + achadas.join('\n  '));
-        // DESVIOS vale para os dois apps: um par cujo destino existe neste app, mas que ninguém usa, vira aviso
-        const avisos = DESVIOS.filter(d => !desviosVistos.has(d) && fs.existsSync(path.join(RAIZ, d[1])))
+        // DESVIOS vale para todos os apps: um par cujo sinal existe neste app, mas que ninguém usa, vira aviso
+        const avisos = DESVIOS.filter(d => !desviosVistos.has(d) && fs.existsSync(path.join(RAIZ, d[2] || d[1])))
             .map(([o, p]) => `desvio "${o} → ${p}" não existe mais: tire-o de DESVIOS e do CLAUDE.md (seção 12)`);
         return { avisos };
     }

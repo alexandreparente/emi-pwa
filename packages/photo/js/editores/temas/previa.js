@@ -11,7 +11,7 @@ export const PREVIA = `<div class="rpage tema-previa" data-theme="previa-editor"
 <div class="rp-section" style="margin-top:3mm">Mapa geral</div>
 <div class="rp-mapbox" style="flex:none;height:22mm"></div>
 <div class="rp-mapcap">Mapa de localização das fotos.</div>
-<div class="rp-resp-list" style="flex:none;margin-top:4mm;gap:3mm"><div><div class="rp-resp-name">Maria Souza</div><div class="rp-resp-role">Analista ambiental</div></div></div>
+<div class="rp-resp-list" style="flex:none;margin-top:4mm;gap:3mm"><div><div class="rp-resp-name">Fulano</div><div class="rp-resp-role">Analista ambiental</div></div></div>
 <div class="rp-num">Página 1 de 2</div>
 </div>`;
 

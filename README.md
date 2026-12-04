@@ -93,8 +93,9 @@ packages/
   layout/          EMILayout
   photo/           EMIPhoto
   map/             EMIMap
+  android/         app Android do EMIPhoto e do EMILayout (WebView com o site montado; veja packages/android/README.md)
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
-scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
+scripts/           montar.mjs, montar-apk.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```
@@ -116,6 +117,8 @@ Na raiz do repositório:
 | `npm run test:layout`, `npm run test:photo` e `npm run test:map` | Monta e executa os testes do respectivo aplicativo. |
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
+| `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
+| `npm run aab:photo` e `npm run aab:layout` | Monta o pacote assinado para a Play Store (`dist/apk/emi<app>-<versão>.aab`). |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |
 
 Execute novamente a montagem após qualquer alteração em `packages/`.
@@ -162,18 +165,20 @@ Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanife
 
 Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache.
 
+O app Android leva o mesmo site montado (`dist/site/emi<app>`): uma versão nova chega aos aparelhos só com um APK ou AAB novo (`npm run apk` ou `npm run aab:<app>`). Consulte [`packages/android/README.md`](packages/android/README.md).
+
 ## Licença e créditos
 
-O código está licenciado sob a licença MIT ([`LICENSE`](LICENSE)), de autoria de Alexandre Parente Lima.
+O código é de autoria de Alexandre Parente Lima e está licenciado sob a GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior (GPL-3.0-or-later; texto em [`LICENSE`](LICENSE)). As versões publicadas antes desta mudança continuam disponíveis sob a licença MIT com que foram distribuídas.
 
-O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte [`packages/photo/LICENSE`](packages/photo/LICENSE)). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto, e o EMIMap, da estrutura dos dois.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, distribuído sob a licença MIT; o aviso de copyright e a licença do projeto original continuam em [`packages/photo/LICENSE`](packages/photo/LICENSE), [`packages/layout/LICENSE`](packages/layout/LICENSE) e [`packages/map/LICENSE`](packages/map/LICENSE). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto, e o EMIMap, da estrutura dos dois.
 
 As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença:
 
 - [Gov.br Design System](https://www.gov.br/ds/) (MIT; fonte Rawline sob OFL)
 - [Font Awesome Free](https://fontawesome.com/) (ícones sob CC BY 4.0)
 - [geotiff.js](https://github.com/geotiffjs/geotiff.js) (MIT)
-- [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 e EDL 1.0)
+- [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 ou EDL 1.0, à escolha; usada aqui sob a EDL 1.0, compatível com a GPL)
 - [Leaflet](https://leafletjs.com/) (BSD-2)
 - [Terra Draw](https://github.com/JamesLMilner/terra-draw) (MIT)
 - [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)

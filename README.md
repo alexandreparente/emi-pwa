@@ -38,6 +38,8 @@ Mapa de campo para o celular e o computador: posição do GPS, camadas e ediçã
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emimap/app.html
 
+![EMIMap: polígono em edição sobre ortofoto, com a ferramenta Dividir e o painel Identificar feição](site/capturas/emimap.webp)
+
 - Mostra a posição do GPS (graus e UTM, com a precisão), grava a trilha (com a tela acesa) e coleta polígonos, linhas e pontos pela média das leituras em cada vértice; leituras piores que 15 m são descartadas.
 - Sobrepõe ao mapa base (OpenStreetMap) camadas KML, KMZ, GeoJSON e GPKG, com visibilidade, ordem e opacidade.
 - Seleciona polígonos e mostra a área (Albers, a mesma conta do EMILayout), o perímetro geodésico e o ponto na superfície.

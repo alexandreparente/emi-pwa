@@ -110,12 +110,17 @@
             <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
         </div>
         <p>Aplicativo de campo, em primeira versão (0.0.1): mapa com a posição do GPS, camadas e edição de polígonos.</p>
+        <figure>
+            <img src="capturas/emimap.webp" width="1853" height="960" loading="lazy"
+                 alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
+            <figcaption>Polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
+        </figure>
         <ul>
             <li>Mostra a posição do GPS do celular, com a precisão, em graus (WGS84) e UTM, e grava trilhas.</li>
             <li>Carrega camadas KML, KMZ, GeoJSON e GPKG sobre o OpenStreetMap, com ordem, visibilidade e opacidade.</li>
             <li>Calcula a área (Albers, como no EMILayout), o perímetro e o ponto na superfície do polígono selecionado.</li>
             <li>Desenha e corrige polígonos e linhas, divide um polígono por uma linha e une polígonos, com a área de cada parte.</li>
-            <li>Exporta o resultado em GeoJSON e KML, e a trilha também em GPX. O GPS do celular não substitui um levantamento de precisão.</li>
+            <li>Exporta o resultado em GeoJSON e KML, e a trilha também em GPX.</li>
         </ul>
     </section>
 

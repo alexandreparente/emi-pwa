@@ -678,3 +678,57 @@
     padding: 0;
     font-size: var(--ui-fonte-lg);   /* como o rótulo do Nome (label do DS) */
 }
+
+/* TELA PEQUENA: a barra lateral em três partes (ui/partes.js). Abaixo do sanduíche (camadas), os botões Tabela e
+   Identificar feição, um sob o outro; com a barra aberta, os três ficam em linha no topo dela. O card das camadas mostra
+   só a parte escolhida (data-parte); os painéis do mapa começam abaixo dos três botões */
+@media (max-width: 991.98px) {
+    :root {
+        --partes-passo: calc(var(--alternar-lado) + var(--ui-espaco-2));
+    }
+
+    .painel-parte-tabela {
+        top: calc(var(--alternar-margem) + var(--partes-passo));
+    }
+
+    .painel-parte-identificar {
+        top: calc(var(--alternar-margem) + 2 * var(--partes-passo));
+    }
+
+    .painel-parte.em-linha {
+        top: var(--alternar-margem);
+    }
+
+    .painel-parte-tabela.em-linha {
+        left: calc(var(--alternar-margem) + var(--partes-passo));
+    }
+
+    .painel-parte-identificar.em-linha {
+        left: calc(var(--alternar-margem) + 2 * var(--partes-passo));
+    }
+
+    .painel-parte.ativa {
+        background: var(--ui-primaria);
+    }
+
+    .painel-parte:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .painel-parte:disabled:hover {
+        background: var(--ui-flutuante-fundo);
+    }
+
+    .painel-mapa,
+    .painel-coleta {
+        top: calc(var(--alternar-margem) + 3 * var(--partes-passo) + var(--ui-espaco-2));
+        max-height: calc(100% - var(--alternar-margem) - 3 * var(--partes-passo) - 90px);
+    }
+
+    .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
+    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #identificar),
+    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #tabela) {
+        display: none;
+    }
+}

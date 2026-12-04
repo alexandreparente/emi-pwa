@@ -6,11 +6,12 @@ import { criarAlternador, TELA_PEQUENA } from '../../componentes/painel-alternar
  * para a esquerda quando aberta); Esc também a oculta. Na tela grande a barra é fixa e o botão não aparece (css/sidebar.css).
  * Mede ainda a altura do cabeçalho e do rodapé (--barra-topo e --barra-base, no <html>), que dão o espaço das
  * janelas em tela pequena (css/base.css).
- * Não recebe nada: usa o .sidebar, o <header> e o <footer> do app.html. Não devolve nada.
+ * Não recebe nada: usa o .sidebar, o <header> e o <footer> do app.html. Devolve o alternador da barra
+ * ({ botao, definir(abrir), aberto() }, para o app pôr outros botões junto), ou null sem .sidebar.
  */
 export function iniciarPainel() {
     const painel = document.querySelector('.sidebar');
-    if (!painel) return;
+    if (!painel) return null;
     if (!painel.id) painel.id = 'painel-lateral';
     const alt = criarAlternador({ painel, icones: ['bars', 'arrow-left'] });
     painel.before(alt.botao);
@@ -32,4 +33,5 @@ export function iniciarPainel() {
     medir();
     const observador = new ResizeObserver(medir);
     [topo, base].forEach(el => { if (el) observador.observe(el); });
+    return alt;
 }

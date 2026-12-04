@@ -6,10 +6,10 @@ import { showToast } from '../componentes/govbr-ds-mod/toast/toast.js';
 import { carregarVersao, showVersion } from './ui/version.js';
 import { initHelp } from './ui/help.js';
 import { iniciarPainel } from './ui/painel.js';
+import { iniciarPartes } from './ui/partes.js';
 import { registrarServiceWorker } from './ui/pwa.js';
 import { initComplementos } from './ui/complementos.js';
 import { iniciarFerramentas } from './ui/ferramentas.js';
-import { iniciarTeclado } from './ui/teclado.js';
 import { iniciarConfiguracoes } from './ui/configuracoes/app.js';
 import { carregarProvedores } from './catalogos/provedores.js';
 import { lerProjeto } from './persistencia/projeto.js';
@@ -38,8 +38,7 @@ async function iniciar() {
     await carregarVersao();
     showVersion();
     initHelp();
-    iniciarPainel();
-    iniciarTeclado();   // campo em foco à vista, acima do teclado virtual
+    iniciarPartes(iniciarPainel());
     initUploadButtons();
     const [provedores, projeto] = await Promise.all([carregarProvedores(notify), lerProjeto().catch((e) => {
         notify('Não foi possível ler as camadas guardadas (' + e.message + ').');

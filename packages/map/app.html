@@ -8,7 +8,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EMIMap</title>
     <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="theme-color" content="#1351b4">
@@ -78,7 +78,7 @@
 </header>
 
 <main>
-<!-- ESQUERDA: camadas (em tela pequena, oculta; abre pelo botão do canto, js/ui/painel.js) -->
+<!-- ESQUERDA: camadas (em tela pequena, oculta; abre em três partes pelos botões do canto, js/ui/painel.js e js/ui/partes.js) -->
 <aside aria-label="Camadas" class="sidebar">
 <div class="sidebar-content">
 <!-- CARD 1: camadas e a tabela de atributos da camada selecionada; ocupa a altura toda da barra (a tabela cresce com a tela) -->
@@ -261,7 +261,7 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada. No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, três botões no canto do mapa, um sob o outro: <span aria-hidden="true" class="icone icone-bars"></span> abre as camadas, <span aria-hidden="true" class="icone icone-table"></span> a tabela de atributos da camada selecionada e <span aria-hidden="true" class="icone icone-circle-info"></span> o Identificar feição; tocar de novo no botão fecha o painel). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada. No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
 </ul>
 </section>
 <section>

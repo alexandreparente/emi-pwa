@@ -116,15 +116,16 @@
 <div class="dropzone-grid">
 <label class="drop-btn">
 <span class="drop-btn-title">Selecionar Arquivos</span>
-<span class="drop-btn-sub">Múltiplos JPG / JPEG</span>
-<input accept="image/jpeg,image/jpg" id="files-upload" multiple="" hidden="" type="file"/>
+<span class="drop-btn-sub" id="files-upload-sub">Fotos JPG / JPEG ou .zip</span>
+<input accept="image/jpeg,image/jpg,.zip,application/zip" id="files-upload" multiple="" hidden="" type="file"/>
 </label>
-<label class="drop-btn">
+<label class="drop-btn" id="folder-upload-btn">
 <span class="drop-btn-title">Selecionar Pasta</span>
 <span class="drop-btn-sub">Diretório completo</span>
 <input directory="" hidden="" id="folder-upload" multiple="" type="file" webkitdirectory=""/>
 </label>
 </div>
+<div class="aviso aviso-fechavel" id="aviso-android" hidden><p>No Android, o sistema retira a localização (GPS) e o nome original das fotos que entrega ao navegador, e o mapa fica sem os pontos. Envie as fotos num arquivo .zip: no app Arquivos, selecione as fotos (ou a pasta), toque em ⋮ e em Compactar; depois, aqui, toque em Selecionar Arquivos e escolha o .zip.</p><button aria-label="Fechar aviso" class="br-button circle small" id="aviso-android-fechar" title="Fechar aviso" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
 <div class="br-checkbox small"><input checked="" id="recursive-check" type="checkbox"/><label for="recursive-check" title="Inclui as imagens de todas as subpastas da pasta escolhida ou arrastada">Incluir imagens das subpastas</label></div>
 <!-- Lista de imagens carregadas (olho: exibir ou ocultar no relatório) -->
 <div class="queue-container">

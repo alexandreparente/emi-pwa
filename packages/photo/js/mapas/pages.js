@@ -6,6 +6,10 @@ import { state } from '../nucleo/estado.js';
 
 const mapPageCache = new Map();
 
+/** GPS zerado (nucleo/fotos/exif-reader.js): o Android tirou a localização das fotos ao entregá-las ao navegador */
+const AVISO_GPS_ZERADO = 'As fotos têm GPS, mas a localização chegou zerada ao navegador: no celular, o sistema retira a localização das fotos escolhidas pelo seletor. Envie as fotos num arquivo .zip para manter a localização.';
+const semGps = (exifs) => (exifs.some(x => x && x.gpsZerado) ? AVISO_GPS_ZERADO : 'Nenhuma foto com coordenadas GPS.');
+
 /** Parte da assinatura do cache que identifica as cores do mapa */
 export const colorsSig = (c) => c.marker.fill + c.marker.stroke;
 
@@ -39,7 +43,7 @@ export async function mapPageInfo(exifs, ow, oh, zoom, nums, colors) {
             heads.push(useHd && x.heading != null && !isNaN(x.heading) ? x.heading : null);
         }
     });
-    if (!pts.length && !state.kmlData) return { url: null, msg: 'Nenhuma foto com coordenadas GPS.', count: 0 };
+    if (!pts.length && !state.kmlData) return { url: null, msg: semGps(exifs), count: 0 };
     const sig = pts.join(';') + '|' + ow + 'x' + oh + '|' + colorsSig(colors) + '|' + mapKmlSig() + '|b' + sourceSig() + '|z' + zoom + '|' + (nums ? labels.join(',') : '') + '|h' + heads.join(',');
     let url = mapPageCache.get(sig);
     if (url === undefined) {

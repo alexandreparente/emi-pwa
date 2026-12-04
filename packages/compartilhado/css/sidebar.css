@@ -71,6 +71,14 @@
     min-width: 0;
 }
 
+/* Aviso na barra lateral (amarelo) e erro (vermelho): <p class="aviso"> ou <p class="aviso erro"> */
+.sidebar .aviso { font-size: var(--sidebar-text-sm); padding: var(--ui-espaco-4) var(--ui-espaco-6); border-radius: var(--ui-raio-sm); background: var(--ui-aviso-claro); border: 1px solid var(--ui-aviso-borda); color: var(--ui-texto); }
+.sidebar .aviso.erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); }
+/* aviso com botão de fechar (X) no canto direito: <div class="aviso aviso-fechavel"><p>…</p><button>…</button></div> */
+.sidebar .aviso-fechavel { display: flex; align-items: flex-start; gap: var(--ui-espaco-2); padding-right: var(--ui-espaco-2); }
+.sidebar .aviso-fechavel > p { margin: 0; flex: 1; }
+.sidebar .aviso-fechavel > button { flex: none; }
+
 /* Opções bloqueadas até haver fotos na fila */
 .sidebar .card-content:disabled {
     opacity: 0.55;

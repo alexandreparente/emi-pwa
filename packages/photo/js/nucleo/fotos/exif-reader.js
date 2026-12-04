@@ -142,6 +142,10 @@ export async function extractExifAndXmp(file) {
         lat = convertDMSToDD(tags.GPSLatitude[0], tags.GPSLatitude[1], tags.GPSLatitude[2], tags.GPSLatitudeRef);
         lon = convertDMSToDD(tags.GPSLongitude[0], tags.GPSLongitude[1], tags.GPSLongitude[2], tags.GPSLongitudeRef);
     }
+    // GPS zerado: o Android (Chrome no celular) entrega a foto ao navegador com os bytes da localização zerados; as frações
+    // 0/0 viram NaN (ou 0, 0). Conta como foto sem GPS, marcada em gpsZerado para o aviso
+    const gpsZerado = lat !== null && (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0));
+    if (gpsZerado) { lat = null; lon = null; }
 
     // 2. Extração de Altitude (EXIF padrão)
     let alt = null;
@@ -221,6 +225,7 @@ export async function extractExifAndXmp(file) {
     return {
         latitude: lat,
         longitude: lon,
+        gpsZerado,
         altitude: alt,
         relativeAltitude: relAlt,
         dateTime: dateStr,

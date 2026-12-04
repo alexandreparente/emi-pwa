@@ -45,6 +45,13 @@
     background: var(--ui-primaria-clara);
 }
 
+.drop-btn:has(input:disabled) {
+    opacity: .5;
+    cursor: not-allowed;
+    border-color: var(--ui-borda-forte);
+    background: var(--ui-superficie);
+}
+
 .drop-btn-title {
     font-size: var(--sidebar-text);
     font-weight: var(--ui-peso-semi);

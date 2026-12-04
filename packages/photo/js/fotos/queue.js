@@ -1,15 +1,15 @@
 import { clearQueueBtn, filesUpload, folderUpload, queueCountLabel, queueList } from '../ui/elementos.js';
 import { collectDropped } from './dropzone.js';
+import { prepararAndroid } from './android.js';
+import { lerZip, ehZip } from '../nucleo/fotos/zip.js';
 import { resetInfoPanel, showPhotoInfo } from './info.js';
 import { applySavedOrder, compareFiles, fileKey, reorder, textoDaLinha } from '../nucleo/fotos/order.js';
 import { bus, requestRefresh, state } from '../nucleo/estado.js';
 import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
 
-const isJpeg = (f) => {
-    const name = f.name.toLowerCase();
-    return name.endsWith('.jpg') || name.endsWith('.jpeg') || f.type === 'image/jpeg';
-};
+const nomeJpeg = (nome) => /\.jpe?g$/i.test(nome);
+const isJpeg = (f) => nomeJpeg(f.name) || f.type === 'image/jpeg';
 
 /** Reaplica a ordem salva (arquivo de definições) às fotos presentes na fila */
 export function applyPendingOrder() {
@@ -74,9 +74,16 @@ function addPhotos(list) {
  * Ponto único de entrada de fotos (seleção, pasta ou arrastar): só imagens JPEG vão para a fila. O arquivo de
  * definições entra apenas pelo botão "Carregar definições salvas" (ui/definicoes.js).
  */
-export function handleIncomingFiles(fileList) {
-    const all = Array.from(fileList);
-    if (!all.length) return;
+export async function handleIncomingFiles(fileList) {
+    const recebidos = Array.from(fileList);
+    if (!recebidos.length) return;
+    // cada .zip vira as fotos de dentro, com o caminho das pastas (nucleo/fotos/zip.js)
+    const all = recebidos.filter(f => !ehZip(f));
+    for (const z of recebidos.filter(ehZip)) {
+        showToast(`Abrindo ${z.name}…`);
+        try { all.push(...await lerZip(z, nomeJpeg)); } catch (e) { showToast(`Não foi possível abrir ${z.name}: ${e.message}`, 6000); }
+    }
+    if (!all.length) { if (recebidos.every(ehZip)) showToast('Nenhuma imagem JPEG dentro do .zip.'); return; }
     addPhotos(all);
     if (state.pendingOrder) { applyPendingOrder(); updateQueueUI(); }
 }
@@ -231,6 +238,7 @@ function buildQueueItem(file, idx) {
 }
 
 export function initQueue() {
+    prepararAndroid();
     filesUpload.addEventListener('change', (e) => handleIncomingFiles(e.target.files));
     folderUpload.addEventListener('change', (e) => handleIncomingFiles(e.target.files));
     clearQueueBtn.addEventListener('click', clearQueue);

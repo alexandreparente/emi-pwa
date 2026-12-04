@@ -13,7 +13,7 @@ export function resetInfoPanel() {
 /** Preenche o quadro de resumo com os metadados de uma foto */
 function fillInfoPanel(exif) {
     exifGpsDisplay.textContent = (exif.latitude !== null && exif.longitude !== null)
-        ? exif.latitude.toFixed(6) + ', ' + exif.longitude.toFixed(6) : 'Sem GPS';
+        ? exif.latitude.toFixed(6) + ', ' + exif.longitude.toFixed(6) : exif.gpsZerado ? 'Removido pelo sistema' : 'Sem GPS';
     exifAltDisplay.textContent = (exif.altitude !== null && !isNaN(exif.altitude)) ? exif.altitude.toFixed(1) + ' m' : 'Sem Altitude';
     exifRelAltDisplay.textContent = (exif.relativeAltitude !== null && !isNaN(exif.relativeAltitude)) ? exif.relativeAltitude.toFixed(1) + ' m' : 'Sem Altitude Relativa';
     if (exif.heading !== null && !isNaN(exif.heading)) {

@@ -1,7 +1,7 @@
 {
   "name": "EMIPhoto",
   "short_name": "EMIPhoto",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gera relatórios fotográficos em A4 a partir de fotos JPEG com GPS/EXIF.",
   "lang": "pt-BR",
   "id": "emiphoto",

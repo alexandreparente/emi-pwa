@@ -3,7 +3,7 @@ import { assinarHref } from './assinar.js';
 import { fromUtm } from '../nucleo/geo/utm.js';
 import { defDaImagem } from '../nucleo/raster/crs.js';
 import { rotuloBloco, mapaPrincipal } from '../nucleo/layout/model.js';
-import { MAX_IMAGENS, reaplicarReceitas, textoDaLinha, mapaDaImagem, moverBloco, blocosDaLista, vagaDaImagem, vagasDoLayout, estadosDiferenca, alternarLigacao, limparLigacoes, antesDepois } from '../nucleo/layout/imagens.js';
+import { MAX_IMAGENS, reaplicarReceitas, textoDaLinha, mapaDaImagem, moverBloco, blocosDaLista, vagaDaImagem, vagasDoLayout, estadosDiferenca, avisoForaDaArea, alternarLigacao, limparLigacoes, antesDepois } from '../nucleo/layout/imagens.js';
 import { nomeDiferenca } from '../nucleo/stac/composicoes.js';
 import { stacToFonte, stacSobreOficial, userCatalog, composicaoParaReceita } from '../persistencia/itens-usuario.js';
 import { itemComComposicao } from '../nucleo/stac/composicoes.js';
@@ -18,7 +18,7 @@ import { esc } from '../nucleo/util/texto.js';
 import { abrirResultados } from '../editores/imagens/dialogo.js';
 import { baixarRecursos } from './baixar.js';
 import { byId as $ } from '../../componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state, bus } from '../nucleo/estado.js';
 
 /**
  * Card "4. Imagens": escolhe o provedor (STAC, XYZ ou arquivo GeoTIFF/ortofotografia) e as opções de busca, e mantém a
@@ -44,6 +44,7 @@ export function initImagens({ agendar, aviso }) {
 
     /** O modelo mudou: os rótulos da lista (que mapa recebe cada imagem) mudam com ele */
     function atualizarMapas() { atualizarLista(); }
+    bus.on('imagens-lidas', atualizarLista);   // a leitura terminou (imagens/carregar.js): o aviso de imagem fora da área do mapa
 
     /* ---- provedor ---- */
     function mostrarProvedor() {
@@ -65,6 +66,8 @@ export function initImagens({ agendar, aviso }) {
         $('img-count-label').textContent = `Imagens (${total} de ${MAX_IMAGENS})`;
         $('img-limpar').disabled = !total;
         lista.innerHTML = total ? '' : '<div class="queue-empty-msg">Nenhuma imagem adicionada.</div>';
+        const fora = avisoForaDaArea(state.modelo, state.imagens, rotuloBloco);   // imagem que não cobre a área do seu mapa
+        $('avisos-imagens').innerHTML = fora ? `<p class="aviso">${esc(fora)}</p>` : '';
         const est = estadosDiferenca(state.imagens), blocos = blocosDaLista(state.imagens);
         state.imagens.forEach((im, i) => {
             // par ligado: as duas linhas em destaque; a de cima move o par, a de baixo fica sem comandos até desligar

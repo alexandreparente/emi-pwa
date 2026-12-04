@@ -98,7 +98,7 @@ async function abrirJanela({ fonte, item = {}, quadro: q, zona, sul, dw, dh, max
     };
     let nv = niveis[esc], j = janelaDe(nv);
     while ((j.w[2] - j.w[0] > maxPx || j.w[3] - j.w[1] > maxPx) && esc < niveis.length - 1) { esc++; nv = niveis[esc]; j = janelaDe(nv); }
-    if (j.vazia) throw new Error('A imagem não cobre a área do mapa');
+    if (j.vazia) throw Object.assign(new Error('A imagem não cobre a área do mapa'), { foraDaArea: true });   // marca lida pelos avisos (nucleo/layout/imagens.js)
     const gt = { x0: j.ox + j.w[0] * nv.rx, y0: j.oy - j.w[1] * nv.ry, dx: nv.rx, dy: -nv.ry };
     return { im: nv.im, w: j.w, sw: j.w[2] - j.w[0], sh: j.w[3] - j.w[1], gt, fwd, nivel: esc };
 }

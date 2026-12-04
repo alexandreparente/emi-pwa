@@ -5,8 +5,9 @@ import { lerXyz } from './ler-xyz.js';
 import { assinarHref } from './assinar.js';
 import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
 import { imagensDoLayout, imagemDoMapa, antesDepois } from '../nucleo/layout/imagens.js';
+import { lugarDoQuadro, iniciarLeitura, concluirLeitura, falharLeitura } from '../nucleo/layout/leitura-imagem.js';
 import { byId as $ } from '../../componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state, bus } from '../nucleo/estado.js';
 
 /**
  * Imagens do layout → pixels: COG por Range ou XYZ, reprojetados para o quadro do mapa (js/raster/). A imagem k da lista
@@ -15,7 +16,8 @@ import { state } from '../nucleo/estado.js';
  * (item.composicao) lê cada banda e as combina (nucleo/raster/composicao.js); um par ligado (diferença de duas datas,
  * nucleo/layout/imagens.js) lê as bandas das duas cenas e pinta antes − depois. O resultado fica na imagem de cima do par.
  * O resultado (URL de blob) fica na própria imagem (im.url); `carregarImagens` só lê o que mudou desde a última chamada
- * (a chave inclui o quadro: a imagem que muda de mapa é lida de novo).
+ * (a chave inclui o quadro: a imagem que muda de mapa é lida de novo). Quando o quadro muda de lugar (outra feição, outra
+ * zona), a imagem antiga sai na hora: não fica no mapa, fora da sua posição (nucleo/layout/leitura-imagem.js).
  */
 
 /** Níveis de compressão das imagens do mapa: resolução (dpi) e qualidade JPEG (null = PNG sem perda) */
@@ -25,6 +27,7 @@ const MAX_JANELA_COG = 6144;      // lado máximo (px) lido do GeoTIFF antes de 
 const MAX_PIXELS_COMPOSICAO = 16e6; // composições guardam cada banda em ponto flutuante: teto menor
 const MAX_PIXELS_DIFERENCA = 8e6;   // a diferença guarda as bandas das duas cenas
 const MAX_JANELA_BANDA = 4096;
+const revogar = (url) => URL.revokeObjectURL(url);
 const nivelCompressao = (state) => NIVEIS_COMPRESSAO[state.compressao] || NIVEIS_COMPRESSAO.medium;
 export function carregarImagens(agendar) {
     const doc = state.doc; if (!doc) return;
@@ -37,9 +40,10 @@ export function carregarImagens(agendar) {
         if (dw * dh > teto) { const f = Math.sqrt(teto / (dw * dh)); dw = Math.round(dw * f); dh = Math.round(dh * f); }
         const origem = im.tipo === 'arquivo' ? ['arquivo', im.nome, im.arquivo.size, im.arquivo.lastModified].join(':') : im.tipo === 'xyz' ? im.provider.url
             : im.item.id + '|' + (comp ? JSON.stringify(comp) : im.item.ativo.href) + (par ? '|par|' + par.item.id + '|' + JSON.stringify(par.item.composicao) : '');
-        const chave = [origem, q.x0, q.y0, q.x1, q.y1, doc.zone, dw, dh, nivel.q, state.reamostragem].join('|');
+        const lugar = lugarDoQuadro(q, doc.zone, doc.south);
+        const chave = [origem, lugar, dw, dh, nivel.q, state.reamostragem].join('|');
         if (im.chave === chave || im.carregando === chave) return;
-        im.carregando = chave; im.erro = ''; agendar();
+        iniciarLeitura(im, chave, lugar, revogar); agendar();
         (async () => {
             const onStatus = m => { $('stac-info').textContent = `${fr.nome}: ${m}`; };
             let r;
@@ -68,10 +72,10 @@ export function carregarImagens(agendar) {
             const blob = await new Promise((ok, err) => saida.toBlob(b => b ? ok(b) : err(new Error('falha ao gerar imagem')), nivel.q != null ? 'image/jpeg' : 'image/png', nivel.q != null ? nivel.q : undefined));
             return URL.createObjectURL(blob);
         })().then(url => {
-            if (im.url) URL.revokeObjectURL(im.url);
-            if (imagemDoMapa(state.modelo, state.imagens, n) === im && im.carregando === chave) { im.url = url; im.chave = chave; im.carregando = ''; $('stac-info').textContent = `${fr.nome}: imagem carregada.`; agendar(); }
+            if (imagemDoMapa(state.modelo, state.imagens, n) !== im) { revogar(url); return; }
+            if (concluirLeitura(im, chave, lugar, url, revogar)) { $('stac-info').textContent = `${fr.nome}: imagem carregada.`; bus.emit('imagens-lidas'); agendar(); }
         }).catch(e => {
-            if (imagemDoMapa(state.modelo, state.imagens, n) === im) { im.carregando = ''; im.chave = chave; im.erro = e.message || String(e); $('stac-info').textContent = `${fr.nome}: ${im.erro}`; agendar(); }
+            if (imagemDoMapa(state.modelo, state.imagens, n) === im && falharLeitura(im, chave, e, revogar)) { $('stac-info').textContent = `${fr.nome}: ${im.erro}`; bus.emit('imagens-lidas'); agendar(); }
         });
     });
 }

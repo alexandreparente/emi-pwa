@@ -169,6 +169,22 @@ export function textoDaLinha(im, { n, mapa, par = null }) {
     return { titulo: `${onde} · ${c ? c.nome : (im.item.ativo || {}).chave || im.item.id}`, detalhe: [data, 'STAC', extra].filter(Boolean).join(' · ') };
 }
 
+/** Nome curto da imagem: o arquivo, o mapa base ou a cena STAC */
+export const nomeDaImagem = (im) => (im.tipo === 'arquivo' ? im.nome : im.tipo === 'xyz' ? im.provider.name : (im.item.cena || im.item.id));
+
+/**
+ * Aviso das imagens do layout que não cobrem a área do seu mapa (leitura com foraDaArea, nucleo/layout/leitura-imagem.js),
+ * mostrado no card Imagens, abaixo da lista. `rotulo(mapa)` dá o nome do mapa. Devolve '' se não há nenhuma.
+ * Ex.: A imagem “orto.tif” não cobre a área do mapa “Mapa 1”. Use uma imagem da região ou remova-a da lista.
+ */
+export function avisoForaDaArea(modelo, imagens, rotulo) {
+    const fora = imagensDoLayout(modelo, imagens).filter(([, v]) => v.im.foraDaArea).map(([mapa, v]) => ({ im: nomeDaImagem(v.im), mapa: rotulo(mapa) }));
+    if (!fora.length) return '';
+    if (fora.length === 1) return `A imagem “${fora[0].im}” não cobre a área do mapa “${fora[0].mapa}”. Use uma imagem da região ou remova-a da lista.`;
+    const nomes = fora.map(f => `“${f.im}” (${f.mapa})`);
+    return `As imagens ${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]} não cobrem a área dos seus mapas. Use imagens da região ou remova-as da lista.`;
+}
+
 /** Mapa (bloco) da vaga `v` do layout, ou null se ela está fora do layout */
 export const mapaDaImagem = (modelo, v) => (modelo && v >= 0 ? mapasEmOrdem(modelo)[v] || null : null);
 

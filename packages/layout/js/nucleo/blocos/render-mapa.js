@@ -19,7 +19,7 @@ registrarRender('mapa', (b, { modelo, doc, st }) => {
     const vaga = vagaDoMapa(modelo, st.imagens, b.id), im = vaga && vaga.im;
     // par ligado (diferença de duas datas): a legenda dá o período e as duas cenas
     const itemLegenda = vaga && vaga.par ? itemDoPar(vaga.im, vaga.par) : im && im.item;
-    const pend = !im || !(im.item || im.provider) ? 'sem imagem de fundo' : im.erro ? 'falha ao carregar a imagem: ' + im.erro : im.carregando ? (im.url ? 'atualizando imagem…' : 'carregando imagem…') : '';
+    const pend = !im || !(im.item || im.provider || im.arquivo) ? 'sem imagem de fundo' : im.erro ? 'falha ao carregar a imagem: ' + im.erro : im.carregando ? (im.url ? 'atualizando imagem…' : 'carregando imagem…') : '';
     const n = ordemDoMapa(b);   // Imagem 1 é a do mapa de ordem 1
     const cap = !fr.legendaAltura || !im ? '' : im.tipo === 'xyz' ? `Imagem ${n}: ${im.provider.credit || im.provider.name}.` : im.item ? preencher(modelo.legendaImagem, { n, nome: fr.nome, ...legendaValores(itemLegenda, im.fonte) }) : '';
     return `<div class="mf">${mapSvg(doc, fr, { imagemUrl: im && im.url, pendente: pend, grade: st.grade, moldura: st.moldura, municipios: municipiosDoMapa(st, doc), estiloFixas: st.estiloFixas })}</div>${fr.legendaAltura ? `<div class="cap" style="height:${fr.legendaAltura}mm">${esc(cap)}</div>` : ''}`;

@@ -150,16 +150,16 @@ Quem já utiliza o aplicativo recebe a nova versão na próxima visita com inter
 
 ## Licença e créditos
 
-O código está licenciado sob a licença MIT ([`LICENSE`](LICENSE)), de autoria de Alexandre Parente Lima.
+O código é de autoria de Alexandre Parente Lima e está licenciado sob a GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior (GPL-3.0-or-later; texto em [`LICENSE`](LICENSE)). As versões publicadas antes desta mudança continuam disponíveis sob a licença MIT com que foram distribuídas.
 
-O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, também sob licença MIT (consulte [`packages/photo/LICENSE`](packages/photo/LICENSE)). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
+O EMIPhoto é uma obra derivada de [Geotag & EXIF Studio](https://github.com/KuriakinToscan/Geotag_Studio), de Kuriakin Humberto Toscan, distribuído sob a licença MIT; o aviso de copyright e a licença do projeto original continuam em [`packages/photo/LICENSE`](packages/photo/LICENSE) e [`packages/layout/LICENSE`](packages/layout/LICENSE). O EMILayout foi desenvolvido a partir da estrutura e da interface do EMIPhoto.
 
 As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua própria licença:
 
 - [Gov.br Design System](https://www.gov.br/ds/) (MIT; fonte Rawline sob OFL)
 - [Font Awesome Free](https://fontawesome.com/) (ícones sob CC BY 4.0)
 - [geotiff.js](https://github.com/geotiffjs/geotiff.js) (MIT)
-- [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 e EDL 1.0)
+- [JSTS](https://github.com/bjornharrtell/jsts) (EPL 1.0 ou EDL 1.0, à escolha; usada aqui sob a EDL 1.0, compatível com a GPL)
 - [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)
 - [proj4js](https://github.com/proj4js/proj4js) (MIT)
 - [topojson-client](https://github.com/topojson/topojson-client) (ISC)

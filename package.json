@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "EMILayout e EMIPhoto: aplicativos web (PWA) que compartilham componentes (packages/compartilhado).",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "montar": "node scripts/montar.mjs",
     "test:layout": "node scripts/montar.mjs layout && cd dist/emilayout/tests && node run.js",

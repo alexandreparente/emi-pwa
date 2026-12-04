@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só o EMIPhoto: a localização (GPS) das fotos escolhidas no seletor de arquivos. Não pede READ_MEDIA_IMAGES:
+     o app só lê as fotos que o usuário escolhe. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+</manifest>

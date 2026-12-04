@@ -12,6 +12,11 @@
     "test:photo": "node scripts/montar.mjs photo && cd dist/emiphoto/tests && node run.js",
     "ordenar": "node scripts/ordenar-itens.mjs",
     "site": "node scripts/montar.mjs --site",
+    "apk": "node scripts/montar-apk.mjs",
+    "apk:photo": "node scripts/montar-apk.mjs photo",
+    "apk:layout": "node scripts/montar-apk.mjs layout",
+    "aab:photo": "node scripts/montar-apk.mjs photo --release",
+    "aab:layout": "node scripts/montar-apk.mjs layout --release",
     "servir": "node scripts/montar.mjs && python3 -m http.server 8000 -d dist"
   }
 }

@@ -79,8 +79,9 @@ packages/
   compartilhado/   código, CSS, componentes e itens comuns aos dois apps
   layout/          EMILayout
   photo/           EMIPhoto
+  android/         app Android dos dois (WebView com o site montado; veja packages/android/README.md)
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
-scripts/           montar.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
+scripts/           montar.mjs, montar-apk.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```
@@ -102,6 +103,8 @@ Na raiz do repositório:
 | `npm run test:layout` e `npm run test:photo` | Monta e executa os testes do respectivo aplicativo. |
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
+| `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
+| `npm run aab:photo` e `npm run aab:layout` | Monta o pacote assinado para a Play Store (`dist/apk/emi<app>-<versão>.aab`). |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |
 
 Execute novamente a montagem após qualquer alteração em `packages/`.
@@ -147,6 +150,8 @@ Cada push na branch `main` aciona o fluxo `.github/workflows/pages.yml`, que mon
 Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanifest` do aplicativo correspondente.
 
 Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache.
+
+O app Android leva o mesmo site montado (`dist/site/emi<app>`): uma versão nova chega aos aparelhos só com um APK ou AAB novo (`npm run apk` ou `npm run aab:<app>`). Consulte [`packages/android/README.md`](packages/android/README.md).
 
 ## Licença e créditos
 

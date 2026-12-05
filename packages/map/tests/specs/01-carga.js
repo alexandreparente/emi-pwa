@@ -46,7 +46,7 @@ module.exports = {
                 ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 4).map(b => b.id),
                 inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id),
                 titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
-                base: document.getElementById('mapa').dataset.mapaBase, gps: document.getElementById('gps-texto').textContent,
+                base: document.getElementById('mapa').dataset.mapaBase, gps: (() => { const c = document.getElementById('gps-switch'), x = c.closest('.gps-chave'); return { ligado: c.checked, rotulo: x.querySelector('label').textContent, dica: x.title.split('\n')[0], texto: !!document.getElementById('gps-texto') }; })(),
             };
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
@@ -93,7 +93,7 @@ module.exports = {
         l = await lista();
         afirmar.ok(l.itens.join() === 'OpenStreetMap*🔒' && l.base === 'osm', 'excluir o em uso volta o padrão: ' + JSON.stringify(l));
         await page.click('#settings-close');
-        afirmar.igual(r.gps, 'GPS desligado.', 'rodapé do GPS');
+        afirmar.igual(r.gps, { ligado: false, rotulo: 'GPS', dica: 'GPS desligado', texto: false }, 'rodapé: switch GPS desligado, sem o texto da posição');
         // Adicionar camada (caixa de ferramentas): janela com Nome e Tipo; Cancelar não cria; OK cria a camada já em edição
         await page.click('#ferr-adicionar');
         await page.waitForSelector('#camada-nova-dialog[open]');
@@ -202,9 +202,60 @@ module.exports = {
         const p3 = await ctx.browser.newPage({ viewport: { width: 1000, height: 700 }, permissions: ['geolocation'], geolocation: { latitude: -7.1, longitude: -34.9, accuracy: 5 } });
         await p3.goto(ctx.url + '/app.html');
         await p3.waitForSelector('.leaflet-container');
+        const chave = () => p3.evaluate(() => ({ ligado: document.getElementById('gps-switch').checked, dica: (x => x.title || x.dataset.dica || '')(document.querySelector('.gps-chave')),
+            ponto: !!document.querySelector('.leaflet-gps-pane .marca-gps'), trilha: document.getElementById('ferr-trilha').getAttribute('aria-pressed') }));
+        // Minha posição liga o GPS, e o switch liga junto; a precisão fica na dica do switch
         await p3.click('#mapa-posicao');
         await p3.waitForSelector('.leaflet-gps-pane .marca-gps .icone-location-crosshairs');
-        afirmar.ok(/±5,0 m/.test(await p3.innerText('#gps-texto')), 'GPS ligado: ' + await p3.innerText('#gps-texto'));
+        let g = await chave();
+        afirmar.ok(g.ligado && /^GPS ligado: precisão ±5,0 m\n/.test(g.dica) && /UTM 25S/.test(g.dica), 'Minha posição liga o switch; dica com a precisão: ' + JSON.stringify(g));
+        // o switch desliga e liga
+        await p3.click('label[for="gps-switch"]');
+        g = await chave();
+        afirmar.ok(!g.ligado && !g.ponto && g.dica.startsWith('GPS desligado'), 'switch desliga o GPS (some o ponto): ' + JSON.stringify(g));
+        await p3.click('label[for="gps-switch"]');
+        await p3.waitForSelector('.leaflet-gps-pane .marca-gps');
+        afirmar.ok((await chave()).ligado, 'switch liga o GPS');
+        // com a trilha gravando, desligar pergunta antes: Continuar gravando mantém; Desligar o GPS para a trilha
+        await p3.click('#ferr-trilha');
+        await p3.click('label[for="gps-switch"]');
+        await p3.waitForSelector('.pergunta-dialog[open]');
+        afirmar.ok((await chave()).ligado, 'enquanto pergunta, o switch fica ligado');
+        await p3.click('.pergunta-dialog[open] .br-button.primary');
+        g = await chave();
+        afirmar.ok(g.ligado && g.trilha === 'true' && /Trilha: gravando/.test(g.dica), 'Continuar gravando: GPS e trilha seguem: ' + JSON.stringify(g));
+        await p3.click('label[for="gps-switch"]');
+        await p3.waitForSelector('.pergunta-dialog[open]');
+        await p3.click('.pergunta-dialog[open] .br-button.secondary');
+        await p3.waitForFunction(() => !document.getElementById('gps-switch').checked);
+        g = await chave();
+        afirmar.ok(!g.ligado && g.trilha === 'false', 'Desligar o GPS para a trilha: ' + JSON.stringify(g));
+        // Gravar trilha também liga o GPS (o switch acompanha)
+        await p3.click('#ferr-trilha');
+        afirmar.ok((await chave()).ligado, 'Gravar trilha liga o switch');
         await p3.close();
+
+        // permissão negada: o switch volta a desligado e aparece um aviso
+        const p4 = await ctx.browser.newPage({ viewport: { width: 1000, height: 700 } });
+        await p4.goto(ctx.url + '/app.html');
+        await p4.waitForSelector('.leaflet-container');
+        await p4.context().clearPermissions();
+        await p4.click('label[for="gps-switch"]');
+        await p4.waitForFunction(() => !document.getElementById('gps-switch').checked && /permissão/.test(document.body.textContent));
+        await p4.close();
+
+        // rodapé: Exportar à esquerda e o switch à direita, sem se sobrepor, no computador e no celular
+        for (const [width, height] of [[1440, 900], [375, 740]]) {
+            const p5 = await ctx.browser.newPage({ viewport: { width, height } });
+            await p5.goto(ctx.url + '/app.html');
+            await p5.waitForSelector('.leaflet-container');
+            const f = await p5.evaluate(() => {
+                const e = document.getElementById('exportar-btn').getBoundingClientRect(), s = document.querySelector('.gps-chave').getBoundingClientRect(),
+                    r = document.querySelector('.app-footer').getBoundingClientRect();
+                return { sobrepoe: s.left < e.right, dentro: s.right <= r.right && s.bottom <= r.bottom && s.top >= r.top, direita: r.right - s.right, mesmaLinha: Math.abs((s.top + s.bottom) - (e.top + e.bottom)) < 4 };
+            });
+            afirmar.ok(!f.sobrepoe && f.dentro && f.direita < 40 && f.mesmaLinha, `rodapé em ${width}×${height}: switch à direita, sem cobrir Exportar: ` + JSON.stringify(f));
+            await p5.close();
+        }
     }
 };

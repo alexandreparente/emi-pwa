@@ -615,7 +615,7 @@
     color: var(--ui-perigo);
 }
 
-/* RODAPÉ: GPS (botão e texto da posição) */
+/* RODAPÉ: Exportar à esquerda e o switch do GPS à direita */
 .gps-rodape {
     grid-column: 1 / -1;
     display: flex;
@@ -625,14 +625,10 @@
     min-width: 0;
 }
 
-.gps-texto {
-    font-size: var(--ui-fonte-sm);
-    font-variant-numeric: tabular-nums;
-    min-width: 0;
-}
-
-.gps-texto.gps-ruim {
-    color: var(--ui-aviso);
+/* o switch do GPS, à direita (js/gps/posicao.js) */
+.gps-chave {
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 /* TELA PEQUENA: a caixa de ferramentas fica mais estreita; a barra flutuante desce para o meio da base do
@@ -668,10 +664,6 @@
     .gps-rodape {
         padding: 0;
         gap: var(--ui-espaco-4);
-    }
-
-    .gps-texto {
-        font-size: var(--ui-fonte-mini);
     }
 }
 

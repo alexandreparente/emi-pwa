@@ -58,7 +58,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
         manterTelaAcesa();
         if (!navigator.wakeLock) notify('Este navegador não mantém a tela acesa: não deixe a tela apagar, ou a gravação para.', 'erro');
         else notify('Gravando a trilha (mantenha a tela acesa).');
-        posicao.atualizarRodape();
+        posicao.atualizarDica();
         bus.emit('trilha', state.trilha);
     }
 
@@ -69,7 +69,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
         if (tela) tela.release().catch(() => {});
         tela = null;
         guardar(true);
-        posicao.atualizarRodape();
+        posicao.atualizarDica();
         bus.emit('trilha', state.trilha);
     }
 
@@ -96,7 +96,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
         novoTrecho = true;
         desenhar();
         guardar(true);
-        posicao.atualizarRodape();
+        posicao.atualizarDica();
         bus.emit('trilha', state.trilha);
     });
 

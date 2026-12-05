@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="vendor/govbr-ds/components/input.min.css">
     <link rel="stylesheet" href="vendor/govbr-ds/components/textarea.min.css">
     <link rel="stylesheet" href="vendor/govbr-ds/components/checkbox.min.css">
+    <link rel="stylesheet" href="vendor/govbr-ds/components/switch.min.css">
     <link rel="stylesheet" href="vendor/govbr-ds/components/radio.min.css">
     <link rel="stylesheet" href="vendor/govbr-ds/components/message.min.css">
     <link rel="stylesheet" href="vendor/govbr-ds/components/select.min.css">
@@ -195,7 +196,7 @@
 
 </main>
 
-<!-- RODAPÉ: Exportar e o GPS (coordenada em graus e UTM, precisão e trilha; o GPS liga em Minha posição) -->
+<!-- RODAPÉ: Exportar e, à direita, o switch do GPS (a dica traz a precisão, a coordenada e a trilha: js/gps/posicao.js) -->
 <footer class="br-footer inverted app-footer">
 <div class="gps-rodape">
 <div class="tabela-menu exportar-menu">
@@ -209,7 +210,10 @@
 <button class="br-item" id="exportar-gpx" role="menuitem" type="button">Trilha em GPX</button>
 </div>
 </div>
-<p class="gps-texto" id="gps-texto">GPS desligado.</p>
+<div class="br-switch small gps-chave" title="GPS desligado">
+<input id="gps-switch" role="switch" type="checkbox">
+<label for="gps-switch">GPS</label>
+</div>
 </div>
 </footer>
 
@@ -228,7 +232,7 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no topo, à esquerda, a <strong>barra de pesquisa</strong> (abaixo); no canto de cima à direita, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>; na tela pequena, ela fica no meio da base do mapa). À direita, a <strong>caixa de ferramentas</strong>, flutuando sobre o mapa e sempre à vista; a ferramenta ativa fica destacada. No rodapé, o botão <strong>Exportar</strong> e a posição do GPS.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no topo, à esquerda, a <strong>barra de pesquisa</strong> (abaixo); no canto de cima à direita, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>; na tela pequena, ela fica no meio da base do mapa). À direita, a <strong>caixa de ferramentas</strong>, flutuando sobre o mapa e sempre à vista; a ferramenta ativa fica destacada. No rodapé, o botão <strong>Exportar</strong> e, à direita, o switch <strong>GPS</strong>.</li>
 <li><strong>Avisos:</strong> as dicas aparecem pequenas, no canto de baixo à esquerda do mapa (na tela pequena, acima da barra de zoom), por 3 segundos, e não atrapalham os toques no mapa. Os erros (arquivo recusado, vértice recusado, falha ao guardar) ficam em vermelho e duram mais (7 segundos).</li>
 </ul>
 </section>
@@ -315,7 +319,9 @@
 <section>
 <h3>GPS</h3>
 <ul>
-<li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) liga o GPS do aparelho em alta precisão, como nos aplicativos de mapa: no primeiro toque o navegador pede a permissão, e o mapa passa a seguir a sua posição (botão azul). Arrastar o mapa para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho. O rodapé mostra a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar), a precisão em metros e a trilha. No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. <strong>Gravar trilha</strong> também liga o GPS.</li>
+<li>O switch <strong>GPS</strong>, à direita do rodapé, liga e desliga o GPS do aparelho (alta precisão); na primeira vez o navegador pede a permissão. Ele sempre mostra o estado: <strong>Minha posição</strong> e <strong>Gravar trilha</strong> também ligam o GPS, e o switch liga junto. Desligar com a trilha gravando pede confirmação, porque a gravação para. Se a permissão for negada ou a localização do aparelho estiver desligada, o switch volta a desligado e aparece um aviso.</li>
+<li>No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. Parando o mouse sobre o switch, a dica mostra a precisão em metros, a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar) e a trilha.</li>
+<li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) centraliza o mapa na sua posição e passa a segui-la (botão azul), ligando o GPS se estiver desligado. Arrastar o mapa para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho.</li>
 <li><strong>Trilha</strong> <span aria-hidden="true" class="icone icone-route"></span>: grava o caminho (um ponto a cada 3 m ou mais) e mantém a tela acesa. Num aplicativo web, a gravação para se a tela for desligada ou outro aplicativo ficar na frente.</li>
 <li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
 <li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>

@@ -25,29 +25,31 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const r = await page.evaluate(() => {
             const card = document.querySelector('.caixa-ferramentas'), caixa = card.getBoundingClientRect();
-            const botoes = [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].map(b => b.getBoundingClientRect());
+            const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].map(b => b.getBoundingClientRect());
             return {
                 zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
                 direita: (() => { const mb = document.getElementById('mapa-base-btn').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
-                    m = document.getElementById('mapa').getBoundingClientRect();
-                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - mb.top) < 1 && mb.right < caixa.left && zb.right < mb.left && Math.abs(zb.top - mb.top) < 1 && Math.abs(zb.height - mb.height) < 1
+                    zbb = document.querySelector('.mapa-flutuante .toolbar-btn').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - mb.top) < 1 && mb.right < caixa.left && zb.right < mb.left && Math.abs(zb.top - mb.top) < 1 && Math.abs(zb.height - mb.height) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom
 ; })(),
-                faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect();
-                    return parseFloat(e.borderTopLeftRadius) > 0 && e.boxShadow !== 'none' && e.position === 'absolute' && caixa.bottom < m.bottom && card.scrollHeight <= card.clientHeight; })(),
+                faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect(), b = getComputedStyle(card.querySelector('.botao-ferramenta'));
+                    const z = getComputedStyle(document.querySelector('.mapa-flutuante'));
+                    return card.classList.contains('barra-flutuante') && e.backgroundColor === 'rgb(255, 255, 255)' && e.boxShadow !== 'none' && parseFloat(e.paddingTop) > 0
+                        && z.backgroundColor === e.backgroundColor && z.boxShadow === e.boxShadow && parseFloat(b.borderTopLeftRadius) > 0 && b.borderTopWidth === '1px' && e.position === 'absolute' && caixa.bottom < m.bottom && card.scrollHeight <= card.clientHeight; })(),
                 adicionar: (() => { const b = document.getElementById('ferr-adicionar').getBoundingClientRect(), i = document.querySelector('#ferr-adicionar .icone').getBoundingClientRect();
                     return i.width / b.width; })(),
-                ativa: [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
-                ordem: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].slice(0, 4).map(b => b.id),
-                inativas: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].filter(b => b.disabled).map(b => b.id),
-                titulos: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
+                ativa: [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
+                ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 4).map(b => b.id),
+                inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id),
+                titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
                 base: (document.querySelector('#mapa-base-menu [aria-checked="true"]') || {}).dataset?.base, naBarra: !!document.querySelector('.sidebar #mapa-base, .sidebar .mapa-base'), gps: document.getElementById('gps-texto').textContent,
             };
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna à direita, na linha do Mapa base (à esquerda dela), e o mapa até a borda; zoom e Mapa base em linha, na mesma altura');
-        afirmar.ok(r.faixa, 'caixa: flutuando sobre o mapa, com cantos arredondados e sombra, sem rolar');
+        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna à direita, na linha do Mapa base (à esquerda dela), e o mapa até a borda; barra de zoom e Mapa base em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.faixa, 'caixa e barra de zoom: botões (com borda e cantos arredondados) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
@@ -81,7 +83,7 @@ module.exports = {
         await page.click('label[for="camada-nova-tipo-linha"]');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');
-        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].filter(b => b.disabled).map(b => b.id), nome: document.querySelector('.camada-item').innerText }));
+        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id), nome: document.querySelector('.camada-item').innerText }));
         afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
         const s1 = await semCamada();
         afirmar.ok(!s1.tabela && !s1.ident && s1.dica === '', 'camada vetorial selecionada: Tabela e Identificar ativos, sem a dica: ' + JSON.stringify(s1));
@@ -91,15 +93,15 @@ module.exports = {
         afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
         afirmar.ok(!(await page.$('.camada-opacidade')), 'sem a opacidade na lista');
         await page.click('#ferr-selecionar');
-        afirmar.igual(await page.evaluate(() => document.querySelector('.ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'ferramenta ativa destacada');
+        afirmar.igual(await page.evaluate(() => document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'ferramenta ativa destacada');
         await page.click('#ferr-linha');
         await page.keyboard.press('Escape');
-        afirmar.igual(await page.evaluate(() => document.querySelector('.ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'Esc volta a Selecionar');
+        afirmar.igual(await page.evaluate(() => document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'Esc volta a Selecionar');
         await page.click('#ferr-editar');   // sem mudança: sai sem perguntar
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-selecionar'], 'fora da edição, Selecionar continua (Pan e Selecionar valem sem edição)');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-selecionar'], 'fora da edição, Selecionar continua (Pan e Selecionar valem sem edição)');
         await page.click('#ferr-pan');
-        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-pan'], 'Pan e Selecionar: um exclui o outro');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-pan'], 'Pan e Selecionar: um exclui o outro');
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
         afirmar.ok(await page.isVisible('#pref-coordenadas + .br-select, #settings-panel-geral .br-select'), 'Configurações > Geral');
@@ -146,8 +148,8 @@ module.exports = {
         afirmar.igual(cor.soltos, [], ':hover dos botões de alternância só com mouse');
         afirmar.ok(await pg.evaluate(() => {
             const fundo = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
-            return ['.painel-alternar', '#mapa-base-btn'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar'));
-        }), 'o ☰ e o Mapa base com o fundo da barra de zoom (.botao-flutuante)');
+            return ['.painel-alternar', '#mapa-base-btn'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar .toolbar-btn'));
+        }), 'o ☰ e o Mapa base com o fundo dos botões da barra de zoom (.botao-flutuante)');
         // barra lateral: Recolher + três abas; uma por vez; a última volta ao abrir
         await pg.click('.painel-alternar');
         await pg.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));

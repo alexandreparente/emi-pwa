@@ -32,98 +32,161 @@
     cursor: default;
 }
 
-/* Barra de Ferramentas Flutuante de Zoom & Pan */
+/* BARRA FLUTUANTE (+ | nível | − num botão segmentado, .zoom-grupo, e Ajustar; no EMIMap, também Minha posição; no editor de modelos, Desfazer e Refazer): uma
+   fileira de botões (.toolbar-btn, no desenho de .botao-ferramenta, abaixo). Sozinha não tem fundo (Desfazer e Refazer
+   do editor ficam soltos); com .barra-flutuante (abaixo), os botões ficam dentro de uma barra. O separador vira só um
+   espaço a mais entre os grupos */
 .viewport-toolbar {
-            position: absolute;
-            top: var(--ui-flutuante-margem);
-            right: var(--ui-flutuante-margem);
-            background: var(--ui-flutuante-fundo);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--ui-flutuante-borda);
-            border-radius: var(--ui-raio-md);
-            padding: var(--ui-espaco-2) var(--ui-espaco-4);
-            display: flex;
-            align-items: center;
-            gap: var(--ui-espaco-5);
-            z-index: 20;
-            box-shadow: var(--ui-sombra-lg);
-        }
-
-.toolbar-btn {
-            background: transparent;
-            border: none;
-            color: var(--ui-fundo);
-            padding: var(--ui-espaco-3) var(--ui-espaco-4);
-            border-radius: var(--ui-raio-sm);
-            cursor: pointer;
-            font-size: var(--ui-fonte-mini);
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: var(--ui-espaco-2);
-            transition: background 0.15s;
-        }
-
-.toolbar-btn:hover {
-            background: var(--ui-flutuante-hover);
-        }
-
-/* BOTÃO FLUTUANTE: botão escuro solto sobre o mapa ou a pré-visualização (☰ e ← da barra lateral, abas da barra em tela
-   pequena, Mapa base do EMIMap), com o aspecto da barra de zoom: o mesmo fundo azul escuro translúcido, borda, raio,
-   sombra e ícone branco; ao passar o mouse, o mesmo realce claro dos botões da barra (só onde há mouse: no toque, o
-   :hover fica preso). Ligado (aba ativa, aria-pressed), as cores se invertem: fundo branco e ícone azul escuro. Tamanho, posição e display ficam com quem o usa */
-.botao-flutuante {
+    position: absolute;
+    top: var(--ui-flutuante-margem);
+    right: var(--ui-flutuante-margem);
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0;
-    background-color: var(--ui-flutuante-fundo);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--ui-flutuante-borda);
-    border-radius: var(--ui-raio-md);
-    box-shadow: var(--ui-sombra-lg);
-    color: var(--ui-fundo);
-    font-size: var(--ui-fonte-base);
-    cursor: pointer;
-    transition: background-color 0.15s;
+    gap: var(--ui-flutuante-espaco);
+    z-index: 20;
 }
 
-.botao-flutuante.ativa,
-.botao-flutuante[aria-pressed="true"] {
-    background-color: var(--ui-superficie);
-    color: var(--ui-marca);
-}
-
-@media (hover: hover) {
-    .botao-flutuante:not(:disabled):hover {
-        background-image: linear-gradient(var(--ui-flutuante-hover), var(--ui-flutuante-hover));
-    }
-
-    .botao-flutuante.ativa:hover,
-    .botao-flutuante[aria-pressed="true"]:hover {
-        background-image: none;
-        background-color: var(--ui-fundo);
-    }
-}
-
-.botao-flutuante:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+/* BARRA DE BOTÕES: o contorno dos cards da barra lateral (tokens --ui-barra-*) em volta de um grupo de botões (barra de
+   zoom dos apps e do editor de modelos, caixa de ferramentas do EMIMap); os botões não mudam */
+.barra-flutuante {
+    box-sizing: border-box;
+    padding: var(--ui-barra-padding);
+    background: var(--ui-barra-fundo);
+    border: var(--ui-barra-borda);
+    border-radius: var(--ui-barra-raio);
+    box-shadow: var(--ui-barra-sombra);
 }
 
 .toolbar-sep {
-            width: 1px;
-            height: 16px;
-            background: var(--ui-flutuante-sep);
-        }
-
-.toolbar-btn .icone {
-    font-size: var(--ui-fonte-base);
+    width: 0;
 }
 
+/* a barra de zoom é mais baixa: margem interna e botões menores (tokens --ui-zoom-*); Desfazer e Refazer do editor de
+   modelos, soltos, têm o mesmo tamanho */
+.viewport-toolbar.barra-flutuante {
+    padding: var(--ui-zoom-padding);
+}
+
+.viewport-toolbar .toolbar-btn,
+.viewport-toolbar .toolbar-zoom {
+    min-width: var(--ui-zoom-lado);
+    height: var(--ui-zoom-lado);
+}
+
+/* + | nível | −: um só botão segmentado, no contorno dos botões (borda cinza, cantos de 4 px), dividido por traços
+   verticais; as partes não têm borda nem cantos próprios */
+.zoom-grupo {
+    box-sizing: border-box;
+    display: flex;
+    height: var(--ui-zoom-lado);
+    background: var(--ui-flutuante-fundo);
+    border: 1px solid var(--ui-flutuante-borda);
+    border-radius: var(--ui-flutuante-raio);
+    overflow: hidden;
+}
+
+.viewport-toolbar .zoom-grupo > .toolbar-btn,
+.viewport-toolbar .zoom-grupo > .toolbar-zoom {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+}
+
+.viewport-toolbar .zoom-grupo > :not(:first-child) {
+    border-left: 1px solid var(--ui-flutuante-borda);
+}
+
+/* BOTÃO DE FERRAMENTA: o desenho dos botões da caixa de ferramentas do editor de modelos (tokens --ui-flutuante-*), um
+   conjunto só de regras para eles (.botao-ferramenta), os botões da barra flutuante (.toolbar-btn) e os botões soltos
+   sobre o mapa ou a pré-visualização (.botao-flutuante: ☰ e ← da barra lateral, abas da barra em tela pequena, Mapa base
+   do EMIMap; tamanho, posição e display ficam com quem o usa). Quadrado de --ui-flutuante-lado (o de texto, como
+   Ajustar, cresce na largura), fundo branco, borda cinza, cantos de 4 px, ícone azul; ao passar o mouse (só onde há
+   mouse: no toque, o :hover fica preso), fundo azul bem claro e borda azul; ligado (.ativa, aria-pressed), azul cheio e
+   ícone branco; inativo (disabled ou aria-disabled), apagado */
+.botao-ferramenta,
+.toolbar-btn,
+.botao-flutuante {
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-espaco-2);
+    min-width: var(--ui-flutuante-lado);
+    height: var(--ui-flutuante-lado);
+    padding: 0;
+    background: var(--ui-flutuante-fundo);
+    border: 1px solid var(--ui-flutuante-borda);
+    border-radius: var(--ui-flutuante-raio);
+    color: var(--ui-flutuante-icone);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+/* o .botao-flutuante fica com o display de quem o usa (some em tela grande, por exemplo) */
+.botao-ferramenta,
+.toolbar-btn {
+    display: flex;
+}
+
+/* botão com texto (Ajustar): a margem interna dos lados */
+.toolbar-btn:not(:has(.icone)) {
+    padding: 0 var(--ui-espaco-4);
+}
+
+.botao-ferramenta .icone,
+.toolbar-btn .icone,
+.botao-flutuante .icone {
+    font-size: var(--ui-flutuante-icone-tamanho);
+}
+
+.botao-ferramenta.ativa,
+.botao-ferramenta[aria-pressed="true"],
+.toolbar-btn[aria-pressed="true"],
+.botao-flutuante.ativa,
+.botao-flutuante[aria-pressed="true"] {
+    background: var(--ui-flutuante-ligado);
+    border-color: var(--ui-flutuante-ligado);
+    color: var(--ui-flutuante-ligado-icone);
+}
+
+@media (hover: hover) {
+    .botao-ferramenta:not(:disabled, [aria-disabled="true"]):hover,
+    .toolbar-btn:not(:disabled):hover,
+    .botao-flutuante:not(:disabled):hover {
+        background: var(--ui-flutuante-hover);
+        border-color: var(--ui-flutuante-hover-borda);
+    }
+
+    /* no botão segmentado, o traço entre as partes não muda de cor */
+    .viewport-toolbar .zoom-grupo > .toolbar-btn:not(:disabled):hover {
+        border-color: var(--ui-flutuante-borda);
+    }
+
+    .botao-ferramenta:is(.ativa, [aria-pressed="true"]):not(:disabled):hover,
+    .toolbar-btn[aria-pressed="true"]:not(:disabled):hover,
+    .botao-flutuante:is(.ativa, [aria-pressed="true"]):not(:disabled):hover {
+        background: var(--ui-flutuante-ligado-hover);
+        border-color: var(--ui-flutuante-ligado-hover);
+    }
+}
+
+.botao-ferramenta:is(:disabled, [aria-disabled="true"]),
+.toolbar-btn:disabled,
+.botao-flutuante:disabled {
+    opacity: var(--ui-flutuante-desabilitado);
+    cursor: not-allowed;
+}
+
+/* o nível de zoom: a parte do meio do botão segmentado (.zoom-grupo), sem reagir ao mouse */
 .toolbar-zoom {
-    font-size: var(--ui-fonte-xs);
-    font-weight: 600;
-    color: var(--ui-borda);
-    min-width: 38px;
-    text-align: center;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--ui-espaco-4);
+    background: var(--ui-flutuante-fundo);
+    color: var(--ui-flutuante-icone);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
 }

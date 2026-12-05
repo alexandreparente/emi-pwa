@@ -98,14 +98,39 @@
     --ui-painel-largura: 400px;
 }
 
-/* Barra flutuante sobre a imagem (zoom) */
+/* Botão de ferramenta (.botao-ferramenta, viewer.css): o desenho dos botões da caixa de ferramentas do editor de modelos,
+   usado também por todos os botões flutuantes sobre a imagem ou o mapa (barra de zoom, ☰, ←, abas, Mapa base, Minha
+   posição, Desfazer e Refazer do editor, caixa de ferramentas do EMIMap). Quadrado de 40 px, fundo branco, borda cinza
+   fina, cantos de 4 px, ícone azul; ao passar o mouse, fundo azul bem claro e borda azul; ligado, azul cheio com ícone
+   branco; inativo, apagado. Os botões ficam soltos, a --ui-flutuante-espaco um do outro (grupos: o dobro) */
 :root {
-    --ui-flutuante-fundo: rgba(7, 29, 65, 0.85);
-    --ui-flutuante-borda: rgba(255, 255, 255, 0.15);
-    --ui-flutuante-hover: rgba(255, 255, 255, 0.15);
-    --ui-flutuante-sep: rgba(255, 255, 255, 0.2);
+    --ui-flutuante-fundo: var(--ui-superficie);
+    --ui-flutuante-borda: var(--ui-borda);
+    --ui-flutuante-icone: var(--ui-primaria);
+    --ui-flutuante-hover: var(--ui-selecao-clara);
+    --ui-flutuante-hover-borda: var(--ui-primaria);
+    --ui-flutuante-ligado: var(--ui-primaria);
+    --ui-flutuante-ligado-hover: var(--ui-primaria-hover);
+    --ui-flutuante-ligado-icone: var(--ui-superficie);
+    --ui-flutuante-desabilitado: 0.45;
+    --ui-flutuante-raio: var(--ui-raio-sm);
+    --ui-flutuante-icone-tamanho: var(--ui-fonte-xl);
+    --ui-flutuante-espaco: var(--ui-espaco-3);   /* entre um botão e o seguinte */
     --ui-flutuante-margem: 14px;   /* distância da barra de zoom (e do ☰) à borda da pré-visualização */
-    --ui-flutuante-lado: 38px;     /* altura da barra de zoom e lado do ☰ */
+    --ui-flutuante-lado: 40px;     /* lado do botão */
+    /* BARRA DE BOTÕES (.barra-flutuante, viewer.css: barra de zoom, caixa de ferramentas do EMIMap): o contorno dos cards
+       da barra lateral (br-card do GovBR-DS: fundo branco, sem borda, sombra pequena), com os cantos dos botões (4 px) e
+       uma margem interna igual ao espaço entre os botões */
+    --ui-barra-fundo: var(--ui-superficie);
+    --ui-barra-borda: none;
+    --ui-barra-raio: var(--ui-flutuante-raio);
+    --ui-barra-sombra: var(--ui-sombra-sm);
+    --ui-barra-padding: var(--ui-flutuante-espaco);
+    /* BARRA DE ZOOM (.viewport-toolbar, viewer.css): mais baixa que a caixa de ferramentas, botões de 32 px e margem
+       interna de 4 px; a altura total é a do ☰ e a do Mapa base do EMIMap */
+    --ui-zoom-lado: 32px;
+    --ui-zoom-padding: var(--ui-espaco-2);
+    --ui-barra-altura: calc(var(--ui-zoom-lado) + 2 * var(--ui-zoom-padding));   /* altura da barra de zoom */
     /* espaço livre no topo da pré-visualização: a folha começa abaixo da barra de zoom e do ☰ */
-    --ui-visor-folga: calc(var(--ui-flutuante-margem) + var(--ui-flutuante-lado) + var(--ui-espaco-5));
+    --ui-visor-folga: calc(var(--ui-flutuante-margem) + var(--ui-barra-altura) + var(--ui-espaco-5));
 }

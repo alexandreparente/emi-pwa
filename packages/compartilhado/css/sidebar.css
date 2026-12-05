@@ -266,7 +266,7 @@ input[type="range"] {
     }
 
     :root {
-        --alternar-lado: var(--ui-flutuante-lado);       /* a altura da barra de zoom; também nos botões do editor de modelos */
+        --alternar-lado: var(--ui-barra-altura);         /* a altura da barra de zoom; também nos botões do editor de modelos */
         --alternar-margem: var(--ui-flutuante-margem);   /* a mesma distância da borda que a barra de zoom */
     }
 

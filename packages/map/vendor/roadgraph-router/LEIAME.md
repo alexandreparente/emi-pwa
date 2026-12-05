@@ -8,7 +8,7 @@ Os `.js` são a compilação de `src/index.ts` (e do que ele importa) do commit 
 bundler, com `.js` acrescentado aos imports relativos. O código não foi alterado. Para atualizar:
 `node scripts/atualizar-roadgraph.mjs <pasta do roadgraph-router>` (na raiz do repositório).
 
-Uso: as rotas sem internet do EMIMap (`js/rota/`). O motor roda num Web Worker (`js/rota/trabalhador.js`) e lê a rede de
+Uso: as rotas sem internet do EMIMap (`js/pesquisa/`). O motor roda num Web Worker (`js/pesquisa/trabalhador.js`) e lê a rede de
 ruas (`.efrb`) guardada no navegador, aos pedaços, sem rede.
 
 A rede `.efrb` não vem com o aplicativo: é gerada a partir de um recorte `.osm.pbf` do OpenStreetMap (dados © colaboradores
@@ -20,4 +20,4 @@ npx -p roadgraph-router-v2 roadgraph-compile recorte.osm.pbf --output a-pe.efrb 
 ```
 
 Carro, moto e caminhão cabem numa rede; a pé e de bicicleta precisam de outra (usam calçadas, trilhas e ciclovias, que a
-rede de veículos deixa de fora). O EMIMap aceita as duas ao mesmo tempo.
+rede de veículos deixa de fora). O EMIMap aceita as duas ao mesmo tempo (Configurações > Rotas).

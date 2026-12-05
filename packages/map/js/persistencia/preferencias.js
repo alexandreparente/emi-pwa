@@ -2,6 +2,7 @@ import { criarPreferencias } from './criar-preferencias.js';
 import { ROTULOS } from '../nucleo/rotulos.js';
 import { sanearMedicao } from '../nucleo/geo/medicao.js';
 import { sanearMapasBase } from '../nucleo/mapas-base.js';
+import { sanearEnderecos } from '../nucleo/rota.js';
 
 /**
  * Preferências do EMIMap. Configurações > Geral: formato das coordenadas (graus decimais ou graus, minutos e segundos) e
@@ -10,7 +11,8 @@ import { sanearMapasBase } from '../nucleo/mapas-base.js';
  * Configurações > Medições: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
  * Configurações > Mapa base: os mapas base cadastrados (`mapasBase`, nucleo/mapas-base.js) e o id do que está em uso
  * (`mapaBase`; vazio = o padrão do aplicativo). Configurações > Geral, Habilitar dicas: `dicas` (verdadeiro ou falso; null =
- * nunca gravado, o primeiro uso do aplicativo neste navegador, ui/configuracoes/app.js).
+ * nunca gravado, o primeiro uso do aplicativo neste navegador, ui/configuracoes/app.js). Configurações > Rotas: os endereços
+ * cadastrados (`enderecos`: [{ id, nome, lat, lng }], nucleo/rota.js), oferecidos na origem e no destino da rota.
  * Fábrica comum em persistencia/criar-preferencias.js.
  */
 const OPCOES = { coordenadas: ['decimal', 'gms'], area: ['ha', 'm2'], comprimento: ['auto', 'm', 'km'] };
@@ -29,7 +31,7 @@ export function sanearPreferencias(raw) {
     const p = Object.fromEntries(Object.entries(OPCOES).map(([k, v]) => [k, v.includes(r[k]) ? r[k] : v[0]]));
     const mapaBase = typeof r.mapaBase === 'string' && /^[\w-]{1,40}$/.test(r.mapaBase) ? r.mapaBase : '';
     const dicas = typeof r.dicas === 'boolean' ? r.dicas : null;
-    return { ...p, dicas, rotulos: sanearRotulos(r.rotulos), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase };
+    return { ...p, dicas, rotulos: sanearRotulos(r.rotulos), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, enderecos: sanearEnderecos(r.enderecos) };
 }
 
 const prefs = criarPreferencias({ chave: 'emimap.preferencias', sanear: sanearPreferencias });

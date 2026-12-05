@@ -1,8 +1,9 @@
-/* Rota sem internet (protótipo): textos e regras (nucleo/rota.js) e, no Chromium, o painel Rota com a rede de Mônaco
- * (tests/fixtures/monaco.efrb: dados © colaboradores do OpenStreetMap, ODbL; compilada pelo roadgraph-router 0.3.0, MIT,
- * test-fixtures/historical do repositório dele): carregar a rede, perfis, origem pelo GPS e por toque, destino por toque,
- * distância e tempo, troca de perfil, inverter, criar camada; depois, sem internet, recarregar e calcular de novo com a rede
- * guardada no navegador. */
+/* Barra de pesquisa com seletor de modo e rota sem internet: regras (nucleo/rota.js) e, no Chromium, Configurações > Rotas
+ * (rede de Mônaco, tests/fixtures/monaco.efrb: dados © colaboradores do OpenStreetMap, ODbL; compilada pelo
+ * roadgraph-router 0.3.0, MIT, test-fixtures/historical do repositório dele; endereços cadastrados, um deles na posição do
+ * GPS), o seletor 🔍▾ (menu, Buscar inativo sem camada), Traçar rota com Origem no GPS e Destino num endereço, perfil,
+ * inverter, fechar; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
+ * recarregar e calcular de novo com a rede guardada; remover a rede. */
 const path = require('path');
 const { afirmar, modulo, RAIZ } = require('../lib');
 
@@ -20,10 +21,19 @@ async function regras() {
     afirmar.ok(/longe de qualquer via/.test(r.mensagemErro('ORIGIN_NOT_ON_GRAPH')) && /\(xyz\)/.test(r.mensagemErro('', 'xyz')), 'mensagens de erro');
     const f = r.feicaoDaRota({ distanceMeters: 1210.2, durationSeconds: 111, geometry: { type: 'LineString', coordinates: [[7.4, 43.7], [7.41, 43.71]] } }, 'car');
     afirmar.igual([f.geometry.type, f.properties.nome, f.properties.distancia_m, f.properties.tempo_min], ['LineString', 'Rota (carro)', 1210, 2], 'feição da rota');
+    afirmar.igual(['-7.115, -34.861', '-7,115000, -34,861000', '-7,115; -34,861', '95, 10', 'Casa'].map(t => r.lerCoordenada(t)),
+        [{ lat: -7.115, lng: -34.861 }, { lat: -7.115, lng: -34.861 }, { lat: -7.115, lng: -34.861 }, null, null], 'coordenada digitada');
+    const lista = [r.novoEndereco('Casa', '-7,1, -34,8', [])];
+    let erro = '';
+    try { r.novoEndereco('casa', '-7, -34', lista); } catch (e) { erro = e.message; }
+    afirmar.ok(/Já há/.test(erro) && r.sanearEnderecos([...lista, { nome: 'X', lat: 99, lng: 0 }, { nome: '', lat: 1, lng: 1 }]).length === 1, 'endereços: nome único, coordenada válida');
+    afirmar.igual(r.sugestoesDeRota('origem', '', lista).map(s => s.tipo), ['local', 'endereco', 'mapa'], 'Origem: GPS, endereços e mapa');
+    afirmar.igual(r.sugestoesDeRota('destino', '', lista).map(s => s.tipo), ['endereco', 'mapa'], 'Destino: endereços e mapa, sem o GPS');
+    afirmar.igual(r.sugestoesDeRota('destino', 'sede', lista).map(s => s.tipo), ['mapa'], 'o texto filtra os endereços');
 }
 
 module.exports = {
-    nome: 'Rota sem internet: rede .efrb guardada, perfis, GPS e toque, distância e tempo, camada e cálculo offline',
+    nome: 'Barra de pesquisa com seletor e rota sem internet: Configurações > Rotas, GPS, endereços, mapa, camada e cálculo offline',
     async run(ctx) {
         await regras();
 
@@ -40,21 +50,65 @@ module.exports = {
         await abrir();
         const resumo = () => page.textContent('#rota-resumo');
         const esperarResumo = async (antes) => {
-            await page.waitForFunction((a) => { const t = document.getElementById('rota-resumo').textContent; return t && t !== a; }, antes, { timeout: 15000 });
+            await page.waitForFunction((a) => { const r = document.getElementById('rota-resultado'), t = document.getElementById('rota-resumo').textContent; return !r.hidden && t && t !== a; }, antes, { timeout: 15000 });
             return resumo();
         };
+        const sugestoes = () => page.$$eval('#pesquisa-resultados:not([hidden]) .pesquisa-item-nome', els => els.map(e => e.textContent));
+        const estado = () => page.evaluate(() => ({ modo: document.getElementById('pesquisa').dataset.modo, origem: document.getElementById('rota-origem').value,
+            destino: document.getElementById('rota-destino').value, foco: document.activeElement.id, ir: document.getElementById('rota-ir').disabled }));
 
-        // painel e rede
-        afirmar.ok(await page.isHidden('#rota'), 'painel fechado ao abrir');
-        await page.click('#ferr-rota');
-        afirmar.ok(await page.isVisible('#rota') && await page.getAttribute('#ferr-rota', 'aria-pressed') === 'true', 'Rota abre o painel');
-        afirmar.ok(await page.isDisabled('#rota-origem-mapa') && await page.isVisible('#rota-redes-vazio'), 'sem rede: pontos inativos e aviso');
-        await page.setInputFiles('#rota-arquivo', path.join(RAIZ, 'tests/fixtures/monaco.efrb'));
-        await page.waitForSelector('.rota-rede-detalhe:has-text("Carro, Caminhão")', { timeout: 15000 });
-        afirmar.igual(await page.$$eval('.rota-perfil', bs => bs.map(b => `${b.textContent}:${b.getAttribute('aria-pressed')}`)), ['Carro:true', 'Caminhão:false'], 'perfis da rede, carro escolhido');
-        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke-dasharray') === '6 6')), 'área da rede tracejada');
+        // Configurações > Rotas: rede e endereços (um na posição do GPS)
+        await page.click('#settings-btn');
+        await page.click('#settings-tab-rotas');
+        await page.setInputFiles('#rotas-carregar', path.join(RAIZ, 'tests/fixtures/monaco.efrb'));
+        await page.waitForFunction(() => /monaco\.efrb · 25 kB · Carro, Caminhão/.test(document.getElementById('rotas-redes-list').textContent), null, { timeout: 15000 });
+        await page.click('#rotas-endereco-gps');
+        afirmar.ok(/Ligue o GPS/.test(await page.textContent('#rotas-enderecos-msg')), 'sem GPS: pede para ligar');
+        await page.evaluate(() => document.getElementById('gps-switch').click());
+        await page.waitForFunction(async () => { const { state } = await import('./js/nucleo/estado.js'); return !!state.gps; }, null, { timeout: 10000 });
+        await page.click('#rotas-endereco-gps');
+        afirmar.ok((await page.inputValue('#rotas-endereco-coord')).startsWith('43,738400'), 'Usar minha posição preenche a coordenada');
+        await page.fill('#rotas-endereco-nome', 'Casa');
+        await page.click('#rotas-endereco-add');
+        await page.fill('#rotas-endereco-nome', 'Praça');
+        await page.fill('#rotas-endereco-coord', `${B.lat}, ${B.lng}`);
+        await page.click('#rotas-endereco-add');
+        await page.fill('#rotas-endereco-nome', 'casa');
+        await page.fill('#rotas-endereco-coord', '1, 1');
+        await page.click('#rotas-endereco-add');
+        afirmar.ok(/Já há/.test(await page.textContent('#rotas-enderecos-msg')), 'nome repetido recusado');
+        afirmar.ok(/Endereços \(2\)/.test(await page.textContent('#rotas-enderecos-count')), 'dois endereços cadastrados');
+        await page.click('#settings-close');
+        await page.evaluate(() => document.getElementById('gps-switch').click());   // desliga: o GPS volta a ligar ao calcular
 
-        // A e B na tela: uma camada com a linha A–B dá a posição deles (cantos do traço), e Ajustar enquadra
+        // seletor: menu com Buscar (inativo, sem camada) e Traçar rota
+        afirmar.ok(await page.isHidden('#pesquisa-menu') && !(await page.isVisible('#ferr-rota').catch(() => false)), 'menu fechado e sem botão Rota na caixa');
+        await page.click('#pesquisa-modo');
+        afirmar.ok(await page.isVisible('#pesquisa-menu') && await page.isDisabled('#pesquisa-menu-busca') && await page.getAttribute('#pesquisa-modo', 'aria-expanded') === 'true', 'menu aberto, Buscar inativo sem camada');
+        await page.click('#pesquisa-menu-rota');
+        let e = await estado();
+        afirmar.ok(e.modo === 'rota' && e.origem === 'Meu local' && e.destino === '' && e.foco === 'rota-destino' && e.ir, 'Traçar rota: Origem em Meu local, foco no Destino, ↵ inativo: ' + JSON.stringify(e));
+        afirmar.igual(await sugestoes(), ['Casa', 'Praça', 'Marcar no mapa'], 'Destino: endereços e Marcar no mapa');
+        afirmar.ok(await page.isVisible('.rota-perfil[data-perfil="car"]'), 'perfis da rede');
+        await page.keyboard.type('pra');
+        afirmar.igual(await sugestoes(), ['Praça', 'Marcar no mapa'], 'digitar filtra os endereços');
+        afirmar.ok(!(await estado()).ir, '↵ ativo com texto no Destino');
+        await page.keyboard.press('Enter');
+        const carro = await esperarResumo('');
+        afirmar.ok(/^1,2 km · \d+ min \(carro\)$/.test(carro) && (await estado()).destino === 'Praça', 'do GPS até a Praça, de carro: ' + carro);
+        afirmar.ok(await page.$('.rota-linha') && (await page.$$('.rota-marca')).length === 2, 'rota e marcas A e B no mapa');
+
+        await page.click('.rota-perfil[data-perfil="truck"]');
+        const caminhao = await esperarResumo(carro);
+        afirmar.ok(/\(caminhão\)$/.test(caminhao), 'recalcula com o caminhão: ' + caminhao);
+        await page.click('#rota-inverter');
+        await page.waitForFunction(() => document.getElementById('rota-origem').value === 'Praça' && document.getElementById('rota-destino').value === 'Meu local');
+        await page.waitForSelector('#rota-resultado:not([hidden])');
+        await page.click('#pesquisa-limpar');
+        e = await estado();
+        afirmar.ok(e.modo === 'inicio' && await page.isVisible('#pesquisa-nome') && !(await page.$('.rota-linha')), '× fecha a rota e volta ao início');
+
+        // origem e destino marcados no mapa (uma camada com a linha A–B dá a posição deles na tela)
         await page.evaluate(async ([a, b]) => {
             const { bus } = await import('./js/nucleo/estado.js');
             bus.emit('criar-camada', { nome: 'Teste', tipo: 'linha', feicao: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[a.lng, a.lat], [b.lng, b.lat]] }, properties: { nome: 'AB' } } });
@@ -67,40 +121,24 @@ module.exports = {
                 const cor = state.camadas.find(c => c.nome === 'Teste').cor.toLowerCase();
                 const r = [...document.querySelectorAll('.leaflet-container path')].find(p => (p.getAttribute('stroke') || '').toLowerCase() === cor).getBoundingClientRect();
                 const a = { x: r.right, y: r.top }, b = { x: r.left, y: r.bottom };
-                const livre = (p) => document.elementFromPoint(p.x, p.y)?.closest('.leaflet-container') && !document.elementFromPoint(p.x, p.y).closest('.rota, .caixa-ferramentas');
+                const livre = (p) => document.elementFromPoint(p.x, p.y)?.closest('.leaflet-container') && !document.elementFromPoint(p.x, p.y).closest('.pesquisa, .caixa-ferramentas');
                 return { a, b, livres: livre(a) && livre(b) };
             });
         };
+        const marcarNoMapa = async (campo, ponto) => {
+            await page.click(campo);
+            await page.click('#pesquisa-resultados .pesquisa-item:has-text("Marcar no mapa")');
+            await page.mouse.click(ponto.x, ponto.y);
+            await page.waitForTimeout(150);
+        };
         let pontos = await posicoes();
-        afirmar.ok(pontos.livres, 'A e B à vista, fora do painel');
-
-        // origem pelo GPS (posição do contexto = A), destino por toque
-        await page.click('#rota-origem-gps');
-        await page.waitForFunction(() => /Minha posição/.test(document.getElementById('rota-origem-texto').textContent), null, { timeout: 10000 });
-        afirmar.ok(await page.getAttribute('#rota-destino-mapa', 'aria-pressed') === 'true', 'depois da origem, marca o destino');
-        await page.mouse.click(pontos.b.x, pontos.b.y);
-        const carro = await esperarResumo('');
-        afirmar.ok(/^1,2 km · \d+ min \(carro\)$/.test(carro), 'distância e tempo de carro: ' + carro);
-        afirmar.ok(await page.$('.rota-linha') && (await page.$$('.rota-marca')).length === 2, 'rota e marcas A e B no mapa');
-
-        // perfil, inverter, origem por toque
-        await page.click('.rota-perfil[data-perfil="truck"]');
-        const caminhao = await esperarResumo(carro);
-        afirmar.ok(/\(caminhão\)$/.test(caminhao), 'recalcula com o caminhão: ' + caminhao);
-        await page.click('#rota-inverter');
-        await page.waitForFunction(() => document.getElementById('rota-origem-texto').textContent.startsWith('43,73'), null, { timeout: 5000 });
-        await page.waitForSelector('#rota-resultado:not([hidden])');
-        await page.click('#rota-limpar');
-        afirmar.ok(await page.isHidden('#rota-resultado') && (await page.textContent('#rota-origem-texto')) === 'não marcado', 'Limpar tira tudo');
-        await page.click('.rota-perfil[data-perfil="car"]');
-        await page.click('#rota-origem-mapa');
-        await page.mouse.click(pontos.a.x, pontos.a.y);
-        await page.waitForTimeout(150);
-        await page.mouse.click(pontos.b.x, pontos.b.y);
+        afirmar.ok(pontos.livres, 'A e B à vista, fora da barra');
+        await page.click('#pesquisa-modo');
+        await page.click('#pesquisa-menu-rota');
+        await marcarNoMapa('#rota-origem', pontos.a);
+        await marcarNoMapa('#rota-destino', pontos.b);
         const tocado = await esperarResumo('');
-        afirmar.ok(/km · \d+ min \(carro\)$/.test(tocado), 'origem e destino por toque: ' + tocado);
-
-        // criar camada
+        afirmar.ok(/km · \d+ min \(caminhão\)$/.test(tocado) && /^Ponto no mapa: 43,73/.test((await estado()).origem), 'origem e destino capturados no mapa (o perfil escolhido continua): ' + tocado);
         await page.click('#rota-camada');
         const camada = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/estado.js');
@@ -108,28 +146,48 @@ module.exports = {
             return c && { tipo: c.tipo, n: c.feicoes.length, campos: c.campos.map(k => k.nome), dist: c.feicoes[0].properties.distancia_m };
         });
         afirmar.ok(camada && camada.tipo === 'linha' && camada.n === 1 && camada.campos.join() === 'distancia_m,tempo_min' && camada.dist > 900 && camada.dist < 1600, 'camada Rotas: ' + JSON.stringify(camada));
+        await page.click('#pesquisa-limpar');
+
+        // busca na camada → rota: o texto vai para o Destino
+        await page.evaluate(async () => { const { bus, state } = await import('./js/nucleo/estado.js'); bus.emit('selecionar-camada', state.camadas.find(c => c.nome === 'Teste').id); });
+        await page.click('#pesquisa-nome');
+        afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo') && await page.isDisabled('#pesquisa-ir'), 'o nome vira o campo, ↵ inativo vazio');
+        await page.keyboard.type('Praç');
+        afirmar.ok(!(await page.isDisabled('#pesquisa-ir')), '↵ ativo com texto');
+        await page.click('#pesquisa-modo');
+        await page.click('#pesquisa-menu-rota');
+        e = await estado();
+        afirmar.ok(e.modo === 'rota' && e.origem === 'Meu local' && e.destino === 'Praç', 'o texto da busca vira o Destino: ' + JSON.stringify(e));
+        afirmar.igual(await sugestoes(), ['Praça', 'Marcar no mapa'], 'e já filtra os endereços');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        afirmar.igual((await estado()).modo, 'inicio', 'Esc fecha a lista e depois a rota');
 
         // sem internet: recarrega (o service worker serve o app e o motor; a rede vem do IndexedDB) e calcula de novo
         await page.reload();
         await page.waitForSelector('.leaflet-container');
-        await page.waitForTimeout(1500);   // o service worker assume a página e guarda os arquivos do motor
+        await page.waitForTimeout(1500);
         await contexto.setOffline(true);
         await abrir();
-        await page.click('#ferr-rota');
-        await page.waitForSelector('.rota-rede-detalhe:has-text("Carro, Caminhão")', { timeout: 15000 });
-        pontos = await posicoes();
-        await page.click('#rota-origem-mapa');
-        await page.mouse.click(pontos.a.x, pontos.a.y);
-        await page.waitForTimeout(150);
-        await page.mouse.click(pontos.b.x, pontos.b.y);
+        await page.click('#pesquisa-modo');
+        await page.click('#pesquisa-menu-rota');
+        await page.waitForSelector('.rota-perfil[data-perfil="car"]', { timeout: 15000 });
+        await page.keyboard.type('praça');
+        await page.click('#rota-ir');
         const offline = await esperarResumo('');
-        afirmar.ok(/km · \d+ min \(carro\)$/.test(offline), 'sem internet, com a rede guardada: ' + offline);
+        afirmar.ok(/^1,2 km · \d+ min \(carro\)$/.test(offline), 'sem internet, com a rede guardada: ' + offline);
         await contexto.setOffline(false);
 
-        // remover a rede
-        await page.click('.rota-rede button[aria-label^="Remover"]');
-        await page.waitForSelector('#rota-redes-vazio:not([hidden])');
-        afirmar.ok(await page.isDisabled('#rota-origem-mapa'), 'sem rede de novo');
+        // remover a rede: a barra avisa e leva a Configurações
+        await page.click('#settings-btn');
+        await page.click('#settings-tab-rotas');
+        await page.click('#rotas-redes-list [aria-label^="Remover"], #rotas-redes-list [title^="Remover"]');
+        await page.waitForFunction(() => /Nenhuma rede/.test(document.getElementById('rotas-redes-list').textContent));
+        await page.click('#settings-close');
+        await page.click('#rota-ir');
+        await page.waitForFunction(() => /Nenhuma rede de ruas/.test(document.getElementById('rota-status').textContent));
+        await page.click('#rota-status .rota-botao');
+        afirmar.ok(await page.isVisible('#settings-panel-rotas'), 'o aviso abre Configurações > Rotas');
         afirmar.semErros(erros);
         await contexto.close();
     }

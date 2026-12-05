@@ -38,14 +38,14 @@ module.exports = {
 
         // pesquisa: nome da camada selecionada; a lupa abre o campo
         const barra = () => page.evaluate(() => ({ nome: document.getElementById('pesquisa-nome').hidden ? null : document.getElementById('pesquisa-nome').textContent,
-            campo: !document.getElementById('pesquisa-campo').hidden, lupa: !document.getElementById('pesquisa-lupa').disabled,
+            campo: !document.getElementById('pesquisa-campo').hidden, lupa: !document.getElementById('pesquisa-menu-busca').disabled,
             itens: [...document.querySelectorAll('#pesquisa-resultados:not([hidden]) .pesquisa-item')].map(b => b.innerText.replace(/\s+/g, ' ')),
             resumo: (document.querySelector('#pesquisa-resultados:not([hidden]) .pesquisa-resumo') || {}).textContent || '' }));
         afirmar.igual(await barra(), { nome: 'lotes', campo: false, lupa: true, itens: [], resumo: '' }, 'barra de pesquisa com o nome da camada selecionada');
         const marcaPq = await page.evaluate(() => { const m = document.querySelector('#pesquisa-nome > .camada-marca'); return m && { cor: getComputedStyle(m).backgroundColor, antes: m === m.parentElement.firstChild }; });
         afirmar.ok(marcaPq && marcaPq.cor === rgb && marcaPq.antes, 'na barra de pesquisa, a mesma marca de cor antes do nome: ' + JSON.stringify(marcaPq));
-        await page.click('#pesquisa-lupa');
-        afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo'), 'a lupa troca o nome pelo campo, com o foco');
+        await page.click('#pesquisa-nome');
+        afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo'), 'tocar no nome troca o nome pelo campo, com o foco');
         await page.fill('#pesquisa-campo', 'sao JOSE');
         await page.waitForTimeout(300);
         let b = await barra();

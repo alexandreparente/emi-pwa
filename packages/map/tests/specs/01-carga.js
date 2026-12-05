@@ -34,7 +34,7 @@ module.exports = {
                     return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - zb.top) < 1 && zb.right < caixa.left && pq.right < zb.left && Math.abs(pq.left - (m.left + 14)) < 1
                         && Math.abs(zb.top - pq.top) < 1 && Math.abs(zb.height - pq.height) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom; })(),
                 pesquisa: (() => { const e = getComputedStyle(document.getElementById('pesquisa'));
-                    return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-lupa').disabled,
+                    return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-menu-busca').disabled,
                         nome: document.getElementById('pesquisa-nome').textContent, botaoBase: !!document.getElementById('mapa-base-btn') }; })(),
                 faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect(), b = getComputedStyle(card.querySelector('.botao-ferramenta'));
                     const z = getComputedStyle(document.querySelector('.mapa-flutuante'));
@@ -51,7 +51,7 @@ module.exports = {
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 19 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 19 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões (com borda e cantos arredondados) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
@@ -161,7 +161,7 @@ module.exports = {
             // :hover dos botões de alternância só dentro de @media (hover: hover): no toque ele fica preso depois do toque
             const soltos = [];
             const ver = (regras, dentroHover) => [...regras].forEach(r => {
-                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|pesquisa-lupa|pesquisa-limpar)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
+                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|pesquisa-modo|pesquisa-botao|pesquisa-menu-item|rota-perfil|rota-botao)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
                 else if (r.cssRules) ver(r.cssRules, dentroHover || /hover:\s*hover/.test(r.conditionText || ''));
             });
             [...document.styleSheets].forEach(f => { try { ver(f.cssRules, false); } catch { /* outra origem */ } });

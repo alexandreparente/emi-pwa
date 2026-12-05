@@ -9,6 +9,8 @@ import { perguntar } from '../../../componentes/govbr-ds-mod/pergunta/pergunta.j
 import { desenharLista } from '../../editores/configuracoes/item-lista.js';
 import { mensagem } from '../../editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
+import { novoEndereco } from '../../nucleo/rota.js';
+import { formatNumberPt } from '../../nucleo/geo/format.js';
 import { bus, state } from '../../nucleo/estado.js';
 
 /**
@@ -17,8 +19,10 @@ import { bus, state } from '../../nucleo/estado.js';
  * preferencias.medicao; a projeção só aparece no método plano e a definição só em "Outra", conferida pelo proj4) e as
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
  * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
- * excluir um cadastrado pergunta antes), lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias'), e o
- * mapa (mapa/mapa.js) troca o mapa base. Habilitar dicas (pref-dicas, preferencias.dicas): sem valor gravado (primeira
+ * excluir um cadastrado pergunta antes) e os endereços cadastrados da aba Rotas (preferencias.enderecos: nome e coordenada,
+ * digitada ou da posição do GPS; a lixeira tira; as redes de ruas da mesma aba ficam em pesquisa/redes.js), lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias'), e o
+ * mapa (mapa/mapa.js) troca o mapa base. O bus 'abrir-configuracoes' (aba) abre a janela numa aba (a barra de pesquisa
+ * abre a aba Rotas quando não há rede de ruas). Habilitar dicas (pref-dicas, preferencias.dicas): sem valor gravado (primeira
  * abertura neste navegador), as dicas valem nesta sessão (state.dicasPrimeiroUso) e a preferência é gravada desligada já ao
  * abrir (não depende de a sessão terminar bem); a caixa mostra o valor gravado, e marcá-la ou desmarcá-la vale dali em diante.
  * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
@@ -27,7 +31,8 @@ import { bus, state } from '../../nucleo/estado.js';
 const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento' };
 
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
-    iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase'] });
+    const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase', 'rotas'] });
+    bus.on('abrir-configuracoes', (aba) => janela.abrir(aba));
     state.preferencias = await carregarPreferencias(notify);
     if (state.preferencias.dicas === null) {   // primeira abertura: dicas nesta sessão, desligadas a partir da próxima
         state.dicasPrimeiroUso = true;
@@ -56,6 +61,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     });
     iniciarMedicoes(mudar);
     iniciarMapaBase(mudar, provedores);
+    iniciarEnderecos(mudar);
     for (const [tipo, opcoes] of Object.entries(ROTULOS)) {
         for (const opcao of Object.keys(opcoes)) {
             const caixa = byId(`rot-${tipo}-${opcao}`);
@@ -150,6 +156,40 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
         mudar({ ...state.preferencias, mapasBase: [...state.preferencias.mapasBase, novo], mapaBase: novo.id });
         ['nome', 'url', 'credito'].forEach(n => { campo(n).value = ''; });
         msg(`"${novo.nome}" cadastrado e em uso.`);
+        mostrar();
+    });
+    mostrar();
+}
+
+/** Aba Rotas, Endereços cadastrados: nome e coordenada ("lat, lon", graus decimais); Usar minha posição preenche a coordenada
+ * com a última leitura boa do GPS; Adicionar confere (nucleo/rota.js: novoEndereco) e grava; a lixeira da lista tira */
+function iniciarEnderecos(mudar) {
+    const msg = (texto, erro) => mensagem('rotas-enderecos-msg', texto, erro);
+    const nome = byId('rotas-endereco-nome'), coord = byId('rotas-endereco-coord');
+    function mostrar() {
+        desenharLista({ lista: 'rotas-enderecos-list', contador: 'rotas-enderecos-count', rotulo: 'Endereços', vazio: 'Nenhum endereço cadastrado.',
+            itens: state.preferencias.enderecos.map(e => ({
+                texto: `${e.nome} · ${formatNumberPt(e.lat, 6)}, ${formatNumberPt(e.lng, 6)}`,
+                tituloRemover: 'Excluir ' + e.nome,
+                aoRemover: () => {
+                    mudar({ ...state.preferencias, enderecos: state.preferencias.enderecos.filter(x => x.id !== e.id) });
+                    msg(`"${e.nome}" excluído.`);
+                    mostrar();
+                },
+            })) });
+    }
+    byId('rotas-endereco-gps').addEventListener('click', () => {
+        if (!state.gps) { msg('Ligue o GPS (rodapé) e espere a posição, com precisão de até 15 m.', true); return; }
+        coord.value = `${formatNumberPt(state.gps.lat, 6)}, ${formatNumberPt(state.gps.lon, 6)}`;
+        msg('Coordenada da posição do GPS. Dê um nome e toque em Adicionar.');
+    });
+    byId('rotas-endereco-add').addEventListener('click', () => {
+        let novo;
+        try { novo = novoEndereco(nome.value, coord.value, state.preferencias.enderecos); }
+        catch (e) { msg(e.message, true); return; }
+        mudar({ ...state.preferencias, enderecos: [...state.preferencias.enderecos, novo] });
+        nome.value = coord.value = '';
+        msg(`"${novo.nome}" cadastrado.`);
         mostrar();
     });
     mostrar();

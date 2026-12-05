@@ -1,7 +1,7 @@
 import { armazenamento } from './armazenamento.js';
 
 /**
- * Redes de ruas das rotas sem internet (arquivos .efrb do roadgraph-router), guardadas no navegador (IndexedDB): a lista
+ * Redes de ruas (arquivos .efrb do roadgraph-router), guardadas no navegador (IndexedDB): a lista
  * (id, nome do arquivo, tamanho, data) numa chave e cada arquivo noutra, para a lista se ler sem carregar os arquivos.
  * Guardado uma vez, o arquivo abre de novo sem internet e sem o original.
  *   await listarRedes() → [{ id, nome, tamanho, guardada }]
@@ -45,3 +45,4 @@ export async function apagarRede(id) {
     await s.remove(chave(id));
     await s.set({ [LISTA]: (await listarRedes()).filter(r => r.id !== id) });
 }
+

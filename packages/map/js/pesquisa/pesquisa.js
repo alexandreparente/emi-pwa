@@ -1,31 +1,47 @@
 import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas.js';
 import { pesquisar } from '../nucleo/pesquisa.js';
-import { byId, criar } from '../../componentes/dom.js';
+import { byId } from '../../componentes/dom.js';
 import { marcaCamada } from '../ui/marca-camada.js';
+import { criarLista } from './lista.js';
+import { criarMotor } from './redes.js';
+import { criarModoRota } from './rota.js';
 import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/estado.js';
 
 /**
- * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas): a lupa e o
- * nome da camada selecionada na lista, depois da marca dela (o quadrado da cor, ou o ícone da imagem, como na lista de
- * camadas: ui/marca-camada.js). Tocar na lupa (ou no nome) troca o nome pelo campo de pesquisa; a pesquisa vale só
- * na camada selecionada, em todas as colunas (nucleo/pesquisa.js: o texto contido, sem diferenciar maiúsculas nem acentos;
- * na camada em edição, como está no desenho), e os resultados aparecem numa lista abaixo da barra. Escolher um resultado
- * seleciona a feição (state.feicaoAtual, bus 'feicao-atual'), centra o mapa nela e liga o Identificar feição. Esc ou o ×
- * limpam e voltam a mostrar o nome. Sem camada vetorial selecionada, a lupa fica inativa ("Nenhuma camada selecionada";
- * com uma imagem ou a trilha, o nome dela).
- * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa Leaflet. Devolve: nada.
+ * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas), em três
+ * estados (data-modo em #pesquisa):
+ *  - inicio: [🔍▾] [nome da camada selecionada] (com a marca dela: ui/marca-camada.js). O seletor 🔍▾ abre o menu dos
+ *    modos (Buscar na camada, o padrão; Traçar rota). Tocar no nome entra em Buscar na camada.
+ *  - busca: [🔍▾] [campo "Pesquisar em <camada>"] [↵] [×]. A pesquisa vale só na camada selecionada, em todas as colunas
+ *    (nucleo/pesquisa.js; na camada em edição, como está no desenho); os resultados aparecem ao digitar, na lista abaixo da
+ *    barra (pesquisa/lista.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
+ *    Escolher um resultado seleciona a feição (state.feicaoAtual, bus 'feicao-atual'), centra o mapa nela e liga o
+ *    Identificar feição. × limpa o texto; vazio, volta ao início, como Esc.
+ *  - rota: [↱▾] Origem e Destino (pesquisa/rota.js); × volta ao início. Trocar de Buscar para Traçar rota leva o texto
+ *    digitado para o Destino, com a Origem em Meu local.
+ * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
+ * da imagem ou da trilha); Traçar rota vale sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
+ * Esc volta ao início (no modo rota, com a lista de sugestões aberta, primeiro fecha a lista).
+ * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa Leaflet, a posição do GPS (gps/posicao.js) e notify.
+ * Devolve: nada.
  */
 const LIMITE = 50;
 
-export function iniciarPesquisa(mapa) {
-    const barra = byId('pesquisa'), lupa = byId('pesquisa-lupa'), nome = byId('pesquisa-nome');
-    const campo = byId('pesquisa-campo'), limpar = byId('pesquisa-limpar'), lista = byId('pesquisa-resultados');
-    let aberta = false, achadas = [], foco = -1, espera = 0;
+export function iniciarPesquisa(mapa, posicao, notify) {
+    const barra = byId('pesquisa'), bModo = byId('pesquisa-modo'), iconeModo = byId('pesquisa-modo-icone'), menu = byId('pesquisa-menu');
+    const nome = byId('pesquisa-nome'), campo = byId('pesquisa-campo'), bIr = byId('pesquisa-ir'), limpar = byId('pesquisa-limpar');
+    const inOrigem = byId('rota-origem'), linhaDestino = byId('rota-linha-destino'), bInverter = byId('rota-inverter');
+    const itemBusca = byId('pesquisa-menu-busca'), itemRota = byId('pesquisa-menu-rota');
+    let modo = 'inicio', espera = 0;
+
+    const lista = criarLista(byId('pesquisa-resultados'), (it) => (it.qual ? rota.escolher(it) : escolher(it)));
+    const motor = criarMotor(mapa, notify);
+    const rota = criarModoRota({ mapa, posicao, motor, lista });
 
     const camada = () => camadaVetorial(state.selecionada);
     const feicoesDe = (c) => (state.editando === c.id ? state.rascunho : c.feicoes);
 
-    /** Nome da camada selecionada e lupa ativa só com camada vetorial */
+    /** Nome da camada selecionada; Buscar na camada só com camada vetorial */
     function mostrarNome() {
         const c = camada(), outra = !c && (state.selecionada === 'trilha' ? 'Trilha do GPS' : camadaPorId(state.selecionada)?.nome);
         const texto = c ? c.nome : outra || 'Nenhuma camada selecionada';
@@ -33,58 +49,83 @@ export function iniciarPesquisa(mapa) {
         if (c || outra) nome.replaceChildren(marcaCamada(cor), texto); else nome.textContent = texto;
         nome.title = c ? `Pesquisar em "${c.nome}"` : outra ? 'Só as camadas de polígonos, linhas ou pontos têm pesquisa' : 'Selecione uma camada na lista';
         nome.classList.toggle('pesquisa-vazia', !c);
-        lupa.disabled = !c;
-        lupa.title = c ? `Pesquisar em "${c.nome}" (todas as colunas)` : nome.title;
+        itemBusca.disabled = !c;
+        itemBusca.title = c ? `Pesquisar em "${c.nome}" (todas as colunas)` : nome.title;
         barra.classList.toggle('pesquisa-inativa', !c);
     }
 
-    function abrir() {
-        if (!camada()) return;
-        aberta = true;
-        barra.classList.add('pesquisa-aberta');
-        nome.hidden = true;
-        campo.hidden = limpar.hidden = false;
-        campo.placeholder = `Pesquisar em ${camada().nome}`;
-        campo.focus();
-        if (campo.value) procurar();
+    // --- modos
+    function definirModo(novo, { destino = '' } = {}) {
+        if (novo === 'busca' && !camada()) novo = 'inicio';
+        const antes = modo;
+        modo = novo;
+        barra.dataset.modo = novo;
+        fecharMenu();
+        lista.esconder();
+        if (antes === 'rota' && novo !== 'rota') rota.fechar();
+        const busca = novo === 'busca', emRota = novo === 'rota';
+        nome.hidden = novo !== 'inicio';
+        campo.hidden = !busca;
+        bIr.hidden = !busca;
+        inOrigem.hidden = bInverter.hidden = linhaDestino.hidden = !emRota;
+        limpar.hidden = novo === 'inicio';
+        limpar.setAttribute('aria-label', emRota ? 'Fechar a rota' : 'Limpar a pesquisa');
+        limpar.title = emRota ? 'Fechar a rota (Esc)' : 'Limpar; vazio, fecha (Esc)';
+        iconeModo.className = 'icone ' + (emRota ? 'icone-virar' : 'icone-magnifying-glass');
+        itemBusca.setAttribute('aria-checked', String(!emRota));
+        itemRota.setAttribute('aria-checked', String(emRota));
+        barra.classList.toggle('pesquisa-aberta', novo !== 'inicio');
+        if (busca) {
+            campo.placeholder = `Pesquisar em ${camada().nome}…`;
+            bIr.disabled = !campo.value.trim();
+            campo.focus();
+            if (campo.value.trim()) procurar();
+        } else campo.value = '';
+        if (emRota && antes !== 'rota') rota.abrir(destino);
+        if (novo === 'inicio') mostrarNome();
     }
 
-    function fechar() {
-        aberta = false;
-        barra.classList.remove('pesquisa-aberta');
-        campo.value = '';
-        campo.hidden = limpar.hidden = true;
-        nome.hidden = false;
-        esconderLista();
-        mostrarNome();
+    function abrirMenu() {
+        menu.hidden = false;
+        bModo.setAttribute('aria-expanded', 'true');
+        lista.esconder();
+        (itemRota.getAttribute('aria-checked') === 'true' || itemBusca.disabled ? itemRota : itemBusca).focus();
     }
+    function fecharMenu() {
+        menu.hidden = true;
+        bModo.setAttribute('aria-expanded', 'false');
+    }
+    bModo.addEventListener('click', () => (menu.hidden ? abrirMenu() : fecharMenu()));
+    itemBusca.addEventListener('click', () => definirModo('busca'));
+    itemRota.addEventListener('click', () => {
+        const texto = modo === 'busca' ? campo.value.trim() : '';
+        if (modo === 'rota') { fecharMenu(); return; }
+        definirModo('rota', { destino: texto });
+    });
+    menu.addEventListener('keydown', (e) => {
+        const itens = [itemBusca, itemRota].filter(b => !b.disabled);
+        const i = itens.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); itens[(i + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharMenu(); bModo.focus(); }
+    });
+    nome.addEventListener('click', () => definirModo('busca'));
 
-    const esconderLista = () => { lista.hidden = true; lista.replaceChildren(); achadas = []; foco = -1; campo.setAttribute('aria-expanded', 'false'); };
+    limpar.addEventListener('click', () => {
+        if (modo === 'busca' && campo.value) { campo.value = ''; bIr.disabled = true; lista.esconder(); campo.focus(); return; }
+        definirModo('inicio');
+    });
 
+    // --- Buscar na camada
     function procurar() {
         const c = camada();
-        if (!c || !campo.value.trim()) { esconderLista(); return; }
+        if (!c || !campo.value.trim()) { lista.esconder(); return; }
         const feicoes = feicoesDe(c), cols = colunasDe(c);
         const r = pesquisar(feicoes, cols, campo.value, LIMITE);
-        achadas = r.achadas.map(a => ({ ...a, f: feicoes[a.indice], c }));
-        foco = -1;
-        const itens = achadas.map((a, k) => {
-            const b = criar('button', 'pesquisa-item');
-            b.type = 'button';
-            b.id = 'pesquisa-item-' + k;
-            b.setAttribute('role', 'option');
-            const titulo = a.f.properties.nome || `Feição ${a.indice + 1}`;
-            b.append(criar('span', 'pesquisa-item-nome', titulo));
+        const itens = r.achadas.map(a => {
             const rotulo = cols.find(x => x.nome === a.coluna)?.rotulo || a.coluna;
-            if (!(a.coluna === 'nome')) b.append(criar('span', 'pesquisa-item-valor', `${rotulo}: ${a.valor}`));
-            b.addEventListener('mousedown', (e) => e.preventDefault());   // o campo não perde o foco
-            b.addEventListener('click', () => escolher(a));
-            return b;
+            return { ...a, f: feicoes[a.indice], c, nome: feicoes[a.indice].properties.nome || `Feição ${a.indice + 1}`, detalhe: a.coluna === 'nome' ? '' : `${rotulo}: ${a.valor}` };
         });
-        const resumo = criar('p', 'pesquisa-resumo', !r.total ? 'Nada encontrado.' : r.total > achadas.length ? `${achadas.length} de ${r.total} (refine a pesquisa)` : `${r.total} ${r.total === 1 ? 'feição' : 'feições'}`);
-        lista.replaceChildren(resumo, ...itens);
-        lista.hidden = false;
-        campo.setAttribute('aria-expanded', 'true');
+        lista.mostrar(campo, itens, !r.total ? 'Nada encontrado.' : r.total > itens.length ? `${itens.length} de ${r.total} (refine a pesquisa)` : `${r.total} ${r.total === 1 ? 'feição' : 'feições'}`);
     }
 
     /** Seleciona a feição, centra o mapa nela e liga o Identificar feição */
@@ -100,39 +141,39 @@ export function iniciarPesquisa(mapa) {
         }
         const bIdentificar = byId('identificar-abrir');
         if (!bIdentificar.disabled && bIdentificar.getAttribute('aria-pressed') !== 'true') bIdentificar.click();
-        esconderLista();
+        lista.esconder();
     }
 
-    function marcarFoco(k) {
-        const itens = lista.querySelectorAll('.pesquisa-item');
-        if (!itens.length) return;
-        foco = (k + itens.length) % itens.length;
-        itens.forEach((el, i) => el.classList.toggle('foco', i === foco));
-        itens[foco].scrollIntoView({ block: 'nearest' });
-        campo.setAttribute('aria-activedescendant', itens[foco].id);
-    }
+    bIr.addEventListener('click', () => { clearTimeout(espera); procurar(); campo.focus(); });
+    campo.addEventListener('input', () => { bIr.disabled = !campo.value.trim(); clearTimeout(espera); espera = setTimeout(procurar, 150); });
+    campo.addEventListener('focus', () => { if (campo.value.trim() && !lista.visivel()) procurar(); });
 
-    lupa.addEventListener('click', () => (aberta ? campo.focus() : abrir()));
-    nome.addEventListener('click', abrir);
-    limpar.addEventListener('click', fechar);
-    campo.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(procurar, 150); });
-    campo.addEventListener('focus', () => { if (campo.value.trim() && lista.hidden) procurar(); });
-    campo.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); marcarFoco(foco + 1); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); marcarFoco(foco - 1); }
-        else if (e.key === 'Enter') {
+    // --- teclado (os dois modos)
+    barra.addEventListener('keydown', (e) => {
+        if (e.target === campo) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); lista.mover(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); lista.mover(-1); }
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(espera);
+                if (lista.visivel() && lista.itens().length) escolher(lista.escolhido() || lista.itens()[0]);
+                else procurar();
+            }
+        } else rota.teclado(e, e.target);
+        if (e.key === 'Escape' && !e.defaultPrevented && modo !== 'inicio') {
             e.preventDefault();
-            clearTimeout(espera);
-            if (lista.hidden) procurar();
-            else if (achadas.length) escolher(achadas[Math.max(0, foco)]);
+            if (modo === 'rota' && lista.visivel()) lista.esconder(); else definirModo('inicio');
         }
     });
-    // tocar fora da barra fecha a lista de resultados (o campo continua com o texto)
-    document.addEventListener('pointerdown', (e) => { if (!barra.contains(e.target)) esconderLista(); }, true);
+    // tocar fora da barra fecha o menu e a lista (o texto fica)
+    document.addEventListener('pointerdown', (e) => { if (!barra.contains(e.target)) { lista.esconder(); fecharMenu(); } }, true);
 
-    const mudouCamada = () => { if (aberta && !camada()) fechar(); else if (aberta) { campo.placeholder = `Pesquisar em ${camada().nome}`; esconderLista(); } mostrarNome(); };
-    bus.on('selecionada', () => { if (aberta) fechar(); mostrarNome(); });
+    const mudouCamada = () => {
+        if (modo === 'busca' && !camada()) definirModo('inicio');
+        else if (modo === 'busca') { campo.placeholder = `Pesquisar em ${camada().nome}…`; lista.esconder(); }
+        mostrarNome();
+    };
+    bus.on('selecionada', () => { if (modo === 'busca') definirModo('inicio'); mostrarNome(); });
     ['camadas', 'edicao'].forEach(ev => bus.on(ev, mudouCamada));
     mostrarNome();
 }

@@ -8,18 +8,18 @@
     --mapa-caixa-recuo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-flutuante-espaco));
 }
 
-/* a caixa cabe sem rolar: o lado dos 19 botões acompanha a altura da janela (o que sobra entre o topo e a base do mapa,
+/* a caixa cabe sem rolar: o lado dos 18 botões acompanha a altura da janela (o que sobra entre o topo e a base do mapa,
    menos cabeçalho, rodapé, separadores, espaços e a margem da barra), entre um mínimo e o lado padrão; abaixo do mínimo,
    a caixa rola. Em tela pequena, botões menores, para caberem num celular de 740 px */
 @media (max-width: 991.98px) {
     :root {
-        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 238px) / 19, 1px), 34px);
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 238px) / 18, 1px), 34px);
     }
 }
 
 @media (min-width: 992px) {
     :root {
-        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 316px) / 19, 1px), var(--ui-flutuante-lado));
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 310px) / 18, 1px), var(--ui-flutuante-lado));
     }
 }
 

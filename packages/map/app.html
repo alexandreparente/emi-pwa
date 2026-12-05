@@ -188,10 +188,51 @@
 <button aria-label="Refazer" class="botao-ferramenta" id="ferr-refazer" title="Refazer (Ctrl+Y)" type="button"><span aria-hidden="true" class="icone icone-rotate-right"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Gravar trilha" aria-pressed="false" class="botao-ferramenta" id="ferr-trilha" title="Gravar a trilha do GPS (a tela fica acesa)" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
+<button aria-controls="rota" aria-label="Rota sem internet" aria-pressed="false" class="botao-ferramenta" id="ferr-rota" title="Rota sem internet: carregue a rede de ruas (.efrb) e marque a origem e o destino" type="button"><span aria-hidden="true" class="icone icone-compass"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Rótulos" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-rotulos" title="Rótulos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
 <button aria-label="Rotular medidas" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
 </nav>
+<!-- Rota sem internet (js/rota/): painel sobre o mapa, abaixo da barra de pesquisa; abre pelo botão Rota da caixa de ferramentas -->
+<section aria-labelledby="rota-titulo" class="rota barra-flutuante" hidden="" id="rota">
+<div class="rota-cabeca">
+<h2 class="rota-titulo" id="rota-titulo">Rota sem internet</h2>
+<button aria-label="Fechar o painel da rota" class="ferramenta" id="rota-fechar" title="Fechar" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="rota-bloco">
+<h3 class="rota-subtitulo">Rede de ruas</h3>
+<ul class="rota-redes" id="rota-redes"></ul>
+<p class="rota-vazio" id="rota-redes-vazio">Nenhuma rede. Carregue um arquivo .efrb, gerado de um recorte do OpenStreetMap: ele fica guardado neste navegador e funciona sem internet.</p>
+<label class="rota-botao rota-carregar">
+<span aria-hidden="true" class="icone icone-database"></span><span>Carregar rede (.efrb)</span>
+<input accept=".efrb" hidden="" id="rota-arquivo" multiple="" type="file"/>
+</label>
+</div>
+<div class="rota-bloco" hidden="" id="rota-perfis-linha">
+<h3 class="rota-subtitulo">Perfil</h3>
+<div aria-label="Perfil da rota" class="rota-perfis" id="rota-perfis" role="group"></div>
+</div>
+<div class="rota-bloco">
+<div class="rota-ponto">
+<span class="rota-letra rota-letra-origem" aria-hidden="true">A</span>
+<div class="rota-ponto-texto"><strong>Origem</strong><span id="rota-origem-texto">não marcado</span></div>
+<button aria-label="Origem na minha posição" class="ferramenta" disabled="" id="rota-origem-gps" title="Origem na minha posição (GPS)" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
+<button aria-label="Marcar a origem no mapa" aria-pressed="false" class="ferramenta" disabled="" id="rota-origem-mapa" title="Marcar a origem no mapa" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
+</div>
+<div class="rota-ponto">
+<span class="rota-letra rota-letra-destino" aria-hidden="true">B</span>
+<div class="rota-ponto-texto"><strong>Destino</strong><span id="rota-destino-texto">não marcado</span></div>
+<button aria-label="Marcar o destino no mapa" aria-pressed="false" class="ferramenta" disabled="" id="rota-destino-mapa" title="Marcar o destino no mapa" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
+</div>
+<p aria-live="polite" class="rota-status" hidden="" id="rota-status"></p>
+<div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span></div>
+<div class="rota-acoes">
+<button class="rota-botao" disabled="" id="rota-inverter" title="Trocar a origem pelo destino" type="button">Inverter</button>
+<button class="rota-botao" disabled="" id="rota-limpar" title="Tirar a origem, o destino e a rota" type="button">Limpar</button>
+<button class="rota-botao rota-botao-principal" disabled="" id="rota-camada" title="Guardar a rota na camada de linhas Rotas (exporta como as outras)" type="button">Criar camada</button>
+</div>
+</div>
+</section>
 </section>
 
 </main>
@@ -326,6 +367,17 @@
 <li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
 <li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>
 <li>O navegador só libera o GPS em endereço seguro (https) e pede a sua permissão.</li>
+</ul>
+</section>
+<section>
+<h3>Rota sem internet (protótipo)</h3>
+<ul>
+<li>O botão <strong>Rota</strong> <span aria-hidden="true" class="icone icone-compass"></span>, na caixa de ferramentas, abre o painel da rota sobre o mapa.</li>
+<li><strong>Rede de ruas:</strong> carregue um arquivo <strong>.efrb</strong>, gerado de um recorte do OpenStreetMap (veja o LEIAME do roadgraph-router no repositório). Ele fica guardado neste navegador, e a rota é calculada no próprio aparelho, sem internet. A área de cada rede aparece tracejada no mapa com o painel aberto.</li>
+<li>Uma rede de veículos (carro, moto, caminhão) não serve para ir a pé ou de bicicleta: essas usam outra rede, com calçadas, trilhas e ciclovias. Podem ficar as duas carregadas; o <strong>Perfil</strong> escolhe qual se usa.</li>
+<li><strong>Origem:</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> a sua posição no GPS, ou <span aria-hidden="true" class="icone icone-map-pin"></span> um toque no mapa. <strong>Destino:</strong> um toque no mapa. A rota aparece em azul, com a distância e o tempo estimado; o tracejado fino liga o ponto marcado à via mais próxima.</li>
+<li><strong>Criar camada</strong> guarda a rota na camada de linhas "Rotas", com a distância e o tempo na tabela de atributos; ela se exporta em GeoJSON e KML como as outras.</li>
+<li><strong>Atenção:</strong> a rota segue o que está mapeado no OpenStreetMap. Estradas de terra, porteiras e trechos alagados podem estar faltando ou errados, e o tempo é uma estimativa.</li>
 </ul>
 </section>
 <section>

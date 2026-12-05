@@ -8,7 +8,7 @@ import { medidorDe } from './geo/medicao.js';
  * null), 'rascunho' (feições da camada em edição), 'ferramenta' (nome), 'selecionada' (id), 'salvar-camada',
  * 'criar-feicao', 'atributos', 'excluir-vertice', 'excluir-feicao', 'criar-centroide', 'gps', 'trilha', 'trilha-visivel',
  * 'limpar-trilha', 'preferencias', 'ajustar', 'minha-posicao', 'pendente', 'salvar-edicao', 'feicao-atual',
- * 'campos-camada' (id, campos), 'mostrar-feicao' (feição).
+ * 'campos-camada' (id, campos), 'mostrar-feicao' (feição), 'criar-camada' ({ nome, tipo, campos, feicao }: a rota que vira camada).
  */
 export const state = {
     /** Camadas, na ordem da lista (a de cima fica por cima no mapa): ver nucleo/camadas.js */

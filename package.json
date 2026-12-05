@@ -12,6 +12,7 @@
     "test:photo": "node scripts/montar.mjs photo && cd dist/emiphoto/tests && node run.js",
     "test:map": "node scripts/montar.mjs map && cd dist/emimap/tests && node run.js",
     "ordenar": "node scripts/ordenar-itens.mjs",
+    "roadgraph": "node scripts/atualizar-roadgraph.mjs",
     "site": "node scripts/montar.mjs --site",
     "apk": "node scripts/montar-apk.mjs",
     "apk:photo": "node scripts/montar-apk.mjs photo",

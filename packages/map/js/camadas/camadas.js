@@ -522,6 +522,17 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...(origem.campos || [])], feicoes: [copia] }, false);
         notify(`Camada "${nome}" criada com a feição selecionada.`);
     });
+    /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada com esse nome e tipo, criada na primeira vez */
+    bus.on('criar-camada', ({ nome, tipo, campos = [], feicao }) => {
+        const c = state.camadas.find(x => x.nome === nome && x.tipo === tipo && x.id !== state.editando);
+        if (c) {
+            c.feicoes = [...c.feicoes, feicao];
+            c.campos = [...(c.campos || []), ...campos.filter(k => !(c.campos || []).some(x => x.nome === k.nome))];
+            c.visivel = true;
+            mudou();
+        } else adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
+        notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`);
+    });
     bus.on('criar-centroide', ([lon, lat]) => {
         const ponto = { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { nome: '', observacao: 'Centroide' } };
         const editada = camadaPorId(state.editando);

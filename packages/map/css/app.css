@@ -812,3 +812,250 @@
         display: none;
     }
 }
+
+/* ROTA SEM INTERNET (js/rota/): painel sobre o mapa, à esquerda, abaixo da barra de pesquisa (o contorno das barras,
+   .barra-flutuante); rola por dentro se a tela for baixa. Os botões pequenos são os .ferramenta da tabela; os perfis, botões
+   de alternância. No mapa: as marcas A (origem, verde) e B (destino, vermelha) e o cursor em cruz enquanto se marca um ponto */
+.rota {
+    position: absolute;
+    top: calc(var(--mapa-borda) + var(--ui-barra-altura) + var(--ui-flutuante-espaco));
+    left: var(--mapa-borda);
+    z-index: 24;
+    box-sizing: border-box;
+    width: min(340px, calc(100% - var(--mapa-caixa-recuo) - var(--mapa-borda)));
+    max-height: calc(100% - 2 * var(--mapa-borda) - var(--ui-barra-altura) - var(--ui-flutuante-espaco));
+    overflow-y: auto;
+    padding: var(--ui-espaco-4) var(--ui-espaco-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-4);
+    font-size: var(--ui-fonte-sm);
+    color: var(--ui-texto);
+}
+
+.rota[hidden] {
+    display: none;
+}
+
+.rota-cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-espaco-4);
+}
+
+.rota-titulo {
+    margin: 0;
+    font-size: var(--ui-fonte-md);
+    font-weight: var(--ui-peso-negrito);
+}
+
+.rota-subtitulo {
+    margin: 0 0 var(--ui-espaco-2);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto-secundario);
+}
+
+.rota-bloco[hidden] {
+    display: none;
+}
+
+.rota-bloco + .rota-bloco {
+    padding-top: var(--ui-espaco-4);
+    border-top: 1px solid var(--ui-borda-suave);
+}
+
+.rota-redes {
+    margin: 0 0 var(--ui-espaco-3);
+    padding: 0;
+    list-style: none;
+}
+
+.rota-rede {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.rota-rede .ferramenta,
+.rota-ponto .ferramenta,
+.rota-cabeca .ferramenta {
+    width: 32px;
+    height: 32px;
+    font-size: var(--ui-fonte-md);
+}
+
+.rota-rede-info,
+.rota-ponto-texto {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rota-rede-nome {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: var(--ui-peso-semi);
+}
+
+.rota-rede-detalhe,
+.rota-ponto-texto span,
+.rota-vazio {
+    color: var(--ui-texto-fraco);
+    font-size: var(--ui-fonte-xs);
+}
+
+.rota-vazio {
+    margin: 0 0 var(--ui-espaco-3);
+}
+
+.rota-vazio[hidden] {
+    display: none;
+}
+
+.rota-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-espaco-3);
+    padding: var(--ui-espaco-2) var(--ui-espaco-4);
+    border: 1px solid var(--ui-primaria);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    color: var(--ui-primaria);
+    font: inherit;
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    cursor: pointer;
+}
+
+.rota-botao-principal {
+    background: var(--ui-primaria);
+    color: var(--ui-superficie);
+}
+
+.rota-botao:disabled {
+    opacity: var(--ui-flutuante-desabilitado);
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .rota-botao:not(:disabled):hover {
+        background: var(--ui-primaria-clara);
+    }
+
+    .rota-botao-principal:not(:disabled):hover {
+        background: var(--ui-primaria-hover);
+    }
+}
+
+.rota-perfis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-espaco-2);
+}
+
+.rota-perfil {
+    padding: var(--ui-espaco-2) var(--ui-espaco-4);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    color: var(--ui-primaria);
+    font: inherit;
+    font-size: var(--ui-fonte-sm);
+    cursor: pointer;
+}
+
+.rota-perfil.ativa {
+    background: var(--ui-primaria);
+    border-color: var(--ui-primaria);
+    color: var(--ui-superficie);
+}
+
+.rota-ponto {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-3);
+    margin-bottom: var(--ui-espaco-2);
+}
+
+.rota-letra,
+.rota-marca span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: var(--ui-superficie);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-negrito);
+}
+
+.rota-letra-origem,
+.rota-marca-origem span {
+    background: var(--ui-sucesso-escuro);
+}
+
+.rota-letra-destino,
+.rota-marca-destino span {
+    background: var(--ui-perigo);
+}
+
+.rota-marca span {
+    width: 26px;
+    height: 26px;
+    box-shadow: 0 0 0 2px var(--ui-superficie), var(--ui-sombra-sm);
+}
+
+.rota-status {
+    margin: var(--ui-espaco-2) 0;
+    color: var(--ui-texto-secundario);
+}
+
+.rota-status[hidden],
+.rota-resultado[hidden] {
+    display: none;
+}
+
+.rota-status-erro {
+    color: var(--ui-perigo-texto);
+}
+
+.rota-resultado {
+    margin: var(--ui-espaco-2) 0;
+    padding: var(--ui-espaco-3) var(--ui-espaco-4);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-primaria-clara);
+    font-size: var(--ui-fonte-md);
+    font-weight: var(--ui-peso-semi);
+}
+
+.rota-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-espaco-2);
+    margin-top: var(--ui-espaco-3);
+}
+
+.leaflet-container.rota-marcando {
+    cursor: crosshair;
+}
+
+/* tela pequena: enquanto se marca um ponto, o painel encolhe para o título e o aviso "Toque no mapa…", e o mapa fica livre */
+@media (max-width: 991.98px) {
+    .rota.rota-marcando .rota-bloco:not(:last-child),
+    .rota.rota-marcando .rota-ponto,
+    .rota.rota-marcando .rota-resultado,
+    .rota.rota-marcando .rota-acoes {
+        display: none;
+    }
+
+    .rota.rota-marcando .rota-bloco:last-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+}

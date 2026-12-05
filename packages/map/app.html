@@ -65,7 +65,7 @@
 </div>
 </div>
 <div class="header-actions">
-<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: formato das coordenadas, unidade de área e complementos" type="button">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: coordenadas, unidades, medições, rótulos, mapa base e complementos" type="button">
 <span aria-hidden="true" class="icone icone-gear"></span>
 <span>Configurações</span>
 </button>
@@ -146,7 +146,7 @@
 </div>
 </aside>
 
-<!-- CENTRO: o mapa e a barra flutuante (o menu de contexto e a janela Propriedades são criados por js/contexto/) -->
+<!-- CENTRO: o mapa, a barra de pesquisa e a barra flutuante (o menu de contexto e a janela Propriedades são criados por js/contexto/) -->
 <section aria-label="Mapa" class="mapa-area">
 <div class="mapa" id="mapa"></div>
 <div class="viewport-toolbar barra-flutuante mapa-flutuante">
@@ -156,10 +156,13 @@
 <div class="toolbar-sep"></div>
 <button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição: liga o GPS e segue a sua posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
 </div>
-<!-- Mapa base: botão no canto do mapa com a lista dos mapas base (js/mapa/; menu de js/ui/menu-tabela.js) -->
-<div class="tabela-menu mapa-base">
-<button aria-controls="mapa-base-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mapa base" class="mapa-base-btn botao-flutuante" id="mapa-base-btn" title="Mapa base" type="button"><span aria-hidden="true" class="icone icone-map"></span></button>
-<div aria-labelledby="mapa-base-btn" class="br-list tabela-menu-lista mapa-base-lista" hidden="" id="mapa-base-menu" role="menu"></div>
+<!-- Pesquisa na camada selecionada (js/pesquisa/): no topo, entre o ☰ e a barra de zoom; a lupa troca o nome da camada pelo campo; resultados abaixo -->
+<div aria-label="Pesquisar na camada selecionada" class="pesquisa barra-flutuante" id="pesquisa" role="search">
+<button aria-label="Pesquisar na camada selecionada" class="pesquisa-lupa" disabled="" id="pesquisa-lupa" title="Selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass"></span></button>
+<span class="pesquisa-nome pesquisa-vazia" id="pesquisa-nome">Nenhuma camada selecionada</span>
+<input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Texto a pesquisar" autocomplete="off" class="pesquisa-campo" hidden="" id="pesquisa-campo" maxlength="120" role="combobox" type="search"/>
+<button aria-label="Limpar a pesquisa" class="pesquisa-limpar" hidden="" id="pesquisa-limpar" title="Limpar e voltar ao nome da camada (Esc)" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+<div aria-label="Resultados da pesquisa" class="pesquisa-resultados" hidden="" id="pesquisa-resultados" role="listbox"></div>
 </div>
 <!-- Caixa de ferramentas: uma coluna de botões flutuando sobre o mapa, à direita, abaixo da barra de zoom (nas duas telas) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas barra-flutuante" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
@@ -173,9 +176,10 @@
 <button aria-label="Desenhar linha" class="botao-ferramenta" data-ferramenta="linha" id="ferr-linha" title="Desenhar linha (toque no último vértice para terminar)" type="button"><span aria-hidden="true" class="icone icone-vector-line"></span></button>
 <button aria-label="Marcar ponto" class="botao-ferramenta" data-ferramenta="ponto" id="ferr-ponto" title="Marcar ponto" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Dividir polígono" class="botao-ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir o polígono selecionado: desenhe uma linha que o atravesse (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
-<button aria-label="Unir polígonos" class="botao-ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir o polígono selecionado a um vizinho: depois, toque no vizinho (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
-<button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice: toque nos vértices que devem sair do polígono ou da linha selecionados (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
+<button aria-label="Dividir feição" class="botao-ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir o polígono ou a linha selecionados: desenhe uma linha de corte que os atravesse; na feição múltipla, só as partes atravessadas se dividem (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
+<button aria-label="Unir feições" class="botao-ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir a feição selecionada a outra da camada: depois, toque na outra. Vizinhas viram uma feição; separadas, um multipolígono ou uma multilinha (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
+<button aria-label="Separar parte" class="botao-ferramenta" data-ferramenta="separar" id="ferr-separar" title="Separar: toque numa parte da feição múltipla selecionada; ela vira uma feição com os mesmos atributos (ativo com um multipolígono, uma multilinha ou um multiponto selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-ungroup"></span></button>
+<button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice: toque nos vértices que devem sair do polígono ou da linha selecionados, simples ou múltiplos (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
 <button aria-label="Excluir" class="botao-ferramenta" id="ferr-excluir" title="Excluir a feição selecionada (Delete)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar a camada em edição (Ctrl+S)" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
@@ -224,19 +228,21 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no canto de cima à direita, em linha, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>), e o botão do <strong>mapa base</strong>. À direita, abaixo do mapa base, a <strong>caixa de ferramentas</strong>, flutuando sobre o mapa e sempre à vista; a ferramenta ativa fica destacada. No rodapé, o botão <strong>Exportar</strong> e a posição do GPS.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no topo, à esquerda, a <strong>barra de pesquisa</strong> (abaixo); no canto de cima à direita, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>; na tela pequena, ela fica no meio da base do mapa). À direita, a <strong>caixa de ferramentas</strong>, flutuando sobre o mapa e sempre à vista; a ferramenta ativa fica destacada. No rodapé, o botão <strong>Exportar</strong> e a posição do GPS.</li>
+<li><strong>Avisos:</strong> as dicas aparecem pequenas, no canto de baixo à esquerda do mapa (na tela pequena, acima da barra de zoom), por 3 segundos, e não atrapalham os toques no mapa. Os erros (arquivo recusado, vértice recusado, falha ao guardar) ficam em vermelho e duram mais (7 segundos).</li>
 </ul>
 </section>
 <section>
 <h3>Camadas</h3>
 <ul>
 <li><strong>Adicionar camada</strong> <span aria-hidden="true" class="icone icone-circle-plus"></span> (o primeiro botão da caixa de ferramentas): informe o <strong>Nome</strong> e o <strong>Tipo</strong> (polígono, linha ou ponto) e toque em OK. A camada nova vai para o topo da lista, já em edição, e guarda só o seu tipo (na exportação, multipolígono, multilinha ou multiponto).</li>
-<li><strong>Carregar camadas</strong> aceita KML, KMZ, GeoJSON e GPKG (vários de uma vez). Um arquivo com polígonos, linhas e pontos vira uma camada <strong>mista</strong>.</li>
+<li><strong>Carregar camadas</strong> aceita KML, KMZ, GeoJSON e GPKG (vários de uma vez). Um arquivo com polígonos, linhas e pontos vira uma camada <strong>mista</strong>. Um multipolígono ou uma multilinha do arquivo (ou um marcador do KML com vários polígonos ou várias linhas) vira uma feição só, com várias partes; o multiponto vira um ponto por feição.</li>
 <li>Os <strong>atributos do arquivo</strong> vão para a tabela de atributos como colunas (número, quando todos os valores são números; senão, texto): as propriedades do GeoJSON, as colunas da tabela do GPKG e os dados (ExtendedData) do KML. O <strong>Nome</strong> de cada feição vem do nome dela no arquivo (o campo name ou nome; no KML, o nome do marcador). Se o arquivo não tem nome, o Nome recebe a primeira coluna de texto (ex. NM_MUN, nos municípios do IBGE); sem coluna de texto, fica vazio (dá para escrever o Nome na tabela). O rótulo mostra o Nome, ou outra coluna escolhida em Propriedades &gt; Rótulo. Área, perímetro e comprimento de um arquivo exportado pelo EMIMap não viram colunas: são calculados de novo.</li>
-<li>Cada camada tem o olho (mostrar ou ocultar), as setas (ordem: a de cima fica por cima), o enquadramento, as ferramentas <span aria-hidden="true" class="icone icone-tools"></span> (propriedades: o <strong>nome</strong> da camada na lista; a cor e a transparência do preenchimento (0% = opaco, 100% = só o contorno); o traço, com largura e padrão (e o tamanho do ponto); o <strong>Rótulo</strong>, a coluna que os rótulos mostram no mapa; e a prévia. Em px de tela, como no EMILayout) e a lixeira. Toque no nome para selecionar a camada: é ela que o botão Editar edita, que aparece na tabela e que vai para a exportação.</li>
+<li>Cada camada tem o olho (mostrar ou ocultar), as setas (ordem: a de cima fica por cima), o enquadramento, as ferramentas <span aria-hidden="true" class="icone icone-tools"></span> (propriedades: o <strong>nome</strong> da camada na lista; a cor e a transparência do preenchimento (0% = opaco, 100% = só o contorno); o traço, com largura e padrão (e o tamanho do ponto); o <strong>Rótulo</strong>, a coluna que os rótulos mostram no mapa; e a prévia. Em px de tela, como no EMILayout) e a lixeira. Toque no nome para selecionar a camada: é ela que o botão Editar edita, que aparece na tabela, em que a pesquisa procura e que vai para a exportação. Ao abrir o aplicativo, a primeira camada da lista já vem selecionada.</li>
+<li>Antes do nome, um <strong>quadrado com a cor da camada</strong> (a do traço e do preenchimento no mapa; a trilha, na cor dela). As camadas de imagem (GeoPDF e GeoTIFF) têm, no lugar do quadrado, o ícone de imagem.</li>
 <li>A <strong>trilha do GPS</strong> aparece no topo da lista, com o comprimento, o olho, o enquadramento e a lixeira.</li>
 <li>A camada em edição mostra "Camada em edição" na lista e não pode ser ocultada (o olho fica inativo).</li>
-<li>O <strong>mapa base</strong> se escolhe no botão <span aria-hidden="true" class="icone icone-map"></span> do canto do mapa, abaixo da barra de zoom (OpenStreetMap por padrão); o crédito dele fica no canto de baixo do mapa. Ele precisa de internet. Sem internet, use um GeoPDF ou uma ortofoto carregados antes (abaixo).</li>
+<li>O <strong>mapa base</strong> se escolhe em <strong>Configurações &gt; Mapa base</strong> (OpenStreetMap por padrão), onde também se cadastram outros; o crédito dele fica no canto de baixo do mapa. Ele precisa de internet. Sem internet, use um GeoPDF ou uma ortofoto carregados antes (abaixo).</li>
 </ul>
 </section>
 <section>
@@ -252,12 +258,22 @@
 </ul>
 </section>
 <section>
+<h3>Pesquisa</h3>
+<ul>
+<li>A barra do topo do mapa mostra a <strong>lupa</strong> <span aria-hidden="true" class="icone icone-magnifying-glass"></span> e o nome da camada selecionada na lista. Toque na lupa (ou no nome): o nome dá lugar ao campo de pesquisa.</li>
+<li>A pesquisa vale <strong>só na camada selecionada</strong>, em todas as colunas da tabela (Nome, Observação, as do arquivo e as criadas): acha as feições em que algum valor contém o texto digitado, sem diferenciar maiúsculas de minúsculas nem acentos ("sao" acha "São Paulo"). Na camada em edição, procura no desenho, como está.</li>
+<li>Os resultados aparecem numa lista abaixo da barra (até 50; refine a pesquisa se houver mais). Toque num resultado (ou use as setas e Enter): a feição fica selecionada, o mapa a centraliza e o <strong>Identificar feição</strong> mostra os campos dela.</li>
+<li><strong>Esc</strong> ou o <span aria-hidden="true" class="icone icone-xmark"></span> limpam a pesquisa e voltam a mostrar o nome da camada.</li>
+<li>Sem camada selecionada, a lupa fica inativa e a barra diz "Nenhuma camada selecionada". As camadas de imagem e a trilha do GPS não têm pesquisa.</li>
+</ul>
+</section>
+<section>
 <h3>Pan e Selecionar</h3>
 <ul>
 <li>Na caixa de ferramentas, logo abaixo de Adicionar camada: <strong>Pan</strong> <span aria-hidden="true" class="icone icone-hand"></span>, <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> e <strong>Editar</strong>. Pan e Selecionar valem com ou sem edição, e um desliga o outro. Ao abrir o aplicativo, a ferramenta é o Pan.</li>
 <li><strong>Pan</strong> só move o mapa (arrastar e aproximar): tocar numa feição não faz nada.</li>
 <li><strong>Selecionar</strong> escolhe feições só da camada selecionada na lista (a camada ativa), em edição ou não; as feições das outras camadas não respondem, mesmo que estejam por cima. A feição escolhida fica destacada e é a que aparece em <strong>Identificar feição</strong>. Tocar fora das feições tira a escolha, e trocar a camada selecionada na lista também.</li>
-<li>Com a camada em edição, a feição selecionada é aquela em que as ferramentas de edição atuam: mover e inserir vértices, Dividir, Unir e Excluir.</li>
+<li>Com a camada em edição, a feição selecionada é aquela em que as ferramentas de edição atuam: mover e inserir vértices, Dividir, Unir, Separar e Excluir.</li>
 </ul>
 </section>
 <section>
@@ -268,9 +284,11 @@
 <li><strong>Polígono</strong> <span aria-hidden="true" class="icone icone-draw-polygon"></span>: toque nos vértices e, para fechar, no primeiro. <strong>Linha</strong> <span aria-hidden="true" class="icone icone-vector-line"></span>: toque no último vértice para terminar. <strong>Ponto</strong> <span aria-hidden="true" class="icone icone-map-pin"></span>: um toque. Só fica ativa a ferramenta do tipo da camada.</li>
 <li><strong>Polígono válido:</strong> ao traçar um polígono ou uma linha, cada vértice aparece como um círculo. O vértice que faria as bordas do polígono se cruzarem é recusado, com um aviso; o mesmo vale ao arrastar um vértice. Ao <strong>Salvar</strong>, os polígonos novos ou alterados são conferidos (por exemplo, um polígono vindo de arquivo com as bordas cruzadas, em forma de 8, com um laço ou com menos de 3 vértices). Se algum for inválido, a janela explica o motivo e o ponto do erro fica marcado no mapa, com duas escolhas: <strong>Voltar a editar</strong> seleciona o polígono para você corrigir os vértices; <strong>Salvar assim mesmo</strong> grava como está, com o risco de a área sair errada e de outros programas (como o QGIS) recusarem a camada.</li>
 <li><strong>Editar vértices:</strong> com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span>, toque na feição e arraste um vértice para movê-lo; arraste o ponto do meio de um lado para inserir um vértice. Para apagar um vértice, abra o menu de contexto sobre ele e escolha <strong>Excluir vértice</strong>.</li>
-<li><strong>Dividir</strong> <span aria-hidden="true" class="icone icone-scissors"></span> e <strong>Unir</strong> ficam inativos até um polígono ser selecionado. Durante a divisão e a união, o polígono escolhido fica em vermelho e as demais feições, acinzentadas. Para dividir, selecione o polígono, toque em Dividir e desenhe uma linha (tracejada) que o atravesse de um lado a outro (passe um pouco da borda). Cada parte vira um polígono, e o aviso mostra a área de cada uma. Uma linha em zigue-zague pode criar mais de duas partes.</li>
-<li><strong>Unir</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione um polígono, toque em Unir e depois no vizinho, da mesma camada. Os dois precisam se tocar (frestas de até 5 cm são fechadas).</li>
-<li><strong>Excluir vértice</strong> <span aria-hidden="true" class="icone icone-delete-vertex"></span>: selecione um polígono ou uma linha e toque em Excluir vértice; os vértices ficam marcados, e cada toque sobre um deles o apaga (as medidas são recalculadas). O polígono precisa manter 3 vértices e a linha, 2; um vértice cuja saída deixaria o polígono inválido (bordas cruzadas) é mantido, com um aviso. Desfazer volta o vértice. Para terminar, escolha outra ferramenta.</li>
+<li><strong>Dividir</strong> <span aria-hidden="true" class="icone icone-scissors"></span> e <strong>Unir</strong> ficam inativos até um polígono ou uma linha (simples ou múltiplos) ser selecionado. Durante a divisão e a união, a feição escolhida fica em vermelho e as demais, acinzentadas. Para dividir, selecione a feição, toque em Dividir e desenhe uma linha de corte (tracejada) que a atravesse de um lado a outro (passe um pouco da borda). No polígono, cada pedaço vira um polígono, e o aviso mostra a área de cada um; uma linha em zigue-zague pode criar mais de dois pedaços. Na linha, ela se parte em cada ponto em que a linha de corte a cruza, e o aviso mostra o comprimento de cada pedaço. Cada pedaço fica com o nome e os atributos da feição original. <strong>Na feição múltipla, só as partes atravessadas se dividem</strong>: cada pedaço vira uma feição própria, e as partes que a linha não atravessa continuam juntas na feição original (simples, se sobrar uma).</li>
+<li><strong>Unir</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione um polígono (ou uma linha), toque em Unir e depois em outro polígono (ou outra linha) da mesma camada. Polígonos que se tocam viram um polígono só (frestas de até 5 cm são fechadas); <strong>separados, viram um multipolígono</strong>: uma feição com várias partes, uma linha da tabela, com a área e o perímetro somados. Linhas que se encontram pelas pontas viram uma linha só; separadas, uma <strong>multilinha</strong>. A feição unida fica com o nome e os atributos da primeira.</li>
+<li><strong>Separar</strong> <span aria-hidden="true" class="icone icone-object-ungroup"></span> fica inativo até uma feição múltipla (multipolígono, multilinha ou multiponto) ser selecionada. Toque em Separar e depois numa das partes (em vermelho): ela vira uma feição à parte, com os mesmos atributos, e a original fica com as outras partes (se sobrar uma, volta a ser uma feição simples). Enquanto a original tiver duas ou mais partes, a ferramenta continua nela: toque em outra parte para separá-la também. Desfazer junta de novo.</li>
+<li><strong>Feições múltiplas</strong> (multipolígono e multilinha, vindas de Unir ou de um arquivo): aparecem no desenho em laranja, se selecionam com <strong>Selecionar</strong>, se unem a outras, se dividem, se separam, se excluem e têm os atributos editados. Selecionada, todas as partes ficam em vermelho; toque numa parte para ver os vértices dela e mover ou inserir vértices como na feição simples (cada mudança se desfaz com Desfazer). Ao sair da seleção, as partes voltam a formar a feição múltipla; se o multipolígono ficou inválido (partes sobrepostas, bordas cruzadas), sai um aviso, e o Salvar confere de novo.</li>
+<li><strong>Excluir vértice</strong> <span aria-hidden="true" class="icone icone-delete-vertex"></span>: selecione um polígono ou uma linha (simples ou múltiplos) e toque em Excluir vértice; os vértices ficam marcados (na feição múltipla, os de todas as partes), e cada toque sobre um deles o apaga (as medidas são recalculadas). O polígono (cada parte, no multipolígono) precisa manter 3 vértices e a linha (cada parte, na multilinha), 2; um vértice cuja saída deixaria o polígono inválido (bordas cruzadas) é mantido, com um aviso. Desfazer volta o vértice. Para terminar, escolha outra ferramenta.</li>
 <li><strong>Excluir</strong> apaga a feição selecionada. <strong>Desfazer</strong> e <strong>Refazer</strong> (Ctrl+Z e Ctrl+Y) valem para tudo o que foi feito desde que a edição começou.</li>
 </ul>
 </section>
@@ -282,7 +300,7 @@
 <li><strong>Copiar coordenada:</strong> a do ponto, ou a do lugar tocado.</li>
 <li><strong>Criar centroide</strong> (polígono): marca o centroide na camada "Centroides" (criada na primeira vez) ou, se uma camada de pontos está em edição, nela.</li>
 <li><strong>Como o centroide é calculado:</strong> o EMIMap usa o <strong>ponto na superfície</strong> do polígono (a função <em>interiorPoint</em> do JSTS, a mesma do QGIS e do GEOS), e não o centro de massa. O centro de massa de um polígono em forma de L, de C ou com furo pode cair fora dele; o ponto na superfície fica sempre dentro do polígono, perto do meio da sua parte mais larga. É o mesmo centroide do EMILayout.</li>
-<li>Na camada em edição, o menu tem ainda <strong>Criar camada da seleção</strong> (copia a feição, como está no desenho, para uma camada nova do mesmo tipo, sem mudar a original), <strong>Excluir vértice</strong> (o mais perto do toque) e <strong>Excluir feição</strong>.</li>
+<li>Na camada em edição, o menu tem ainda <strong>Criar camada da seleção</strong> (copia a feição, como está no desenho, para uma camada nova do mesmo tipo, sem mudar a original), <strong>Excluir vértice</strong> (o mais perto do toque, também nas feições múltiplas) e <strong>Excluir feição</strong>.</li>
 </ul>
 </section>
 <section>
@@ -329,9 +347,10 @@
 <section>
 <h3>Configurações</h3>
 <ul>
-<li><strong>Geral:</strong> formato das coordenadas (graus decimais ou graus, minutos e segundos), unidade da área, unidade de comprimento (automática, metros ou quilômetros) e complementos (um pacote .zip com <code>itens_addons/NOME/</code>, que soma mapas base à lista).</li>
+<li><strong>Geral:</strong> formato das coordenadas (graus decimais ou graus, minutos e segundos), unidade da área, unidade de comprimento (automática, metros ou quilômetros) e complementos (um pacote .zip com <code>itens_addons/NOME/</code>, que soma mapas base à lista da aba Mapa base).</li>
 <li><strong>Medições:</strong> como a área e os comprimentos (perímetro, comprimento da linha, lados, trilha) são calculados, cada um com a sua escolha. <strong>Método plano</strong>: as coordenadas vão para um <strong>sistema de projeção</strong> e a medida é feita no plano; escolha <strong>Albers de área igual do Brasil</strong> (parâmetros do IBGE, a mesma conta do EMILayout; boa para áreas em qualquer parte do país), <strong>UTM no fuso da feição</strong> (SIRGAS 2000; o fuso do centro de cada feição, como em muitos memoriais) ou <strong>Outra</strong> (um código EPSG que o aplicativo conhece, como EPSG:31984, ou a definição proj4 copiada do epsg.io; precisa ser projetada e em metros). <strong>Método elipsoidal</strong>: a medida é feita no elipsoide GRS80 (o do SIRGAS 2000), sem projeção, como a medida elipsoidal do QGIS (GeographicLib). <strong>Padrão</strong>: área plana em Albers e comprimentos elipsoidais. <strong>Restaurar padrões</strong> volta a eles. O método em uso aparece nas propriedades da feição e na dica do cabeçalho das colunas de medidas da tabela.</li>
 <li><strong>Rótulos:</strong> o que o botão Rotular medidas mostra em cada tipo de feição (polígono, linha e ponto).</li>
+<li><strong>Mapa base:</strong> a lista dos mapas base, com o que está em uso destacado. Toque num para usá-lo: o mapa troca na hora e a escolha fica guardada. Os do aplicativo (OpenStreetMap e os dos complementos) têm o cadeado; os cadastrados se excluem pela lixeira (se for o que está em uso, volta o padrão). Para <strong>cadastrar</strong>, informe o nome, o endereço dos blocos XYZ (https, com {z}, {x} e {y}, como https://tile.openstreetmap.org/{z}/{x}/{y}.png) e a atribuição, e toque em Adicionar: o novo já entra em uso. O servidor precisa permitir acesso entre sites (CORS).</li>
 </ul>
 </section>
 <section>

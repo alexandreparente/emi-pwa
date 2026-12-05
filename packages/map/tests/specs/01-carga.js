@@ -29,10 +29,13 @@ module.exports = {
             return {
                 zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
-                direita: (() => { const mb = document.getElementById('mapa-base-btn').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
+                direita: (() => { const pq = document.getElementById('pesquisa').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
                     zbb = document.querySelector('.mapa-flutuante .toolbar-btn').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
-                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - mb.top) < 1 && mb.right < caixa.left && zb.right < mb.left && Math.abs(zb.top - mb.top) < 1 && Math.abs(zb.height - mb.height) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom
-; })(),
+                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - zb.top) < 1 && zb.right < caixa.left && pq.right < zb.left && Math.abs(pq.left - (m.left + 14)) < 1
+                        && Math.abs(zb.top - pq.top) < 1 && Math.abs(zb.height - pq.height) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom; })(),
+                pesquisa: (() => { const e = getComputedStyle(document.getElementById('pesquisa'));
+                    return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-lupa').disabled,
+                        nome: document.getElementById('pesquisa-nome').textContent, botaoBase: !!document.getElementById('mapa-base-btn') }; })(),
                 faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect(), b = getComputedStyle(card.querySelector('.botao-ferramenta'));
                     const z = getComputedStyle(document.querySelector('.mapa-flutuante'));
                     return card.classList.contains('barra-flutuante') && e.backgroundColor === 'rgb(255, 255, 255)' && e.boxShadow !== 'none' && parseFloat(e.paddingTop) > 0
@@ -43,34 +46,53 @@ module.exports = {
                 ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 4).map(b => b.id),
                 inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id),
                 titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
-                base: (document.querySelector('#mapa-base-menu [aria-checked="true"]') || {}).dataset?.base, naBarra: !!document.querySelector('.sidebar #mapa-base, .sidebar .mapa-base'), gps: document.getElementById('gps-texto').textContent,
+                base: document.getElementById('mapa').dataset.mapaBase, gps: document.getElementById('gps-texto').textContent,
             };
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna à direita, na linha do Mapa base (à esquerda dela), e o mapa até a borda; barra de zoom e Mapa base em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
+        afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões (com borda e cantos arredondados) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
         afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-pan', 'ferr-selecionar', 'ferr-editar'], 'Pan, Selecionar e Editar, nessa ordem, depois de Adicionar camada');
-        afirmar.igual(r.inativas.length, 13, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
+        afirmar.igual(r.inativas.length, 14, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
-        afirmar.ok(r.base === 'osm' && !r.naBarra, 'mapa base padrão, fora da barra lateral');
+        afirmar.igual(r.base, 'osm', 'mapa base padrão');
         const semCamada = () => page.evaluate(() => ({ tabela: document.getElementById('tabela-abrir').disabled, ident: document.getElementById('identificar-abrir').disabled,
             dica: document.getElementById('tabela-dica').hidden ? '' : document.getElementById('tabela-dica').textContent }));
         const s0 = await semCamada();
         afirmar.ok(s0.tabela && s0.ident && /^Carregue ou crie uma camada/.test(s0.dica), 'sem camada: Tabela e Identificar inativos, com a dica de carregar ou criar: ' + JSON.stringify(s0));
-        // mapa base: botão no canto do mapa, menu com os mapas base; escolher troca os blocos
-        await page.click('#mapa-base-btn');
-        await page.waitForSelector('#mapa-base-menu:not([hidden])');
-        const bases = await page.evaluate(() => [...document.querySelectorAll('#mapa-base-menu .br-item')].map(b => b.dataset.base));
-        afirmar.ok(bases.length >= 1 && bases[0] === 'osm', 'lista de mapas base: ' + bases.join(', '));
-        const outra = bases[bases.length - 1];
-        await page.click(`#mapa-base-menu .br-item[data-base="${outra}"]`);
-        const troca = await page.evaluate(() => ({ menu: document.getElementById('mapa-base-menu').hidden, marcado: document.querySelector('#mapa-base-menu [aria-checked="true"]').dataset.base,
-            blocos: document.querySelectorAll('.leaflet-tile-pane .leaflet-layer').length }));
-        afirmar.ok(troca.menu && troca.marcado === outra && troca.blocos === 1, 'mapa base escolhido no menu: ' + JSON.stringify(troca));
+        // mapa base: aba de Configurações com a lista (o do aplicativo com cadeado), o cadastro e a escolha; o mapa troca na hora
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-mapabase');
+        const lista = () => page.evaluate(() => ({ itens: [...document.querySelectorAll('#settings-mapabase-list .queue-item')].map(i => i.querySelector('.queue-item-name').textContent + (i.classList.contains('active') ? '*' : '') + (i.classList.contains('is-fixed') ? '🔒' : '')),
+            contagem: document.getElementById('settings-mapabase-count').textContent, msg: document.getElementById('settings-mapabase-msg').textContent, base: document.getElementById('mapa').dataset.mapaBase,
+            blocos: document.querySelectorAll('.leaflet-tile-pane .leaflet-layer').length, url: (document.querySelector('.leaflet-tile-pane img') || {}).src || '' }));
+        afirmar.igual((await lista()).itens, ['OpenStreetMap*🔒'], 'aba Mapa base: OpenStreetMap em uso, do aplicativo');
+        await page.fill('#settings-mapabase-nome', 'Teste');
+        await page.fill('#settings-mapabase-url', 'http://exemplo.org/{z}/{x}/{y}.png');
+        await page.click('#settings-mapabase-add');
+        afirmar.ok(/https/.test((await lista()).msg), 'endereço sem https recusado: ' + (await lista()).msg);
+        await page.fill('#settings-mapabase-url', 'https://{s}.exemplo.org/blocos/{z}/{x}/{y}.png');
+        await page.fill('#settings-mapabase-credito', '© Exemplo');
+        await page.click('#settings-mapabase-add');
+        let l = await lista();
+        afirmar.ok(l.itens.join() === 'OpenStreetMap🔒,Teste*' && l.contagem === 'Mapas base (2)' && /^u-/.test(l.base) && l.blocos === 1 && /exemplo\.org\/blocos/.test(l.url), 'cadastrado e em uso; o mapa trocou: ' + JSON.stringify(l));
+        afirmar.ok(await page.evaluate(() => document.querySelector('.leaflet-control-attribution').textContent.includes('© Exemplo')), 'crédito do mapa base cadastrado no mapa');
+        await page.click('#settings-mapabase-list .queue-item:first-child');
+        l = await lista();
+        afirmar.ok(l.itens.join() === 'OpenStreetMap*🔒,Teste' && l.base === 'osm' && /openstreetmap/.test(l.url), 'tocar no item o põe em uso: ' + JSON.stringify(l));
+        await page.click('#settings-mapabase-list .queue-item:nth-child(2)');
+        await page.click('#settings-mapabase-list .queue-item:nth-child(2) .queue-item-remove');
+        await page.click('.pergunta-dialog[open] .br-button.primary');
+        await page.waitForFunction(() => document.getElementById('settings-mapabase-count').textContent === 'Mapas base (1)');
+        l = await lista();
+        afirmar.ok(l.itens.join() === 'OpenStreetMap*🔒' && l.base === 'osm', 'excluir o em uso volta o padrão: ' + JSON.stringify(l));
+        await page.click('#settings-close');
         afirmar.igual(r.gps, 'GPS desligado.', 'rodapé do GPS');
         // Adicionar camada (caixa de ferramentas): janela com Nome e Tipo; Cancelar não cria; OK cria a camada já em edição
         await page.click('#ferr-adicionar');
@@ -87,7 +109,7 @@ module.exports = {
         afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
         const s1 = await semCamada();
         afirmar.ok(!s1.tabela && !s1.ident && s1.dica === '', 'camada vetorial selecionada: Tabela e Identificar ativos, sem a dica: ' + JSON.stringify(s1));
-        afirmar.igual(ed.inativas.sort(), ['ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono, ponto, dividir e unir ficam inativos (Excluir vértice espera uma linha selecionada)');
+        afirmar.igual(ed.inativas.sort(), ['ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-separar', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono e ponto ficam inativos (Dividir, Unir e Excluir vértice esperam uma linha selecionada; Separar, uma feição múltipla)');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true' && getComputedStyle(document.querySelector('#ferr-linha .icone')).maskImage.includes('vector-line.svg')), 'Editar ligado; Desenhar linha com o ícone vector-line');
         afirmar.ok(/Cercas/.test(ed.nome) && /Camada em edição/.test(ed.nome) && !/feições/.test(ed.nome), 'linha da camada: ' + ed.nome);
         afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
@@ -120,13 +142,13 @@ module.exports = {
         const s = await pg.evaluate(() => {
             const barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const mapa = document.getElementById('mapa').getBoundingClientRect(), lateral = document.querySelector('.sidebar');
-            const caixa = document.querySelector('.caixa-ferramentas'), c = caixa.getBoundingClientRect(), base = document.getElementById('mapa-base-btn').getBoundingClientRect();
-            return { caixa: mapa.right === innerWidth && c.right < innerWidth && Math.abs(c.top - base.top) < 1 && base.right < c.left && c.bottom < mapa.bottom && barra.right < c.left
+            const caixa = document.querySelector('.caixa-ferramentas'), c = caixa.getBoundingClientRect(), base = document.getElementById('pesquisa').getBoundingClientRect(), menu = document.querySelector('.painel-alternar').getBoundingClientRect();
+            return { caixa: mapa.right === innerWidth && c.right < innerWidth && Math.abs(c.top - base.top) < 1 && base.right < c.left && base.left > menu.right && Math.abs(base.top - menu.top) < 1 && Math.abs(base.height - menu.height) < 1 && c.bottom < mapa.bottom && barra.right < c.left
                     && caixa.scrollHeight <= caixa.clientHeight && !document.getElementById('caixa-alternar'), lateral: getComputedStyle(lateral).visibility,
                 abas: getComputedStyle(document.querySelector('.painel-abas')).display,
                 barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + c.left) / 2) < 4 };
         });
-        afirmar.ok(s.caixa, 'tela pequena: caixa flutuando à direita, na linha do Mapa base, sem rolar e sem botão de ocultar; Mapa base e zoom sem encostar nela; o mapa até a borda');
+        afirmar.ok(s.caixa, 'tela pequena: caixa flutuando à direita, sem rolar e sem botão de ocultar; a pesquisa entre o ☰ e a caixa, na altura do ☰; zoom sem encostar na caixa; o mapa até a borda');
         afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
         afirmar.igual(s.abas, 'none', 'abas da barra ocultas com ela fechada');
         afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa, à esquerda da caixa');
@@ -139,7 +161,7 @@ module.exports = {
             // :hover dos botões de alternância só dentro de @media (hover: hover): no toque ele fica preso depois do toque
             const soltos = [];
             const ver = (regras, dentroHover) => [...regras].forEach(r => {
-                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|mapa-base-btn)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
+                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|pesquisa-lupa|pesquisa-limpar)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
                 else if (r.cssRules) ver(r.cssRules, dentroHover || /hover:\s*hover/.test(r.conditionText || ''));
             });
             [...document.styleSheets].forEach(f => { try { ver(f.cssRules, false); } catch { /* outra origem */ } });
@@ -148,8 +170,8 @@ module.exports = {
         afirmar.igual(cor.soltos, [], ':hover dos botões de alternância só com mouse');
         afirmar.ok(await pg.evaluate(() => {
             const fundo = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
-            return ['.painel-alternar', '#mapa-base-btn'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar .toolbar-btn'));
-        }), 'o ☰ e o Mapa base com o fundo dos botões da barra de zoom (.botao-flutuante)');
+            return ['.painel-alternar'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar .toolbar-btn'));
+        }), 'o ☰ com o fundo dos botões da barra de zoom (.botao-flutuante)');
         // barra lateral: Recolher + três abas; uma por vez; a última volta ao abrir
         await pg.click('.painel-alternar');
         await pg.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));

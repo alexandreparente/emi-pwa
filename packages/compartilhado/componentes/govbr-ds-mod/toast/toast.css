@@ -1,11 +1,12 @@
-/* Notificação: br-message (GovBR-DS) posicionada como toast */
+/* Notificação: br-message (GovBR-DS) posicionada como toast. Posição, largura e texto pelos tokens --ui-toast-*
+   (css/tokens.css; o app pode mudá-los em tokens-app.css). Não recebe cliques: o que está embaixo continua respondendo */
 .toast {
     position: fixed;
-    bottom: 34px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
+    bottom: var(--ui-toast-base);
+    left: var(--ui-toast-esquerda);
+    transform: translateX(var(--ui-toast-desloca)) translateY(100px);
     margin: 0;
-    max-width: min(520px, calc(100vw - 32px));
+    max-width: var(--ui-toast-largura);
     border-radius: var(--ui-raio-md);
     box-shadow: var(--ui-sombra-lg);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
@@ -15,11 +16,11 @@
     }
 
 .toast .content {
-    font-size: var(--ui-fonte-base);
-    padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);
+    font-size: var(--ui-toast-fonte);
+    padding: var(--ui-toast-padding);
     }
 
 .toast.show {
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(var(--ui-toast-desloca)) translateY(0);
     opacity: 1;
     }

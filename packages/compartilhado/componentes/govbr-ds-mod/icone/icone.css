@@ -419,6 +419,11 @@
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/object-group.svg");
 }
 
+.icone-object-ungroup {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/object-ungroup.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/object-ungroup.svg");
+}
+
 .icone-hand {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/hand.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/hand.svg");
@@ -452,6 +457,11 @@
 .icone-circle-dot {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-dot.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-dot.svg");
+}
+
+.icone-magnifying-glass {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/magnifying-glass.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/magnifying-glass.svg");
 }
 
 .icone-map-pin {

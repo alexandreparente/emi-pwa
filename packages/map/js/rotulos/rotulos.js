@@ -1,5 +1,5 @@
 import { colunaRotulo, textoRotulo } from '../nucleo/camadas.js';
-import { medir } from '../nucleo/geo/feicoes.js';
+import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '../../componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
@@ -92,7 +92,8 @@ export function iniciarRotulos(mapa) {
                 if (!cabe()) break;
                 const g = f.geometry, nome = coluna && textoRotulo(f, coluna);
                 if (g.type === 'Point') nPonto++;
-                const todas = g.type === 'Polygon' ? g.coordinates.flat() : g.type === 'LineString' ? g.coordinates : [g.coordinates];
+                const tipo = tipoDaGeometria(g.type), partes = partesDe(g);   // a feição múltipla: um rótulo só; lados e vértices de cada parte
+                const todas = partes.flatMap(x => (tipo === 'poligono' ? x.coordinates.flat() : tipo === 'linha' ? x.coordinates : [x.coordinates]));
                 const c = caixa(todas);
                 if (c.x1 < 0 || c.y1 < 0 || c.x0 > t.x || c.y0 > t.y) continue;   // fora da tela
                 const lado = Math.max(c.x1 - c.x0, c.y1 - c.y0);
@@ -105,7 +106,7 @@ export function iniciarRotulos(mapa) {
                     if (linhas.length) { rotulo([lat, lon], linhas.join('<br>'), 'rotulo-ponto'); n++; }
                     continue;
                 }
-                const o = g.type === 'Polygon' ? op.poligono : op.linha;
+                const o = tipo === 'poligono' ? op.poligono : op.linha;
                 const linhas = [];
                 if (nome && lado >= MIN_NOME) linhas.push(`<strong>${esc(nome)}</strong>`);
                 if (lado >= MIN_AREA && (o.area || o.perimetro || o.total)) {
@@ -114,20 +115,25 @@ export function iniciarRotulos(mapa) {
                     if (o.perimetro) linhas.push('Perímetro ' + distancia(m.perimetroM));
                     if (o.total) linhas.push(distancia(m.comprimentoM));
                 }
-                if (g.type === 'Polygon') {
+                if (tipo === 'poligono') {
                     const ponto = linhas.length ? medir(g).ponto : null;
                     if (ponto) { rotulo(ponto, linhas.join('<br>'), 'rotulo-area'); n++; }
-                    if (o.segmento) g.coordinates.forEach(segmentos);
-                    if (o.vertice) g.coordinates.forEach(anel => vertices(anel, true));
+                    partes.forEach(x => {
+                        if (o.segmento) x.coordinates.forEach(segmentos);
+                        if (o.vertice) x.coordinates.forEach(anel => vertices(anel, true));
+                    });
                     continue;
                 }
-                if (linhas.length) {
-                    const meio = g.coordinates[Math.floor((g.coordinates.length - 1) / 2)];
+                if (linhas.length) {   // no meio da linha (na multilinha, da parte com mais vértices)
+                    const l = partes.reduce((a, b) => (b.coordinates.length > a.coordinates.length ? b : a)).coordinates;
+                    const meio = l[Math.floor((l.length - 1) / 2)];
                     rotulo([meio[1], meio[0]], linhas.join('<br>'), 'rotulo-linha');
                     n++;
                 }
-                if (o.segmento) segmentos(g.coordinates);
-                if (o.vertice) vertices(g.coordinates, false);
+                partes.forEach(x => {
+                    if (o.segmento) segmentos(x.coordinates);
+                    if (o.vertice) vertices(x.coordinates, false);
+                });
             }
         }
     }

@@ -25,7 +25,7 @@ async function gravar(chave, valor) {
     if (s) await s.set({ [chave]: valor });
 }
 
-const feicaoOk = (f) => f && f.type === 'Feature' && f.geometry && /^(Polygon|LineString|Point)$/.test(f.geometry.type);
+const feicaoOk = (f) => f && f.type === 'Feature' && f.geometry && /^(Polygon|LineString|Point|MultiPolygon|MultiLineString)$/.test(f.geometry.type);
 
 export async function lerProjeto() {
     const [camadas, trilha] = await Promise.all([ler(CAMADAS), ler(TRILHA)]);

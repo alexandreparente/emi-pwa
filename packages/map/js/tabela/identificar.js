@@ -100,7 +100,7 @@ export function iniciarIdentificar(notify) {
         if (state.editando !== x.c.id) { editando = false; atualizar(); return; }
         const props = {};
         try { corpo.querySelectorAll('.tabela-campo').forEach(e => { const col = colunasDe(x.c).find(k => k.nome === e.dataset.coluna); props[col.nome] = valorColuna(col.tipo, e.value); }); }
-        catch (err) { notify(err.message); return; }
+        catch (err) { notify(err.message, 'erro'); return; }
         const camada = x.c.id, chave = x.f.id;
         bus.emit('atributos', chave, props);
         bus.emit('salvar-edicao');

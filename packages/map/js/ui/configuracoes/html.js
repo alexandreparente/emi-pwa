@@ -4,7 +4,8 @@ import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js'
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento e
  * complementos), Medições (método e projeção da área e do comprimento; ids med-<area|comprimento>-<metodo|projecao|def|msg>)
- * e Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>).
+ * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
+ * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>).
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em app.js (preferências) e em ui/complementos.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
@@ -60,6 +61,20 @@ montarConfiguracoes({
                 { sub: 'Ponto' },
                 { marcar: { id: 'rot-ponto-numero', rotulo: 'Nº do ponto' } },
                 { marcar: { id: 'rot-ponto-coordenadas', rotulo: 'Coordenadas geográficas' } },
+            ],
+        },
+        {
+            id: 'mapabase', rotulo: 'Mapa base',
+            blocos: [
+                { nota: 'Toque num mapa base da lista para usá-lo: o mapa troca na hora e a escolha fica guardada neste navegador. Os do aplicativo (com o cadeado) vêm com ele e com os complementos; os cadastrados se excluem pela lixeira. O mapa base precisa de internet.' },
+                { lista: { titulo: 'Mapas base', contagem: 'settings-mapabase-count', lista: 'settings-mapabase-list' } },
+                { sub: 'Cadastrar mapa base' },
+                { campo: { id: 'settings-mapabase-nome', rotulo: 'Nome', dica: 'Ortofoto do município', max: 60 } },
+                { campo: { id: 'settings-mapabase-url', rotulo: 'Endereço dos blocos (XYZ)', dica: 'https://servidor/{z}/{x}/{y}.png', max: 500 } },
+                { campo: { id: 'settings-mapabase-credito', rotulo: 'Atribuição (crédito)', dica: '© Instituição', max: 120 } },
+                { nota: 'Blocos XYZ de 256 px, em https, com {z}, {x} e {y} (e, se o servidor usar, {s}). O servidor precisa permitir acesso entre sites (CORS). Sem atribuição, o crédito é o nome do servidor.' },
+                { botoes: [{ id: 'settings-mapabase-add', rotulo: 'Adicionar', nome: 'Adicionar o mapa base e usá-lo', estilo: 'primario' }] },
+                { msg: 'settings-mapabase-msg' },
             ],
         },
     ],

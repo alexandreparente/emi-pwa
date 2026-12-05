@@ -98,8 +98,18 @@
     --ui-painel-largura: 400px;
 }
 
+/* Notificação (toast, componentes/govbr-ds-mod/toast/): no meio da base da janela, logo acima do rodapé */
+:root {
+    --ui-toast-base: 34px;
+    --ui-toast-esquerda: 50%;
+    --ui-toast-desloca: -50%;    /* deslocamento horizontal: -50% centra no ponto de --ui-toast-esquerda */
+    --ui-toast-largura: min(520px, calc(100vw - 32px));
+    --ui-toast-fonte: var(--ui-fonte-base);
+    --ui-toast-padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);
+}
+
 /* Botão de ferramenta (.botao-ferramenta, viewer.css): o desenho dos botões da caixa de ferramentas do editor de modelos,
-   usado também por todos os botões flutuantes sobre a imagem ou o mapa (barra de zoom, ☰, ←, abas, Mapa base, Minha
+   usado também por todos os botões flutuantes sobre a imagem ou o mapa (barra de zoom, ☰, ←, abas, Minha
    posição, Desfazer e Refazer do editor, caixa de ferramentas do EMIMap). Quadrado de 40 px, fundo branco, borda cinza
    fina, cantos de 4 px, ícone azul; ao passar o mouse, fundo azul bem claro e borda azul; ligado, azul cheio com ícone
    branco; inativo, apagado. Os botões ficam soltos, a --ui-flutuante-espaco um do outro (grupos: o dobro) */
@@ -127,7 +137,7 @@
     --ui-barra-sombra: var(--ui-sombra-sm);
     --ui-barra-padding: var(--ui-flutuante-espaco);
     /* BARRA DE ZOOM (.viewport-toolbar, viewer.css): mais baixa que a caixa de ferramentas, botões de 32 px e margem
-       interna de 4 px; a altura total é a do ☰ e a do Mapa base do EMIMap */
+       interna de 4 px; a altura total é a do ☰ e a da barra de pesquisa do EMIMap */
     --ui-zoom-lado: 32px;
     --ui-zoom-padding: var(--ui-espaco-2);
     --ui-barra-altura: calc(var(--ui-zoom-lado) + 2 * var(--ui-zoom-padding));   /* altura da barra de zoom */

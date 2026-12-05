@@ -119,7 +119,7 @@ export function iniciarTabela(notify) {
         ent.addEventListener('keydown', (e) => { if (e.key === 'Enter') ent.blur(); });
         ent.addEventListener('change', () => {
             try { bus.emit('atributos', chave, { [col.nome]: valorColuna(col.tipo, ent.value) }); }
-            catch (err) { notify(err.message); ent.value = texto(col, valor); }
+            catch (err) { notify(err.message, 'erro'); ent.value = texto(col, valor); }
         });
         td.append(ent);
         return td;
@@ -343,14 +343,14 @@ export function iniciarTabela(notify) {
         if (r !== 'sim' || !emEdicao(c)) return;
         marcadas = new Set();
         chaves.forEach(k => bus.emit('excluir-feicao', k));
-        notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`}. Toque em Salvar para guardar.`);
+        notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`} (falta Salvar).`);
     });
     bLinha.addEventListener('click', () => {
         const c = camada();
         if (!emEdicao(c)) return;
         if (!TIPOS[c.tipo]) { notify('Camada mista: escolha Polígono, Linha ou Ponto na caixa de ferramentas e desenhe a feição no mapa.'); return; }
         definirFerramenta(c.tipo);
-        notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa: a feição entra como linha nova da tabela.`);
+        notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa.`);
     });
 
     // --- janela Criar coluna

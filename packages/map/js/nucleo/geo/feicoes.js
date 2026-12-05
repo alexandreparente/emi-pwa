@@ -9,6 +9,25 @@ import { medidorDe } from './medicao.js';
  * Albers, a do EMILayout, e comprimentos elipsoidais); ponto na superfície: JSTS em Albers (geo/geometria.js).
  */
 
+/** Tipo de geometria GeoJSON (simples ou múltipla) → tipo da feição: 'poligono', 'linha' ou 'ponto' */
+export const tipoDaGeometria = (type) => ({ Polygon: 'poligono', MultiPolygon: 'poligono', LineString: 'linha', MultiLineString: 'linha', Point: 'ponto', MultiPoint: 'ponto' })[type] || null;
+
+/** A geometria é múltipla (MultiPolygon, MultiLineString ou MultiPoint)? */
+export const ehMultipla = (g) => !!g && /^Multi/.test(g.type);
+
+/** Partes simples de uma geometria GeoJSON (a simples é a própria): [{ type: 'Polygon' | 'LineString' | 'Point', coordinates }] */
+export function partesDe(g) {
+    if (!ehMultipla(g)) return [g];
+    const type = g.type.slice(5);
+    return g.coordinates.map(coordinates => ({ type, coordinates }));
+}
+
+/** Partes simples → geometria GeoJSON: a simples, com uma parte; a múltipla do tipo, com duas ou mais */
+export function juntarPartes(partes) {
+    if (partes.length === 1) return partes[0];
+    return { type: 'Multi' + partes[0].type, coordinates: partes.map(p => p.coordinates) };
+}
+
 /** Geometria GeoJSON → feições no formato dos leitores (um MultiPolygon vira várias) */
 export const daGeometria = (geometry) => parseGeoJson({ type: 'Feature', geometry, properties: {} });
 

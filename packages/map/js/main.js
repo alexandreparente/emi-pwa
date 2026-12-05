@@ -22,31 +22,33 @@ import { criarPosicao } from './gps/posicao.js';
 import { iniciarTrilha } from './gps/trilha.js';
 import { iniciarExportar } from './exportar/exportar.js';
 import { iniciarTabela } from './tabela/tabela.js';
+import { iniciarPesquisa } from './pesquisa/pesquisa.js';
 import { initMenusTabela } from './ui/menu-tabela.js';
 import { bus } from './nucleo/estado.js';
 
 /**
  * EMIMap — raiz de composição: lê a versão, os mapas base, as preferências e o trabalho guardado, cria o mapa e entrega
- * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, exportação). As seções conversam pelo bus (nucleo/estado.js).
+ * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, pesquisa, exportação). As seções conversam pelo bus (nucleo/estado.js).
  * Não usa as portas do compartilhado (nucleo/util/portas.js): não tem temas, logotipos nem itens do usuário.
  */
 registrarServiceWorker();   // abre sem internet depois da primeira visita (o mapa base continua precisando de rede)
 
 async function iniciar() {
-    const notify = (texto) => showToast(texto, 6000);
+    // avisos: dica curta (3 s) ou erro (7 s, em vermelho); pequenos, no canto do mapa e sem receber cliques (tokens-app.css)
+    const notify = (texto, tipo) => showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
     await carregarVersao();
     showVersion();
     initHelp();
     iniciarPartes(iniciarPainel());
     initUploadButtons();
-    const [provedores, projeto] = await Promise.all([carregarProvedores(notify), lerProjeto().catch((e) => {
-        notify('Não foi possível ler as camadas guardadas (' + e.message + ').');
+    const [provedores, projeto] = await Promise.all([carregarProvedores((t) => notify(t, 'erro')), lerProjeto().catch((e) => {
+        notify('Não foi possível ler as camadas guardadas (' + e.message + ').', 'erro');
         return { camadas: [], trilha: [] };
     })]);
-    const mapa = criarMapa(provedores);
     initSelects();
     iniciarNumero(); iniciarTooltip();   // componentes: setas nos campos numéricos e dica em preto sobre branco
-    await iniciarConfiguracoes(notify);
+    await iniciarConfiguracoes(notify, provedores);   // antes do mapa: as preferências dizem o mapa base
+    const mapa = criarMapa(provedores);
     initComplementos();
     iniciarFerramentas();
     iniciarCamadas(mapa, projeto.camadas, notify);
@@ -56,9 +58,11 @@ async function iniciar() {
     const posicao = criarPosicao(mapa, notify);
     iniciarTrilha(mapa, posicao, projeto.trilha, notify);
     iniciarTabela(notify);
+    iniciarPesquisa(mapa);
     initMenusTabela();
     iniciarExportar(notify);
     if (projeto.camadas.length || projeto.trilha.length) bus.emit('ajustar');
+    if (projeto.camadas.length) bus.emit('selecionar-camada', projeto.camadas[0].id);   // ao abrir, a primeira da lista fica selecionada
 }
 
 // Falha na carga: o aviso aparece no lugar do mapa, em vez de uma tela em branco

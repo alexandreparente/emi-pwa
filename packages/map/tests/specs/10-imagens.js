@@ -163,8 +163,7 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         cs = await camadas();
         afirmar.ok(cs[1].id === tif && cs[1].transparencia === 40 && cs[2].imagem.recorte === 'mapa', 'camadas de imagem restauradas: ' + JSON.stringify(cs.map(c => [c.nome, c.transparencia])));
-        afirmar.igual(await botoesRotulo(), ['inativo', 'inativo'], 'ao abrir, sem camada selecionada: rótulos inativos');
-        await page.click('.camada-item:nth-child(1) .queue-item-name');
+        afirmar.ok(await page.evaluate(() => document.querySelector('.camada-item:nth-child(1)').classList.contains('active')), 'ao abrir, a primeira camada da lista fica selecionada');
         afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'o estado dos rótulos da camada volta ao recarregar');
         await page.click('.camada-item:nth-child(3) .queue-item-move:nth-child(4)');   // enquadra o GeoPDF
         a = await amostrar(page, pdf);

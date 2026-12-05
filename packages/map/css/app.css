@@ -316,25 +316,170 @@
     outline-offset: -1px;
 }
 
-/* CANTO DE CIMA À DIREITA DO MAPA, em linha: a barra de zoom (viewport-toolbar) e o Mapa base, este com a altura da
-   barra e no mesmo topo que ela e a caixa de ferramentas. O menu do Mapa base lista os mapas base e marca o
-   escolhido */
+/* CANTO DE CIMA À DIREITA DO MAPA: a barra de zoom (viewport-toolbar), no mesmo topo da caixa de ferramentas e à
+   esquerda dela */
 .mapa-flutuante {
-    right: calc(var(--mapa-caixa-recuo) + var(--mapa-botao-passo));
+    right: var(--mapa-caixa-recuo);
 }
 
-.mapa-base {
+/* BARRA DE PESQUISA (js/pesquisa/): no topo, à esquerda, até antes da barra de zoom (--mapa-zoom-largura, medida por
+   js/mapa/), com a altura dela; o contorno das barras (.barra-flutuante, viewer.css, cantos de 4 px). A lupa, o nome da
+   camada selecionada (ou o campo de pesquisa) e o ×; os resultados numa lista logo abaixo, da largura da barra */
+.pesquisa {
     position: absolute;
     top: var(--mapa-borda);
-    right: var(--mapa-caixa-recuo);
-    z-index: 26;
+    left: var(--mapa-borda);
+    right: calc(var(--mapa-caixa-recuo) + var(--mapa-zoom-largura, 240px) + var(--ui-flutuante-espaco));
+    z-index: 25;
+    box-sizing: border-box;
+    max-width: 420px;
+    height: var(--ui-barra-altura);
+    padding: var(--ui-zoom-padding);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
 }
 
-/* aspecto: .botao-flutuante (viewer.css, comum aos apps) */
-.mapa-base-btn {
+.pesquisa-lupa,
+.pesquisa-limpar {
+    flex-shrink: 0;
     display: flex;
-    width: var(--mapa-botao-lado);
-    height: var(--mapa-botao-lado);
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-zoom-lado);
+    height: var(--ui-zoom-lado);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-flutuante-raio);
+    background: none;
+    color: var(--ui-flutuante-icone);
+    cursor: pointer;
+}
+
+.pesquisa-lupa .icone {
+    font-size: var(--ui-fonte-lg);
+}
+
+.pesquisa-lupa:disabled {
+    opacity: var(--ui-flutuante-desabilitado);
+    cursor: not-allowed;
+}
+
+@media (hover: hover) {
+    .pesquisa-lupa:not(:disabled):hover,
+    .pesquisa-limpar:hover {
+        background: var(--ui-flutuante-hover);
+    }
+}
+
+.pesquisa-limpar[hidden],
+.pesquisa-campo[hidden],
+.pesquisa-nome[hidden] {
+    display: none;
+}
+
+.pesquisa-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+    cursor: pointer;
+}
+
+.pesquisa-nome.pesquisa-vazia {
+    font-weight: normal;
+    color: var(--ui-texto-fraco);
+    cursor: default;
+}
+
+.pesquisa-campo {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 var(--ui-espaco-3);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-flutuante-raio);
+    font: inherit;
+    font-size: var(--ui-fonte-sm);
+    color: var(--ui-texto);
+    background: var(--ui-superficie);
+}
+
+.pesquisa-campo:focus {
+    outline: 2px solid var(--ui-primaria);
+    outline-offset: -1px;
+}
+
+/* sem o × do navegador: o da barra limpa e fecha */
+.pesquisa-campo::-webkit-search-cancel-button {
+    display: none;
+}
+
+.pesquisa-resultados {
+    position: absolute;
+    top: calc(100% + var(--ui-espaco-2));
+    left: 0;
+    width: 100%;
+    min-width: 240px;
+    box-sizing: border-box;
+    max-height: min(50vh, 360px);
+    overflow-y: auto;
+    padding: var(--ui-espaco-2) 0;
+    background: var(--ui-superficie);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-flutuante-raio);
+    box-shadow: var(--ui-sombra-md);
+}
+
+.pesquisa-resultados[hidden] {
+    display: none;
+}
+
+.pesquisa-resumo {
+    margin: 0;
+    padding: var(--ui-espaco-2) var(--ui-espaco-5);
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-fraco);
+}
+
+.pesquisa-item {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: var(--ui-espaco-3) var(--ui-espaco-5);
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pesquisa-item:hover,
+.pesquisa-item.foco,
+.pesquisa-item:focus-visible {
+    background: var(--ui-fundo-sutil);
+}
+
+.pesquisa-item > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pesquisa-item-nome {
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+}
+
+.pesquisa-item-valor {
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-fraco);
 }
 
 /* Minha posição (js/gps/posicao.js): seguindo a posição, ligado (aria-pressed, viewer.css: azul cheio, ícone branco);
@@ -344,24 +489,6 @@
     box-shadow: inset 0 0 0 1px var(--ui-flutuante-hover-borda);
 }
 
-.mapa-base-item .icone-check {
-    visibility: hidden;
-    margin-right: var(--ui-espaco-2);
-}
-
-.mapa-base-item[aria-checked="true"] {
-    font-weight: var(--ui-peso-semi);
-}
-
-.mapa-base-item[aria-checked="true"] .icone-check {
-    visibility: visible;
-}
-
-.mapa-base-vazio {
-    margin: 0;
-    padding: var(--ui-espaco-4) var(--ui-espaco-7);
-    font-size: var(--ui-fonte-mini);
-}
 
 /* botão Exportar do rodapé (menu de js/ui/menu-tabela.js) */
 .exportar-menu {
@@ -382,6 +509,27 @@
 
 .camada-oculta .queue-item-name {
     opacity: 0.5;
+}
+
+/* marca antes do nome: quadrado pequeno e cheio com a cor da camada (--camada-cor, posta pelo js/camadas/), com uma borda
+   fina para a cor branca aparecer; na camada de imagem, o ícone de imagem */
+.camada-marca {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: var(--ui-espaco-3);
+    vertical-align: 0;
+    background: var(--camada-cor);
+    border: 1px solid var(--ui-borda-forte);
+    border-radius: 1px;
+}
+
+.camada-marca-imagem {
+    width: auto;
+    height: auto;
+    background: none;
+    border: 0;
+    color: var(--ui-texto-fraco);
 }
 
 /* camada em edição: uma faixa à esquerda */
@@ -490,7 +638,7 @@
 /* TELA PEQUENA: a caixa de ferramentas fica mais estreita; a barra flutuante desce para o meio da base do
    mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
 @media (max-width: 991.98px) {
-    /* botões menores (--mapa-ferramenta-lado, tokens-app.css) e mais juntos, para os 17 caberem sem rolar num celular de 740 px */
+    /* botões menores (--mapa-ferramenta-lado, tokens-app.css) e mais juntos, para os 18 caberem sem rolar num celular de 740 px */
     .caixa-ferramentas {
         gap: var(--ui-espaco-2);
     }
@@ -499,6 +647,13 @@
     .mapa .leaflet-bottom.leaflet-right {
         right: auto;
         left: 0;
+    }
+
+    /* pesquisa: entre o ☰ e a caixa de ferramentas, na largura que sobra */
+    .pesquisa {
+        left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-flutuante-espaco));
+        right: var(--mapa-caixa-recuo);
+        max-width: none;
     }
 
     /* no meio do espaço à esquerda da caixa de ferramentas, para não encostar nela */

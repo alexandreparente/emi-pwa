@@ -1,26 +1,49 @@
 /* Tokens só do EMIMap (os comuns estão em css/tokens.css). */
 :root {
-    --mapa-botao-lado: var(--ui-barra-altura);       /* botões do canto do mapa (Mapa base): a altura da barra de zoom */
-    --mapa-borda: 14px;                  /* distância deles à borda do mapa, a mesma da barra de zoom */
-    --mapa-botao-passo: calc(var(--mapa-botao-lado) + var(--ui-flutuante-espaco));   /* de um botão do canto ao seguinte */
+    --mapa-borda: 14px;                  /* distância das barras flutuantes à borda do mapa, a mesma da barra de zoom */
     --mapa-ferramenta-lado: 40px;        /* botão quadrado da caixa (abaixo, de acordo com a altura da janela) */
     /* caixa de ferramentas: a coluna dos botões dentro da barra (.barra-flutuante, viewer.css) */
     --mapa-caixa-largura: calc(var(--mapa-ferramenta-lado) + 2 * var(--ui-barra-padding));
-    /* da borda direita do mapa ao Mapa base: a caixa de ferramentas, que fica na mesma linha, e o espaço entre os botões */
+    /* da borda direita do mapa à barra de zoom: a caixa de ferramentas, que fica na mesma linha, e o espaço entre as barras */
     --mapa-caixa-recuo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-flutuante-espaco));
 }
 
-/* a caixa cabe sem rolar: o lado dos 17 botões acompanha a altura da janela (o que sobra entre o topo e a base do mapa,
+/* a caixa cabe sem rolar: o lado dos 18 botões acompanha a altura da janela (o que sobra entre o topo e a base do mapa,
    menos cabeçalho, rodapé, separadores, espaços e a margem da barra), entre um mínimo e o lado padrão; abaixo do mínimo,
    a caixa rola. Em tela pequena, botões menores, para caberem num celular de 740 px */
 @media (max-width: 991.98px) {
     :root {
-        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 238px) / 17, 1px), 34px);
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 238px) / 18, 1px), 34px);
     }
 }
 
 @media (min-width: 992px) {
     :root {
-        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 304px) / 17, 1px), var(--ui-flutuante-lado));
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 310px) / 18, 1px), var(--ui-flutuante-lado));
+    }
+}
+
+/* Notificação (toast, comum aos apps): pequena e no canto de baixo à esquerda do mapa, acima do rodapé, para não cobrir a
+   área de trabalho (no meio ficam a barra de zoom, na tela pequena, e as feições); na tela pequena, acima da barra de zoom e
+   à esquerda da caixa de ferramentas. Não recebe cliques (toast.css) */
+:root {
+    --ui-toast-fonte: var(--ui-fonte-sm);
+    --ui-toast-padding: var(--ui-espaco-3) var(--ui-espaco-5) var(--ui-espaco-3) var(--ui-espaco-2);
+    --ui-toast-desloca: 0px;
+}
+
+@media (min-width: 992px) {
+    :root {
+        --ui-toast-base: calc(var(--barra-base, 50px) + var(--mapa-borda));
+        --ui-toast-esquerda: calc(var(--ui-painel-largura) + var(--mapa-borda));
+        --ui-toast-largura: min(380px, calc(100vw - var(--ui-painel-largura) - var(--mapa-borda) - var(--mapa-caixa-recuo)));
+    }
+}
+
+@media (max-width: 991.98px) {
+    :root {
+        --ui-toast-base: calc(var(--barra-base, 50px) + 24px + var(--ui-barra-altura) + var(--ui-espaco-4));
+        --ui-toast-esquerda: var(--mapa-borda);
+        --ui-toast-largura: calc(100vw - var(--mapa-borda) - var(--mapa-caixa-recuo));
     }
 }

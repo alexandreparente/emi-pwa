@@ -1,11 +1,12 @@
-import { paraGeometria } from './geo/feicoes.js';
+import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
 
 /**
  * Camadas do EMIMap (regras, sem tela). Camada = { id, nome, tipo, origem, visivel, cor, feicoes }:
  *   tipo     'poligono' | 'linha' | 'ponto' (criada no app: MultiPolygon, MultiLineString ou MultiPoint na exportação)
  *            ou 'misto' (arquivo com tipos diferentes)
  *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG)
- *   feicoes  GeoJSON Feature com geometria simples (Polygon, LineString, Point), properties { nome, observacao, ...colunas }
+ *   feicoes  GeoJSON Feature (Polygon, LineString, Point ou, com duas ou mais partes, MultiPolygon e MultiLineString: a
+ *            união de feições separadas e as feições múltiplas dos arquivos), properties { nome, observacao, ...colunas }
  *   campos   colunas criadas na tabela de atributos: [{ nome, tipo: 'texto' | 'numero' }] (valor '' quando vazio)
  *   rotulos, medidas  rótulos e rótulos das medidas ligados na camada (botões Rótulos e Rotular medidas), guardados com ela
  *   rotulo   coluna mostrada nos rótulos (Propriedades > Rótulo); sem ela, ou se a coluna saiu, a primeira (Nome): colunaRotulo
@@ -17,13 +18,18 @@ export const ROTULO_TIPO = { poligono: 'Polígono', linha: 'Linha', ponto: 'Pont
 const MULTI = { poligono: 'MultiPolygon', linha: 'MultiLineString', ponto: 'MultiPoint' };
 /** Cores das camadas, em rodízio (contrastam com o mapa base; o laranja fica para a camada em edição) */
 export const CORES = ['#ffd400', '#00b4d8', '#e040fb', '#76ff03', '#ff5252', '#ffffff'];
+/** Cor da trilha do GPS (no mapa e na marca da lista) */
+export const COR_TRILHA = '#c800c8';
 
-/** A camada aceita a geometria (tipo GeoJSON)? A mista aceita as três */
-export const aceita = (tipo, geometria) => tipo === 'misto' ? Object.values(TIPOS).includes(geometria) : TIPOS[tipo] === geometria;
+/** A camada aceita a geometria (tipo GeoJSON, simples ou múltipla)? A mista aceita as três */
+export function aceita(tipo, geometria) {
+    const t = tipoDaGeometria(geometria);
+    return !!t && (tipo === 'misto' || tipo === t);
+}
 
 /** Tipo de uma lista de feições GeoJSON: o único presente ou 'misto' (lista vazia: 'misto') */
 export function tipoDasFeicoes(feicoes) {
-    const tipos = new Set(feicoes.map(f => Object.keys(TIPOS).find(k => TIPOS[k] === f.geometry.type)));
+    const tipos = new Set(feicoes.map(f => tipoDaGeometria(f.geometry.type)));
     return tipos.size === 1 ? [...tipos][0] : 'misto';
 }
 
@@ -66,6 +72,9 @@ function colunaDoArquivo(chave, usados) {
  * area_m2, perimetro_m, comprimento_m) ficam de fora, porque são calculadas da geometria. O Nome (o rótulo no mapa) é o nome da feição
  * no arquivo (name, nome ou Name; o <name> do KML); se nenhuma feição tem nome, é o valor da primeira coluna de texto
  * preenchida; sem coluna de texto, fica vazio.
+ * Um MultiPolygon ou MultiLineString do arquivo (ou um Placemark do KML com vários polígonos ou várias linhas), que os
+ * leitores entregam em partes seguidas com os mesmos atributos (o mesmo objeto `attrs`), volta a ser uma feição só; o
+ * multiponto continua um ponto por feição.
  */
 export function camadaDaLeitura(lidas) {
     const chaves = [], tipos = new Map();
@@ -95,7 +104,22 @@ export function camadaDaLeitura(lidas) {
         });
         return { type: 'Feature', properties: props, geometry: paraGeometria(f) };
     });
-    return { feicoes, campos };
+    return { feicoes: juntarMultiplas(lidas, feicoes), campos };
+}
+
+/** Junta as partes seguidas de uma mesma feição múltipla do arquivo (mesmo `attrs` e o mesmo tipo, polígono ou linha) */
+function juntarMultiplas(lidas, feicoes) {
+    const saida = [];
+    let grupo = [];
+    const fechar = () => { if (grupo.length) saida.push({ ...feicoes[grupo[0]], geometry: juntarPartes(grupo.map(i => feicoes[i].geometry)) }); grupo = []; };
+    lidas.forEach((f, i) => {
+        const ant = grupo.length ? lidas[grupo[grupo.length - 1]] : null;
+        const junta = ant && f.kind !== 'point' && f.kind === ant.kind && f.attrs && f.attrs === ant.attrs && f.name === ant.name;
+        if (!junta) fechar();
+        grupo.push(i);
+    });
+    fechar();
+    return saida;
 }
 
 /** Colunas da tabela de atributos da camada: as fixas e as criadas ({ nome, rotulo, tipo }) */

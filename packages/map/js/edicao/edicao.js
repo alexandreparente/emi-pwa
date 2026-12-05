@@ -1,12 +1,13 @@
-import { dividirPoligono } from '../nucleo/edicao/dividir.js';
-import { unirPoligonos } from '../nucleo/edicao/unir.js';
+import { dividirFeicao } from '../nucleo/edicao/dividir.js';
+import { separarParte } from '../nucleo/edicao/separar.js';
+import { unirLinhas, unirPoligonos } from '../nucleo/edicao/unir.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { criarHistorico } from '../nucleo/edicao/historico.js';
 import { arredondarGeometria } from '../nucleo/edicao/arredondar.js';
 import { validarPoligono } from '../nucleo/edicao/validar.js';
 import { aceita, propriedadesDe } from '../nucleo/camadas.js';
-import { medir } from '../nucleo/geo/feicoes.js';
-import { textoArea } from '../nucleo/geo/textos.js';
+import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
+import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '../../componentes/dom.js';
 import { perguntar } from '../../componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/estado.js';
@@ -15,8 +16,12 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho (Terra Draw, globais
  * terraDraw e terraDrawLeafletAdapter, sobre o Leaflet) e liga a caixa de ferramentas; sem camada em edição o desenho fica
  * vazio e as ferramentas, inativas. Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
- * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada) e unir (unir.js), ativos
- * só com um polígono selecionado, excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
+ * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada), ativo com um
+ * polígono ou uma linha selecionados, simples ou múltiplos (só as partes atravessadas se dividem; a original fica com o
+ * maior pedaço de cada uma e com as partes intactas, e os outros pedaços viram feições com os atributos copiados), unir (unir.js), ativo
+ * com um polígono ou uma linha selecionados (vizinhos viram uma feição simples; separados, um multipolígono ou uma
+ * multilinha), separar (separar.js), ativo com uma feição múltipla selecionada (a parte tocada vira uma feição com os
+ * mesmos atributos; a original fica com as outras, simples se sobrou uma), excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
  * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
  * refazer (historico.js) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
  * não salvas pergunta se deve salvar. As feições do desenho ficam em state.rascunho (bus 'rascunho').
@@ -24,6 +29,12 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * polígono, o vértice que faria as bordas se cruzarem é recusado (ValidateNotSelfIntersecting, também ao arrastar vértices),
  * com um aviso. Salvar valida os polígonos novos ou mudados (nucleo/edicao/validar.js, JSTS): com algum inválido, marca o
  * ponto do erro no mapa e pergunta: Voltar a editar ou Salvar assim mesmo.
+ * Feições múltiplas (MultiPolygon, MultiLineString, MultiPoint): o Terra Draw não as desenha; ficam num mapa próprio (multis),
+ * desenhadas pelo Leaflet no estilo do desenho, e se selecionam, excluem, unem, dividem e separam. Selecionar um
+ * multipolígono ou uma multilinha põe as partes no Terra Draw como feições simples ligadas a ela (parteDe), todas em
+ * vermelho: tocar numa parte a escolhe e mostra os vértices dela, que se movem e se inserem como na feição simples (cada
+ * mudança é um passo de desfazer). Ao sair da seleção, as partes voltam a formar a geometria múltipla (aviso se o JSTS a
+ * achar inválida; o Salvar confere de novo). Excluir vértice também vale nas múltiplas, em qualquer parte.
  * Escuta: 'pedir-edicao' (id), 'encerrar-edicao' (sem perguntar), 'ferramenta', 'criar-feicao' (feição GeoJSON),
  * 'atributos' (id, { coluna: valor }), 'excluir-vertice' (id, ponto da tela), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
  * tabela), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
@@ -31,13 +42,36 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada. Avisa 'edicao' (id ou null).
  */
 const COR = '#ff7a00', COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
-const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', vertice: 'static', pan: 'static' };
+const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', vertice: 'static', pan: 'static' };
 const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point: 'point' };
+/** Tipo GeoJSON → tipo da feição ('poligono', 'linha', 'ponto'), simples ou múltipla */
+const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
-const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'misto'], unir: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
+const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
 /** Distância (px) do toque ao vértice, em "Excluir vértice" */
 const ALCANCE_VERTICE = 24;
+/** Distância (px) do toque a uma linha, em "Unir" */
+const ALCANCE_LINHA = 14;
+/** Geometrias com vértices que se excluem e editam */
+const COM_VERTICES = ['Polygon', 'LineString', 'MultiPolygon', 'MultiLineString'];
+
+/** Sequências de vértices de um polígono ou uma linha, simples ou múltiplos: [{ pontos (o array da própria geometria,
+ *  para mudar no lugar), fechado (anel de polígono, com o ponto do fechamento repetido) }] */
+function trechos(g) {
+    if (g.type === 'Polygon') return g.coordinates.map(pontos => ({ pontos, fechado: true }));
+    if (g.type === 'MultiPolygon') return g.coordinates.flat(1).map(pontos => ({ pontos, fechado: true }));
+    if (g.type === 'LineString') return [{ pontos: g.coordinates, fechado: false }];
+    if (g.type === 'MultiLineString') return g.coordinates.map(pontos => ({ pontos, fechado: false }));
+    return [];
+}
+
+/** Distância (px) do ponto p ao segmento a–b (pontos da tela) */
+function distSegmento(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
 
 function criarDesenho(mapa, avisarCruzamento, carregando) {
     const { TerraDraw, TerraDrawSelectMode, TerraDrawPolygonMode, TerraDrawLineStringMode, TerraDrawPointMode, ValidateNotSelfIntersecting } = globalThis.terraDraw;
@@ -53,12 +87,13 @@ function criarDesenho(mapa, avisarCruzamento, carregando) {
     const pontos = { coordinatePointColor: BRANCO, coordinatePointOutlineColor: COR, coordinatePointWidth: 4, coordinatePointOutlineWidth: 2 };
     const { TerraDrawLeafletAdapter } = globalThis.terraDrawLeafletAdapter;
     // sem apagar vértice pelo botão direito: o botão direito (e o toque longo) abre o menu de contexto
-    const vertices = { midpoints: true, draggable: true, deletable: false };
+    const vertices = { midpoints: { draggable: true }, draggable: true, deletable: false };   // ponto do meio: toque ou arrasto insere
     // durante Dividir e Unir, a feição escolhida fica em destaque (alvo) e as demais, acinzentadas (apagada)
-    const cor = (f) => (f.properties.apagada ? CINZA : f.properties.alvo ? COR_SEL : COR);
-    const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (f.properties.alvo ? 3 : 2), fillOpacity: (f) => (f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
+    // as partes da feição múltipla selecionada (parteDe) também ficam em vermelho
+    const cor = (f) => (f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR);
+    const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (f.properties.alvo || f.properties.parteDe ? 3 : 2), fillOpacity: (f) => (f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
         closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
-    const lin = { lineStringColor: cor, lineStringWidth: 3, closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
+    const lin = { lineStringColor: cor, lineStringWidth: (f) => (f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     return new TerraDraw({
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
@@ -92,7 +127,7 @@ export function iniciarEdicao(mapa, notify) {
     const draw = criarDesenho(mapa, () => {
         if (Date.now() - ultimoAviso < 2500) return;
         ultimoAviso = Date.now();
-        notify('Vértice recusado: as bordas do polígono se cruzariam.');
+        notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
     }, () => carregando);
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     mapa.createPane('erros-geometria').style.zIndex = '660';
@@ -101,25 +136,168 @@ export function iniciarEdicao(mapa, notify) {
     draw.start();
     draw.setMode('static');
     let selecionado = null;      // id da feição selecionada no desenho
+    // feições múltiplas (o Terra Draw não as aceita): id → feição, desenhadas pelo Leaflet (vistaMulti) num painel logo abaixo do desenho
+    const multis = new Map();
+    mapa.createPane('desenho-multi').style.zIndex = '599';
+    const vistaMulti = L.featureGroup().addTo(mapa);
+    // ordem das feições no desenho (a da camada, e as novas no fim), para a tabela não mudar a numeração
+    const ordem = new Map();
+    let proximaOrdem = 0;
+    const posicao = (id) => { if (!ordem.has(id)) ordem.set(id, proximaOrdem++); return ordem.get(id); };
     let alvo = null;             // feição escolhida antes de Dividir ou Unir
     let historico = criarHistorico([]);
     let salvo = '[]';            // feições da camada como estão guardadas (JSON), para saber se há mudança não salva
 
-    /** Feições do desenho, sem os pontos de apoio */
-    const feicoes = () => draw.getSnapshot().filter(f => MODO_DA_GEOMETRIA[f.geometry.type] === f.properties.mode && !GUIAS.some(g => f.properties[g]));
+    // feição múltipla com as partes no Terra Draw (vértices editáveis): o id dela, os ids das partes (na ordem da
+    // geometria) e a parte selecionada no Terra Draw. 'mexendo': o app está pondo ou tirando as partes (sem tratar
+    // os eventos select e deselect que isso dispara)
+    let explodida = null, partes = [], parteSel = null, mexendo = false, antesDeExplodir = '';
+
+    /** Geometria da múltipla explodida, refeita das partes como estão no desenho */
+    function sincronizarExplodida() {
+        const m = explodida && multis.get(explodida);
+        if (!m) return;
+        const cs = partes.map(p => draw.getSnapshotFeature(p)).filter(Boolean).map(f => f.geometry.coordinates);
+        if (cs.length === partes.length) m.geometry = { type: m.geometry.type, coordinates: cs };
+    }
+
+    /** Feições do desenho, sem os pontos de apoio nem as partes da múltipla explodida, e as múltiplas, na ordem da camada */
+    function feicoes() {
+        sincronizarExplodida();
+        return [...draw.getSnapshot().filter(f => MODO_DA_GEOMETRIA[f.geometry.type] === f.properties.mode && !f.properties.parteDe && !GUIAS.some(g => f.properties[g])), ...multis.values()]
+            .map(f => [posicao(f.id), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    }
     const feicao = (id) => feicoes().find(f => f.id === id) || null;
     const textoAtual = () => JSON.stringify(feicoes().map(paraCamada));
     const alterada = () => !!state.editando && textoAtual() !== salvo;
     const camada = () => camadaPorId(state.editando);
 
+    /** Põe feições no desenho (as múltiplas, no mapa delas); devolve os ids das aceitas, na ordem da lista */
     function adicionar(lista) {
+        const simples = lista.filter(f => !ehMultipla(f.geometry));
         carregando = true;
         let r;
-        try { r = draw.addFeatures(lista); } finally { carregando = false; }
+        try { r = simples.length ? draw.addFeatures(simples) : []; } finally { carregando = false; }
         const ruins = r.filter(x => !x.valid);
-        if (ruins.length) notify('Desenho recusado: ' + (ruins[0].reason || 'geometria inválida') + '.');
-        return r.filter(x => x.valid).map(x => x.id);
+        if (ruins.length) notify('Desenho recusado: ' + (ruins[0].reason || 'geometria inválida') + '.', 'erro');
+        let k = 0;
+        const ids = lista.map(f => {
+            if (!ehMultipla(f.geometry)) { const x = r[k++]; return x && x.valid ? x.id : null; }
+            const id = f.id || (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+            multis.set(id, { type: 'Feature', id, geometry: f.geometry, properties: { ...f.properties } });
+            return id;
+        }).filter(Boolean);
+        ids.forEach(posicao);
+        if (lista.some(f => ehMultipla(f.geometry))) desenharMultis();
+        return ids;
     }
+
+    /** Tira feições do desenho (simples ou múltiplas) */
+    function removerDoDesenho(ids) {
+        if (ids.includes(explodida)) implodir();
+        const td = ids.filter(id => !multis.has(id));
+        ids.forEach(id => { multis.delete(id); ordem.delete(id); });
+        if (td.length) draw.removeFeatures(td);
+        desenharMultis();
+    }
+
+    /** Esvazia o desenho */
+    function limparDesenho() {
+        explodida = null; partes = []; parteSel = null;
+        mexendo = true;
+        try { draw.clear(); } finally { mexendo = false; }
+        multis.clear();
+        ordem.clear();
+        desenharMultis();
+    }
+
+    /** Muda propriedades de uma feição do desenho (simples ou múltipla) */
+    function mudarPropriedades(id, props) {
+        const m = multis.get(id);
+        if (!m) { draw.updateFeatureProperties(id, props); return; }
+        m.properties = { ...m.properties, ...props };
+        desenharMultis();
+    }
+
+    /** Põe as partes do multipolígono ou da multilinha no Terra Draw (vértices editáveis); devolve false se não deu */
+    function explodir(id) {
+        const m = multis.get(id);
+        if (!m || !['MultiPolygon', 'MultiLineString'].includes(m.geometry.type)) return false;
+        if (explodida === id) return true;
+        implodir();
+        const type = m.geometry.type.slice(5);
+        const lista = m.geometry.coordinates.map(coordinates => ({ type: 'Feature', geometry: { type, coordinates }, properties: { mode: MODO_DA_GEOMETRIA[type], parteDe: id } }));
+        let r;
+        carregando = true; mexendo = true;
+        try { r = draw.addFeatures(lista); } finally { carregando = false; mexendo = false; }
+        if (r.some(x => !x.valid)) {   // o Terra Draw recusou alguma parte: a múltipla fica como estava, sem vértices editáveis
+            const aceitas = r.filter(x => x.valid).map(x => x.id);
+            if (aceitas.length) draw.removeFeatures(aceitas);
+            return false;
+        }
+        explodida = id;
+        partes = r.map(x => x.id);
+        antesDeExplodir = JSON.stringify(m.geometry);
+        desenharMultis();
+        return true;
+    }
+
+    /** Recompõe a múltipla explodida com as partes do desenho e as tira do Terra Draw (aviso se ficou inválida) */
+    function implodir() {
+        if (!explodida) return;
+        sincronizarExplodida();
+        const m = multis.get(explodida), ids = partes;
+        explodida = null; partes = []; parteSel = null;
+        mexendo = true;
+        try { draw.removeFeatures(ids.filter(p => draw.getSnapshotFeature(p))); } finally { mexendo = false; }
+        desenharMultis();
+        const erro = m && JSON.stringify(m.geometry) !== antesDeExplodir && validarPoligono(m.geometry);
+        if (erro) notify(`O multipolígono ficou inválido (${erro.motivo}): corrija os vértices antes de salvar.`, 'erro');
+    }
+
+    /** Seleciona a múltipla: com as partes no Terra Draw, escolhe a parte i (ou a primeira); senão, só a destaca */
+    function selecionarMulti(id, i = 0) {
+        if (selecionado && selecionado !== id) desselecionar();
+        if (explodir(id)) {
+            selecionado = id;
+            try { draw.selectFeature(partes[i] || partes[0]); } catch { /* fora do modo de seleção */ }
+        } else {
+            selecionado = id;
+            desenharMultis();
+        }
+        botoes();
+        anunciar(id);
+    }
+
+    /** Desenha as feições múltiplas no estilo do desenho: laranja; a selecionada e a de Dividir ou Unir, em vermelho; as
+     *  demais, durante Dividir ou Unir, em cinza. Os caminhos não recebem o toque: um caminho interativo fica com o
+     *  pointerup, e o Terra Draw, que só o aceita no próprio mapa, prende o estado de arrasto (os vértices não se arrastam) */
+    function desenharMultis() {
+        vistaMulti.clearLayers();
+        multis.forEach((f, id) => {
+            if (id === explodida) return;   // as partes estão no Terra Draw
+            const p = f.properties, sel = id === selecionado || p.alvo;
+            const cor = p.apagada ? CINZA : sel ? COR_SEL : COR;
+            L.geoJSON(f, { pane: 'desenho-multi', interactive: false, pointToLayer: (_, ll) => L.circleMarker(ll, { pane: 'desenho-multi', radius: 7, interactive: false }), style: () => ({ color: cor, fillColor: cor, weight: sel ? (tipoDe(f) === 'linha' ? 4 : 3) : (tipoDe(f) === 'linha' ? 3 : 2), fillOpacity: p.apagada ? 0.08 : sel ? 0.25 : 0.25 }) })
+                .addTo(vistaMulti);
+        });
+    }
+    // Com Selecionar, o toque numa feição múltipla (menos a explodida, cujas partes são do Terra Draw) a seleciona, se o
+    // Terra Draw não acabou de selecionar uma feição dele no mesmo toque; tocar fora tira a seleção da múltipla não explodida
+    // (a explodida sai pelo deselect do Terra Draw)
+    let tdSelecionou = false;
+    mapa.on('click', (e) => {
+        const td = tdSelecionou;
+        tdSelecionou = false;
+        if (td || state.ferramenta !== 'selecionar' || !state.editando) return;
+        const id = [...multis.keys()].reverse().find(k => k !== explodida && geometriaSobOToque(multis.get(k).geometry, e));
+        if (id) { selecionarMulti(id, Math.max(0, partesDe(multis.get(id).geometry).findIndex(p => geometriaSobOToque(p, e)))); return; }
+        if (explodida || !multis.has(selecionado)) return;
+        selecionado = null;
+        desenharMultis();
+        botoes();
+        anunciar(null);
+    });
 
     const novaFeicao = (geometry, { alvo, apagada, selected, coordinatePointIds, ...properties } = {}) => ({ type: 'Feature', geometry: arredondarGeometria(geometry), properties: { nome: '', observacao: '', ...properties, mode: MODO_DA_GEOMETRIA[geometry.type] } });
 
@@ -127,7 +305,7 @@ export function iniciarEdicao(mapa, notify) {
     function destacar(id) {
         feicoes().forEach(f => {
             const alvo = f.id === id, apagada = !!id && !alvo;
-            if (!!f.properties.alvo !== alvo || !!f.properties.apagada !== apagada) draw.updateFeatureProperties(f.id, { alvo, apagada });
+            if (!!f.properties.alvo !== alvo || !!f.properties.apagada !== apagada) mudarPropriedades(f.id, { alvo, apagada });
         });
     }
 
@@ -142,11 +320,13 @@ export function iniciarEdicao(mapa, notify) {
         bEditar.setAttribute('aria-pressed', String(!!c));
         bEditar.title = c ? `Terminar a edição de "${c.nome}"` : 'Editar a camada selecionada na lista (liga e desliga a edição)';
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
-        // Dividir e Unir: só com um polígono selecionado (ou enquanto a ferramenta está em uso)
-        const poligono = selecionado && feicao(selecionado) && feicao(selecionado).geometry.type === 'Polygon';
-        ['dividir', 'unir'].forEach(n => { const b = byId('ferr-' + n); if (!b.disabled && !poligono && state.ferramenta !== n) b.disabled = true; });
+        // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
+        // (ou enquanto a ferramenta está em uso)
+        const sel = selecionado && feicao(selecionado);
+        const poliLinha = sel && ['poligono', 'linha'].includes(tipoDe(sel)), multipla = sel && ehMultipla(sel.geometry);
+        [['dividir', poliLinha], ['unir', poliLinha], ['separar', multipla]].forEach(([n, ok]) => { const b = byId('ferr-' + n); if (!b.disabled && !ok && state.ferramenta !== n) b.disabled = true; });
         // Excluir vértice: só com um polígono ou uma linha selecionados (ou enquanto a ferramenta está em uso)
-        const comVertices = selecionado && feicao(selecionado) && ['Polygon', 'LineString'].includes(feicao(selecionado).geometry.type);
+        const comVertices = selecionado && feicao(selecionado) && COM_VERTICES.includes(feicao(selecionado).geometry.type);
         const bVertice = byId('ferr-vertice');
         if (!bVertice.disabled && !comVertices && state.ferramenta !== 'vertice') bVertice.disabled = true;
         bExcluir.disabled = !c || !selecionado;
@@ -168,29 +348,37 @@ export function iniciarEdicao(mapa, notify) {
     }
 
     /** Depois de cada mudança terminada: rascunho, histórico e botões */
-    function registrar() {
+    function registrar(juntar = false) {
         limparErros();
         const lista = feicoes();
         state.rascunho = lista;
-        historico.registrar(lista);
+        historico.registrar(lista, juntar);
         bus.emit('rascunho', lista);
         botoes();
     }
 
     function desselecionar() {
+        if (explodida) {
+            const p = parteSel;
+            mexendo = true;
+            try { if (p) draw.deselectFeature(p); } catch { /* já saiu */ } finally { mexendo = false; }
+            implodir();
+        }
+        if (selecionado && multis.has(selecionado)) { selecionado = null; desenharMultis(); return; }
         if (selecionado) { try { draw.deselectFeature(selecionado); } catch { /* já saiu */ } }
         selecionado = null;
     }
 
     function selecionar(id) {
         if (draw.getMode() !== 'select') definirFerramenta('selecionar');
+        if (multis.has(id)) { selecionarMulti(id); return; }
         try { draw.selectFeature(id); } catch { /* fora do modo de seleção */ }
     }
 
     function restaurar(lista) {
         if (!lista) return;
         desselecionar();
-        draw.clear();
+        limparDesenho();
         adicionar(lista.map(f => novaFeicao(f.geometry, f.properties)));
         if (state.ferramenta === 'vertice') definirFerramenta('selecionar');   // as feições voltaram com outros ids
         state.rascunho = feicoes();
@@ -203,7 +391,7 @@ export function iniciarEdicao(mapa, notify) {
         const c = camadaVetorial(id);
         if (!c) return;
         state.editando = id;
-        draw.clear();
+        limparDesenho();
         const aceitas = c.feicoes.filter(f => aceita(c.tipo, f.geometry.type));
         const ids = adicionar(aceitas.map(f => novaFeicao(f.geometry, f.properties)));
         // a feição escolhida na tabela (pela posição na camada) continua escolhida, agora pelo id no desenho
@@ -217,7 +405,7 @@ export function iniciarEdicao(mapa, notify) {
         bus.emit('rascunho', state.rascunho);
         definirFerramenta(c.tipo === 'misto' || c.feicoes.length ? 'selecionar' : c.tipo);
         if (antes) selecionar(antes);
-        notify(`Editando "${c.nome}". ${c.feicoes.length ? 'Toque numa feição para editar os vértices.' : 'Desenhe com as ferramentas à direita.'} Toque em Salvar para guardar.`);
+        notify(`Editando "${c.nome}".`);
     }
 
     function terminar() {
@@ -225,7 +413,7 @@ export function iniciarEdicao(mapa, notify) {
         anunciar(null);
         limparErros();
         alvo = null;
-        draw.clear();
+        limparDesenho();
         state.editando = null;
         state.rascunho = [];
         salvo = '[]';
@@ -238,7 +426,7 @@ export function iniciarEdicao(mapa, notify) {
     /** Polígonos novos ou mudados desde o último Salvar que são inválidos: [{ f, erro }] */
     function invalidas() {
         const salvas = new Set(JSON.parse(salvo).map(f => JSON.stringify(f.geometry)));
-        return feicoes().filter(f => f.geometry.type === 'Polygon' && !salvas.has(JSON.stringify(f.geometry)))
+        return feicoes().filter(f => tipoDe(f) === 'poligono' && !salvas.has(JSON.stringify(f.geometry)))
             .map(f => ({ f, erro: validarPoligono(f.geometry) })).filter(x => x.erro);
     }
 
@@ -262,7 +450,7 @@ export function iniciarEdicao(mapa, notify) {
         bus.emit('salvar-camada', c.id, lista);
         salvo = JSON.stringify(lista);
         botoes();
-        notify(`Camada "${c.nome}" salva (${lista.length} ${lista.length === 1 ? 'feição' : 'feições'}).`);
+        notify(`"${c.nome}" salva (${lista.length} ${lista.length === 1 ? 'feição' : 'feições'}).`);
     }
 
     /** Salvar: valida os polígonos mudados e, com algum inválido, pergunta o que fazer. Devolve true se gravou */
@@ -325,48 +513,118 @@ export function iniciarEdicao(mapa, notify) {
     window.addEventListener('beforeunload', (e) => { if (alterada()) { e.preventDefault(); e.returnValue = ''; } });
 
     // --- eventos do desenho
-    draw.on('select', (id) => { selecionado = id; botoes(); anunciar(id); });
-    draw.on('deselect', () => { selecionado = null; botoes(); if (state.ferramenta === 'selecionar') anunciar(null); });
+    draw.on('select', (id) => {
+        if (mexendo) return;
+        tdSelecionou = true;
+        setTimeout(() => { tdSelecionou = false; }, 0);
+        const f = draw.getSnapshotFeature(id);
+        if (f && f.properties.parteDe) {   // uma parte da múltipla explodida: a seleção continua sendo a múltipla
+            parteSel = id;
+            if (selecionado !== f.properties.parteDe) { selecionado = f.properties.parteDe; botoes(); anunciar(selecionado); }
+            return;
+        }
+        if (explodida) implodir();
+        if (multis.has(selecionado)) { selecionado = null; desenharMultis(); }
+        selecionado = id;
+        botoes();
+        anunciar(id);
+    });
+    draw.on('deselect', () => {
+        if (mexendo) return;
+        if (explodida) {
+            // saiu da parte: se logo em seguida outra parte (ou outra feição) não for escolhida, a múltipla sai da seleção
+            parteSel = null;
+            setTimeout(() => {
+                if (!explodida || parteSel || state.ferramenta !== 'selecionar') return;
+                selecionado = null;
+                implodir();
+                botoes();
+                anunciar(null);
+            }, 0);
+            return;
+        }
+        if (multis.has(selecionado)) return;   // a múltipla selecionada não é do Terra Draw
+        selecionado = null;
+        botoes();
+        if (state.ferramenta === 'selecionar') anunciar(null);
+    });
     bus.on('feicao-atual', (a) => {
         if (!a || a.camada !== state.editando || a.chave === selecionado || !feicao(a.chave)) return;
         desselecionar();
         selecionar(a.chave);
     });
     bus.on('salvar-edicao', () => { if (alterada()) salvar(); });
+    // inserir um vértice arrastando o ponto do meio é um passo só: o Terra Draw termina a inserção (ao começar o arrasto) e
+    // depois o arrasto; o arrasto do mesmo gesto (antes de soltar o botão) se junta ao passo da inserção
+    let inseriu = null;
     draw.on('finish', (id, ctx) => {
         if (ctx.mode === 'corte') { cortar(id); return; }
-        registrar();
+        const juntar = ctx.action === 'dragCoordinate' && inseriu === id;
+        inseriu = null;
+        if (ctx.action === 'insertMidpoint') {
+            inseriu = id;
+            window.addEventListener('pointerup', () => { inseriu = null; }, { once: true });   // depois do pointerup do Terra Draw (no mapa)
+        }
+        registrar(juntar);
     });
 
     // --- ferramentas
     bus.on('ferramenta', (nome) => {
+        if (nome !== 'selecionar' && explodida) {   // as outras ferramentas trabalham com a múltipla inteira
+            const p = parteSel;
+            mexendo = true;
+            try { if (p) draw.deselectFeature(p); } catch { /* já saiu */ } finally { mexendo = false; }
+            implodir();
+        }
         if (nome === 'vertice') {
             const f = selecionado && feicao(selecionado);
-            if (!f || !['Polygon', 'LineString'].includes(f.geometry.type)) {
-                notify('Selecione um polígono ou uma linha antes de excluir vértices.');
+            if (!f || !COM_VERTICES.includes(f.geometry.type)) {
+                notify('Selecione um polígono ou uma linha.');
                 definirFerramenta('selecionar');
                 return;
             }
             alvo = f;
-            notify('Toque nos vértices que devem sair. Para terminar, escolha outra ferramenta.');
+            notify('Toque nos vértices a excluir.');
         } else if (nome === 'dividir' || nome === 'unir') {
             const f = selecionado && feicao(selecionado);
-            if (!f || f.geometry.type !== 'Polygon') {
-                notify(`Selecione um polígono antes de ${nome === 'dividir' ? 'dividir' : 'unir'}.`);
+            if (!f || !['poligono', 'linha'].includes(tipoDe(f))) {
+                notify('Selecione um polígono ou uma linha.');
                 definirFerramenta('selecionar');
                 return;
             }
             alvo = f;
-            notify(nome === 'dividir' ? 'Desenhe uma linha que atravesse o polígono (passe um pouco da borda). Toque no último ponto para terminar.'
-                : 'Toque no polígono vizinho, que será unido ao selecionado.');
+            const linha = tipoDe(f) === 'linha';
+            notify(nome === 'dividir' ? `Trace a linha de corte ${linha ? 'cruzando a linha' : 'atravessando o polígono'}${ehMultipla(f.geometry) ? ' (só as partes atravessadas se dividem)' : ''}.`
+                : linha ? 'Toque na linha a unir.' : 'Toque no polígono a unir.');
+        } else if (nome === 'separar') {
+            const f = selecionado && feicao(selecionado);
+            if (!f || !ehMultipla(f.geometry)) {
+                notify('Selecione uma feição múltipla (multipolígono, multilinha ou multiponto).');
+                definirFerramenta('selecionar');
+                return;
+            }
+            alvo = f;
+            notify('Toque na parte a separar.');
         } else alvo = null;
         destacar(alvo && alvo.id);
         marcarVertices(nome === 'vertice' ? alvo : null);
         draw.setMode(MODO[nome] || 'static');
-        if (nome !== 'selecionar') selecionado = null;
+        if (nome !== 'selecionar' && selecionado) { selecionado = null; desenharMultis(); }
         botoes();
     });
 
+    /** A feição que continua múltipla mantém o id da original (o mapa das múltiplas aceita qualquer id; a simples ganha o do Terra Draw) */
+    const mesmoId = (f, id) => (ehMultipla(f.geometry) ? { ...f, id } : f);
+
+    /** Texto da medida de uma geometria (área do polígono, comprimento da linha) */
+    function textoMedida(g) {
+        const m = medir(g, medidor());
+        return m.tipo === 'linha' ? textoDistancia(m.comprimentoM, state.preferencias.comprimento) : textoArea(m.areaM2, state.preferencias.area, false);
+    }
+
+    /** Dividir: a linha de corte terminada divide a feição escolhida (nucleo/edicao/dividir.js). A original (mesmo lugar;
+     *  a múltipla, mesmo id) fica com o maior pedaço de cada parte atravessada e com as partes não atravessadas; os outros
+     *  pedaços viram feições com os atributos dela, logo depois */
     function cortar(idLinha) {
         const linha = draw.getSnapshotFeature(idLinha);
         draw.removeFeatures([idLinha]);
@@ -375,16 +633,24 @@ export function iniciarEdicao(mapa, notify) {
         destacar(null);
         if (!original || !linha) { definirFerramenta('selecionar'); return; }
         try {
-            const partes = dividirPoligono(original.geometry, linha.geometry);
+            const { fica, novos, pedacos, intactas } = dividirFeicao(original.geometry, linha.geometry);
             const { mode, ...props } = original.properties;
-            draw.removeFeatures([original.id]);
-            const ids = adicionar(partes.map(g => novaFeicao(g, props)));
+            const lugar = ordem.get(original.id);
+            removerDoDesenho([original.id]);
+            const [idFica] = adicionar([mesmoId(novaFeicao(fica, props), original.id)]);
+            if (idFica) ordem.set(idFica, lugar);
+            const ids = adicionar(novos.map(g => novaFeicao(g, props)));
+            const passo = 1 / (ids.length + 2);
+            ids.forEach((id, i) => ordem.set(id, lugar + (i + 1) * passo));   // os pedaços novos ficam logo depois da original
             registrar();
             definirFerramenta('selecionar');
-            const areas = partes.map(g => textoArea(medir(g, medidor()).areaM2, state.preferencias.area, false));
-            notify(`Polígono dividido em ${ids.length} partes: ${areas.join('; ')}. Toque em Salvar para guardar.`);
+            const medidas = pedacos.map(textoMedida).join('; ');
+            const cortadas = partesDe(original.geometry).length - intactas;
+            const resto = !ehMultipla(original.geometry) ? ''
+                : ` O maior pedaço${cortadas > 1 ? ' de cada parte' : ''} ficou na feição original${intactas ? `, com ${intactas === 1 ? 'a parte não atravessada' : `as ${intactas} partes não atravessadas`}` : ''}.`;
+            notify(`Dividido em ${pedacos.length} pedaços: ${medidas}.${resto}`);
         } catch (e) {
-            notify(e.message);
+            notify(e.message, 'erro');
             definirFerramenta('selecionar');
             selecionar(original.id);
         }
@@ -397,8 +663,7 @@ export function iniciarEdicao(mapa, notify) {
     function marcarVertices(f) {
         marcasVertice.clearLayers();
         if (!f) return;
-        const aneis = f.geometry.type === 'Polygon' ? f.geometry.coordinates.map(a => a.slice(0, -1)) : [f.geometry.coordinates];
-        aneis.flat().forEach(([lon, lat]) => L.circleMarker([lat, lon], { pane: 'vertices-excluir', radius: 7, color: COR_SEL, weight: 2, fillColor: BRANCO, fillOpacity: 1, interactive: false }).addTo(marcasVertice));
+        trechos(f.geometry).map(t => (t.fechado ? t.pontos.slice(0, -1) : t.pontos)).flat().forEach(([lon, lat]) => L.circleMarker([lat, lon], { pane: 'vertices-excluir', radius: 7, color: COR_SEL, weight: 2, fillColor: BRANCO, fillOpacity: 1, interactive: false }).addTo(marcasVertice));
     }
     mapa.on('click', (e) => {
         if (state.ferramenta !== 'vertice' || !alvo) return;
@@ -409,57 +674,114 @@ export function iniciarEdicao(mapa, notify) {
         marcarVertices(alvo);
     });
 
+    /** A geometria (simples ou múltipla) está sob o toque? Polígono: o ponto dentro; linha: a até ALCANCE_LINHA px de um
+     *  segmento; ponto: a até ALCANCE_VERTICE px */
+    function geometriaSobOToque(g, e) {
+        const tipo = tipoDaGeometria(g.type);
+        if (tipo === 'poligono') { try { return contemPonto(g, [e.latlng.lng, e.latlng.lat]); } catch { return false; } }
+        const tela = ([lon, lat]) => mapa.latLngToContainerPoint([lat, lon]);
+        if (tipo === 'ponto') return partesDe(g).some(p => tela(p.coordinates).distanceTo(e.containerPoint) <= ALCANCE_VERTICE);
+        return partesDe(g).some(l => l.coordinates.some((c, i) => i > 0 && distSegmento(e.containerPoint, tela(l.coordinates[i - 1]), tela(c)) <= ALCANCE_LINHA));
+    }
+    const sobOToque = (f, e) => geometriaSobOToque(f.geometry, e);
+
+    // Separar: a parte tocada da feição múltipla escolhida vira uma feição com os mesmos atributos; a original (mesmo id e
+    // lugar) fica com as outras. Enquanto a original continua múltipla, a ferramenta segue nela; senão, volta a Selecionar
+    // com a parte separada selecionada
     mapa.on('click', (e) => {
-        if (state.ferramenta !== 'unir' || !alvo) return;
-        const lonLat = [e.latlng.lng, e.latlng.lat];
-        const vizinho = feicoes().find(f => f.id !== alvo.id && f.geometry.type === 'Polygon' && contemPonto(f.geometry, lonLat));
-        if (!vizinho) { notify('Toque dentro de um polígono vizinho, da mesma camada.'); return; }
-        const original = alvo;
-        alvo = null;
-        destacar(null);
+        if (state.ferramenta !== 'separar' || !alvo) return;
+        const original = feicao(alvo.id);
+        const i = original ? partesDe(original.geometry).findIndex(p => geometriaSobOToque(p, e)) : -1;
+        if (i < 0) { notify('Toque numa das partes da feição em vermelho.'); return; }
         try {
-            const unido = unirPoligonos([original.geometry, vizinho.geometry]);
+            const { parte, resto } = separarParte(original.geometry, i);
             const { mode, ...props } = original.properties;
-            draw.removeFeatures([original.id, vizinho.id]);
-            const [id] = adicionar([novaFeicao(unido, props)]);
+            const lugar = ordem.get(original.id);
+            alvo = null;
+            destacar(null);
+            removerDoDesenho([original.id]);
+            const [idResto] = adicionar([mesmoId(novaFeicao(resto, props), original.id)]);
+            if (idResto) ordem.set(idResto, lugar);
+            const [idParte] = adicionar([novaFeicao(parte, props)]);
+            const depois = [...ordem.values()].filter(v => v > lugar).reduce((a, b) => Math.min(a, b), Math.floor(lugar) + 1);
+            if (idParte) ordem.set(idParte, (lugar + depois) / 2);   // logo depois da original
             registrar();
-            definirFerramenta('selecionar');
-            if (id) selecionar(id);
-            notify(`Polígonos unidos: ${textoArea(medir(unido, medidor()).areaM2, state.preferencias.area, false)}.`);
+            const restam = ehMultipla(resto) ? resto.coordinates.length : 1;
+            const medida = tipoDaGeometria(parte.type) === 'ponto' ? '' : `: ${textoMedida(parte)}`;
+            if (restam > 1 && idResto) {
+                alvo = feicao(idResto);
+                destacar(idResto);
+                notify(`Parte separada${medida}. A original ficou com ${restam} partes: toque em outra para separar.`);
+            } else {
+                definirFerramenta('selecionar');
+                if (idParte) selecionar(idParte);
+                notify(`Parte separada${medida}. A original voltou a ser uma feição simples.`);
+            }
         } catch (err) {
-            notify(err.message);
+            notify(err.message, 'erro');
             definirFerramenta('selecionar');
             selecionar(original.id);
         }
     });
 
-    /** Apaga o vértice da feição mais perto do ponto da tela (até ALCANCE_VERTICE px). Recusa, com aviso, se o polígono
-     *  ficaria com menos de 3 vértices, a linha com menos de 2, ou o polígono inválido. Devolve o id da feição, ou null */
+    // Unir: a feição selecionada e a tocada, do mesmo tipo (polígono com polígono, linha com linha); vizinhas viram uma
+    // feição simples, separadas, uma múltipla
+    mapa.on('click', (e) => {
+        if (state.ferramenta !== 'unir' || !alvo) return;
+        const tipo = tipoDe(alvo);
+        const outra = feicoes().find(f => f.id !== alvo.id && tipoDe(f) === tipo && sobOToque(f, e));
+        if (!outra) { notify(tipo === 'linha' ? 'Toque numa linha da mesma camada.' : 'Toque num polígono da mesma camada.'); return; }
+        const original = alvo;
+        alvo = null;
+        destacar(null);
+        try {
+            const unido = tipo === 'linha' ? unirLinhas([original.geometry, outra.geometry]) : unirPoligonos([original.geometry, outra.geometry]);
+            const { mode, ...props } = original.properties;
+            const lugar = Math.min(ordem.get(original.id), ordem.get(outra.id));
+            removerDoDesenho([original.id, outra.id]);
+            const [id] = adicionar([novaFeicao(unido, props)]);
+            if (id) ordem.set(id, lugar);   // no lugar da primeira das duas
+            registrar();
+            definirFerramenta('selecionar');
+            if (id) selecionar(id);
+            const multipla = ehMultipla(unido), medida = textoMedida(unido);
+            notify(`${tipo === 'linha' ? (multipla ? 'Multilinha' : 'Linhas unidas') : (multipla ? 'Multipolígono' : 'Polígonos unidos')}: ${medida}.`);
+        } catch (err) {
+            notify(err.message, 'erro');
+            definirFerramenta('selecionar');
+            selecionar(original.id);
+        }
+    });
+
+    /** Apaga o vértice da feição (simples ou múltipla, em qualquer parte) mais perto do ponto da tela (até ALCANCE_VERTICE
+     *  px). Recusa, com aviso, se o anel do polígono (ou da parte) ficaria com menos de 3 vértices, a linha (ou a parte) com
+     *  menos de 2, ou o polígono inválido (JSTS). Devolve o id da feição, ou null */
     function apagarVertice(f, ponto, semVertice) {
-        if (!f || f.geometry.type === 'Point') return null;
-        const aneis = f.geometry.type === 'Polygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+        if (!f || !COM_VERTICES.includes(f.geometry.type)) return null;
         let melhor = null;
-        aneis.forEach((anel, a) => anel.forEach(([lon, lat], i) => {
+        trechos(f.geometry).forEach((t, k) => t.pontos.forEach(([lon, lat], i) => {
             const d = mapa.latLngToContainerPoint([lat, lon]).distanceTo(ponto);
-            if (d <= ALCANCE_VERTICE && (!melhor || d < melhor.d)) melhor = { a, i, d };
+            if (d <= ALCANCE_VERTICE && (!melhor || d < melhor.d)) melhor = { k, i, d };
         }));
         if (!melhor) { notify(semVertice); return null; }
         const geom = JSON.parse(JSON.stringify(f.geometry));
-        if (geom.type === 'Polygon') {
-            const anel = geom.coordinates[melhor.a].slice(0, -1);   // sem o ponto repetido do fechamento
-            if (anel.length <= 3) { notify('O polígono precisa de pelo menos 3 vértices.'); return null; }
+        const t = trechos(geom)[melhor.k], multipla = ehMultipla(geom);
+        if (t.fechado) {
+            const anel = t.pontos.slice(0, -1);   // sem o ponto repetido do fechamento
+            if (anel.length <= 3) { notify(multipla ? 'Cada parte do multipolígono precisa de pelo menos 3 vértices.' : 'O polígono precisa de pelo menos 3 vértices.', 'erro'); return null; }
             anel.splice(melhor.i === anel.length ? 0 : melhor.i, 1);
-            geom.coordinates[melhor.a] = [...anel, anel[0]];
+            t.pontos.splice(0, t.pontos.length, ...anel, anel[0]);
             const erro = validarPoligono(geom);
-            if (erro) { notify(`Vértice mantido: sem ele, o polígono ficaria inválido (${erro.motivo}).`); return null; }
+            if (erro) { notify(`Vértice mantido: sem ele, o ${multipla ? 'multipolígono' : 'polígono'} ficaria inválido (${erro.motivo}).`, 'erro'); return null; }
         } else {
-            if (geom.coordinates.length <= 2) { notify('A linha precisa de pelo menos 2 vértices.'); return null; }
-            geom.coordinates.splice(melhor.i, 1);
+            if (t.pontos.length <= 2) { notify(multipla ? 'Cada parte da multilinha precisa de pelo menos 2 vértices.' : 'A linha precisa de pelo menos 2 vértices.', 'erro'); return null; }
+            t.pontos.splice(melhor.i, 1);
         }
-        const eraSelecionada = selecionado === f.id;
+        const eraSelecionada = selecionado === f.id, lugar = ordem.get(f.id);
         if (eraSelecionada) desselecionar();
-        draw.removeFeatures([f.id]);
+        removerDoDesenho([f.id]);
         const [novo] = adicionar([{ ...novaFeicao(geom, f.properties), id: f.id }]);
+        if (novo) ordem.set(novo, lugar);
         registrar();
         if (novo && eraSelecionada) selecionar(novo);
         return novo || null;
@@ -469,7 +791,7 @@ export function iniciarEdicao(mapa, notify) {
     function excluir(id) {
         if (!feicao(id)) return;
         if (selecionado === id) desselecionar();
-        draw.removeFeatures([id]);
+        removerDoDesenho([id]);
         registrar();
     }
     bus.on('excluir-feicao', excluir);
@@ -486,14 +808,14 @@ export function iniciarEdicao(mapa, notify) {
     bus.on('criar-feicao', (f) => {
         const c = camada();
         if (!c) return;
-        if (!aceita(c.tipo, f.geometry.type)) { notify(`A camada "${c.nome}" não aceita ${{ Polygon: 'polígono', LineString: 'linha', Point: 'ponto' }[f.geometry.type]}.`); return; }
+        if (!aceita(c.tipo, f.geometry.type)) { notify(`A camada "${c.nome}" não aceita ${{ poligono: 'polígono', linha: 'linha', ponto: 'ponto' }[tipoDaGeometria(f.geometry.type)]}.`, 'erro'); return; }
         const ids = adicionar([novaFeicao(f.geometry, f.properties || {})]);
         if (ids.length) registrar();
     });
 
     bus.on('atributos', (id, props) => {
         if (!feicao(id)) return;
-        draw.updateFeatureProperties(id, props);
+        mudarPropriedades(id, props);
         registrar();
     });
 

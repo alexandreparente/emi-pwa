@@ -1,8 +1,9 @@
 import { deAlbers, paraAlbers } from '../geo/geometria.js';
 
 /**
- * Ponte entre geometrias GeoJSON ([lon, lat]) e o JSTS em Albers (metros), para as operações de edição (dividir, unir).
- * As bibliotecas vêm de `globalThis` (vendor/jsts, vendor/proj4), como em geo/geometria.js.
+ * Ponte entre geometrias GeoJSON ([lon, lat]) e o JSTS em Albers (metros), para as operações de edição (dividir, unir,
+ * validar): Polygon e MultiPolygon, LineString e MultiLineString. As bibliotecas vêm de `globalThis` (vendor/jsts,
+ * vendor/proj4), como em geo/geometria.js.
  */
 export function jsts() {
     if (!globalThis.jsts) throw new Error('Biblioteca jsts não carregada');
@@ -21,23 +22,45 @@ function anel(coords) {
     return fabrica().createLinearRing(a);
 }
 
-/** GeoJSON Polygon → polígono JSTS (Albers) */
+const umPoligono = ([ext, ...furos]) => fabrica().createPolygon(anel(ext), furos.map(anel));
+
+/** GeoJSON Polygon ou MultiPolygon → polígono (ou multipolígono) JSTS (Albers) */
 export function poligono(geom) {
-    const [ext, ...furos] = geom.coordinates;
-    return fabrica().createPolygon(anel(ext), furos.map(anel));
+    if (geom.type === 'MultiPolygon') return fabrica().createMultiPolygon(geom.coordinates.map(umPoligono));
+    return umPoligono(geom.coordinates);
 }
 
-/** GeoJSON LineString → linha JSTS (Albers) */
-export const linha = (geom) => fabrica().createLineString(geom.coordinates.map(coord));
+/** GeoJSON LineString ou MultiLineString → linha (ou multilinha) JSTS (Albers) */
+export function linha(geom) {
+    if (geom.type === 'MultiLineString') return fabrica().createMultiLineString(geom.coordinates.map(l => fabrica().createLineString(l.map(coord))));
+    return fabrica().createLineString(geom.coordinates.map(coord));
+}
 
-/** Polígono JSTS (Albers) → GeoJSON Polygon */
-export function paraGeoJson(p) {
+/** Geometria JSTS (Albers) → as partes simples, cada uma um JSTS Polygon, LineString ou Point */
+const partesJsts = (g) => Array.from({ length: g.getNumGeometries() }, (_, i) => g.getGeometryN(i)).filter(p => !p.isEmpty());
+
+function aneisDe(p) {
     const aneis = [p.getExteriorRing()];
     for (let i = 0; i < p.getNumInteriorRing(); i++) aneis.push(p.getInteriorRingN(i));
-    return { type: 'Polygon', coordinates: aneis.map(r => r.getCoordinates().map(lonLat)) };
+    return aneis.map(r => r.getCoordinates().map(lonLat));
 }
 
-/** O ponto [lon, lat] está dentro do GeoJSON Polygon (ou na borda)? */
+/** Polígono ou multipolígono JSTS (Albers) → GeoJSON Polygon (uma parte) ou MultiPolygon (duas ou mais) */
+export function paraGeoJson(g) {
+    const partes = partesJsts(g).filter(p => p.getGeometryType() === 'Polygon');
+    if (partes.length === 1) return { type: 'Polygon', coordinates: aneisDe(partes[0]) };
+    return { type: 'MultiPolygon', coordinates: partes.map(aneisDe) };
+}
+
+/** Linha ou multilinha JSTS (Albers) → GeoJSON LineString (uma parte) ou MultiLineString (duas ou mais) */
+export function linhaParaGeoJson(g) {
+    const partes = partesJsts(g).filter(p => p.getGeometryType() === 'LineString');
+    const coords = (l) => l.getCoordinates().map(lonLat);
+    if (partes.length === 1) return { type: 'LineString', coordinates: coords(partes[0]) };
+    return { type: 'MultiLineString', coordinates: partes.map(coords) };
+}
+
+/** O ponto [lon, lat] está dentro do GeoJSON Polygon ou MultiPolygon (ou na borda)? */
 export function contemPonto(geom, [lon, lat]) {
     const p = poligono(geom);
     return p.intersects(fabrica().createPoint(coord([lon, lat])));

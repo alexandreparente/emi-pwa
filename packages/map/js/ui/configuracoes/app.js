@@ -4,24 +4,32 @@ import { carregarPreferencias, salvarPreferencias } from '../../persistencia/pre
 import { ROTULOS } from '../../nucleo/rotulos.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
 import { sincronizarSelect } from '../../../componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
+import { perguntar } from '../../../componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { desenharLista } from '../../editores/configuracoes/item-lista.js';
+import { mensagem } from '../../editores/configuracoes/apoio.js';
+import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
 import { bus, state } from '../../nucleo/estado.js';
 
 /**
  * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Geral (formato das
  * coordenadas e unidades da área e do comprimento), a aba Medições (método e projeção da área e do comprimento, em
  * preferencias.medicao; a projeção só aparece no método plano e a definição só em "Outra", conferida pelo proj4) e as
- * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos),
- * lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias').
- * Recebe: notify(texto) para avisos de leitura. Devolve: nada.
+ * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
+ * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
+ * excluir um cadastrado pergunta antes), lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias'), e o
+ * mapa (mapa/mapa.js) troca o mapa base.
+ * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
+ * catalogos/provedores.js). Devolve: nada.
  */
 const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento' };
 
-export async function iniciarConfiguracoes(notify) {
-    iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos'] });
+export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
+    iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase'] });
     state.preferencias = await carregarPreferencias(notify);
     const mudar = (p) => {
         state.preferencias = p;
-        salvarPreferencias(p).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').'));
+        salvarPreferencias(p).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').', 'erro'));
         bus.emit('preferencias', p);
     };
     for (const [chave, id] of Object.entries(CAMPOS)) {
@@ -34,6 +42,7 @@ export async function iniciarConfiguracoes(notify) {
         });
     }
     iniciarMedicoes(mudar);
+    iniciarMapaBase(mudar, provedores);
     for (const [tipo, opcoes] of Object.entries(ROTULOS)) {
         for (const opcao of Object.keys(opcoes)) {
             const caixa = byId(`rot-${tipo}-${opcao}`);
@@ -87,4 +96,48 @@ function iniciarMedicoes(mudar) {
         mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento } } });
         QUAIS.forEach(mostrar);
     });
+}
+
+/** Aba Mapa base: a lista (do aplicativo, com cadeado, e cadastrados, com lixeira; o em uso, destacado e com ✓), tocar num
+ * o põe em uso; o cadastro confere nome e endereço (nucleo/mapas-base.js), grava e põe o novo em uso */
+function iniciarMapaBase(mudar, { providers, defaultId }) {
+    const campo = (n) => byId('settings-mapabase-' + n);
+    const msg = (texto, erro) => mensagem('settings-mapabase-msg', texto, erro);
+    const usar = (id) => { if (id !== state.preferencias.mapaBase) mudar({ ...state.preferencias, mapaBase: id }); mostrar(); };
+
+    function mostrar() {
+        const lista = listaMapasBase(providers, state.preferencias.mapasBase);
+        const ativo = mapaBaseEmUso(lista, state.preferencias.mapaBase, defaultId);
+        const item = (p) => ({
+            texto: p.name, dica: `${p.name}\n${p.template}${p.creditText ? '\n' + p.creditText : ''}`,
+            selecao: { selecionado: ativo && p.id === ativo.id, aoSelecionar: () => { usar(p.id); msg(`Em uso: ${p.name}.`); } },
+            icone: ativo && p.id === ativo.id ? iconeHtml('check') : undefined,
+            ...(p.usuario ? { tituloRemover: 'Excluir ' + p.name, aoRemover: () => excluir(p) } : {}),
+        });
+        desenharLista({ lista: 'settings-mapabase-list', contador: 'settings-mapabase-count', rotulo: 'Mapas base', vazio: 'Nenhum mapa base.',
+            fixos: lista.filter(p => !p.usuario).map(item), itens: lista.filter(p => p.usuario).map(item) });
+    }
+
+    async function excluir(p) {
+        const r = await perguntar({
+            titulo: 'Excluir mapa base', texto: `Excluir "${p.name}" da lista? Para usá-lo de novo, cadastre outra vez.`,
+            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Excluir', primario: true }],
+        });
+        if (r !== 'sim') return;
+        const emUso = state.preferencias.mapaBase === p.id;
+        mudar({ ...state.preferencias, mapasBase: state.preferencias.mapasBase.filter(x => x.id !== p.id), mapaBase: emUso ? '' : state.preferencias.mapaBase });
+        msg(`"${p.name}" excluído.` + (emUso ? ' Voltou o mapa base padrão.' : ''));
+        mostrar();
+    }
+
+    campo('add').addEventListener('click', () => {
+        let novo;
+        try { novo = cadastrado(campo('nome').value, campo('url').value, campo('credito').value, state.preferencias.mapasBase); }
+        catch (e) { msg(e.message, true); return; }
+        mudar({ ...state.preferencias, mapasBase: [...state.preferencias.mapasBase, novo], mapaBase: novo.id });
+        ['nome', 'url', 'credito'].forEach(n => { campo(n).value = ''; });
+        msg(`"${novo.nome}" cadastrado e em uso.`);
+        mostrar();
+    });
+    mostrar();
 }

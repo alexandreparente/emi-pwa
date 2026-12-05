@@ -1,5 +1,6 @@
 import { entraNaTrilha } from '../nucleo/gps/leituras.js';
 import { trechosTrilha } from '../nucleo/exportar.js';
+import { COR_TRILHA } from '../nucleo/camadas.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { gravarTrilha } from '../persistencia/projeto.js';
 import { byId } from '../../componentes/dom.js';
@@ -24,7 +25,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
 
     function desenhar() {
         linhas.clearLayers();
-        trechos().forEach(t => L.polyline(t, { pane: 'trilha', color: '#c800c8', weight: 4, opacity: 0.85, interactive: false }).addTo(linhas));
+        trechos().forEach(t => L.polyline(t, { pane: 'trilha', color: COR_TRILHA, weight: 4, opacity: 0.85, interactive: false }).addTo(linhas));
     }
 
     function texto() {
@@ -36,7 +37,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
     /** Grava a trilha no navegador: agrupada durante a gravação; na hora ao parar, apagar ou sair da página */
     function guardar(agora = false) {
         clearTimeout(gravar);
-        const fazer = () => gravarTrilha(state.trilha).catch(e => notify('Não foi possível guardar a trilha (' + e.message + ').'));
+        const fazer = () => gravarTrilha(state.trilha).catch(e => notify('Não foi possível guardar a trilha (' + e.message + ').', 'erro'));
         if (agora) fazer(); else gravar = setTimeout(fazer, 1500);
     }
 
@@ -55,8 +56,8 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
         botao.classList.add('ativa');
         botao.setAttribute('aria-pressed', 'true');
         manterTelaAcesa();
-        if (!navigator.wakeLock) notify('Este navegador não mantém a tela acesa: não deixe a tela apagar, ou a gravação para.');
-        else notify('Gravando a trilha. Mantenha o aplicativo aberto e a tela acesa.');
+        if (!navigator.wakeLock) notify('Este navegador não mantém a tela acesa: não deixe a tela apagar, ou a gravação para.', 'erro');
+        else notify('Gravando a trilha (mantenha a tela acesa).');
         posicao.atualizarRodape();
         bus.emit('trilha', state.trilha);
     }

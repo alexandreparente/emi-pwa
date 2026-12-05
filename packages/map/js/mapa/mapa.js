@@ -1,11 +1,12 @@
-import { byId, criar } from '../../componentes/dom.js';
+import { byId } from '../../componentes/dom.js';
+import { listaMapasBase, mapaBaseEmUso } from '../nucleo/mapas-base.js';
 import { bus, state } from '../nucleo/estado.js';
 
 /**
  * Mapa (Leaflet, global L): cria o mapa em #mapa, sem o controle de zoom do Leaflet (a barra flutuante faz o zoom), com o mapa
- * base escolhido no botão Mapa base do canto do mapa (menu com os blocos XYZ da lista de provedores; o crédito vai para o
- * rodapé do Leaflet). A barra flutuante tem zoom, nível,
- * Ajustar (enquadra as camadas e a trilha) e Minha posição (avisa a seção GPS pelo bus).
+ * base escolhido em Configurações > Mapa base (preferencias.mapaBase, entre os do aplicativo e os cadastrados: nucleo/mapas-base.js;
+ * troca quando as preferências mudam, bus 'preferencias'; o crédito vai para o rodapé do Leaflet). A barra flutuante tem
+ * zoom, nível, Ajustar (enquadra as camadas e a trilha) e Minha posição (avisa a seção GPS pelo bus).
  * Recebe: { providers, defaultId } (catalogos/provedores.js). Devolve: o mapa Leaflet, que o main.js entrega às outras seções.
  */
 const BRASIL = [[-33.8, -74], [5.3, -34.7]];
@@ -25,30 +26,19 @@ export function criarMapa({ providers, defaultId }) {
     mapa.attributionControl.setPrefix('Leaflet');
     mapa.fitBounds(BRASIL);
 
-    // mapa base
-    const lista = byId('mapa-base-menu');
-    let base = null;
-    const itens = providers.map(p => {
-        const b = criar('button', 'br-item mapa-base-item');
-        b.type = 'button';
-        b.setAttribute('role', 'menuitemradio');
-        b.dataset.base = p.id;
-        b.innerHTML = '<span aria-hidden="true" class="icone icone-check"></span> ';
-        b.append(p.name);
-        b.addEventListener('click', () => usar(p.id));
-        return b;
-    });
-    if (itens.length) lista.replaceChildren(...itens);
-    else lista.replaceChildren(criar('p', 'mapa-base-vazio', 'Nenhum mapa base na lista.'));
-    function usar(id) {
-        const p = providers.find(x => x.id === id) || providers[0];
+    // mapa base: o escolhido nas preferências (ou o padrão do aplicativo)
+    let base = null, emUso = '';
+    function usarMapaBase() {
+        const p = mapaBaseEmUso(listaMapasBase(providers, state.preferencias.mapasBase || []), state.preferencias.mapaBase, defaultId);
+        const chave = p ? p.id + ' ' + p.template + ' ' + p.creditText : '';
+        if (chave === emUso) return;
+        emUso = chave;
         if (base) mapa.removeLayer(base);
-        base = null;
-        itens.forEach(b => b.setAttribute('aria-checked', String(!!p && b.dataset.base === p.id)));
-        if (!p) return;
-        base = L.tileLayer(p.template, { maxZoom: 22, maxNativeZoom: 19, attribution: p.creditText, subdomains: 'abc', crossOrigin: true }).addTo(mapa);
+        base = p ? L.tileLayer(p.template, { maxZoom: 22, maxNativeZoom: 19, attribution: p.creditText || p.host, subdomains: 'abc', crossOrigin: true }).addTo(mapa) : null;
+        mapa.getContainer().dataset.mapaBase = p ? p.id : '';
     }
-    usar(defaultId);
+    usarMapaBase();
+    bus.on('preferencias', usarMapaBase);
 
     // barra flutuante
     const nivel = byId('mapa-nivel');
@@ -68,5 +58,8 @@ export function criarMapa({ providers, defaultId }) {
 
     // o tamanho da área muda com a barra lateral e o rodapé
     new ResizeObserver(() => mapa.invalidateSize()).observe(byId('mapa'));
+    // a barra de pesquisa termina antes da barra de zoom: a largura desta vai para --mapa-zoom-largura (app.css)
+    const zoom = document.querySelector('.mapa-flutuante');
+    new ResizeObserver(() => byId('mapa').parentElement.style.setProperty('--mapa-zoom-largura', zoom.offsetWidth + 'px')).observe(zoom);
     return mapa;
 }

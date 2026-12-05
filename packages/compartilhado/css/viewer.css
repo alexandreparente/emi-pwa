@@ -98,8 +98,8 @@
 
 /* BOTÃO DE FERRAMENTA: o desenho dos botões da caixa de ferramentas do editor de modelos (tokens --ui-flutuante-*), um
    conjunto só de regras para eles (.botao-ferramenta), os botões da barra flutuante (.toolbar-btn) e os botões soltos
-   sobre o mapa ou a pré-visualização (.botao-flutuante: ☰ e ← da barra lateral, abas da barra em tela pequena, Mapa base
-   do EMIMap; tamanho, posição e display ficam com quem o usa). Quadrado de --ui-flutuante-lado (o de texto, como
+   sobre o mapa ou a pré-visualização (.botao-flutuante: ☰ e ← da barra lateral, abas da barra em tela pequena;
+   tamanho, posição e display ficam com quem o usa). Quadrado de --ui-flutuante-lado (o de texto, como
    Ajustar, cresce na largura), fundo branco, borda cinza, cantos de 4 px, ícone azul; ao passar o mouse (só onde há
    mouse: no toque, o :hover fica preso), fundo azul bem claro e borda azul; ligado (.ativa, aria-pressed), azul cheio e
    ícone branco; inativo (disabled ou aria-disabled), apagado */

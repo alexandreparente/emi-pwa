@@ -55,7 +55,7 @@ export function criarPosicao(mapa, notify) {
             : err.code === 2 ? 'posição indisponível (ligue a localização do aparelho)' : 'o GPS demorou a responder';
         // falha passageira (sem sinal por um instante) com uma leitura recente: segue esperando, sem aviso
         if (err.code !== 1 && ultima && Date.now() - ultima.t < 60000) return;
-        notify('GPS: ' + motivo + '.');
+        notify('GPS: ' + motivo + '.', 'erro');
         if (err.code === 1) desligar();
     }
 
@@ -81,8 +81,8 @@ export function criarPosicao(mapa, notify) {
 
     function ligar() {
         if (vigia !== null || pausado) return true;
-        if (!('geolocation' in navigator)) { notify('Este navegador não tem GPS.'); return false; }
-        if (!globalThis.isSecureContext) { notify('O navegador só libera o GPS em endereço seguro (https).'); return false; }
+        if (!('geolocation' in navigator)) { notify('Este navegador não tem GPS.', 'erro'); return false; }
+        if (!globalThis.isSecureContext) { notify('O navegador só libera o GPS em endereço seguro (https).', 'erro'); return false; }
         vigiar();
         marcar();
         rodape();

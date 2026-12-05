@@ -56,7 +56,7 @@ module.exports = {
         await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(200);
         await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(500);
         afirmar.ok((await estado()).n === 2 && (await estado()).ferramenta === 'selecionar', 'dividido em 2, volta a Selecionar');
-        afirmar.ok(/dividido em 2 partes: [\d,]+ ha; [\d,]+ ha/.test(await toast()), 'aviso com a área das partes: ' + await toast());
+        afirmar.ok(/Dividido em 2 pedaços: [\d,]+ ha; [\d,]+ ha/.test(await toast()), 'aviso com a área das partes: ' + await toast());
         afirmar.ok(!(await page.evaluate(() => [...document.querySelectorAll('.painel-mapa')].some(p => !p.hidden))), 'nenhum painel aberto depois de editar');
 
         await page.mouse.click(cx - 100, cy); await page.waitForTimeout(300);

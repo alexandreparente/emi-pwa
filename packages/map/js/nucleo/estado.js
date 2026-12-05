@@ -24,7 +24,7 @@ export const state = {
     /** Feição escolhida na tabela ou no mapa: { camada (id), chave (id no desenho, na camada em edição, ou posição na camada) } ou null */
     feicaoAtual: null,
     /** Ferramenta ativa: 'pan' (só mover o mapa, a inicial) ou 'selecionar' (feições da camada selecionada na lista), as duas
-     * com ou sem edição; e, só com camada em edição: poligono, linha, ponto, dividir, unir */
+     * com ou sem edição; e, só com camada em edição: poligono, linha, ponto, dividir, unir, separar, vertice */
     ferramenta: 'pan',
     /** Última leitura boa do GPS: { lat, lon, precisao, alt, t } ou null */
     gps: null,
@@ -32,8 +32,8 @@ export const state = {
     trilha: [],
     gravandoTrilha: false,
     trilhaVisivel: true,
-    /** Configurações > Geral e Rótulos (persistencia/preferencias.js) */
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', rotulos: rotulosPadrao() },
+    /** Configurações > Geral, Medições, Rótulos e Mapa base (persistencia/preferencias.js) */
+    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '' },
 };
 
 export { bus };

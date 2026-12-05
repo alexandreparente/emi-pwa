@@ -1,4 +1,4 @@
-import { medir } from '../nucleo/geo/feicoes.js';
+import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { ROTULO_TIPO } from '../nucleo/camadas.js';
 import { coordenadaParaCopiar, textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
@@ -18,7 +18,6 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
  */
 const ALCANCE = 12;   // px do toque até uma linha ou um ponto
-const TIPO_GEOMETRIA = { Polygon: 'poligono', LineString: 'linha', Point: 'ponto' };
 
 /** Distância (px) do ponto p ao segmento a–b (pontos da tela) */
 function distSegmento(p, a, b) {
@@ -37,13 +36,14 @@ export function iniciarContexto(mapa, notify) {
     /** A geometria está sob o ponto da tela p ([lon, lat] em ll)? */
     function toca(g, p, ll) {
         if (g.type === 'Point') return tela(g.coordinates).distanceTo(p) <= ALCANCE;
-        if (g.type === 'LineString') return g.coordinates.some((c, i) => i > 0 && distSegmento(p, tela(g.coordinates[i - 1]), tela(c)) <= ALCANCE);
+        if (tipoDaGeometria(g.type) === 'linha') return partesDe(g).some(l => l.coordinates.some((c, i) => i > 0 && distSegmento(p, tela(l.coordinates[i - 1]), tela(c)) <= ALCANCE));
         try { return contemPonto(g, ll); } catch { return false; }
     }
 
     /** Feição sob o ponto: { camada, feicao, editavel } ou null. Pontos e linhas antes dos polígonos (ficam por cima) */
     function procurar(p, ll) {
-        const ordem = (lista) => [...lista].sort((a, b) => (a.geometry.type === 'Polygon') - (b.geometry.type === 'Polygon'));
+        const poli = (f) => tipoDaGeometria(f.geometry.type) === 'poligono';
+        const ordem = (lista) => [...lista].sort((a, b) => poli(a) - poli(b));
         if (state.editando) {
             const f = ordem(state.rascunho).find(x => toca(x.geometry, p, ll));
             if (f) return { camada: camadaPorId(state.editando), feicao: f, editavel: true };
@@ -59,7 +59,7 @@ export function iniciarContexto(mapa, notify) {
     async function copiar(lat, lon) {
         const texto = coordenadaParaCopiar(lat, lon);
         try { await navigator.clipboard.writeText(texto); notify('Coordenada copiada: ' + texto); }
-        catch { notify('Não foi possível copiar. Coordenada: ' + texto); }
+        catch { notify('Não foi possível copiar. Coordenada: ' + texto, 'erro'); }
     }
 
     function fechar() { menu.hidden = true; }
@@ -128,7 +128,7 @@ export function iniciarContexto(mapa, notify) {
     function propriedades({ camada, feicao: f, editavel }) {
         const pref = state.preferencias, med = medidor(), m = medir(f.geometry, med), props = f.properties || {};
         const corpo = criar('div', 'br-modal-body propriedades-corpo');
-        corpo.append(linhaInfo('Camada', camada.nome), linhaInfo('Tipo', ROTULO_TIPO[TIPO_GEOMETRIA[f.geometry.type]]));
+        corpo.append(linhaInfo('Camada', camada.nome), linhaInfo('Tipo', ROTULO_TIPO[tipoDaGeometria(f.geometry.type)] + (ehMultipla(f.geometry) ? ` (${f.geometry.coordinates.length} partes)` : '')));
         if (m.tipo === 'poligono') corpo.append(linhaInfo('Área', textoArea(m.areaM2, pref.area)), linhaInfo('Perímetro', textoDistancia(m.perimetroM, pref.comprimento)));
         if (m.tipo === 'linha') corpo.append(linhaInfo('Comprimento', textoDistancia(m.comprimentoM, pref.comprimento)));
         if (m.tipo !== 'ponto') corpo.append(linhaInfo('Medição', (m.tipo === 'poligono' ? `área ${med.descricao.area}; perímetro ` : '') + med.descricao.comprimento));

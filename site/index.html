@@ -40,6 +40,14 @@
         .creditos > ul { margin-bottom: 14px; }
         .creditos > p:last-child { margin-bottom: 0; }
         .creditos .licenca { color: var(--suave); }
+        .aviso { display: flex; gap: 14px; align-items: flex-start; margin: 32px 0 0; padding: 16px 20px; border-radius: 8px;
+                 background: #fff5c2; border-left: 6px solid #ffcd07; color: var(--texto); }
+        .aviso svg { flex-shrink: 0; width: 22px; height: 22px; margin-top: 2px; fill: #8a6d00; }
+        .aviso p { margin: 0; }
+        /* EMIMap: a captura da tela grande e, ao lado, a do celular; empilhadas em tela estreita */
+        .capturas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 20px; align-items: start; margin-bottom: 20px; }
+        .capturas figure { margin: 0; }
+        @media (max-width: 700px) { .capturas { grid-template-columns: 1fr; } .capturas .celular { max-width: 260px; } }
         footer { padding: 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
         @media (max-width: 600px) { header { padding: 40px 20px 36px; } header h1 { font-size: 1.7rem; } .app { padding: 20px; } }
     </style>
@@ -59,6 +67,13 @@
 </header>
 
 <main>
+    <div class="aviso" role="note">
+        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+        <p><strong>Aviso:</strong> estes aplicativos foram desenvolvidos com o auxílio de ferramentas de inteligência artificial e são
+            distribuídos como estão, sem garantia de qualquer tipo. O autor não se responsabiliza por danos ou prejuízos decorrentes
+            do seu uso. Use-os por sua conta e risco e confira os resultados antes de utilizá-los em documentos oficiais.</p>
+    </div>
+
     <h2>Os aplicativos</h2>
 
     <section class="app" id="emilayout">
@@ -110,11 +125,18 @@
             <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
         </div>
         <p>Aplicativo de campo, em primeira versão (0.0.1): mapa com a posição do GPS, camadas e edição de polígonos.</p>
-        <figure>
-            <img src="capturas/emimap.webp" width="1853" height="960" loading="lazy"
-                 alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
-            <figcaption>Polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
-        </figure>
+        <div class="capturas">
+            <figure>
+                <img src="capturas/emimap.webp" width="1853" height="960" loading="lazy"
+                     alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
+                <figcaption>Tela grande: polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
+            </figure>
+            <figure class="celular">
+                <img src="capturas/emimap-celular.webp" width="780" height="1688" loading="lazy"
+                     alt="Tela do EMIMap no celular: o mapa ocupa a tela, com o botão das camadas à esquerda, o mapa base e a caixa de ferramentas aberta à direita, e um polígono em desenho">
+                <figcaption>Celular: camadas no botão ☰ e caixa de ferramentas recolhível.</figcaption>
+            </figure>
+        </div>
         <ul>
             <li>Mostra a posição do GPS do celular, com a precisão, em graus (WGS84) e UTM, e grava trilhas.</li>
             <li>Carrega camadas KML, KMZ, GeoJSON e GPKG sobre o OpenStreetMap, com ordem, visibilidade e opacidade.</li>

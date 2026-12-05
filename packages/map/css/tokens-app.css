@@ -1,7 +1,10 @@
 /* Tokens só do EMIMap (os comuns estão em css/tokens.css). */
 :root {
     --mapa-caixa-largura: 52px;          /* caixa de ferramentas em tela grande */
-    --mapa-caixa-largura-estreita: 48px; /* em tela pequena, sempre à vista */
+    --mapa-caixa-largura-estreita: 48px; /* em tela pequena */
+    --mapa-botao-lado: 38px;             /* botões do canto do mapa (Mapa base, caixa), a altura da barra de zoom */
+    --mapa-borda: 14px;                  /* distância deles à borda do mapa, a mesma da barra de zoom */
+    --mapa-botao-passo: calc(var(--mapa-botao-lado) + var(--ui-espaco-2));   /* de um botão do canto ao seguinte */
     --mapa-ferramenta-lado: 40px;        /* botão quadrado da caixa */
     --mapa-painel-largura: 320px;        /* painéis sobre o mapa (seleção, coleta) */
 }

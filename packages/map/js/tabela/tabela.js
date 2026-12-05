@@ -10,7 +10,9 @@ import { iniciarIdentificar } from './identificar.js';
  * Tabela de atributos, no card 1 abaixo da lista de camadas. Dois botões de alternância, fixos, um exclui o outro:
  *  - Tabela de atributos: ligado (azul cheio), mostra a tabela da camada selecionada na lista e a troca quando a seleção muda;
  *    desligado, a tabela some. Sem camada vetorial selecionada (nenhuma, imagem ou trilha) fica inativo, como os de rótulo.
- *  - Identificar feição: mostra, no mesmo lugar, os campos da feição escolhida (./identificar.js).
+ *  - Identificar feição: mostra, no mesmo lugar, os campos da feição escolhida (./identificar.js). Inativo e desligado,
+ *    como o da tabela, sem camada vetorial selecionada.
+ * Enquanto os dois estão inativos, uma dica abaixo da lista diz o que falta (#tabela-dica).
  * Desligada, nada da tabela é montado nem calculado.
  * Uma linha por feição: nº, nome, observação, as colunas criadas e, só para ler, as medidas (área e perímetro do polígono,
  * comprimento da linha). Da camada em edição, a tabela mostra o desenho (state.rascunho); das outras, o que está salvo.
@@ -41,6 +43,7 @@ export function iniciarTabela(notify) {
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
     const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar'), bExcluir = byId('tabela-excluir');
     const bLinha = byId('tabela-criar-linha'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
+    const dica = byId('tabela-dica');
     const bAnterior = byId('tabela-anterior'), bProxima = byId('tabela-proxima'), textoPagina = byId('tabela-pagina');
 
     let id = null;                 // camada da tabela (null: tabela fechada)
@@ -239,7 +242,12 @@ export function iniciarTabela(notify) {
         const ident = modo === 'identificar';
         bIdentificar.classList.toggle('ativa', ident);
         bIdentificar.setAttribute('aria-pressed', String(ident));
-        bIdentificar.title = `Identificar feição: ${ident ? 'à mostra (toque para ocultar)' : 'mostra os campos da feição escolhida no mapa'}`;
+        bIdentificar.disabled = !sel;
+        bIdentificar.title = !sel ? 'Identificar feição: selecione uma camada vetorial na lista'
+            : `Identificar feição: ${ident ? 'à mostra (toque para ocultar)' : 'mostra os campos da feição escolhida no mapa'}`;
+        dica.hidden = !!sel;
+        dica.textContent = state.camadas.length ? 'Selecione uma camada vetorial na lista para abrir a tabela de atributos e identificar feições.'
+            : 'Carregue ou crie uma camada para usar a tabela de atributos e identificar feições.';
         if (!c) return;
         const editando = emEdicao(c);
         bEditar.classList.toggle('ativa', editando);
@@ -308,6 +316,7 @@ export function iniciarTabela(notify) {
 
     /** Põe a tela de acordo com o modo e a camada selecionada: a tabela segue a seleção; sem camada vetorial, some */
     function sincronizar() {
+        if (modo === 'identificar' && !camadaVetorial(state.selecionada)) modo = null;
         const sel = modo === 'tabela' ? camadaVetorial(state.selecionada) : null;
         if (sel && sel.id !== id) abrir(sel);
         else if (!sel && id) fechar();

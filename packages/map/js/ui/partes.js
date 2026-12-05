@@ -8,7 +8,7 @@ import { TELA_PEQUENA } from '../../componentes/painel-alternar.js';
  *  - Camadas: Carregar camadas e a lista de camadas;
  *  - Tabela: a tabela de atributos da camada selecionada (liga o botão Tabela de atributos; inativa como ele, sem
  *    camada vetorial selecionada);
- *  - Identificar feição: o painel Identificar (liga o botão dele).
+ *  - Identificar feição: o painel Identificar (liga o botão dele; inativa como ele, sem camada vetorial selecionada).
  * Uma aba por vez (data-parte no card das camadas, app.css); ao abrir de novo, volta a última usada. Fecha pelo Recolher,
  * pelo Esc ou arrastando a barra para a esquerda (o arrasto não vale onde a tabela rola para os lados, nem em campos).
  * Na tela grande os botões das abas não aparecem e a barra mostra tudo, como antes.
@@ -55,7 +55,7 @@ export function iniciarPartes(alt) {
     }
 
     function marcar() {
-        if (parte === 'tabela' && bTabela.disabled) parte = 'camadas';
+        if (partes[parte].ligar?.disabled) parte = 'camadas';
         abas.hidden = !alt.aberto();
         card.dataset.parte = parte;
         Object.entries(partes).forEach(([nome, p]) => {
@@ -73,7 +73,7 @@ export function iniciarPartes(alt) {
         if (aberta && !estavaAberta) mostrar(parte); else marcar();
         estavaAberta = aberta;
     }).observe(barra, { attributes: true, attributeFilter: ['class'] });
-    new MutationObserver(marcar).observe(bTabela, { attributes: true, attributeFilter: ['disabled', 'title'] });
+    [bTabela, bIdentificar].forEach(b => new MutationObserver(marcar).observe(b, { attributes: true, attributeFilter: ['disabled', 'title'] }));
     matchMedia(TELA_PEQUENA).addEventListener('change', marcar);
     arrastarParaFechar(barra, alt);
     marcar();

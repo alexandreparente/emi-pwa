@@ -101,10 +101,11 @@
 <div class="queue-empty-msg">Nenhuma camada.<br/>Crie uma camada com <strong>Adicionar camada</strong>, na caixa de ferramentas, ou carregue um arquivo.</div>
 </div>
 </div>
+<p class="tabela-dica" id="tabela-dica"></p>
 <!-- Tabela de atributos da camada selecionada e Identificar feição (js/tabela/): dois botões de alternância, um exclui o outro; desligados, nada é montado -->
 <div aria-label="Tabela de atributos e Identificar feição" class="tabela-abrir-linha" id="tabela-abrir-linha" role="toolbar">
 <button aria-controls="tabela" aria-label="Tabela de atributos" aria-pressed="false" class="ferramenta" disabled="" id="tabela-abrir" title="Tabela de atributos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-table"></span></button>
-<button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" id="identificar-abrir" title="Identificar feição: mostra os campos da feição escolhida no mapa" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
+<button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" disabled="" id="identificar-abrir" title="Identificar feição: selecione uma camada vetorial na lista" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
 </div>
 <section aria-labelledby="identificar-titulo" class="tabela identificar" hidden="" id="identificar">
 <div class="identificar-cabeca">
@@ -198,7 +199,7 @@
 </div>
 </section>
 
-<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, recolhida no botão #caixa-alternar e flutuante quando aberta) -->
+<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, recolhida no botão #caixa-alternar e flutuante quando aberta; js/ui/caixa.js) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
 <button aria-label="Adicionar camada" aria-haspopup="dialog" class="ferramenta" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
@@ -263,7 +264,7 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada (em tela pequena, ela fica recolhida: o botão <span aria-hidden="true" class="icone icone-tools"></span>, ao lado do mapa base, a mostra e a oculta; a ferramenta escolhida continua valendo com a caixa oculta). No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no canto de cima à direita, em linha, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>), e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada (em tela pequena, ela fica recolhida: o botão <span aria-hidden="true" class="icone icone-tools"></span>, ao lado do mapa base, a mostra abaixo dele e a oculta; a ferramenta escolhida continua valendo com a caixa oculta). No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
 </ul>
 </section>
 <section>
@@ -346,7 +347,7 @@
 <section>
 <h3>Tabela de atributos</h3>
 <ul>
-<li>Abaixo da lista há dois botões, um exclui o outro: <strong>Tabela de atributos</strong> <span aria-hidden="true" class="icone icone-table"></span> e <strong>Identificar feição</strong> <span aria-hidden="true" class="icone icone-circle-info"></span>. Ligado (azul cheio), o botão mostra o seu painel; tocado de novo, desliga e o painel some. Ligar um desliga o outro.</li>
+<li>Abaixo da lista há dois botões, um exclui o outro: <strong>Tabela de atributos</strong> <span aria-hidden="true" class="icone icone-table"></span> e <strong>Identificar feição</strong> <span aria-hidden="true" class="icone icone-circle-info"></span>. Ligado (azul cheio), o botão mostra o seu painel; tocado de novo, desliga e o painel some. Ligar um desliga o outro. Os dois ficam inativos até que uma camada vetorial (polígono, linha ou ponto) seja selecionada na lista; enquanto isso, um aviso abaixo da lista lembra o que falta.</li>
 <li>Com a <strong>Tabela de atributos</strong> ligada, aparece a tabela da camada selecionada na lista (o nome dela fica no título); selecionar outra camada troca a tabela. Sem camada selecionada, ou com uma camada de imagem ou a trilha, o botão fica inativo.</li>
 <li><strong>Identificar feição</strong> mostra os campos da feição escolhida com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> (ou na tabela), como o Identificar feições do QGIS: uma linha por campo, o nome à esquerda e o valor à direita (Nome, Observação e as colunas), e as medidas, só para ler. O botão <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga a edição da camada (se ainda não está em edição) e abre os valores para digitar; ele vira <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span>, que grava na feição e salva a camada. Se a edição foi ligada por ele, ela termina ao salvar; se a camada já estava em edição, continua.</li>
 

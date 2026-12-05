@@ -23,7 +23,7 @@
     color: var(--ui-perigo-escuro);
 }
 
-/* CAIXA DE FERRAMENTAS: uma coluna de botões quadrados, à direita */
+/* CAIXA DE FERRAMENTAS: uma coluna de botões quadrados, à direita (em tela pequena, recolhida no botão #caixa-alternar) */
 .caixa-ferramentas {
     width: var(--mapa-caixa-largura);
     flex-shrink: 0;
@@ -185,6 +185,13 @@
     flex-shrink: 0;
 }
 
+/* dica abaixo da lista, enquanto a tabela e o Identificar estão inativos (sem camada vetorial selecionada) */
+.tabela-dica {
+    margin: var(--ui-espaco-4) 0 0;
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-secundario);
+}
+
 /* TABELA DE ATRIBUTOS (js/tabela/), no card 1 abaixo da lista: os botões Tabela de atributos e Identificar feição e, ligado
    um deles, o painel: título, botões no formato da caixa de ferramentas (uma linha), a tabela e as páginas */
 .tabela-abrir-linha {
@@ -323,26 +330,31 @@
     outline-offset: -1px;
 }
 
+/* CANTO DE CIMA À DIREITA DO MAPA, em linha e na mesma altura: a barra de zoom (viewport-toolbar) e o Mapa base (em tela
+   pequena, também o botão da caixa de ferramentas). O menu do Mapa base lista os mapas base e marca o escolhido */
+.mapa-flutuante {
+    right: calc(var(--mapa-borda) + var(--mapa-botao-passo));
+    height: var(--mapa-botao-lado);
+}
+
+.mapa-base {
+    position: absolute;
+    top: var(--mapa-borda);
+    right: var(--mapa-borda);
+    z-index: 26;   /* o menu passa por cima da caixa de ferramentas aberta (tela pequena) */
+}
+
 /* botão da caixa de ferramentas: só em tela pequena (ui/caixa.js) */
 .caixa-alternar {
     display: none;
-}
-
-/* MAPA BASE: botão quadrado no canto do mapa, abaixo da barra flutuante, com o aspecto dela; o menu lista os mapas base
-   e marca o escolhido */
-.mapa-base {
-    position: absolute;
-    top: 64px;
-    right: 14px;
-    z-index: 20;
 }
 
 .mapa-base-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: var(--mapa-botao-lado);
+    height: var(--mapa-botao-lado);
     padding: 0;
     background: var(--ui-flutuante-fundo);
     backdrop-filter: blur(8px);
@@ -354,9 +366,15 @@
     cursor: pointer;
 }
 
-.mapa-base-btn:hover,
 .mapa-base-btn[aria-expanded="true"] {
     background: var(--ui-primaria);
+}
+
+/* no toque, o :hover fica preso depois do toque: destaque ao passar o mouse só onde há mouse */
+@media (hover: hover) {
+    .mapa-base-btn:hover {
+        background: var(--ui-primaria);
+    }
 }
 
 .mapa-base-item .icone-check {
@@ -516,10 +534,10 @@
     .caixa-ferramentas {
         display: none;
         position: absolute;
-        top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
-        right: var(--alternar-margem);
+        top: calc(var(--mapa-borda) + var(--mapa-botao-passo));
+        right: var(--mapa-borda);
         z-index: 25;
-        max-height: calc(100% - 2 * var(--alternar-margem) - var(--alternar-lado) - var(--ui-espaco-2));
+        max-height: calc(100% - 2 * var(--mapa-borda) - var(--mapa-botao-passo));
         width: var(--mapa-caixa-largura-estreita);
         gap: 1px;
         padding: var(--ui-espaco-2) 0;
@@ -537,11 +555,11 @@
         align-items: center;
         justify-content: center;
         position: absolute;
-        top: var(--alternar-margem);
-        right: var(--alternar-margem);
+        top: var(--mapa-borda);
+        right: var(--mapa-borda);
         z-index: 20;
-        width: var(--alternar-lado);
-        height: var(--alternar-lado);
+        width: var(--mapa-botao-lado);
+        height: var(--mapa-botao-lado);
         padding: 0;
         background: var(--ui-flutuante-fundo);
         backdrop-filter: blur(8px);
@@ -553,19 +571,17 @@
         cursor: pointer;
     }
 
-    .caixa-alternar:hover,
     .caixa-alternar[aria-pressed="true"] {
         background: var(--ui-primaria);
+    }
+
+    .mapa-base {
+        right: calc(var(--mapa-borda) + var(--mapa-botao-passo));
     }
 
     .ferramenta-sep {
         margin: 1px 0;
         width: 24px;
-    }
-
-    .mapa-base {
-        top: var(--alternar-margem);
-        right: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
     }
 
     .mapa-flutuante {
@@ -757,9 +773,17 @@
         cursor: pointer;
     }
 
-    .painel-aba:hover,
     .painel-aba.ativa {
         background: var(--ui-primaria);
+    }
+
+    /* destaque ao passar o mouse só onde há mouse: no toque, o :hover fica preso depois do toque e o botão desligado
+       continuaria azul */
+    @media (hover: hover) {
+        .caixa-alternar:hover,
+        .painel-aba:not(:disabled):hover {
+            background: var(--ui-primaria);
+        }
     }
 
     .painel-aba:disabled {
@@ -774,191 +798,8 @@
     }
 
     .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
-    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #identificar),
-    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #tabela) {
-        display: none;
-    }
-}
-
-/* telas de altura média: a caixa (16 botões) cabe sem rolar */
-@media (max-height: 900px) {
-    .caixa-ferramentas {
-        --mapa-ferramenta-lado: 36px;
-        gap: 1px;
-    }
-
-    .ferramenta-sep {
-        margin: var(--ui-espaco-1) 0;
-    }
-}
-
-/* telas muito baixas (celular deitado): botões da caixa menores */
-@media (max-height: 560px) {
-    .caixa-ferramentas {
-        --mapa-ferramenta-lado: 32px;
-    }
-}
-
-/* RÓTULOS NO MAPA (js/rotulos/): texto escuro com contorno branco, centrado no ponto, sem receber cliques */
-.rotulo-mapa {
-    overflow: visible;
-}
-
-.rotulo-mapa > span {
-    position: absolute;
-    left: 0;
-    top: 0;
-    transform: translate(-50%, -50%);
-    white-space: nowrap;
-    text-align: center;
-    font-size: var(--ui-fonte-sm);
-    line-height: 1.25;
-    color: var(--ui-texto);
-    text-shadow: 0 0 2px var(--ui-superficie), 0 0 2px var(--ui-superficie), 0 0 3px var(--ui-superficie), 0 0 4px var(--ui-superficie);
-    pointer-events: none;
-}
-
-.rotulo-mapa.rotulo-segmento > span {
-    font-size: var(--ui-fonte-mini);
-    color: var(--ui-texto-secundario);
-}
-
-.rotulo-mapa.rotulo-ponto > span {
-    transform: translate(10px, -50%);
-    text-align: left;
-}
-
-/* Nº do vértice: acima e à direita do vértice, para não cobri-lo */
-.rotulo-mapa.rotulo-vertice > span {
-    transform: translate(4px, calc(-100% - 4px));
-    font-size: var(--ui-fonte-mini);
-    font-weight: var(--ui-peso-semi);
-}
-
-/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela; título e o botão Editar/Salvar numa linha; os campos
-   numa coluna, como o Identificar feições do QGIS (nome à esquerda, valor à direita) */
-.identificar-cabeca {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-espaco-2);
-}
-
-.identificar-cabeca .tabela-titulo {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-}
-
-.identificar-vazio {
-    margin: var(--ui-espaco-3) 0 0;
-    font-size: var(--ui-fonte-sm);
-    color: var(--ui-texto-secundario);
-}
-
-.identificar-tabela {
-    width: 100%;
-}
-
-.identificar-tabela th {
-    width: 40%;
-    padding: var(--ui-espaco-2) var(--ui-espaco-4);
-    border-bottom: 1px solid var(--ui-borda);
-    color: var(--ui-primaria);
-    font-weight: var(--ui-peso-semi);
-    text-align: left;
-    vertical-align: middle;
-    overflow-wrap: anywhere;
-}
-
-.tabela-atributos .identificar-tabela td {
-    max-width: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-.identificar-calculada th,
-.identificar-calculada td {
-    color: var(--ui-texto-secundario);
-}
-
-.tabela-atributos[hidden] {
-    display: none;
-}
-
-/* camadas que não respondem ao toque (js/camadas/: com o Pan, e com Selecionar as que não são a selecionada na lista); o
-   Leaflet põe pointer-events nos traços interativos, então a regra precisa chegar a eles */
-.camada-inerte .leaflet-interactive {
-    pointer-events: none !important;
-}
-
-/* Tipo da camada nova (Adicionar camada): radio do DS, as três opções numa linha, com alvo de toque confortável */
-.camada-tipos {
-    margin: var(--ui-espaco-6) 0 0;
-    padding: 0;
-    border: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ui-espaco-4) var(--ui-espaco-8);
-}
-
-.camada-tipos legend {
-    width: 100%;
-    margin-bottom: var(--ui-espaco-2);
-    padding: 0;
-    font-size: var(--ui-fonte-lg);   /* como o rótulo do Nome (label do DS) */
-}
-
-/* TELA PEQUENA: a barra lateral em três partes (ui/partes.js). Abaixo do sanduíche (camadas), os botões Tabela e
-   Identificar feição, um sob o outro; com a barra aberta, os três ficam em linha no topo dela. O card das camadas mostra
-   só a parte escolhida (data-parte); os painéis do mapa começam abaixo dos três botões */
-@media (max-width: 991.98px) {
-    :root {
-        --partes-passo: calc(var(--alternar-lado) + var(--ui-espaco-2));
-    }
-
-    .painel-parte-tabela {
-        top: calc(var(--alternar-margem) + var(--partes-passo));
-    }
-
-    .painel-parte-identificar {
-        top: calc(var(--alternar-margem) + 2 * var(--partes-passo));
-    }
-
-    .painel-parte.em-linha {
-        top: var(--alternar-margem);
-    }
-
-    .painel-parte-tabela.em-linha {
-        left: calc(var(--alternar-margem) + var(--partes-passo));
-    }
-
-    .painel-parte-identificar.em-linha {
-        left: calc(var(--alternar-margem) + 2 * var(--partes-passo));
-    }
-
-    .painel-parte.ativa {
-        background: var(--ui-primaria);
-    }
-
-    .painel-parte:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    .painel-parte:disabled:hover {
-        background: var(--ui-flutuante-fundo);
-    }
-
-    .painel-mapa,
-    .painel-coleta {
-        top: calc(var(--alternar-margem) + 3 * var(--partes-passo) + var(--ui-espaco-2));
-        max-height: calc(100% - var(--alternar-margem) - 3 * var(--partes-passo) - 90px);
-    }
-
-    .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
-    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #identificar),
-    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #tabela) {
+    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #identificar),
+    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #tabela) {
         display: none;
     }
 }

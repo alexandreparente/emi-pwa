@@ -39,7 +39,7 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * 'atributos' (id, { coluna: valor }), 'excluir-vertice' (id, ponto da tela), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
  * tabela), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
  * também em state.pendente) e 'feicao-atual' ({ camada, chave: id do desenho }, ao selecionar no mapa).
- * Recebe: o mapa Leaflet e notify(texto). Devolve: nada. Avisa 'edicao' (id ou null).
+ * Recebe: o mapa Leaflet e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
 const COR = '#ff7a00', COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
 const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', vertice: 'static', pan: 'static' };
@@ -584,7 +584,7 @@ export function iniciarEdicao(mapa, notify) {
                 return;
             }
             alvo = f;
-            notify('Toque nos vértices a excluir.');
+            notify('Toque nos vértices a excluir.', 'dica');
         } else if (nome === 'dividir' || nome === 'unir') {
             const f = selecionado && feicao(selecionado);
             if (!f || !['poligono', 'linha'].includes(tipoDe(f))) {
@@ -595,7 +595,7 @@ export function iniciarEdicao(mapa, notify) {
             alvo = f;
             const linha = tipoDe(f) === 'linha';
             notify(nome === 'dividir' ? `Trace a linha de corte ${linha ? 'cruzando a linha' : 'atravessando o polígono'}${ehMultipla(f.geometry) ? ' (só as partes atravessadas se dividem)' : ''}.`
-                : linha ? 'Toque na linha a unir.' : 'Toque no polígono a unir.');
+                : linha ? 'Toque na linha a unir.' : 'Toque no polígono a unir.', 'dica');
         } else if (nome === 'separar') {
             const f = selecionado && feicao(selecionado);
             if (!f || !ehMultipla(f.geometry)) {
@@ -604,7 +604,7 @@ export function iniciarEdicao(mapa, notify) {
                 return;
             }
             alvo = f;
-            notify('Toque na parte a separar.');
+            notify('Toque na parte a separar.', 'dica');
         } else alvo = null;
         destacar(alvo && alvo.id);
         marcarVertices(nome === 'vertice' ? alvo : null);

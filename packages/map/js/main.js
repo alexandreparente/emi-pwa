@@ -24,7 +24,7 @@ import { iniciarExportar } from './exportar/exportar.js';
 import { iniciarTabela } from './tabela/tabela.js';
 import { iniciarPesquisa } from './pesquisa/pesquisa.js';
 import { initMenusTabela } from './ui/menu-tabela.js';
-import { bus } from './nucleo/estado.js';
+import { bus, state } from './nucleo/estado.js';
 
 /**
  * EMIMap — raiz de composição: lê a versão, os mapas base, as preferências e o trabalho guardado, cria o mapa e entrega
@@ -34,8 +34,12 @@ import { bus } from './nucleo/estado.js';
 registrarServiceWorker();   // abre sem internet depois da primeira visita (o mapa base continua precisando de rede)
 
 async function iniciar() {
-    // avisos: dica curta (3 s) ou erro (7 s, em vermelho); pequenos, no canto do mapa e sem receber cliques (tokens-app.css)
-    const notify = (texto, tipo) => showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
+    // avisos: informação curta (3 s) ou erro (7 s, em vermelho); pequenos, no canto do mapa e sem receber cliques (tokens-app.css).
+    // tipo 'dica' (orientação ao escolher uma ferramenta) só sai com Configurações > Geral > Habilitar dicas ou no primeiro uso
+    const notify = (texto, tipo) => {
+        if (tipo === 'dica' && !(state.preferencias.dicas || state.dicasPrimeiroUso)) return;
+        showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
+    };
     await carregarVersao();
     showVersion();
     initHelp();

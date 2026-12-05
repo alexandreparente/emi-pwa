@@ -33,7 +33,9 @@ export const state = {
     gravandoTrilha: false,
     trilhaVisivel: true,
     /** Configurações > Geral, Medições, Rótulos e Mapa base (persistencia/preferencias.js) */
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '' },
+    /** Primeira abertura do aplicativo neste navegador: as dicas valem nesta sessão, mesmo com preferencias.dicas falso */
+    dicasPrimeiroUso: false,
+    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '' },
 };
 
 export { bus };

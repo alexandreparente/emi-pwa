@@ -18,7 +18,9 @@ import { bus, state } from '../../nucleo/estado.js';
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
  * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
  * excluir um cadastrado pergunta antes), lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias'), e o
- * mapa (mapa/mapa.js) troca o mapa base.
+ * mapa (mapa/mapa.js) troca o mapa base. Habilitar dicas (pref-dicas, preferencias.dicas): sem valor gravado (primeira
+ * abertura neste navegador), as dicas valem nesta sessão (state.dicasPrimeiroUso) e a preferência é gravada desligada já ao
+ * abrir (não depende de a sessão terminar bem); a caixa mostra o valor gravado, e marcá-la ou desmarcá-la vale dali em diante.
  * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
  * catalogos/provedores.js). Devolve: nada.
  */
@@ -27,6 +29,11 @@ const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
     iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase'] });
     state.preferencias = await carregarPreferencias(notify);
+    if (state.preferencias.dicas === null) {   // primeira abertura: dicas nesta sessão, desligadas a partir da próxima
+        state.dicasPrimeiroUso = true;
+        state.preferencias = { ...state.preferencias, dicas: false };
+        salvarPreferencias(state.preferencias).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').', 'erro'));
+    }
     const mudar = (p) => {
         state.preferencias = p;
         salvarPreferencias(p).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').', 'erro'));
@@ -41,6 +48,12 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             mudar({ ...state.preferencias, [chave]: campo.value });
         });
     }
+    const dicas = byId('pref-dicas');
+    dicas.checked = state.preferencias.dicas;
+    dicas.addEventListener('change', () => {
+        state.dicasPrimeiroUso = false;
+        mudar({ ...state.preferencias, dicas: dicas.checked });
+    });
     iniciarMedicoes(mudar);
     iniciarMapaBase(mudar, provedores);
     for (const [tipo, opcoes] of Object.entries(ROTULOS)) {

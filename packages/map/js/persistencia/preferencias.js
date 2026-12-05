@@ -9,7 +9,8 @@ import { sanearMapasBase } from '../nucleo/mapas-base.js';
  * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso).
  * Configurações > Medições: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
  * Configurações > Mapa base: os mapas base cadastrados (`mapasBase`, nucleo/mapas-base.js) e o id do que está em uso
- * (`mapaBase`; vazio = o padrão do aplicativo).
+ * (`mapaBase`; vazio = o padrão do aplicativo). Configurações > Geral, Habilitar dicas: `dicas` (verdadeiro ou falso; null =
+ * nunca gravado, o primeiro uso do aplicativo neste navegador, ui/configuracoes/app.js).
  * Fábrica comum em persistencia/criar-preferencias.js.
  */
 const OPCOES = { coordenadas: ['decimal', 'gms'], area: ['ha', 'm2'], comprimento: ['auto', 'm', 'km'] };
@@ -27,7 +28,8 @@ export function sanearPreferencias(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
     const p = Object.fromEntries(Object.entries(OPCOES).map(([k, v]) => [k, v.includes(r[k]) ? r[k] : v[0]]));
     const mapaBase = typeof r.mapaBase === 'string' && /^[\w-]{1,40}$/.test(r.mapaBase) ? r.mapaBase : '';
-    return { ...p, rotulos: sanearRotulos(r.rotulos), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase };
+    const dicas = typeof r.dicas === 'boolean' ? r.dicas : null;
+    return { ...p, dicas, rotulos: sanearRotulos(r.rotulos), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase };
 }
 
 const prefs = criarPreferencias({ chave: 'emimap.preferencias', sanear: sanearPreferencias });

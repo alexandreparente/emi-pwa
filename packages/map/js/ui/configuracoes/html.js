@@ -2,8 +2,8 @@ import { montarConfiguracoes } from '../../editores/configuracoes/montar.js';
 import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js';
 
 /**
- * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento e
- * complementos), Medições (método e projeção da área e do comprimento; ids med-<area|comprimento>-<metodo|projecao|def|msg>)
+ * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
+ * dicas e complementos), Medições (método e projeção da área e do comprimento; ids med-<area|comprimento>-<metodo|projecao|def|msg>)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>).
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em app.js (preferências) e em ui/complementos.js.
@@ -28,6 +28,9 @@ montarConfiguracoes({
                 { selecao: { id: 'pref-area', rotulo: 'Unidade da área', opcoes: [['ha', 'Hectares (ha)'], ['m2', 'Metros quadrados (m²)']], padrao: 'ha' } },
                 { selecao: { id: 'pref-comprimento', rotulo: 'Unidade de comprimento', opcoes: [['auto', 'Automática (m; km a partir de 10 km)'], ['m', 'Metros (m)'], ['km', 'Quilômetros (km)']], padrao: 'auto' } },
                 { nota: 'Valem para as propriedades das feições, os rótulos de medidas, a lista de camadas e o rodapé, e ficam guardadas neste navegador. A exportação leva sempre graus decimais, a área em ha e m² e os comprimentos em m.' },
+                { sub: 'Dicas' },
+                { marcar: { id: 'pref-dicas', rotulo: 'Habilitar dicas' } },
+                { nota: 'As dicas orientam o uso de cada ferramenta (por exemplo, "Trace a linha de corte atravessando o polígono"). Na primeira vez que o aplicativo é aberto neste navegador elas aparecem mesmo com a opção desmarcada; nas próximas, só com ela marcada. Erros e avisos importantes aparecem sempre.' },
                 { sub: 'Complementos' },
                 { nota: 'Instala catálogos extras (por exemplo, mapas base), que se somam aos do aplicativo.' },
                 { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },

@@ -27,7 +27,7 @@ import { iniciarIdentificar } from './identificar.js';
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
  * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca e enquadra, 'mostrar-feicao');
  * escolher no mapa marca a linha e vai à página dela.
- * Recebe: notify(texto). Devolve: nada.
+ * Recebe: notify(texto, tipo) (tipo 'dica': orientação, que pode estar desligada). Devolve: nada.
  */
 export const POR_PAGINA = 100;
 
@@ -350,7 +350,7 @@ export function iniciarTabela(notify) {
         if (!emEdicao(c)) return;
         if (!TIPOS[c.tipo]) { notify('Camada mista: escolha Polígono, Linha ou Ponto na caixa de ferramentas e desenhe a feição no mapa.'); return; }
         definirFerramenta(c.tipo);
-        notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa.`);
+        notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa.`, 'dica');
     });
 
     // --- janela Criar coluna

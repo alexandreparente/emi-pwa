@@ -162,6 +162,8 @@
 <button aria-controls="mapa-base-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mapa base" class="mapa-base-btn" id="mapa-base-btn" title="Mapa base" type="button"><span aria-hidden="true" class="icone icone-map"></span></button>
 <div aria-labelledby="mapa-base-btn" class="br-list tabela-menu-lista mapa-base-lista" hidden="" id="mapa-base-menu" role="menu"></div>
 </div>
+<!-- Caixa de ferramentas recolhida em tela pequena: o botão a mostra e oculta (js/ui/caixa.js) -->
+<button aria-controls="caixa-ferramentas" aria-label="Ferramentas" aria-pressed="false" class="caixa-alternar" id="caixa-alternar" title="Ferramentas: mostrar ou ocultar a caixa de ferramentas" type="button"><span aria-hidden="true" class="icone icone-tools"></span></button>
 <!-- Coleta pelo GPS (js/gps/) -->
 <div class="painel-mapa painel-coleta" hidden="" id="coleta">
 <div class="painel-topo">
@@ -196,8 +198,8 @@
 </div>
 </section>
 
-<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, uma faixa estreita sempre à vista) -->
-<nav aria-label="Ferramentas" class="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
+<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, recolhida no botão #caixa-alternar e flutuante quando aberta) -->
+<nav aria-label="Ferramentas" class="caixa-ferramentas" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
 <button aria-label="Adicionar camada" aria-haspopup="dialog" class="ferramenta" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Mover o mapa" aria-pressed="true" class="ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa (pan): arrastar e aproximar, sem selecionar feições" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
@@ -261,7 +263,7 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, três botões no canto do mapa, um sob o outro: <span aria-hidden="true" class="icone icone-bars"></span> abre as camadas, <span aria-hidden="true" class="icone icone-table"></span> a tabela de atributos da camada selecionada e <span aria-hidden="true" class="icone icone-circle-info"></span> o Identificar feição; tocar de novo no botão fecha o painel). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada. No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa, com a barra de zoom, <strong>Ajustar</strong> (enquadra tudo), <strong>Minha posição</strong> e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada (em tela pequena, ela fica recolhida: o botão <span aria-hidden="true" class="icone icone-tools"></span>, ao lado do mapa base, a mostra e a oculta; a ferramenta escolhida continua valendo com a caixa oculta). No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
 </ul>
 </section>
 <section>

@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const { afirmar, RAIZ } = require('../lib');
 
 async function abrirMapa(ctx, largura, altura) {
-    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura } });
+    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, hasTouch: largura < 992 });
     const erros = [];
     page.on('pageerror', e => erros.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|Failed to load resource/.test(m.text())) erros.push(m.text()); });
@@ -98,17 +98,57 @@ module.exports = {
         await page.close();
 
         const p2 = await abrirMapa(ctx, 400, 800);
-        const s = await p2.page.evaluate(() => {
-            const caixa = document.querySelector('.caixa-ferramentas').getBoundingClientRect(), barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
+        const pg = p2.page;
+        const s = await pg.evaluate(() => {
+            const barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const mapa = document.getElementById('mapa').getBoundingClientRect(), lateral = document.querySelector('.sidebar');
-            return { caixa: caixa.width, visivel: caixa.right === innerWidth && caixa.height > 300, lateral: getComputedStyle(lateral).visibility,
+            const base = document.getElementById('mapa-base-btn').getBoundingClientRect(), alternar = document.getElementById('caixa-alternar').getBoundingClientRect();
+            return { caixa: getComputedStyle(document.querySelector('.caixa-ferramentas')).display, lateral: getComputedStyle(lateral).visibility,
+                botaoAoLado: alternar.left > base.right && Math.abs(alternar.top - base.top) < 1 && mapa.right === innerWidth,
+                abas: getComputedStyle(document.querySelector('.painel-abas')).display,
                 barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + mapa.right) / 2) < 2 };
         });
-        afirmar.ok(s.caixa <= 48 && s.visivel, `caixa estreita e à vista em tela pequena (${s.caixa} px)`);
+        afirmar.igual(s.caixa, 'none', 'caixa de ferramentas recolhida em tela pequena');
+        afirmar.ok(s.botaoAoLado, 'botão da caixa à direita do mapa base, e o mapa até a borda');
         afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
+        afirmar.igual(s.abas, 'none', 'abas da barra ocultas com ela fechada');
         afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa');
-        await p2.page.click('.painel-alternar');
-        await p2.page.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));
+        // caixa de ferramentas: liga, flutua abaixo do botão, desliga
+        await pg.click('#caixa-alternar');
+        const cx = await pg.evaluate(() => {
+            const c = document.querySelector('.caixa-ferramentas').getBoundingClientRect(), b = document.getElementById('caixa-alternar').getBoundingClientRect();
+            return { abaixo: c.top > b.bottom && c.right === b.right && c.width <= 48, cabe: c.bottom <= document.getElementById('mapa').getBoundingClientRect().bottom,
+                pressionado: document.getElementById('caixa-alternar').getAttribute('aria-pressed') };
+        });
+        afirmar.ok(cx.abaixo && cx.cabe && cx.pressionado === 'true', 'caixa aberta abaixo do botão: ' + JSON.stringify(cx));
+        await pg.click('#ferr-adicionar');
+        await pg.waitForSelector('#camada-nova-dialog[open]');
+        await pg.fill('#camada-nova-nome', 'Abas');
+        await pg.click('#camada-nova-ok');
+        await pg.click('#caixa-alternar');
+        afirmar.igual(await pg.evaluate(() => getComputedStyle(document.querySelector('.caixa-ferramentas')).display), 'none', 'caixa recolhida de novo');
+        // barra lateral: Recolher + três abas; uma por vez; a última volta ao abrir
+        await pg.click('.painel-alternar');
+        await pg.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));
+        const vis = () => pg.evaluate(() => ['.drop-btn', '#tabela', '#identificar'].filter(q => { const e = document.querySelector(q); return e && !e.hidden && e.getClientRects().length; }));
+        afirmar.igual(await pg.evaluate(() => [...document.querySelectorAll('.painel-aba')].map(b => b.dataset.parte + (b.classList.contains('ativa') ? '*' : ''))),
+            ['camadas*', 'tabela', 'identificar'], 'abas, Camadas ativa');
+        afirmar.igual(await vis(), ['.drop-btn'], 'aba Camadas');
+        await pg.click('.painel-aba[data-parte="tabela"]');
+        afirmar.igual(await vis(), ['#tabela'], 'aba Tabela');
+        await pg.click('.painel-aba[data-parte="identificar"]');
+        afirmar.igual(await vis(), ['#identificar'], 'aba Identificar');
+        await pg.click('.painel-alternar');
+        await pg.click('.painel-alternar');
+        afirmar.igual(await pg.evaluate(() => document.querySelector('.painel-aba.ativa').dataset.parte), 'identificar', 'ao abrir, a última aba');
+        // arrastar para a esquerda fecha
+        const cdp = await pg.context().newCDPSession(pg);
+        const toque = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 400 }] });
+        await toque('touchStart', 300);
+        for (const x of [270, 230, 190, 150]) await toque('touchMove', x);
+        await toque('touchEnd');
+        await pg.waitForTimeout(100);
+        afirmar.ok(!(await pg.evaluate(() => document.querySelector('.sidebar').classList.contains('aberta'))), 'arrastar para a esquerda fecha a barra');
         afirmar.semErros(p2.erros);
         await p2.page.close();
 

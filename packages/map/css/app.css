@@ -323,6 +323,11 @@
     outline-offset: -1px;
 }
 
+/* botão da caixa de ferramentas: só em tela pequena (ui/caixa.js) */
+.caixa-alternar {
+    display: none;
+}
+
 /* MAPA BASE: botão quadrado no canto do mapa, abaixo da barra flutuante, com o aspecto dela; o menu lista os mapas base
    e marca o escolhido */
 .mapa-base {
@@ -505,13 +510,52 @@
     color: var(--ui-aviso);
 }
 
-/* TELA PEQUENA: a caixa de ferramentas fica estreita e sempre à vista; a barra flutuante desce para o meio da base do
+/* TELA PEQUENA: a caixa de ferramentas fica recolhida no botão à direita do Mapa base e, aberta, flutua abaixo dele; a barra flutuante desce para o meio da base do
    mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
 @media (max-width: 991.98px) {
     .caixa-ferramentas {
+        display: none;
+        position: absolute;
+        top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
+        right: var(--alternar-margem);
+        z-index: 25;
+        max-height: calc(100% - 2 * var(--alternar-margem) - var(--alternar-lado) - var(--ui-espaco-2));
         width: var(--mapa-caixa-largura-estreita);
         gap: 1px;
         padding: var(--ui-espaco-2) 0;
+        border: 1px solid var(--ui-borda);
+        border-radius: var(--ui-raio-md);
+        box-shadow: var(--ui-sombra-lg);
+    }
+
+    .caixa-ferramentas.aberta {
+        display: flex;
+    }
+
+    .caixa-alternar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: var(--alternar-margem);
+        right: var(--alternar-margem);
+        z-index: 20;
+        width: var(--alternar-lado);
+        height: var(--alternar-lado);
+        padding: 0;
+        background: var(--ui-flutuante-fundo);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ui-flutuante-borda);
+        border-radius: var(--ui-raio-md);
+        box-shadow: var(--ui-sombra-lg);
+        color: var(--ui-fundo);
+        font-size: var(--ui-fonte-base);
+        cursor: pointer;
+    }
+
+    .caixa-alternar:hover,
+    .caixa-alternar[aria-pressed="true"] {
+        background: var(--ui-primaria);
     }
 
     .ferramenta-sep {
@@ -520,7 +564,8 @@
     }
 
     .mapa-base {
-        top: 14px;
+        top: var(--alternar-margem);
+        right: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
     }
 
     .mapa-flutuante {
@@ -547,6 +592,191 @@
 
     .gps-texto {
         font-size: var(--ui-fonte-mini);
+    }
+}
+
+/* telas de altura média: a caixa (16 botões) cabe sem rolar */
+@media (max-height: 900px) {
+    .caixa-ferramentas {
+        --mapa-ferramenta-lado: 36px;
+        gap: 1px;
+    }
+
+    .ferramenta-sep {
+        margin: var(--ui-espaco-1) 0;
+    }
+}
+
+/* telas muito baixas (celular deitado): botões da caixa menores */
+@media (max-height: 560px) {
+    .caixa-ferramentas {
+        --mapa-ferramenta-lado: 32px;
+    }
+}
+
+/* RÓTULOS NO MAPA (js/rotulos/): texto escuro com contorno branco, centrado no ponto, sem receber cliques */
+.rotulo-mapa {
+    overflow: visible;
+}
+
+.rotulo-mapa > span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    text-align: center;
+    font-size: var(--ui-fonte-sm);
+    line-height: 1.25;
+    color: var(--ui-texto);
+    text-shadow: 0 0 2px var(--ui-superficie), 0 0 2px var(--ui-superficie), 0 0 3px var(--ui-superficie), 0 0 4px var(--ui-superficie);
+    pointer-events: none;
+}
+
+.rotulo-mapa.rotulo-segmento > span {
+    font-size: var(--ui-fonte-mini);
+    color: var(--ui-texto-secundario);
+}
+
+.rotulo-mapa.rotulo-ponto > span {
+    transform: translate(10px, -50%);
+    text-align: left;
+}
+
+/* Nº do vértice: acima e à direita do vértice, para não cobri-lo */
+.rotulo-mapa.rotulo-vertice > span {
+    transform: translate(4px, calc(-100% - 4px));
+    font-size: var(--ui-fonte-mini);
+    font-weight: var(--ui-peso-semi);
+}
+
+/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela; título e o botão Editar/Salvar numa linha; os campos
+   numa coluna, como o Identificar feições do QGIS (nome à esquerda, valor à direita) */
+.identificar-cabeca {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.identificar-cabeca .tabela-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.identificar-vazio {
+    margin: var(--ui-espaco-3) 0 0;
+    font-size: var(--ui-fonte-sm);
+    color: var(--ui-texto-secundario);
+}
+
+.identificar-tabela {
+    width: 100%;
+}
+
+.identificar-tabela th {
+    width: 40%;
+    padding: var(--ui-espaco-2) var(--ui-espaco-4);
+    border-bottom: 1px solid var(--ui-borda);
+    color: var(--ui-primaria);
+    font-weight: var(--ui-peso-semi);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.tabela-atributos .identificar-tabela td {
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.identificar-calculada th,
+.identificar-calculada td {
+    color: var(--ui-texto-secundario);
+}
+
+.tabela-atributos[hidden] {
+    display: none;
+}
+
+/* camadas que não respondem ao toque (js/camadas/: com o Pan, e com Selecionar as que não são a selecionada na lista); o
+   Leaflet põe pointer-events nos traços interativos, então a regra precisa chegar a eles */
+.camada-inerte .leaflet-interactive {
+    pointer-events: none !important;
+}
+
+/* Tipo da camada nova (Adicionar camada): radio do DS, as três opções numa linha, com alvo de toque confortável */
+.camada-tipos {
+    margin: var(--ui-espaco-6) 0 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-espaco-4) var(--ui-espaco-8);
+}
+
+.camada-tipos legend {
+    width: 100%;
+    margin-bottom: var(--ui-espaco-2);
+    padding: 0;
+    font-size: var(--ui-fonte-lg);   /* como o rótulo do Nome (label do DS) */
+}
+
+/* TELA PEQUENA: abas da barra lateral (ui/partes.js). Com a barra aberta, as abas Camadas, Tabela e Identificar ficam em
+   linha à direita do botão Recolher, com o aspecto dele; a ativa em azul. O card das camadas mostra só a aba escolhida
+   (data-parte). Na tela grande, as abas não aparecem */
+.painel-abas {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .painel-abas:not([hidden]) {
+        display: flex;
+        gap: var(--ui-espaco-2);
+        position: absolute;
+        top: var(--alternar-margem);
+        left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
+        z-index: 31;
+    }
+
+    .painel-aba {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--alternar-lado);
+        height: var(--alternar-lado);
+        padding: 0;
+        background: var(--ui-flutuante-fundo);
+        border: 1px solid var(--ui-flutuante-borda);
+        border-radius: var(--ui-raio-md);
+        box-shadow: var(--ui-sombra-lg);
+        color: var(--ui-fundo);
+        font-size: var(--ui-fonte-base);
+        cursor: pointer;
+    }
+
+    .painel-aba:hover,
+    .painel-aba.ativa {
+        background: var(--ui-primaria);
+    }
+
+    .painel-aba:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: var(--ui-flutuante-fundo);
+    }
+
+    /* arrastar para a esquerda fecha a barra (o navegador fica só com a rolagem vertical) */
+    .sidebar-arrastavel {
+        touch-action: pan-y;
+    }
+
+    .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
+    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #identificar),
+    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-abrir-linha, #tabela) {
+        display: none;
     }
 }
 

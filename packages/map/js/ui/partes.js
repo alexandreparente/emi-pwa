@@ -3,61 +3,106 @@ import { byId, criar } from '../../componentes/dom.js';
 import { TELA_PEQUENA } from '../../componentes/painel-alternar.js';
 
 /**
- * Barra lateral do EMIMap em tela pequena, dividida em três partes, cada uma com o seu botão no canto do mapa, um abaixo
- * do outro (com a barra aberta, os três ficam em linha no topo dela):
- *  - sanduíche (o de ui/painel.js, comum aos apps): Carregar camadas e a lista de camadas;
- *  - Tabela: a tabela de atributos da camada selecionada (liga o botão Tabela de atributos, se estiver desligado);
+ * Barra lateral do EMIMap em tela pequena, em três abas. Fechada, só o botão sanduíche (ui/painel.js, comum aos apps)
+ * fica no mapa. Aberta, o topo dela mostra quatro botões em linha: Recolher (o próprio sanduíche, que vira seta) e as abas
+ *  - Camadas: Carregar camadas e a lista de camadas;
+ *  - Tabela: a tabela de atributos da camada selecionada (liga o botão Tabela de atributos; inativa como ele, sem
+ *    camada vetorial selecionada);
  *  - Identificar feição: o painel Identificar (liga o botão dele).
- * Abrir uma parte fecha as outras (é a mesma barra, mostrando só a parte escolhida: data-parte no card das camadas,
- * app.css); tocar no botão da parte aberta fecha a barra. O botão Tabela fica inativo quando o Tabela de atributos está
- * (sem camada vetorial selecionada). Na tela grande os botões não aparecem e a barra mostra tudo, como antes.
+ * Uma aba por vez (data-parte no card das camadas, app.css); ao abrir de novo, volta a última usada. Fecha pelo Recolher,
+ * pelo Esc ou arrastando a barra para a esquerda (o arrasto não vale onde a tabela rola para os lados, nem em campos).
+ * Na tela grande os botões das abas não aparecem e a barra mostra tudo, como antes.
  * Recebe: o alternador da barra (ui/painel.js). Devolve: nada.
  */
+const ARRASTO_MIN = 60;   // px para a esquerda que fecham a barra
+
 export function iniciarPartes(alt) {
     if (!alt) return;
     const barra = document.querySelector('.sidebar'), card = document.querySelector('.card-camadas');
     const bTabela = byId('tabela-abrir'), bIdentificar = byId('identificar-abrir');
     let parte = 'camadas';
 
-    function botao(icone, rotulo, classe) {
-        const b = criar('button', 'painel-alternar painel-parte ' + classe);
+    const abas = criar('div', 'painel-abas');
+    abas.setAttribute('role', 'tablist');
+    abas.setAttribute('aria-label', 'Partes da barra lateral');
+    function aba(nome, icone, rotulo, ligar) {
+        const b = criar('button', 'painel-aba');
         b.type = 'button';
+        b.dataset.parte = nome;
+        b.setAttribute('role', 'tab');
         b.setAttribute('aria-controls', barra.id);
         b.setAttribute('aria-label', rotulo);
         b.title = rotulo;
         b.append(iconeEl(icone));
-        return b;
+        b.addEventListener('click', () => mostrar(nome));
+        abas.append(b);
+        return { botao: b, ligar, rotulo };
     }
     const partes = {
-        tabela: { botao: botao('table', 'Tabela de atributos', 'painel-parte-tabela'), ligar: bTabela },
-        identificar: { botao: botao('circle-info', 'Identificar feição', 'painel-parte-identificar'), ligar: bIdentificar },
+        camadas: aba('camadas', 'layer-group', 'Camadas', null),
+        tabela: aba('tabela', 'table', 'Tabela de atributos', bTabela),
+        identificar: aba('identificar', 'circle-info', 'Identificar feição', bIdentificar),
     };
-    alt.botao.after(partes.tabela.botao, partes.identificar.botao);
+    alt.botao.after(abas);
 
-    function marcar() {
-        const aberta = alt.aberto();
-        card.dataset.parte = parte;
-        Object.entries(partes).forEach(([nome, p]) => {
-            const ativa = aberta && parte === nome;
-            p.botao.classList.toggle('ativa', ativa);
-            p.botao.classList.toggle('em-linha', aberta);
-            p.botao.setAttribute('aria-expanded', String(ativa));
-        });
-        partes.tabela.botao.disabled = bTabela.disabled;
-        partes.tabela.botao.title = bTabela.disabled ? bTabela.title : 'Tabela de atributos';
+    /** Escolhe a aba: liga a tabela ou o Identificar, se preciso; sem camada vetorial, a Tabela cai em Camadas */
+    function mostrar(nome) {
+        const p = partes[nome];
+        if (p.ligar?.disabled) nome = 'camadas';
+        else if (p.ligar && !p.ligar.classList.contains('ativa')) p.ligar.click();
+        parte = nome;
+        marcar();
     }
 
-    Object.entries(partes).forEach(([nome, p]) => p.botao.addEventListener('click', () => {
-        if (alt.aberto() && parte === nome) { alt.definir(false); return; }
-        parte = nome;
-        if (!p.ligar.classList.contains('ativa') && !p.ligar.disabled) p.ligar.click();   // mostra a tabela ou o Identificar
-        alt.definir(true);
-    }));
-    // o sanduíche abre a parte das camadas
-    alt.botao.addEventListener('click', () => { if (alt.aberto()) { parte = 'camadas'; marcar(); } });
+    function marcar() {
+        if (parte === 'tabela' && bTabela.disabled) parte = 'camadas';
+        abas.hidden = !alt.aberto();
+        card.dataset.parte = parte;
+        Object.entries(partes).forEach(([nome, p]) => {
+            p.botao.classList.toggle('ativa', parte === nome);
+            p.botao.setAttribute('aria-selected', String(parte === nome));
+            p.botao.disabled = !!p.ligar?.disabled;
+            p.botao.title = p.ligar?.disabled ? p.ligar.title : p.rotulo;
+        });
+    }
 
-    new MutationObserver(marcar).observe(barra, { attributes: true, attributeFilter: ['class'] });
+    // ao abrir, a última aba usada (religa a tabela ou o Identificar, se outro botão os desligou)
+    let estavaAberta = alt.aberto();
+    new MutationObserver(() => {
+        const aberta = alt.aberto();
+        if (aberta && !estavaAberta) mostrar(parte); else marcar();
+        estavaAberta = aberta;
+    }).observe(barra, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(marcar).observe(bTabela, { attributes: true, attributeFilter: ['disabled', 'title'] });
-    matchMedia(TELA_PEQUENA).addEventListener('change', () => { parte = 'camadas'; marcar(); });
+    matchMedia(TELA_PEQUENA).addEventListener('change', marcar);
+    arrastarParaFechar(barra, alt);
     marcar();
+}
+
+/** Arrastar a barra para a esquerda a fecha (toque). Eventos de toque, e não de ponteiro: o navegador cancela o ponteiro
+ *  quando começa a rolar, e o toque segue até o fim. Não começa em campos nem onde dá para rolar para os lados */
+function arrastarParaFechar(barra, alt) {
+    barra.classList.add('sidebar-arrastavel');
+    let inicio = null, ultimo = null;
+    const rolaDeLado = (el) => {
+        for (; el && el !== barra; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') return true;
+        return false;
+    };
+    barra.addEventListener('touchstart', (e) => {
+        inicio = null;
+        if (e.touches.length !== 1 || !alt.aberto() || !matchMedia(TELA_PEQUENA).matches) return;
+        if (e.target.closest('input, select, textarea, [contenteditable]') || rolaDeLado(e.target)) return;
+        const t = e.touches[0];
+        inicio = ultimo = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    barra.addEventListener('touchmove', (e) => {
+        if (inicio) ultimo = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    barra.addEventListener('touchend', () => {
+        if (!inicio) return;
+        const dx = ultimo.x - inicio.x, dy = ultimo.y - inicio.y;
+        inicio = null;
+        if (dx < -ARRASTO_MIN && Math.abs(dx) > 1.5 * Math.abs(dy)) alt.definir(false);
+    });
+    barra.addEventListener('touchcancel', () => { inicio = null; });
 }

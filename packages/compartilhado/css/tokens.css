@@ -104,4 +104,8 @@
     --ui-flutuante-borda: rgba(255, 255, 255, 0.15);
     --ui-flutuante-hover: rgba(255, 255, 255, 0.15);
     --ui-flutuante-sep: rgba(255, 255, 255, 0.2);
+    --ui-flutuante-margem: 14px;   /* distância da barra de zoom (e do ☰) à borda da pré-visualização */
+    --ui-flutuante-lado: 38px;     /* altura da barra de zoom e lado do ☰ */
+    /* espaço livre no topo da pré-visualização: a folha começa abaixo da barra de zoom e do ☰ */
+    --ui-visor-folga: calc(var(--ui-flutuante-margem) + var(--ui-flutuante-lado) + var(--ui-espaco-5));
 }

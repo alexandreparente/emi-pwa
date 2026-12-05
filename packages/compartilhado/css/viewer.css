@@ -14,11 +14,29 @@
             justify-content: center;
         }
 
+/* Área de rolagem das páginas (dentro de .preview-workspace). A folha começa abaixo da barra de zoom e do ☰
+   (--ui-visor-folga): com a rolagem no topo nada fica por baixo deles, e rolando qualquer parte sai de baixo dos botões */
+.report-viewport {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: var(--ui-visor-folga) 0 var(--ui-espaco-8);
+    cursor: grab;
+}
+
+.report-viewport.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: default;
+}
+
 /* Barra de Ferramentas Flutuante de Zoom & Pan */
 .viewport-toolbar {
             position: absolute;
-            top: 14px;
-            right: 14px;
+            top: var(--ui-flutuante-margem);
+            right: var(--ui-flutuante-margem);
             background: var(--ui-flutuante-fundo);
             backdrop-filter: blur(8px);
             border: 1px solid var(--ui-flutuante-borda);

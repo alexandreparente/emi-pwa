@@ -2,21 +2,7 @@
    13. MODO RELATÓRIO FOTOGRÁFICO (páginas A4)
    ========================================================================== */
 
-.report-viewport {
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    padding: 24px 0;
-    cursor: grab;
-}
-
-.report-viewport.is-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    cursor: default;
-}
+/* Área de rolagem das páginas: .report-viewport, em css/viewer.css (compartilhado) */
 
 .rp-section,
 .rp-cap {

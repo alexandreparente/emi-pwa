@@ -59,9 +59,7 @@
 .tb td { background: var(--rp-td-bg, transparent); }
 .tb tbody tr:nth-child(even) td { background: var(--rp-td-alt-bg, var(--rp-td-bg, transparent)); }
 
-/* Área de rolagem das páginas (dentro de .preview-workspace) */
-.report-viewport { width: 100%; height: 100%; overflow: auto; padding: 24px 0; cursor: grab; }
-.report-viewport.is-empty { display: flex; align-items: center; justify-content: center; padding: 0; cursor: default; }
+/* Área de rolagem das páginas: .report-viewport, em css/viewer.css (compartilhado) */
 
 @media print {
     /* a interface que some na impressão está em css/base.css (compartilhado) */

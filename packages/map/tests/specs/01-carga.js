@@ -34,7 +34,7 @@ module.exports = {
                     return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - zb.top) < 1 && zb.right < caixa.left && pq.right < zb.left && Math.abs(pq.left - (m.left + 14)) < 1
                         && Math.abs(zb.top - pq.top) < 1 && Math.abs(zb.height - pq.height) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom; })(),
                 pesquisa: (() => { const e = getComputedStyle(document.getElementById('pesquisa'));
-                    return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-lupa').disabled,
+                    return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-menu-busca').disabled,
                         nome: document.getElementById('pesquisa-nome').textContent, botaoBase: !!document.getElementById('mapa-base-btn') }; })(),
                 faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect(), b = getComputedStyle(card.querySelector('.botao-ferramenta'));
                     const z = getComputedStyle(document.querySelector('.mapa-flutuante'));
@@ -161,7 +161,7 @@ module.exports = {
             // :hover dos botões de alternância só dentro de @media (hover: hover): no toque ele fica preso depois do toque
             const soltos = [];
             const ver = (regras, dentroHover) => [...regras].forEach(r => {
-                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|pesquisa-lupa|pesquisa-limpar)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
+                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|pesquisa-modo|pesquisa-botao|pesquisa-menu-item|rota-perfil|rota-botao)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
                 else if (r.cssRules) ver(r.cssRules, dentroHover || /hover:\s*hover/.test(r.conditionText || ''));
             });
             [...document.styleSheets].forEach(f => { try { ver(f.cssRules, false); } catch { /* outra origem */ } });

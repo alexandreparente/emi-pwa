@@ -5,7 +5,9 @@ import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js'
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
  * dicas e complementos), Medições (método e projeção da área e do comprimento; ids med-<area|comprimento>-<metodo|projecao|def|msg>)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
- * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>).
+ * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>)
+ * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
+ * cadastrados, ids rotas-endereco-<nome|coord|gps|add> e rotas-enderecos-<msg|count|list>, nas preferências).
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em app.js (preferências) e em ui/complementos.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
@@ -78,6 +80,24 @@ montarConfiguracoes({
                 { nota: 'Blocos XYZ de 256 px, em https, com {z}, {x} e {y} (e, se o servidor usar, {s}). O servidor precisa permitir acesso entre sites (CORS). Sem atribuição, o crédito é o nome do servidor.' },
                 { botoes: [{ id: 'settings-mapabase-add', rotulo: 'Adicionar', nome: 'Adicionar o mapa base e usá-lo', estilo: 'primario' }] },
                 { msg: 'settings-mapabase-msg' },
+            ],
+        },
+        {
+            id: 'rotas', rotulo: 'Rotas',
+            blocos: [
+                { nota: 'A rota é calculada no próprio aparelho, sem internet, sobre uma <strong>rede de ruas</strong> do OpenStreetMap (arquivo <strong>.efrb</strong>). Carregue o arquivo uma vez: ele fica guardado neste navegador. Para traçar a rota, use o seletor <strong>▾</strong> da barra de pesquisa, no topo do mapa.' },
+                { sub: 'Redes de ruas' },
+                { botoes: [{ id: 'rotas-carregar', rotulo: 'Carregar rede (.efrb)', nome: 'Carregar uma rede de ruas (.efrb)', arquivo: '.efrb', estilo: 'primario' }] },
+                { msg: 'rotas-msg' },
+                { lista: { titulo: 'Redes guardadas', contagem: 'rotas-redes-count', lista: 'rotas-redes-list' } },
+                { nota: 'A rede se gera a partir de um recorte <strong>.osm.pbf</strong> do OpenStreetMap (por exemplo, do Geofabrik), num computador com Node 22.5 ou mais novo: <code>npx -p roadgraph-router-v2 roadgraph-compile recorte.osm.pbf --output veiculos.efrb --profile car,motorcycle,truck --compression gzip</code>. A pé e de bicicleta usam outra rede (<code>--profile pedestrian,bicycle</code>), com calçadas, trilhas e ciclovias. Podem ficar as duas guardadas. Toque numa rede da lista para ver a área dela no mapa.' },
+                { sub: 'Endereços cadastrados' },
+                { nota: 'Lugares com nome (por exemplo, Casa, Sede, Ponto de apoio), oferecidos na Origem e no Destino da rota.' },
+                { campo: { id: 'rotas-endereco-nome', rotulo: 'Nome', dica: 'Casa', max: 60 } },
+                { campo: { id: 'rotas-endereco-coord', rotulo: 'Latitude e longitude (graus decimais)', dica: '-7,115000, -34,861000', max: 60 } },
+                { botoes: [{ id: 'rotas-endereco-gps', rotulo: 'Usar minha posição', nome: 'Preencher com a posição do GPS' }, { id: 'rotas-endereco-add', rotulo: 'Adicionar', nome: 'Cadastrar o endereço', estilo: 'primario' }] },
+                { msg: 'rotas-enderecos-msg' },
+                { lista: { titulo: 'Endereços', contagem: 'rotas-enderecos-count', lista: 'rotas-enderecos-list' } },
             ],
         },
     ],

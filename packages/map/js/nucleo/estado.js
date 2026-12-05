@@ -8,7 +8,7 @@ import { medidorDe } from './geo/medicao.js';
  * null), 'rascunho' (feições da camada em edição), 'ferramenta' (nome), 'selecionada' (id), 'salvar-camada',
  * 'criar-feicao', 'atributos', 'excluir-vertice', 'excluir-feicao', 'criar-centroide', 'gps', 'trilha', 'trilha-visivel',
  * 'limpar-trilha', 'preferencias', 'ajustar', 'minha-posicao', 'pendente', 'salvar-edicao', 'feicao-atual',
- * 'campos-camada' (id, campos), 'mostrar-feicao' (feição).
+ * 'campos-camada' (id, campos), 'mostrar-feicao' (feição), 'criar-camada' ({ nome, tipo, campos, feicao }: a rota que vira camada), 'abrir-configuracoes' (aba).
  */
 export const state = {
     /** Camadas, na ordem da lista (a de cima fica por cima no mapa): ver nucleo/camadas.js */
@@ -35,7 +35,7 @@ export const state = {
     /** Configurações > Geral, Medições, Rótulos e Mapa base (persistencia/preferencias.js) */
     /** Primeira abertura do aplicativo neste navegador: as dicas valem nesta sessão, mesmo com preferencias.dicas falso */
     dicasPrimeiroUso: false,
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '' },
+    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '', enderecos: [] },
 };
 
 export { bus };

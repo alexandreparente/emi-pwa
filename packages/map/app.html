@@ -157,13 +157,34 @@
 <div class="toolbar-sep"></div>
 <button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição: liga o GPS e segue a sua posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
 </div>
-<!-- Pesquisa na camada selecionada (js/pesquisa/): no topo, entre o ☰ e a barra de zoom; a lupa troca o nome da camada pelo campo; resultados abaixo -->
-<div aria-label="Pesquisar na camada selecionada" class="pesquisa barra-flutuante" id="pesquisa" role="search">
-<button aria-label="Pesquisar na camada selecionada" class="pesquisa-lupa" disabled="" id="pesquisa-lupa" title="Selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass"></span></button>
+<!-- Barra de pesquisa (js/pesquisa/): no topo, entre o ☰ e a barra de zoom. O seletor 🔍▾ escolhe o modo: Buscar na camada
+     (o nome da camada selecionada vira o campo) ou Traçar rota (Origem e Destino, perfis, distância e tempo); as sugestões e os
+     resultados aparecem na lista abaixo da barra -->
+<div aria-label="Pesquisar na camada ou traçar rota" class="pesquisa barra-flutuante" data-modo="inicio" id="pesquisa" role="search">
+<div class="pesquisa-linha">
+<button aria-controls="pesquisa-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Escolher o modo: Buscar na camada ou Traçar rota" class="pesquisa-modo" id="pesquisa-modo" title="Buscar na camada ou traçar rota" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass" id="pesquisa-modo-icone"></span><span aria-hidden="true" class="icone icone-caret-down pesquisa-modo-seta"></span></button>
 <span class="pesquisa-nome pesquisa-vazia" id="pesquisa-nome">Nenhuma camada selecionada</span>
 <input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Texto a pesquisar" autocomplete="off" class="pesquisa-campo" hidden="" id="pesquisa-campo" maxlength="120" role="combobox" type="search"/>
-<button aria-label="Limpar a pesquisa" class="pesquisa-limpar" hidden="" id="pesquisa-limpar" title="Limpar e voltar ao nome da camada (Esc)" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
-<div aria-label="Resultados da pesquisa" class="pesquisa-resultados" hidden="" id="pesquisa-resultados" role="listbox"></div>
+<input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Origem" autocomplete="off" class="pesquisa-campo" hidden="" id="rota-origem" maxlength="120" placeholder="Origem" role="combobox" type="search"/>
+<button aria-label="Pesquisar" class="pesquisa-botao" disabled="" hidden="" id="pesquisa-ir" title="Pesquisar (Enter)" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
+<button aria-label="Inverter origem e destino" class="pesquisa-botao" hidden="" id="rota-inverter" title="Inverter origem e destino" type="button"><span aria-hidden="true" class="icone icone-inverter"></span></button>
+<button aria-label="Limpar a pesquisa" class="pesquisa-botao" hidden="" id="pesquisa-limpar" title="Limpar; vazio, fecha (Esc)" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="pesquisa-linha rota-linha-destino" hidden="" id="rota-linha-destino">
+<span aria-hidden="true" class="rota-recuo"></span>
+<input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Destino" autocomplete="off" class="pesquisa-campo" id="rota-destino" maxlength="120" placeholder="Destino: para onde?" role="combobox" type="search"/>
+<button aria-label="Traçar a rota" class="pesquisa-botao" disabled="" id="rota-ir" title="Traçar a rota (Enter)" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
+</div>
+<div class="rota-detalhe" hidden="" id="rota-detalhe">
+<div aria-label="Perfil da rota" class="rota-perfis" id="rota-perfis" role="group"></div>
+<p aria-live="polite" class="rota-status" hidden="" id="rota-status"></p>
+<div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span><button class="rota-botao" id="rota-camada" title="Guardar a rota na camada de linhas Rotas (exporta como as outras)" type="button">Criar camada</button></div>
+</div>
+<div aria-label="Modo da barra" class="pesquisa-menu" hidden="" id="pesquisa-menu" role="menu">
+<button aria-checked="true" class="pesquisa-menu-item" data-modo="busca" id="pesquisa-menu-busca" role="menuitemradio" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass"></span><span>Buscar na camada</span></button>
+<button aria-checked="false" class="pesquisa-menu-item" data-modo="rota" id="pesquisa-menu-rota" role="menuitemradio" type="button"><span aria-hidden="true" class="icone icone-virar"></span><span>Traçar rota</span></button>
+</div>
+<div aria-label="Resultados e sugestões" class="pesquisa-resultados" hidden="" id="pesquisa-resultados" role="listbox"></div>
 </div>
 <!-- Caixa de ferramentas: uma coluna de botões flutuando sobre o mapa, à direita, abaixo da barra de zoom (nas duas telas) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas barra-flutuante" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
@@ -264,11 +285,11 @@
 <section>
 <h3>Pesquisa</h3>
 <ul>
-<li>A barra do topo do mapa mostra a <strong>lupa</strong> <span aria-hidden="true" class="icone icone-magnifying-glass"></span> e o nome da camada selecionada na lista. Toque na lupa (ou no nome): o nome dá lugar ao campo de pesquisa.</li>
-<li>A pesquisa vale <strong>só na camada selecionada</strong>, em todas as colunas da tabela (Nome, Observação, as do arquivo e as criadas): acha as feições em que algum valor contém o texto digitado, sem diferenciar maiúsculas de minúsculas nem acentos ("sao" acha "São Paulo"). Na camada em edição, procura no desenho, como está.</li>
-<li>Os resultados aparecem numa lista abaixo da barra (até 50; refine a pesquisa se houver mais). Toque num resultado (ou use as setas e Enter): a feição fica selecionada, o mapa a centraliza e o <strong>Identificar feição</strong> mostra os campos dela.</li>
-<li><strong>Esc</strong> ou o <span aria-hidden="true" class="icone icone-xmark"></span> limpam a pesquisa e voltam a mostrar o nome da camada.</li>
-<li>Sem camada selecionada, a lupa fica inativa e a barra diz "Nenhuma camada selecionada". As camadas de imagem e a trilha do GPS não têm pesquisa.</li>
+<li>A barra do topo do mapa mostra o <strong>seletor</strong> <span aria-hidden="true" class="icone icone-magnifying-glass"></span><span aria-hidden="true" class="icone icone-caret-down"></span> e o nome da camada selecionada na lista. O seletor abre o menu dos modos: <strong>Buscar na camada</strong> (o padrão) e <strong>Traçar rota</strong>.</li>
+<li>Toque no nome da camada: ele dá lugar ao campo de pesquisa, já com o cursor. A pesquisa vale <strong>só na camada selecionada</strong>, em todas as colunas da tabela (Nome, Observação, as do arquivo e as criadas): acha as feições em que algum valor contém o texto digitado, sem diferenciar maiúsculas de minúsculas nem acentos.</li>
+<li>Os resultados aparecem numa lista abaixo da barra enquanto se digita (até 50; refine a pesquisa se houver mais). <span aria-hidden="true" class="icone icone-entrar"></span> ou Enter pesquisam; com a lista aberta, Enter escolhe o resultado marcado (setas) ou o primeiro. Escolher um resultado seleciona a feição, centraliza o mapa nela e mostra os campos no <strong>Identificar feição</strong>.</li>
+<li>O <span aria-hidden="true" class="icone icone-xmark"></span> limpa o texto; com o campo vazio, volta a mostrar o nome da camada, como o <strong>Esc</strong>.</li>
+<li>Sem camada selecionada, Buscar na camada fica inativo no menu e a barra diz "Nenhuma camada selecionada". As camadas de imagem e a trilha do GPS não têm pesquisa. Traçar rota vale sempre.</li>
 </ul>
 </section>
 <section>
@@ -326,6 +347,17 @@
 <li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
 <li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>
 <li>O navegador só libera o GPS em endereço seguro (https) e pede a sua permissão.</li>
+</ul>
+</section>
+<section>
+<h3>Rota sem internet (protótipo)</h3>
+<ul>
+<li>No seletor da barra de pesquisa, escolha <strong>Traçar rota</strong> <span aria-hidden="true" class="icone icone-virar"></span>. A barra ganha dois campos: <strong>Origem</strong> (começa em <strong>Meu local</strong>, a posição do GPS) e <strong>Destino</strong>, que já recebe o cursor. Se havia texto na pesquisa, ele passa para o Destino.</li>
+<li>Toque num campo para ver as opções. <strong>Origem:</strong> Meu local, os endereços cadastrados ou <strong>Marcar no mapa</strong> (o próximo toque no mapa vira o ponto). <strong>Destino:</strong> os endereços cadastrados ou Marcar no mapa. Digitar filtra os endereços pelo nome.</li>
+<li><span aria-hidden="true" class="icone icone-entrar"></span> (ou Enter no Destino) traça a rota: a linha azul no mapa, as marcas A e B, a distância e o tempo estimado; o tracejado fino liga o ponto à via mais próxima. O botão fica apagado até o Destino ser preenchido. <span aria-hidden="true" class="icone icone-inverter"></span> troca a Origem e o Destino; <span aria-hidden="true" class="icone icone-xmark"></span> fecha a rota.</li>
+<li>Os <strong>perfis</strong> (A pé, Carro...) são os das redes de ruas carregadas; trocar o perfil recalcula. <strong>Criar camada</strong> guarda a rota na camada de linhas "Rotas", com a distância e o tempo na tabela de atributos.</li>
+<li>Em <strong>Configurações &gt; Rotas</strong>: carregue a <strong>rede de ruas</strong> (arquivo .efrb, gerado de um recorte do OpenStreetMap; fica guardada neste navegador e funciona sem internet) e cadastre os <strong>endereços</strong> (nome e coordenada, digitada ou da posição do GPS). Uma rede de veículos (carro, moto, caminhão) não serve para ir a pé ou de bicicleta: essas usam outra rede. Podem ficar as duas guardadas.</li>
+<li><strong>Atenção:</strong> a rota segue o que está mapeado no OpenStreetMap. Estradas de terra, porteiras e trechos alagados podem estar faltando ou errados, e o tempo é uma estimativa.</li>
 </ul>
 </section>
 <section>

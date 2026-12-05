@@ -323,8 +323,10 @@
 }
 
 /* BARRA DE PESQUISA (js/pesquisa/): no topo, à esquerda, até antes da barra de zoom (--mapa-zoom-largura, medida por
-   js/mapa/), com a altura dela; o contorno das barras (.barra-flutuante, viewer.css, cantos de 4 px). A lupa, o nome da
-   camada selecionada (ou o campo de pesquisa) e o ×; os resultados numa lista logo abaixo, da largura da barra */
+   js/mapa/), com a altura dela no início; o contorno das barras (.barra-flutuante, viewer.css, cantos de 4 px). O seletor
+   do modo (🔍▾ ou ↱▾), o nome da camada selecionada (ou o campo de pesquisa, ou a Origem), ↵, ⇅ e ×; no modo rota, uma
+   segunda linha com o Destino e, abaixo, os perfis e o resultado. O menu dos modos e a lista (resultados e sugestões)
+   ficam logo abaixo da barra */
 .pesquisa {
     position: absolute;
     top: var(--mapa-borda);
@@ -333,15 +335,26 @@
     z-index: 25;
     box-sizing: border-box;
     max-width: 420px;
-    height: var(--ui-barra-altura);
+    min-height: var(--ui-barra-altura);
     padding: var(--ui-zoom-padding);
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: var(--ui-espaco-2);
 }
 
-.pesquisa-lupa,
-.pesquisa-limpar {
+.pesquisa-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+    height: calc(var(--ui-barra-altura) - 2 * var(--ui-zoom-padding) - 2px);
+}
+
+.pesquisa-linha[hidden] {
+    display: none;
+}
+
+.pesquisa-modo,
+.pesquisa-botao {
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -356,26 +369,108 @@
     cursor: pointer;
 }
 
-.pesquisa-lupa .icone {
+/* o seletor: o ícone do modo e o chevron, que diz que ali se escolhe o modo */
+.pesquisa-modo {
+    width: auto;
+    gap: var(--ui-espaco-1);
+    padding: 0 var(--ui-espaco-2);
+}
+
+.pesquisa-modo .icone {
     font-size: var(--ui-fonte-lg);
 }
 
-.pesquisa-lupa:disabled {
+.pesquisa-modo .pesquisa-modo-seta {
+    font-size: var(--ui-fonte-xs);
+}
+
+.pesquisa-modo[aria-expanded="true"] {
+    background: var(--ui-flutuante-hover);
+}
+
+.pesquisa-botao .icone {
+    font-size: var(--ui-fonte-md);
+}
+
+.pesquisa-botao:disabled {
     opacity: var(--ui-flutuante-desabilitado);
-    cursor: not-allowed;
+    cursor: default;
+}
+
+/* o espaço do seletor, para o Destino ficar embaixo da Origem */
+.rota-recuo {
+    flex-shrink: 0;
+    width: calc(var(--ui-zoom-lado) + var(--ui-espaco-4));
 }
 
 @media (hover: hover) {
-    .pesquisa-lupa:not(:disabled):hover,
-    .pesquisa-limpar:hover {
+    .pesquisa-modo:hover,
+    .pesquisa-botao:not(:disabled):hover {
         background: var(--ui-flutuante-hover);
     }
 }
 
-.pesquisa-limpar[hidden],
+.pesquisa-botao[hidden],
 .pesquisa-campo[hidden],
 .pesquisa-nome[hidden] {
     display: none;
+}
+
+/* menu dos modos: logo abaixo do seletor, à esquerda */
+.pesquisa-menu {
+    position: absolute;
+    top: calc(100% + var(--ui-espaco-2));
+    left: 0;
+    z-index: 2;
+    min-width: 200px;
+    padding: var(--ui-espaco-2) 0;
+    background: var(--ui-superficie);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-flutuante-raio);
+    box-shadow: var(--ui-sombra-md);
+}
+
+.pesquisa-menu[hidden] {
+    display: none;
+}
+
+.pesquisa-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-4);
+    width: 100%;
+    padding: var(--ui-espaco-4) var(--ui-espaco-5);
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--ui-fonte-sm);
+    color: var(--ui-texto);
+    text-align: left;
+    cursor: pointer;
+}
+
+.pesquisa-menu-item .icone {
+    color: var(--ui-primaria);
+}
+
+.pesquisa-menu-item[aria-checked="true"]:not(:disabled) {
+    font-weight: var(--ui-peso-semi);
+    background: var(--ui-primaria-clara);
+}
+
+.pesquisa-menu-item:disabled {
+    opacity: var(--ui-flutuante-desabilitado);
+    cursor: default;
+}
+
+.pesquisa-menu-item:not(:disabled):focus-visible {
+    background: var(--ui-fundo-sutil);
+}
+
+@media (hover: hover) {
+    .pesquisa-menu-item:not(:disabled):hover {
+        background: var(--ui-fundo-sutil);
+    }
 }
 
 .pesquisa-nome {
@@ -475,6 +570,32 @@
     font-size: var(--ui-fonte-sm);
     font-weight: var(--ui-peso-semi);
     color: var(--ui-texto);
+}
+
+.pesquisa-item.com-icone {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ui-espaco-4);
+}
+
+.pesquisa-item.com-icone > .icone {
+    color: var(--ui-primaria);
+}
+
+.pesquisa-item-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pesquisa-item-textos > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pesquisa-item.inativo {
+    opacity: var(--ui-flutuante-desabilitado);
 }
 
 .pesquisa-item-valor {
@@ -812,3 +933,112 @@
         display: none;
     }
 }
+
+/* ROTA SEM INTERNET (js/pesquisa/rota.js), dentro da barra de pesquisa: os perfis (botões de alternância), o aviso e o
+   resultado (distância, tempo e Criar camada), abaixo do Destino. No mapa: as marcas A (origem, verde) e B (destino,
+   vermelha) e o cursor em cruz enquanto se marca um ponto. Ícones próprios em assets/icons/rota/ */
+.rota-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-espaco-2);
+    padding: var(--ui-espaco-2) var(--ui-espaco-2) var(--ui-espaco-1);
+    border-top: 1px solid var(--ui-borda-suave);
+    font-size: var(--ui-fonte-sm);
+}
+
+.rota-detalhe[hidden],
+.rota-perfis[hidden],
+.rota-status[hidden],
+.rota-resultado[hidden] {
+    display: none;
+}
+
+.rota-perfis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-espaco-2);
+}
+
+.rota-perfil,
+.rota-botao {
+    padding: var(--ui-espaco-1) var(--ui-espaco-4);
+    border: 1px solid var(--ui-borda);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-superficie);
+    color: var(--ui-primaria);
+    font: inherit;
+    font-size: var(--ui-fonte-sm);
+    cursor: pointer;
+}
+
+.rota-botao {
+    border-color: var(--ui-primaria);
+    font-weight: var(--ui-peso-semi);
+}
+
+.rota-perfil.ativa {
+    background: var(--ui-primaria);
+    border-color: var(--ui-primaria);
+    color: var(--ui-superficie);
+}
+
+@media (hover: hover) {
+    .rota-perfil:not(.ativa):hover,
+    .rota-botao:hover {
+        background: var(--ui-primaria-clara);
+    }
+}
+
+.rota-status {
+    margin: 0;
+    color: var(--ui-texto-secundario);
+}
+
+.rota-status-erro {
+    color: var(--ui-perigo-texto);
+}
+
+.rota-resultado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-espaco-4);
+    padding: var(--ui-espaco-3) var(--ui-espaco-4);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-primaria-clara);
+}
+
+.rota-resumo {
+    font-size: var(--ui-fonte-md);
+    font-weight: var(--ui-peso-semi);
+}
+
+.rota-marca span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: var(--ui-superficie);
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-negrito);
+    box-shadow: 0 0 0 2px var(--ui-superficie), var(--ui-sombra-sm);
+}
+
+.rota-marca-origem span {
+    background: var(--ui-sucesso-escuro);
+}
+
+.rota-marca-destino span {
+    background: var(--ui-perigo);
+}
+
+.leaflet-container.rota-marcando {
+    cursor: crosshair;
+}
+
+/* ícones próprios da barra de pesquisa e da rota (assets/icons/rota/) */
+.icone-virar { -webkit-mask-image: url("../assets/icons/rota/virar.svg"); mask-image: url("../assets/icons/rota/virar.svg"); }
+.icone-entrar { -webkit-mask-image: url("../assets/icons/rota/entrar.svg"); mask-image: url("../assets/icons/rota/entrar.svg"); }
+.icone-inverter { -webkit-mask-image: url("../assets/icons/rota/inverter.svg"); mask-image: url("../assets/icons/rota/inverter.svg"); }

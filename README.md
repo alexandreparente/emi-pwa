@@ -45,6 +45,7 @@ Mapa de campo para o celular e o computador: posição do GPS, camadas e ediçã
 - Seleciona polígonos e mostra a área (Albers, a mesma conta do EMILayout), o perímetro geodésico e o ponto na superfície.
 - Desenha e edita polígonos, linhas e pontos: vértices (mover, inserir e apagar), **divisão de um polígono por uma linha** (por exemplo, entre dois proprietários), união de vizinhos, desfazer e refazer, proprietário e observação.
 - Guarda o trabalho no navegador e exporta em GeoJSON e KML (com área e perímetro) e a trilha em GPX, tudo em WGS84.
+- **Rota sem internet (protótipo):** o seletor da barra de pesquisa (🔍▾) troca Buscar na camada por Traçar rota, calculada no próprio aparelho, a pé, de bicicleta, de carro, moto ou caminhão, sobre uma rede de ruas do OpenStreetMap (arquivo `.efrb`, gerado com o [roadgraph-router](https://github.com/danieljvsa/roadgraph-router)). Origem no GPS, num endereço cadastrado ou num ponto tocado no mapa; destino num endereço ou num ponto do mapa; distância e tempo, e a rota vira camada de linha. A rede e os endereços se cadastram em Configurações > Rotas. Como gerar a rede: [`packages/map/vendor/roadgraph-router/LEIAME.md`](packages/map/vendor/roadgraph-router/LEIAME.md).
 - Ainda não tem: mapa sem internet, GeoPDF como camada e mapas base do usuário.
 
 ## Como usar
@@ -121,6 +122,7 @@ Na raiz do repositório:
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
 | `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
 | `npm run aab:photo` e `npm run aab:layout` | Monta o pacote assinado para a Play Store (`dist/apk/emi<app>-<versão>.aab`). |
+| `npm run roadgraph -- <pasta>` | Recompila o motor de rotas do EMIMap (`packages/map/vendor/roadgraph-router`) a partir do código-fonte do roadgraph-router (requer o `tsc`). |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |
 
 Execute novamente a montagem após qualquer alteração em `packages/`.
@@ -187,6 +189,7 @@ As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua
 - [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0; desenho dos GeoPDF no EMIMap)
 - [proj4js](https://github.com/proj4js/proj4js) (MIT)
 - [GeographicLib](https://geographiclib.sourceforge.io/) (MIT; geodésicas e área elipsoidal no EMIMap)
+- [roadgraph-router](https://github.com/danieljvsa/roadgraph-router) (MIT; rotas sem internet no EMIMap)
 - [topojson-client](https://github.com/topojson/topojson-client) (ISC)
 - [exif-js](https://github.com/exif-js/exif-js) (MIT)
 

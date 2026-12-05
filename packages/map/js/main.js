@@ -28,7 +28,7 @@ import { bus, state } from './nucleo/estado.js';
 
 /**
  * EMIMap — raiz de composição: lê a versão, os mapas base, as preferências e o trabalho guardado, cria o mapa e entrega
- * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, pesquisa, exportação). As seções conversam pelo bus (nucleo/estado.js).
+ * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, pesquisa e rota sem internet, exportação). As seções conversam pelo bus (nucleo/estado.js).
  * Não usa as portas do compartilhado (nucleo/util/portas.js): não tem temas, logotipos nem itens do usuário.
  */
 registrarServiceWorker();   // abre sem internet depois da primeira visita (o mapa base continua precisando de rede)
@@ -62,7 +62,7 @@ async function iniciar() {
     const posicao = criarPosicao(mapa, notify);
     iniciarTrilha(mapa, posicao, projeto.trilha, notify);
     iniciarTabela(notify);
-    iniciarPesquisa(mapa);
+    iniciarPesquisa(mapa, posicao, notify);
     initMenusTabela();
     iniciarExportar(notify);
     if (projeto.camadas.length || projeto.trilha.length) bus.emit('ajustar');

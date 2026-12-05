@@ -44,6 +44,8 @@
                  background: #fff5c2; border-left: 6px solid #ffcd07; color: var(--texto); }
         .aviso svg { flex-shrink: 0; width: 22px; height: 22px; margin-top: 2px; fill: #8a6d00; }
         .aviso p { margin: 0; }
+        .aviso.info { margin: 20px 0 0; background: #e6eefa; border-left-color: var(--azul); }
+        .aviso.info svg { fill: var(--azul); }
         /* EMIMap: a captura da tela grande e, ao lado, a do celular; empilhadas em tela estreita */
         .capturas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 20px; align-items: start; margin-bottom: 20px; }
         .capturas figure { margin: 0; }
@@ -116,6 +118,14 @@
             <li>Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.</li>
             <li>Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.</li>
         </ul>
+        <div class="aviso info" role="note">
+            <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
+            <p><strong>Uso no Android:</strong> o navegador do Android retira a localização (GPS) e o nome original das fotos
+                escolhidas na galeria. Por isso, no Android, o EMIPhoto recebe as fotos dentro de um arquivo .zip, que preserva
+                os dados originais (no app Arquivos, selecione as fotos, toque em ⋮ e em Compactar). No computador, essa
+                limitação não existe. Uma versão do EMIPhoto como aplicativo Android (APK), sem essa limitação, poderá ser
+                distribuída no futuro.</p>
+        </div>
     </section>
 
     <section class="app" id="emimap">

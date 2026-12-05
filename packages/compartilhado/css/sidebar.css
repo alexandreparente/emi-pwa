@@ -275,30 +275,15 @@ input[type="range"] {
         padding-top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
     }
 
-    /* quadrado de cantos arredondados no azul escuro, como a barra de zoom */
+    /* quadrado no canto, com o aspecto da barra de zoom (.botao-flutuante, viewer.css) */
     .painel-alternar {
         display: flex;
-        align-items: center;
-        justify-content: center;
         position: absolute;
         top: var(--alternar-margem);
         left: var(--alternar-margem);
         z-index: 31;
         width: var(--alternar-lado);
         height: var(--alternar-lado);
-        padding: 0;
-        background: var(--ui-flutuante-fundo);
-        backdrop-filter: blur(8px);
-        border: 1px solid var(--ui-flutuante-borda);
-        border-radius: var(--ui-raio-md);
-        box-shadow: var(--ui-sombra-lg);
-        color: var(--ui-fundo);
-        font-size: var(--ui-fonte-base);
-        cursor: pointer;
-    }
-
-    .painel-alternar:hover {
-        background: var(--ui-marca);
     }
 }
 

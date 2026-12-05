@@ -26,7 +26,7 @@ export function iniciarPartes(alt) {
     abas.setAttribute('role', 'tablist');
     abas.setAttribute('aria-label', 'Partes da barra lateral');
     function aba(nome, icone, rotulo, ligar) {
-        const b = criar('button', 'painel-aba');
+        const b = criar('button', 'painel-aba botao-flutuante');
         b.type = 'button';
         b.dataset.parte = nome;
         b.setAttribute('role', 'tab');

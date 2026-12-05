@@ -16,7 +16,8 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * terraDraw e terraDrawLeafletAdapter, sobre o Leaflet) e liga a caixa de ferramentas; sem camada em edição o desenho fica
  * vazio e as ferramentas, inativas. Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
  * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada) e unir (unir.js), ativos
- * só com um polígono selecionado, excluir, desfazer e
+ * só com um polígono selecionado, excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
+ * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
  * refazer (historico.js) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
  * não salvas pergunta se deve salvar. As feições do desenho ficam em state.rascunho (bus 'rascunho').
  * Ao traçar polígono ou linha, cada vértice aparece como um círculo com borda (showCoordinatePoints do Terra Draw); no
@@ -30,11 +31,11 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada. Avisa 'edicao' (id ou null).
  */
 const COR = '#ff7a00', COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
-const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', coleta: 'static', pan: 'static' };
+const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', vertice: 'static', pan: 'static' };
 const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point: 'point' };
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
-const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'misto'], unir: ['poligono', 'misto'] };
+const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'misto'], unir: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
 /** Distância (px) do toque ao vértice, em "Excluir vértice" */
 const ALCANCE_VERTICE = 24;
 
@@ -144,6 +145,10 @@ export function iniciarEdicao(mapa, notify) {
         // Dividir e Unir: só com um polígono selecionado (ou enquanto a ferramenta está em uso)
         const poligono = selecionado && feicao(selecionado) && feicao(selecionado).geometry.type === 'Polygon';
         ['dividir', 'unir'].forEach(n => { const b = byId('ferr-' + n); if (!b.disabled && !poligono && state.ferramenta !== n) b.disabled = true; });
+        // Excluir vértice: só com um polígono ou uma linha selecionados (ou enquanto a ferramenta está em uso)
+        const comVertices = selecionado && feicao(selecionado) && ['Polygon', 'LineString'].includes(feicao(selecionado).geometry.type);
+        const bVertice = byId('ferr-vertice');
+        if (!bVertice.disabled && !comVertices && state.ferramenta !== 'vertice') bVertice.disabled = true;
         bExcluir.disabled = !c || !selecionado;
         bDesfazer.disabled = !c || !historico.podeDesfazer();
         bRefazer.disabled = !c || !historico.podeRefazer();
@@ -187,6 +192,7 @@ export function iniciarEdicao(mapa, notify) {
         desselecionar();
         draw.clear();
         adicionar(lista.map(f => novaFeicao(f.geometry, f.properties)));
+        if (state.ferramenta === 'vertice') definirFerramenta('selecionar');   // as feições voltaram com outros ids
         state.rascunho = feicoes();
         bus.emit('rascunho', state.rascunho);
         botoes();
@@ -334,7 +340,16 @@ export function iniciarEdicao(mapa, notify) {
 
     // --- ferramentas
     bus.on('ferramenta', (nome) => {
-        if (nome === 'dividir' || nome === 'unir') {
+        if (nome === 'vertice') {
+            const f = selecionado && feicao(selecionado);
+            if (!f || !['Polygon', 'LineString'].includes(f.geometry.type)) {
+                notify('Selecione um polígono ou uma linha antes de excluir vértices.');
+                definirFerramenta('selecionar');
+                return;
+            }
+            alvo = f;
+            notify('Toque nos vértices que devem sair. Para terminar, escolha outra ferramenta.');
+        } else if (nome === 'dividir' || nome === 'unir') {
             const f = selecionado && feicao(selecionado);
             if (!f || f.geometry.type !== 'Polygon') {
                 notify(`Selecione um polígono antes de ${nome === 'dividir' ? 'dividir' : 'unir'}.`);
@@ -346,6 +361,7 @@ export function iniciarEdicao(mapa, notify) {
                 : 'Toque no polígono vizinho, que será unido ao selecionado.');
         } else alvo = null;
         destacar(alvo && alvo.id);
+        marcarVertices(nome === 'vertice' ? alvo : null);
         draw.setMode(MODO[nome] || 'static');
         if (nome !== 'selecionar') selecionado = null;
         botoes();
@@ -374,6 +390,25 @@ export function iniciarEdicao(mapa, notify) {
         }
     }
 
+    // Excluir vértice: os vértices da feição escolhida, marcados no mapa (o Terra Draw só mostra vértices no modo de
+    // seleção, em que o toque arrasta ou seleciona); cada toque apaga o mais perto
+    mapa.createPane('vertices-excluir').style.zIndex = '650';
+    const marcasVertice = L.layerGroup().addTo(mapa);
+    function marcarVertices(f) {
+        marcasVertice.clearLayers();
+        if (!f) return;
+        const aneis = f.geometry.type === 'Polygon' ? f.geometry.coordinates.map(a => a.slice(0, -1)) : [f.geometry.coordinates];
+        aneis.flat().forEach(([lon, lat]) => L.circleMarker([lat, lon], { pane: 'vertices-excluir', radius: 7, color: COR_SEL, weight: 2, fillColor: BRANCO, fillOpacity: 1, interactive: false }).addTo(marcasVertice));
+    }
+    mapa.on('click', (e) => {
+        if (state.ferramenta !== 'vertice' || !alvo) return;
+        const id = apagarVertice(feicao(alvo.id), e.containerPoint, 'Toque sobre um dos vértices marcados.');
+        if (!id) return;
+        alvo = feicao(id);
+        destacar(alvo.id);
+        marcarVertices(alvo);
+    });
+
     mapa.on('click', (e) => {
         if (state.ferramenta !== 'unir' || !alvo) return;
         const lonLat = [e.latlng.lng, e.latlng.lat];
@@ -398,25 +433,27 @@ export function iniciarEdicao(mapa, notify) {
         }
     });
 
-    /** Apaga o vértice da feição mais perto do ponto da tela (até ALCANCE_VERTICE px) */
-    bus.on('excluir-vertice', (id, ponto) => {
-        const f = feicao(id);
-        if (!f || f.geometry.type === 'Point') return;
+    /** Apaga o vértice da feição mais perto do ponto da tela (até ALCANCE_VERTICE px). Recusa, com aviso, se o polígono
+     *  ficaria com menos de 3 vértices, a linha com menos de 2, ou o polígono inválido. Devolve o id da feição, ou null */
+    function apagarVertice(f, ponto, semVertice) {
+        if (!f || f.geometry.type === 'Point') return null;
         const aneis = f.geometry.type === 'Polygon' ? f.geometry.coordinates : [f.geometry.coordinates];
         let melhor = null;
         aneis.forEach((anel, a) => anel.forEach(([lon, lat], i) => {
             const d = mapa.latLngToContainerPoint([lat, lon]).distanceTo(ponto);
             if (d <= ALCANCE_VERTICE && (!melhor || d < melhor.d)) melhor = { a, i, d };
         }));
-        if (!melhor) { notify('Nenhum vértice perto. Abra o menu sobre o vértice que deve sair.'); return; }
+        if (!melhor) { notify(semVertice); return null; }
         const geom = JSON.parse(JSON.stringify(f.geometry));
         if (geom.type === 'Polygon') {
             const anel = geom.coordinates[melhor.a].slice(0, -1);   // sem o ponto repetido do fechamento
-            if (anel.length <= 3) { notify('O polígono precisa de pelo menos 3 vértices.'); return; }
+            if (anel.length <= 3) { notify('O polígono precisa de pelo menos 3 vértices.'); return null; }
             anel.splice(melhor.i === anel.length ? 0 : melhor.i, 1);
             geom.coordinates[melhor.a] = [...anel, anel[0]];
+            const erro = validarPoligono(geom);
+            if (erro) { notify(`Vértice mantido: sem ele, o polígono ficaria inválido (${erro.motivo}).`); return null; }
         } else {
-            if (geom.coordinates.length <= 2) { notify('A linha precisa de pelo menos 2 vértices.'); return; }
+            if (geom.coordinates.length <= 2) { notify('A linha precisa de pelo menos 2 vértices.'); return null; }
             geom.coordinates.splice(melhor.i, 1);
         }
         const eraSelecionada = selecionado === f.id;
@@ -425,7 +462,9 @@ export function iniciarEdicao(mapa, notify) {
         const [novo] = adicionar([{ ...novaFeicao(geom, f.properties), id: f.id }]);
         registrar();
         if (novo && eraSelecionada) selecionar(novo);
-    });
+        return novo || null;
+    }
+    bus.on('excluir-vertice', (id, ponto) => apagarVertice(feicao(id), ponto, 'Nenhum vértice perto. Abra o menu sobre o vértice que deve sair.'));
 
     function excluir(id) {
         if (!feicao(id)) return;
@@ -443,7 +482,7 @@ export function iniciarEdicao(mapa, notify) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && state.editando) { e.preventDefault(); salvar(); }
     });
 
-    /** Feição nova vinda da coleta pelo GPS ou do centroide: entra na camada em edição, se o tipo couber */
+    /** Feição nova vinda do centroide: entra na camada em edição, se o tipo couber */
     bus.on('criar-feicao', (f) => {
         const c = camada();
         if (!c) return;

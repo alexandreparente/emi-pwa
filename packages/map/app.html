@@ -146,7 +146,7 @@
 </div>
 </aside>
 
-<!-- CENTRO: o mapa, a barra flutuante e o painel da coleta (o menu de contexto e a janela Propriedades são criados por js/contexto/) -->
+<!-- CENTRO: o mapa e a barra flutuante (o menu de contexto e a janela Propriedades são criados por js/contexto/) -->
 <section aria-label="Mapa" class="mapa-area">
 <div class="mapa" id="mapa"></div>
 <div class="viewport-toolbar mapa-flutuante">
@@ -156,52 +156,16 @@
 <div class="toolbar-sep"></div>
 <button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar as camadas, os desenhos e a trilha" type="button">Ajustar</button>
 <div class="toolbar-sep"></div>
-<button aria-label="Minha posição" class="toolbar-btn" id="mapa-posicao" title="Minha posição (liga o GPS)" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
+<button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição: liga o GPS e segue a sua posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
 </div>
 <!-- Mapa base: botão no canto do mapa com a lista dos mapas base (js/mapa/; menu de js/ui/menu-tabela.js) -->
 <div class="tabela-menu mapa-base">
-<button aria-controls="mapa-base-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mapa base" class="mapa-base-btn" id="mapa-base-btn" title="Mapa base" type="button"><span aria-hidden="true" class="icone icone-map"></span></button>
+<button aria-controls="mapa-base-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mapa base" class="mapa-base-btn botao-flutuante" id="mapa-base-btn" title="Mapa base" type="button"><span aria-hidden="true" class="icone icone-map"></span></button>
 <div aria-labelledby="mapa-base-btn" class="br-list tabela-menu-lista mapa-base-lista" hidden="" id="mapa-base-menu" role="menu"></div>
 </div>
-<!-- Caixa de ferramentas recolhida em tela pequena: o botão a mostra e oculta (js/ui/caixa.js) -->
-<button aria-controls="caixa-ferramentas" aria-label="Ferramentas" aria-pressed="false" class="caixa-alternar" id="caixa-alternar" title="Ferramentas: mostrar ou ocultar a caixa de ferramentas" type="button"><span aria-hidden="true" class="icone icone-tools"></span></button>
-<!-- Coleta pelo GPS (js/gps/) -->
-<div class="painel-mapa painel-coleta" hidden="" id="coleta">
-<div class="painel-topo">
-<h2 class="painel-titulo">Coleta pelo GPS</h2>
-<button aria-label="Cancelar coleta" class="br-button circle small" id="coleta-fechar" title="Cancelar coleta" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
-</div>
-<div class="painel-corpo">
-<div class="select-field">
-<label for="coleta-tipo">Desenhar</label>
-<select data-br-select="" id="coleta-tipo">
-<option value="poligono">Polígono</option>
-<option value="linha">Linha</option>
-<option value="ponto">Ponto</option>
-</select>
-</div>
-<div class="select-field">
-<label for="coleta-tempo">Média de cada vértice</label>
-<select data-br-select="" id="coleta-tempo">
-<option value="5">5 segundos</option>
-<option selected="" value="10">10 segundos</option>
-<option value="30">30 segundos</option>
-</select>
-</div>
-<p class="coleta-estado" id="coleta-estado">Nenhum vértice.</p>
-<div class="painel-botoes">
-<button class="br-button primary small" id="coleta-vertice" type="button">Coletar vértice</button>
-<button class="br-button secondary small" id="coleta-desfazer" type="button">Desfazer vértice</button>
-<button class="br-button secondary small" id="coleta-concluir" type="button">Concluir</button>
-</div>
-<p class="aviso-gps">O GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão). Leituras piores que 15 m são descartadas.</p>
-</div>
-</div>
-</section>
-
-<!-- DIREITA: caixa de ferramentas, uma coluna (em tela pequena, recolhida no botão #caixa-alternar e flutuante quando aberta; js/ui/caixa.js) -->
+<!-- Caixa de ferramentas: uma coluna de botões flutuando sobre o mapa, à direita, abaixo da barra de zoom (nas duas telas) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
-<button aria-label="Adicionar camada" aria-haspopup="dialog" class="ferramenta" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button>
+<button aria-label="Adicionar camada" aria-haspopup="dialog" class="ferramenta ferramenta-adicionar" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-circle-plus"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Mover o mapa" aria-pressed="true" class="ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa (pan): arrastar e aproximar, sem selecionar feições" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
 <button aria-label="Selecionar feição" aria-pressed="false" class="ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar: toque numa feição da camada selecionada na lista; ela aparece em Identificar feição. Em edição, é a feição em que as ferramentas atuam (arraste os vértices para mover, o ponto do meio para inserir)" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
@@ -213,27 +177,25 @@
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Dividir polígono" class="ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir o polígono selecionado: desenhe uma linha que o atravesse (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
 <button aria-label="Unir polígonos" class="ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir o polígono selecionado a um vizinho: depois, toque no vizinho (ativo com um polígono selecionado)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
+<button aria-label="Excluir vértice" class="ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice: toque nos vértices que devem sair do polígono ou da linha selecionados (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
 <button aria-label="Excluir" class="ferramenta" id="ferr-excluir" title="Excluir a feição selecionada (Delete)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Salvar" class="ferramenta" id="ferr-salvar" title="Salvar a camada em edição (Ctrl+S)" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <button aria-label="Desfazer" class="ferramenta" id="ferr-desfazer" title="Desfazer (Ctrl+Z)" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span></button>
 <button aria-label="Refazer" class="ferramenta" id="ferr-refazer" title="Refazer (Ctrl+Y)" type="button"><span aria-hidden="true" class="icone icone-rotate-right"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Coletar pelo GPS" class="ferramenta" data-ferramenta="coleta" id="ferr-coleta" title="Coletar pelo GPS, na camada em edição (média das leituras em cada vértice)" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
 <button aria-label="Gravar trilha" aria-pressed="false" class="ferramenta" id="ferr-trilha" title="Gravar a trilha do GPS (a tela fica acesa)" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Rótulos" aria-pressed="false" class="ferramenta" disabled="" id="ferr-rotulos" title="Rótulos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
 <button aria-label="Rotular medidas" aria-pressed="false" class="ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
 </nav>
+</section>
+
 </main>
 
-<!-- RODAPÉ: GPS (ligar e desligar, coordenada em graus e UTM, precisão e trilha) -->
+<!-- RODAPÉ: Exportar e o GPS (coordenada em graus e UTM, precisão e trilha; o GPS liga em Minha posição) -->
 <footer class="br-footer inverted app-footer">
 <div class="gps-rodape">
-<button aria-label="Ligar GPS" aria-pressed="false" class="br-button secondary small" id="gps-ligar" title="Ligar ou desligar o GPS" type="button">
-<span aria-hidden="true" class="icone icone-location-crosshairs"></span>
-<span>GPS</span>
-</button>
 <div class="tabela-menu exportar-menu">
 <button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Exportar" class="br-button secondary small" id="exportar-btn" title="Exportar a camada selecionada (GeoJSON, KML) ou a trilha (GPX)" type="button">
 <span aria-hidden="true" class="icone icone-file-export"></span>
@@ -264,13 +226,13 @@
 <section>
 <h3>Tela</h3>
 <ul>
-<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no canto de cima à direita, em linha, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>), e o botão do <strong>mapa base</strong>. À direita, a <strong>caixa de ferramentas</strong>; a ferramenta ativa fica destacada (em tela pequena, ela fica recolhida: o botão <span aria-hidden="true" class="icone icone-tools"></span>, ao lado do mapa base, a mostra abaixo dele e a oculta; a ferramenta escolhida continua valendo com a caixa oculta). No rodapé, o GPS e o botão <strong>Exportar</strong>.</li>
+<li>À esquerda, as <strong>camadas</strong> e a <strong>tabela de atributos</strong> (em tela pequena, abra pelo botão <span aria-hidden="true" class="icone icone-bars"></span> no canto do mapa; no topo da barra ficam as abas <span aria-hidden="true" class="icone icone-layer-group"></span> Camadas, <span aria-hidden="true" class="icone icone-table"></span> Tabela e <span aria-hidden="true" class="icone icone-circle-info"></span> Identificar feição; feche com <span aria-hidden="true" class="icone icone-arrow-left"></span> ou arrastando a barra para a esquerda). No centro, o mapa; no canto de cima à direita, em linha, a barra de zoom (com <strong>Ajustar</strong>, que enquadra tudo, e <strong>Minha posição</strong>), e o botão do <strong>mapa base</strong>. À direita, abaixo do mapa base, a <strong>caixa de ferramentas</strong>, flutuando sobre o mapa e sempre à vista; a ferramenta ativa fica destacada. No rodapé, o botão <strong>Exportar</strong> e a posição do GPS.</li>
 </ul>
 </section>
 <section>
 <h3>Camadas</h3>
 <ul>
-<li><strong>Adicionar camada</strong> <span aria-hidden="true" class="icone icone-plus"></span> (o primeiro botão da caixa de ferramentas): informe o <strong>Nome</strong> e o <strong>Tipo</strong> (polígono, linha ou ponto) e toque em OK. A camada nova vai para o topo da lista, já em edição, e guarda só o seu tipo (na exportação, multipolígono, multilinha ou multiponto).</li>
+<li><strong>Adicionar camada</strong> <span aria-hidden="true" class="icone icone-circle-plus"></span> (o primeiro botão da caixa de ferramentas): informe o <strong>Nome</strong> e o <strong>Tipo</strong> (polígono, linha ou ponto) e toque em OK. A camada nova vai para o topo da lista, já em edição, e guarda só o seu tipo (na exportação, multipolígono, multilinha ou multiponto).</li>
 <li><strong>Carregar camadas</strong> aceita KML, KMZ, GeoJSON e GPKG (vários de uma vez). Um arquivo com polígonos, linhas e pontos vira uma camada <strong>mista</strong>.</li>
 <li>Os <strong>atributos do arquivo</strong> vão para a tabela de atributos como colunas (número, quando todos os valores são números; senão, texto): as propriedades do GeoJSON, as colunas da tabela do GPKG e os dados (ExtendedData) do KML. O <strong>Nome</strong> de cada feição vem do nome dela no arquivo (o campo name ou nome; no KML, o nome do marcador). Se o arquivo não tem nome, o Nome recebe a primeira coluna de texto (ex. NM_MUN, nos municípios do IBGE); sem coluna de texto, fica vazio (dá para escrever o Nome na tabela). O rótulo mostra o Nome, ou outra coluna escolhida em Propriedades &gt; Rótulo. Área, perímetro e comprimento de um arquivo exportado pelo EMIMap não viram colunas: são calculados de novo.</li>
 <li>Cada camada tem o olho (mostrar ou ocultar), as setas (ordem: a de cima fica por cima), o enquadramento, as ferramentas <span aria-hidden="true" class="icone icone-tools"></span> (propriedades: o <strong>nome</strong> da camada na lista; a cor e a transparência do preenchimento (0% = opaco, 100% = só o contorno); o traço, com largura e padrão (e o tamanho do ponto); o <strong>Rótulo</strong>, a coluna que os rótulos mostram no mapa; e a prévia. Em px de tela, como no EMILayout) e a lixeira. Toque no nome para selecionar a camada: é ela que o botão Editar edita, que aparece na tabela e que vai para a exportação.</li>
@@ -310,6 +272,7 @@
 <li><strong>Editar vértices:</strong> com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span>, toque na feição e arraste um vértice para movê-lo; arraste o ponto do meio de um lado para inserir um vértice. Para apagar um vértice, abra o menu de contexto sobre ele e escolha <strong>Excluir vértice</strong>.</li>
 <li><strong>Dividir</strong> <span aria-hidden="true" class="icone icone-scissors"></span> e <strong>Unir</strong> ficam inativos até um polígono ser selecionado. Durante a divisão e a união, o polígono escolhido fica em vermelho e as demais feições, acinzentadas. Para dividir, selecione o polígono, toque em Dividir e desenhe uma linha (tracejada) que o atravesse de um lado a outro (passe um pouco da borda). Cada parte vira um polígono, e o aviso mostra a área de cada uma. Uma linha em zigue-zague pode criar mais de duas partes.</li>
 <li><strong>Unir</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione um polígono, toque em Unir e depois no vizinho, da mesma camada. Os dois precisam se tocar (frestas de até 5 cm são fechadas).</li>
+<li><strong>Excluir vértice</strong> <span aria-hidden="true" class="icone icone-delete-vertex"></span>: selecione um polígono ou uma linha e toque em Excluir vértice; os vértices ficam marcados, e cada toque sobre um deles o apaga (as medidas são recalculadas). O polígono precisa manter 3 vértices e a linha, 2; um vértice cuja saída deixaria o polígono inválido (bordas cruzadas) é mantido, com um aviso. Desfazer volta o vértice. Para terminar, escolha outra ferramenta.</li>
 <li><strong>Excluir</strong> apaga a feição selecionada. <strong>Desfazer</strong> e <strong>Refazer</strong> (Ctrl+Z e Ctrl+Y) valem para tudo o que foi feito desde que a edição começou.</li>
 </ul>
 </section>
@@ -336,10 +299,9 @@
 <section>
 <h3>GPS</h3>
 <ul>
-<li><strong>GPS</strong> (no rodapé) ou <strong>Minha posição</strong> ligam o GPS do aparelho em alta precisão. O rodapé mostra a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar), a precisão em metros e a trilha. No mapa, a posição é a mira <span aria-hidden="true" class="icone icone-location-crosshairs"></span>, e o círculo azul em volta é a precisão informada pelo aparelho.</li>
-<li><strong>Coletar pelo GPS</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: escolha polígono, linha ou ponto e, em cada vértice, fique parado e toque em <strong>Coletar vértice</strong>: o vértice é a média das leituras do tempo escolhido, a melhor pesando mais. <strong>Concluir</strong> cria a feição na camada em edição (do tipo dela).</li>
+<li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) liga o GPS do aparelho em alta precisão, como nos aplicativos de mapa: no primeiro toque o navegador pede a permissão, e o mapa passa a seguir a sua posição (botão azul). Arrastar o mapa para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho. O rodapé mostra a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar), a precisão em metros e a trilha. No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. <strong>Gravar trilha</strong> também liga o GPS.</li>
 <li><strong>Trilha</strong> <span aria-hidden="true" class="icone icone-route"></span>: grava o caminho (um ponto a cada 3 m ou mais) e mantém a tela acesa. Num aplicativo web, a gravação para se a tela for desligada ou outro aplicativo ficar na frente.</li>
-<li>Leituras com precisão pior que 15 m são descartadas na coleta e na trilha.</li>
+<li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
 <li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>
 <li>O navegador só libera o GPS em endereço seguro (https) e pede a sua permissão.</li>
 </ul>
@@ -363,7 +325,7 @@
 <h3>Guardar e exportar</h3>
 <ul>
 <li>As camadas (com o que foi salvo; as de imagem, com o arquivo) e a trilha ficam guardadas neste navegador e voltam ao abrir o aplicativo.</li>
-<li><strong>Exportar</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé, ao lado do GPS) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto. Da camada em edição sai o que foi salvo.</li>
+<li><strong>Exportar</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto. Da camada em edição sai o que foi salvo.</li>
 </ul>
 </section>
 <section>

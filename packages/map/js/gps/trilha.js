@@ -1,4 +1,4 @@
-import { entraNaTrilha } from '../nucleo/gps/coleta.js';
+import { entraNaTrilha } from '../nucleo/gps/leituras.js';
 import { trechosTrilha } from '../nucleo/exportar.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { gravarTrilha } from '../persistencia/projeto.js';
@@ -7,7 +7,7 @@ import { bus, medidor, state } from '../nucleo/estado.js';
 
 /**
  * Trilha do GPS (botão da caixa de ferramentas): grava as leituras boas (até 15 m de precisão), uma a cada 3 m ou mais
- * (nucleo/gps/coleta.js), desenha a linha no mapa e guarda no navegador. Enquanto grava, pede ao navegador que mantenha a tela
+ * (nucleo/gps/leituras.js), desenha a linha no mapa e guarda no navegador. Enquanto grava, pede ao navegador que mantenha a tela
  * acesa (Wake Lock) e pede de novo quando a página volta a ficar visível. Cada retomada começa um trecho novo (inicio: true).
  * A trilha aparece na lista de camadas (camadas/), que a mostra ou oculta (bus 'trilha-visivel') e apaga (bus 'limpar-trilha').
  * Recebe: o mapa Leaflet, a posição (posicao.js), a trilha guardada e notify. Devolve: nada.

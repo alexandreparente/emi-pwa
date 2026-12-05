@@ -7,7 +7,6 @@ import { carregarVersao, showVersion } from './ui/version.js';
 import { initHelp } from './ui/help.js';
 import { iniciarPainel } from './ui/painel.js';
 import { iniciarPartes } from './ui/partes.js';
-import { iniciarCaixa } from './ui/caixa.js';
 import { registrarServiceWorker } from './ui/pwa.js';
 import { initComplementos } from './ui/complementos.js';
 import { iniciarFerramentas } from './ui/ferramentas.js';
@@ -21,7 +20,6 @@ import { iniciarContexto } from './contexto/contexto.js';
 import { iniciarRotulos } from './rotulos/rotulos.js';
 import { criarPosicao } from './gps/posicao.js';
 import { iniciarTrilha } from './gps/trilha.js';
-import { iniciarColeta } from './gps/coleta-tela.js';
 import { iniciarExportar } from './exportar/exportar.js';
 import { iniciarTabela } from './tabela/tabela.js';
 import { initMenusTabela } from './ui/menu-tabela.js';
@@ -40,7 +38,6 @@ async function iniciar() {
     showVersion();
     initHelp();
     iniciarPartes(iniciarPainel());
-    iniciarCaixa();
     initUploadButtons();
     const [provedores, projeto] = await Promise.all([carregarProvedores(notify), lerProjeto().catch((e) => {
         notify('Não foi possível ler as camadas guardadas (' + e.message + ').');
@@ -58,7 +55,6 @@ async function iniciar() {
     iniciarRotulos(mapa);
     const posicao = criarPosicao(mapa, notify);
     iniciarTrilha(mapa, posicao, projeto.trilha, notify);
-    iniciarColeta(mapa, posicao, notify);
     iniciarTabela(notify);
     initMenusTabela();
     iniciarExportar(notify);

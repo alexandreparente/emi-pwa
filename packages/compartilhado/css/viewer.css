@@ -26,7 +26,7 @@
             padding: var(--ui-espaco-2) var(--ui-espaco-4);
             display: flex;
             align-items: center;
-            gap: var(--ui-espaco-3);
+            gap: var(--ui-espaco-5);
             z-index: 20;
             box-shadow: var(--ui-sombra-lg);
         }
@@ -49,6 +49,48 @@
 .toolbar-btn:hover {
             background: var(--ui-flutuante-hover);
         }
+
+/* BOTÃO FLUTUANTE: botão escuro solto sobre o mapa ou a pré-visualização (☰ e ← da barra lateral, abas da barra em tela
+   pequena, Mapa base do EMIMap), com o aspecto da barra de zoom: o mesmo fundo azul escuro translúcido, borda, raio,
+   sombra e ícone branco; ao passar o mouse, o mesmo realce claro dos botões da barra (só onde há mouse: no toque, o
+   :hover fica preso). Ligado (aba ativa, aria-pressed), as cores se invertem: fundo branco e ícone azul escuro. Tamanho, posição e display ficam com quem o usa */
+.botao-flutuante {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background-color: var(--ui-flutuante-fundo);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-flutuante-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-lg);
+    color: var(--ui-fundo);
+    font-size: var(--ui-fonte-base);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.botao-flutuante.ativa,
+.botao-flutuante[aria-pressed="true"] {
+    background-color: var(--ui-superficie);
+    color: var(--ui-marca);
+}
+
+@media (hover: hover) {
+    .botao-flutuante:not(:disabled):hover {
+        background-image: linear-gradient(var(--ui-flutuante-hover), var(--ui-flutuante-hover));
+    }
+
+    .botao-flutuante.ativa:hover,
+    .botao-flutuante[aria-pressed="true"]:hover {
+        background-image: none;
+        background-color: var(--ui-fundo);
+    }
+}
+
+.botao-flutuante:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 .toolbar-sep {
             width: 1px;

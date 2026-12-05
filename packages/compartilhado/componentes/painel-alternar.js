@@ -5,7 +5,7 @@ export const TELA_PEQUENA = '(max-width: 991.98px)';
 
 /**
  * Botão que mostra e oculta um painel lateral em tela pequena (abaixo de 992 px): quadrado de cantos arredondados no
- * azul escuro, como a barra de zoom (classe .painel-alternar, css/sidebar.css). O painel aberto ganha a classe
+ * azul escuro, como a barra de zoom (classes .painel-alternar, css/sidebar.css, e .botao-flutuante, css/viewer.css). O painel aberto ganha a classe
  * "aberta"; o CSS de quem usa decide como ele aparece (por cima do conteúdo, oculto com visibility, fora do Tab).
  * Usado pela barra lateral do app (ui/painel.js) e pelas duas barras do editor de modelos.
  *
@@ -23,7 +23,7 @@ export function criarAlternador({ painel, icones, rotulos = ['Mostrar painel', '
     const icone = iconeEl(icones[0]);
     const botao = document.createElement('button');
     botao.type = 'button';
-    botao.className = ('painel-alternar ' + classe).trim();
+    botao.className = ('painel-alternar botao-flutuante ' + classe).trim();
     botao.setAttribute('aria-controls', painel.id);
     botao.append(icone);
 

@@ -111,6 +111,11 @@
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/plus.svg");
 }
 
+.icone-circle-plus {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-plus.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-plus.svg");
+}
+
 .icone-minus {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/minus.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/minus.svg");

@@ -242,7 +242,8 @@ textarea {
 
 /* ==========================================================================
    TELA PEQUENA (abaixo de 992 px): botões do cabeçalho e do rodapé só com ícone (o nome fica no aria-label e no
-   title), o crédito do rodapé some e as janelas ocupam o espaço entre o cabeçalho e o rodapé, com margem de 5%.
+   title), o crédito do rodapé some e as janelas ficam entre o cabeçalho e o rodapé, na largura com margem de 5% e na
+   altura do conteúdo.
    --barra-topo e --barra-base são as alturas do cabeçalho e do rodapé, medidas por js/ui/painel.js.
    ========================================================================== */
 @media (max-width: 991.98px) {
@@ -264,15 +265,21 @@ textarea {
         justify-content: flex-start;
     }
 
+    /* a janela tem a altura do conteúdo (até 90% do espaço), centrada entre o cabeçalho e o rodapé; as Configurações,
+       cujas abas mudam de tamanho, ocupam sempre os 90% */
     dialog[open] {
         --entre-barras: calc(100dvh - var(--barra-topo, 0px) - var(--barra-base, 0px));
         position: fixed;
-        inset: calc(var(--barra-topo, 0px) + var(--entre-barras) * 0.05) 5vw calc(var(--barra-base, 0px) + var(--entre-barras) * 0.05) !important;
+        inset: var(--barra-topo, 0px) 5vw var(--barra-base, 0px) !important;
         width: auto !important;
         max-width: none !important;
-        height: auto !important;
-        max-height: none !important;
-        margin: 0 !important;
+        height: fit-content !important;
+        max-height: calc(var(--entre-barras) * 0.9) !important;
+        margin: auto 0 !important;
+    }
+
+    .settings-dialog[open] {
+        height: calc(var(--entre-barras) * 0.9) !important;
     }
 }
 

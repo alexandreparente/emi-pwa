@@ -23,18 +23,31 @@
     color: var(--ui-perigo-escuro);
 }
 
-/* CAIXA DE FERRAMENTAS: uma coluna de botões quadrados, à direita (em tela pequena, recolhida no botão #caixa-alternar) */
+/* CAIXA DE FERRAMENTAS: uma coluna de botões quadrados flutuando sobre o mapa, no canto de cima à direita, na mesma linha
+   da barra de zoom e do Mapa base (que ficam à esquerda dela), com o aspecto da barra de zoom (os mesmos tokens --ui-flutuante-*: fundo azul escuro, borda, cantos
+   arredondados, sombra, ícones brancos e realce claro ao passar o mouse). Fixa, nas duas telas; a altura é a do
+   conteúdo e, só se não couber (tela baixa), rola com uma barra fina. Os botões .ferramenta da tabela, na barra
+   lateral, seguem claros */
 .caixa-ferramentas {
+    position: absolute;
+    top: var(--mapa-borda);
+    right: var(--mapa-borda);
+    z-index: 20;
+    max-height: calc(100% - 2 * var(--mapa-borda));
     width: var(--mapa-caixa-largura);
-    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--ui-espaco-2);
-    padding: var(--ui-espaco-4) 0;
-    background: var(--ui-superficie);
-    border-left: 1px solid var(--ui-borda);
+    padding: var(--ui-espaco-3) 0;
+    background: var(--ui-flutuante-fundo);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-flutuante-borda);
+    border-radius: var(--ui-raio-md);
+    box-shadow: var(--ui-sombra-lg);
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-flutuante-sep) transparent;
 }
 
 .ferramenta {
@@ -80,65 +93,66 @@
     background: var(--ui-borda);
 }
 
+/* Adicionar camada: o círculo quase do tamanho do botão, para chamar a atenção */
+.ferramenta-adicionar {
+    font-size: calc(var(--mapa-ferramenta-lado) * 0.8);
+}
+
 /* Salvar com mudança não salva: em destaque */
 .ferramenta.pendente:not(:disabled) {
     background: var(--ui-aviso-claro);
     border-color: var(--ui-aviso-borda);
 }
 
-/* PAINEL SOBRE O MAPA (coleta pelo GPS) e janela Propriedades */
-.painel-mapa {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 25;
-    width: min(var(--mapa-painel-largura), calc(100% - 28px));
-    max-height: calc(100% - 28px);
-    overflow-y: auto;
+/* na faixa escura: ícone branco; ativa com as cores invertidas (fundo branco, ícone azul escuro); inativa apagada; Salvar pendente em amarelo com ícone escuro */
+.caixa-ferramentas .ferramenta {
+    color: var(--ui-fundo);
+}
+
+.caixa-ferramentas .ferramenta:hover {
+    background: transparent;
+    border-color: transparent;
+}
+
+@media (hover: hover) {
+    .caixa-ferramentas .ferramenta:not(:disabled):hover {
+        background: var(--ui-flutuante-hover);
+    }
+}
+
+.caixa-ferramentas .ferramenta.ativa,
+.caixa-ferramentas .ferramenta.ativa:hover {
     background: var(--ui-superficie);
-    border: 1px solid var(--ui-borda);
-    border-radius: var(--ui-raio-md);
-    box-shadow: var(--ui-sombra-lg);
-    font-size: var(--ui-fonte-sm);
+    border-color: var(--ui-superficie);
+    color: var(--ui-marca);
 }
 
-.painel-coleta {
-    left: auto;
-    right: 14px;
-    top: 66px;
+@media (hover: hover) {
+    .caixa-ferramentas .ferramenta.ativa:hover {
+        background: var(--ui-fundo);
+    }
 }
 
+.caixa-ferramentas .ferramenta:disabled {
+    opacity: 0.4;
+}
+
+.caixa-ferramentas .ferramenta.pendente:not(:disabled) {
+    background: var(--ui-aviso);
+    border-color: var(--ui-aviso);
+    color: var(--ui-texto);
+}
+
+.caixa-ferramentas .ferramenta-sep {
+    background: var(--ui-flutuante-sep);
+}
+
+/* janela Propriedades */
 .propriedades-corpo {
     display: flex;
     flex-direction: column;
     gap: var(--ui-espaco-4);
     font-size: var(--ui-fonte-sm);
-}
-
-.painel-topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ui-espaco-4);
-    padding: var(--ui-espaco-3) var(--ui-espaco-4) var(--ui-espaco-3) var(--ui-espaco-6);
-    border-bottom: 1px solid var(--ui-borda);
-    background: var(--ui-painel);
-}
-
-.painel-titulo {
-    font-size: var(--ui-fonte-base);
-    font-weight: var(--ui-peso-negrito);
-    color: var(--ui-marca);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.painel-corpo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-espaco-4);
-    padding: var(--ui-espaco-6);
 }
 
 .info-linha {
@@ -159,7 +173,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.painel-botoes,
 /* CARD 1 (camadas) ocupa a altura toda da barra lateral (no computador e no celular), com os mesmos afastamentos: é uma
    coluna em que Carregar camadas e a lista ficam com a altura do conteúdo (a lista tem altura máxima, lista-itens.css) e a
    tabela de atributos fica com todo o resto, rolando só dentro dela. Segue o tamanho da tela e o redimensionamento. */
@@ -330,51 +343,37 @@
     outline-offset: -1px;
 }
 
-/* CANTO DE CIMA À DIREITA DO MAPA, em linha e na mesma altura: a barra de zoom (viewport-toolbar) e o Mapa base (em tela
-   pequena, também o botão da caixa de ferramentas). O menu do Mapa base lista os mapas base e marca o escolhido */
+/* CANTO DE CIMA À DIREITA DO MAPA, em linha e na mesma altura: a barra de zoom (viewport-toolbar) e o Mapa base.
+   O menu do Mapa base lista os mapas base e marca o escolhido */
 .mapa-flutuante {
-    right: calc(var(--mapa-borda) + var(--mapa-botao-passo));
+    right: calc(var(--mapa-caixa-recuo) + var(--mapa-botao-passo));
     height: var(--mapa-botao-lado);
 }
 
 .mapa-base {
     position: absolute;
     top: var(--mapa-borda);
-    right: var(--mapa-borda);
-    z-index: 26;   /* o menu passa por cima da caixa de ferramentas aberta (tela pequena) */
+    right: var(--mapa-caixa-recuo);
+    z-index: 26;
 }
 
-/* botão da caixa de ferramentas: só em tela pequena (ui/caixa.js) */
-.caixa-alternar {
-    display: none;
-}
-
+/* aspecto: .botao-flutuante (viewer.css, comum aos apps) */
 .mapa-base-btn {
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: var(--mapa-botao-lado);
     height: var(--mapa-botao-lado);
-    padding: 0;
-    background: var(--ui-flutuante-fundo);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--ui-flutuante-borda);
-    border-radius: var(--ui-raio-md);
-    box-shadow: var(--ui-sombra-lg);
-    color: var(--ui-fundo);
-    font-size: var(--ui-fonte-base);
-    cursor: pointer;
 }
 
-.mapa-base-btn[aria-expanded="true"] {
-    background: var(--ui-primaria);
+/* Minha posição (js/gps/posicao.js): seguindo a posição, cores invertidas como nos botões ligados (fundo branco, ícone
+   azul escuro); GPS ligado sem seguir, contorno branco */
+.mapa-flutuante .toolbar-btn[data-gps="seguindo"],
+.mapa-flutuante .toolbar-btn[data-gps="seguindo"]:hover {
+    background: var(--ui-superficie);
+    color: var(--ui-marca);
 }
 
-/* no toque, o :hover fica preso depois do toque: destaque ao passar o mouse só onde há mouse */
-@media (hover: hover) {
-    .mapa-base-btn:hover {
-        background: var(--ui-primaria);
-    }
+.mapa-flutuante .toolbar-btn[data-gps="ligado"] {
+    box-shadow: inset 0 0 0 2px var(--ui-superficie);
 }
 
 .mapa-base-item .icone-check {
@@ -399,20 +398,6 @@
 /* botão Exportar do rodapé (menu de js/ui/menu-tabela.js) */
 .exportar-menu {
     flex-shrink: 0;
-}
-
-.coleta-estado {
-    font-weight: var(--ui-peso-semi);
-    color: var(--ui-texto);
-}
-
-.aviso-gps {
-    font-size: var(--ui-fonte-mini);
-    padding: var(--ui-espaco-3) var(--ui-espaco-4);
-    border-radius: var(--ui-raio-sm);
-    background: var(--ui-aviso-claro);
-    border: 1px solid var(--ui-aviso-borda);
-    color: var(--ui-texto);
 }
 
 /* LISTA DE CAMADAS: as linhas da lista (lista-itens.css) */
@@ -486,6 +471,12 @@
     filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 2px var(--ui-superficie));
 }
 
+/* ícone da ferramenta Excluir vértice (assets/icons/ferramentas/delete-vertex.svg) */
+.icone-delete-vertex {
+    -webkit-mask-image: url("../assets/icons/ferramentas/delete-vertex.svg");
+    mask-image: url("../assets/icons/ferramentas/delete-vertex.svg");
+}
+
 /* ícone provisório da ferramenta Desenhar linha (assets/icons/ferramentas/vector-line.svg) */
 .icone-vector-line {
     -webkit-mask-image: url("../assets/icons/ferramentas/vector-line.svg");
@@ -528,55 +519,20 @@
     color: var(--ui-aviso);
 }
 
-/* TELA PEQUENA: a caixa de ferramentas fica recolhida no botão à direita do Mapa base e, aberta, flutua abaixo dele; a barra flutuante desce para o meio da base do
+/* TELA PEQUENA: a caixa de ferramentas fica mais estreita; a barra flutuante desce para o meio da base do
    mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
 @media (max-width: 991.98px) {
+    /* mais estreita, com botões menores (de acordo com a altura) para os 17 caberem sem rolar num celular de 740 px */
     .caixa-ferramentas {
-        display: none;
-        position: absolute;
-        top: calc(var(--mapa-borda) + var(--mapa-botao-passo));
-        right: var(--mapa-borda);
-        z-index: 25;
-        max-height: calc(100% - 2 * var(--mapa-borda) - var(--mapa-botao-passo));
-        width: var(--mapa-caixa-largura-estreita);
-        gap: 1px;
-        padding: var(--ui-espaco-2) 0;
-        border: 1px solid var(--ui-borda);
-        border-radius: var(--ui-raio-md);
-        box-shadow: var(--ui-sombra-lg);
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 272px) / 17, 1px), 34px);
+        gap: calc(1px + var(--ui-espaco-2));   /* 1 mm a mais que antes entre os botões */
+        padding: var(--ui-espaco-1) 0;
     }
 
-    .caixa-ferramentas.aberta {
-        display: flex;
-    }
-
-    .caixa-alternar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        top: var(--mapa-borda);
-        right: var(--mapa-borda);
-        z-index: 20;
-        width: var(--mapa-botao-lado);
-        height: var(--mapa-botao-lado);
-        padding: 0;
-        background: var(--ui-flutuante-fundo);
-        backdrop-filter: blur(8px);
-        border: 1px solid var(--ui-flutuante-borda);
-        border-radius: var(--ui-raio-md);
-        box-shadow: var(--ui-sombra-lg);
-        color: var(--ui-fundo);
-        font-size: var(--ui-fonte-base);
-        cursor: pointer;
-    }
-
-    .caixa-alternar[aria-pressed="true"] {
-        background: var(--ui-primaria);
-    }
-
-    .mapa-base {
-        right: calc(var(--mapa-borda) + var(--mapa-botao-passo));
+    /* a atribuição do mapa vai para a esquerda: a caixa, que desce até perto da base do mapa, não a cobre */
+    .mapa .leaflet-bottom.leaflet-right {
+        right: auto;
+        left: 0;
     }
 
     .ferramenta-sep {
@@ -584,21 +540,13 @@
         width: 24px;
     }
 
+    /* no meio do espaço à esquerda da caixa de ferramentas, para não encostar nela */
     .mapa-flutuante {
         top: auto;
         right: auto;
         bottom: 24px;
-        left: 50%;
+        left: calc((100% - var(--mapa-caixa-recuo)) / 2);
         transform: translateX(-50%);
-    }
-
-    .painel-mapa,
-    .painel-coleta {
-        top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
-        left: var(--alternar-margem);
-        right: var(--alternar-margem);
-        width: auto;
-        max-height: calc(100% - var(--alternar-margem) - var(--alternar-lado) - 90px);
     }
 
     .gps-rodape {
@@ -611,22 +559,16 @@
     }
 }
 
-/* telas de altura média: a caixa (16 botões) cabe sem rolar */
-@media (max-height: 900px) {
+/* a caixa cabe sem rolar: o lado dos 17 botões acompanha a altura da janela (o que sobra entre a linha da barra de zoom e
+   a base do mapa, menos separadores e margens), entre um mínimo e o lado padrão; abaixo do mínimo, a caixa rola */
+@media (min-width: 992px) {
     .caixa-ferramentas {
-        --mapa-ferramenta-lado: 36px;
-        gap: 1px;
+        --mapa-ferramenta-lado: clamp(26px, round(down, (100dvh - 312px) / 17, 1px), 40px);
+        gap: calc(1px + var(--ui-espaco-2));   /* 1 mm a mais que antes entre os botões */
     }
 
-    .ferramenta-sep {
+    .caixa-ferramentas .ferramenta-sep {
         margin: var(--ui-espaco-1) 0;
-    }
-}
-
-/* telas muito baixas (celular deitado): botões da caixa menores */
-@media (max-height: 560px) {
-    .caixa-ferramentas {
-        --mapa-ferramenta-lado: 32px;
     }
 }
 
@@ -741,7 +683,7 @@
 }
 
 /* TELA PEQUENA: abas da barra lateral (ui/partes.js). Com a barra aberta, as abas Camadas, Tabela e Identificar ficam em
-   linha à direita do botão Recolher, com o aspecto dele; a ativa em azul. O card das camadas mostra só a aba escolhida
+   linha à direita do botão Recolher, com o aspecto dele; a ativa com as cores invertidas. O card das camadas mostra só a aba escolhida
    (data-parte). Na tela grande, as abas não aparecem */
 .painel-abas {
     display: none;
@@ -750,46 +692,18 @@
 @media (max-width: 991.98px) {
     .painel-abas:not([hidden]) {
         display: flex;
-        gap: var(--ui-espaco-2);
+        gap: var(--ui-espaco-4);
         position: absolute;
         top: var(--alternar-margem);
-        left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-2));
+        left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
         z-index: 31;
     }
 
+    /* aspecto: .botao-flutuante (viewer.css, comum aos apps); a aba ativa fica com as cores invertidas */
     .painel-aba {
         display: flex;
-        align-items: center;
-        justify-content: center;
         width: var(--alternar-lado);
         height: var(--alternar-lado);
-        padding: 0;
-        background: var(--ui-flutuante-fundo);
-        border: 1px solid var(--ui-flutuante-borda);
-        border-radius: var(--ui-raio-md);
-        box-shadow: var(--ui-sombra-lg);
-        color: var(--ui-fundo);
-        font-size: var(--ui-fonte-base);
-        cursor: pointer;
-    }
-
-    .painel-aba.ativa {
-        background: var(--ui-primaria);
-    }
-
-    /* destaque ao passar o mouse só onde há mouse: no toque, o :hover fica preso depois do toque e o botão desligado
-       continuaria azul */
-    @media (hover: hover) {
-        .caixa-alternar:hover,
-        .painel-aba:not(:disabled):hover {
-            background: var(--ui-primaria);
-        }
-    }
-
-    .painel-aba:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        background: var(--ui-flutuante-fundo);
     }
 
     /* arrastar para a esquerda fecha a barra (o navegador fica só com a rolagem vertical) */

@@ -1,5 +1,5 @@
 /* Carga (Chromium): o app abre sem erros, com o mapa (sem o zoom do Leaflet), a caixa de ferramentas em uma coluna,
- * a barra flutuante e a janela de Configurações; em tela pequena, a barra lateral se esconde, a caixa fica estreita e
+ * a barra flutuante e a janela de Configurações; em tela pequena, a barra lateral se esconde, a caixa fica recolhida (entra pela direita, como a barra lateral) e
  * a barra flutuante desce. */
 const fs = require('fs'), path = require('path');
 const { afirmar, RAIZ } = require('../lib');
@@ -24,15 +24,19 @@ module.exports = {
 
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const r = await page.evaluate(() => {
-            const caixa = document.querySelector('.caixa-ferramentas').getBoundingClientRect();
+            const card = document.querySelector('.caixa-ferramentas'), caixa = card.getBoundingClientRect();
             const botoes = [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].map(b => b.getBoundingClientRect());
             return {
                 zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
                 direita: (() => { const mb = document.getElementById('mapa-base-btn').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
                     m = document.getElementById('mapa').getBoundingClientRect();
-                    return caixa.right === innerWidth && caixa.left >= m.right && zb.right < mb.left && Math.abs(zb.top - mb.top) < 1 && Math.abs(zb.height - mb.height) < 1
-                        && getComputedStyle(document.getElementById('caixa-alternar')).display === 'none'; })(),
+                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.top - mb.top) < 1 && mb.right < caixa.left && zb.right < mb.left && Math.abs(zb.top - mb.top) < 1 && Math.abs(zb.height - mb.height) < 1
+; })(),
+                faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect();
+                    return parseFloat(e.borderTopLeftRadius) > 0 && e.boxShadow !== 'none' && e.position === 'absolute' && caixa.bottom < m.bottom && card.scrollHeight <= card.clientHeight; })(),
+                adicionar: (() => { const b = document.getElementById('ferr-adicionar').getBoundingClientRect(), i = document.querySelector('#ferr-adicionar .icone').getBoundingClientRect();
+                    return i.width / b.width; })(),
                 ativa: [...document.querySelectorAll('.ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
                 ordem: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].slice(0, 4).map(b => b.id),
                 inativas: [...document.querySelectorAll('.caixa-ferramentas .ferramenta')].filter(b => b.disabled).map(b => b.id),
@@ -42,7 +46,9 @@ module.exports = {
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna fixa à direita, sem o botão de recolher; zoom e Mapa base em linha, na mesma altura');
+        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna à direita, na linha do Mapa base (à esquerda dela), e o mapa até a borda; zoom e Mapa base em linha, na mesma altura');
+        afirmar.ok(r.faixa, 'caixa: flutuando sobre o mapa, com cantos arredondados e sombra, sem rolar');
+        afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
         afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-pan', 'ferr-selecionar', 'ferr-editar'], 'Pan, Selecionar e Editar, nessa ordem, depois de Adicionar camada');
@@ -79,7 +85,7 @@ module.exports = {
         afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
         const s1 = await semCamada();
         afirmar.ok(!s1.tabela && !s1.ident && s1.dica === '', 'camada vetorial selecionada: Tabela e Identificar ativos, sem a dica: ' + JSON.stringify(s1));
-        afirmar.igual(ed.inativas.sort(), ['ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-unir'], 'na camada de linhas, polígono, ponto, dividir e unir ficam inativos');
+        afirmar.igual(ed.inativas.sort(), ['ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono, ponto, dividir e unir ficam inativos (Excluir vértice espera uma linha selecionada)');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true' && getComputedStyle(document.querySelector('#ferr-linha .icone')).maskImage.includes('vector-line.svg')), 'Editar ligado; Desenhar linha com o ícone vector-line');
         afirmar.ok(/Cercas/.test(ed.nome) && /Camada em edição/.test(ed.nome) && !/feições/.test(ed.nome), 'linha da camada: ' + ed.nome);
         afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
@@ -112,45 +118,36 @@ module.exports = {
         const s = await pg.evaluate(() => {
             const barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const mapa = document.getElementById('mapa').getBoundingClientRect(), lateral = document.querySelector('.sidebar');
-            const base = document.getElementById('mapa-base-btn').getBoundingClientRect(), alternar = document.getElementById('caixa-alternar').getBoundingClientRect();
-            return { caixa: getComputedStyle(document.querySelector('.caixa-ferramentas')).display, lateral: getComputedStyle(lateral).visibility,
-                botaoAoLado: alternar.left > base.right && Math.abs(alternar.top - base.top) < 1 && mapa.right === innerWidth,
+            const caixa = document.querySelector('.caixa-ferramentas'), c = caixa.getBoundingClientRect(), base = document.getElementById('mapa-base-btn').getBoundingClientRect();
+            return { caixa: mapa.right === innerWidth && c.right < innerWidth && Math.abs(c.top - base.top) < 1 && base.right < c.left && c.bottom < mapa.bottom && barra.right < c.left
+                    && caixa.scrollHeight <= caixa.clientHeight && !document.getElementById('caixa-alternar'), lateral: getComputedStyle(lateral).visibility,
                 abas: getComputedStyle(document.querySelector('.painel-abas')).display,
-                barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + mapa.right) / 2) < 2 };
+                barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + c.left) / 2) < 4 };
         });
-        afirmar.igual(s.caixa, 'none', 'caixa de ferramentas recolhida em tela pequena');
-        afirmar.ok(s.botaoAoLado, 'botão da caixa à direita do mapa base, e o mapa até a borda');
+        afirmar.ok(s.caixa, 'tela pequena: caixa flutuando à direita, na linha do Mapa base, sem rolar e sem botão de ocultar; Mapa base e zoom sem encostar nela; o mapa até a borda');
         afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
         afirmar.igual(s.abas, 'none', 'abas da barra ocultas com ela fechada');
-        afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa');
-        // caixa de ferramentas: liga, flutua abaixo do botão, desliga
-        await pg.click('#caixa-alternar');
-        const cx = await pg.evaluate(() => {
-            const c = document.querySelector('.caixa-ferramentas').getBoundingClientRect(), b = document.getElementById('caixa-alternar').getBoundingClientRect();
-            return { abaixo: c.top > b.bottom && c.right === b.right && c.width <= 48, cabe: c.bottom <= document.getElementById('mapa').getBoundingClientRect().bottom,
-                pressionado: document.getElementById('caixa-alternar').getAttribute('aria-pressed') };
-        });
-        afirmar.ok(cx.abaixo && cx.cabe && cx.pressionado === 'true', 'caixa aberta abaixo do botão: ' + JSON.stringify(cx));
+        afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa, à esquerda da caixa');
         await pg.click('#ferr-adicionar');
         await pg.waitForSelector('#camada-nova-dialog[open]');
         await pg.fill('#camada-nova-nome', 'Abas');
         await pg.click('#camada-nova-ok');
-        await pg.click('#caixa-alternar');
-        afirmar.igual(await pg.evaluate(() => getComputedStyle(document.querySelector('.caixa-ferramentas')).display), 'none', 'caixa recolhida de novo');
         await pg.mouse.move(150, 400);
         const cor = await pg.evaluate(() => {
-            const fundo = (id) => getComputedStyle(document.getElementById(id)).backgroundColor;
             // :hover dos botões de alternância só dentro de @media (hover: hover): no toque ele fica preso depois do toque
             const soltos = [];
             const ver = (regras, dentroHover) => [...regras].forEach(r => {
-                if (r.selectorText) { if (/\.(caixa-alternar|painel-aba|mapa-base-btn)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
+                if (r.selectorText) { if (/\.(botao-flutuante|painel-alternar|painel-aba|mapa-base-btn)[^,]*:hover/.test(r.selectorText) && !dentroHover) soltos.push(r.selectorText); }
                 else if (r.cssRules) ver(r.cssRules, dentroHover || /hover:\s*hover/.test(r.conditionText || ''));
             });
             [...document.styleSheets].forEach(f => { try { ver(f.cssRules, false); } catch { /* outra origem */ } });
-            return { desligado: fundo('caixa-alternar'), base: fundo('mapa-base-btn'), pressionado: document.getElementById('caixa-alternar').getAttribute('aria-pressed'), soltos };
+            return { soltos };
         });
-        afirmar.ok(cor.desligado === cor.base && cor.pressionado === 'false', 'botão da caixa desligado com a cor do Mapa base: ' + JSON.stringify(cor));
         afirmar.igual(cor.soltos, [], ':hover dos botões de alternância só com mouse');
+        afirmar.ok(await pg.evaluate(() => {
+            const fundo = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
+            return ['.painel-alternar', '#mapa-base-btn'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar'));
+        }), 'o ☰ e o Mapa base com o fundo da barra de zoom (.botao-flutuante)');
         // barra lateral: Recolher + três abas; uma por vez; a última volta ao abrir
         await pg.click('.painel-alternar');
         await pg.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));

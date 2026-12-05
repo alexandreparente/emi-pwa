@@ -1,11 +1,5 @@
 /* Ajustes de componentes do DS (.br-*) que só o EMIMap usa. O que é comum está em css/ds-ajustes.css. */
 
-/* GPS ligado: o botão do rodapé fica preenchido */
-.gps-rodape .br-button.ativo {
-    background: var(--ui-superficie);
-    color: var(--ui-primaria);
-}
-
 .gps-rodape .br-button {
     flex-shrink: 0;
 }

@@ -1,20 +1,13 @@
-/* GPS (Node): leituras descartadas acima de 15 m, média ponderada do vértice coletado, pontos da trilha, textos do rodapé e preferências (rótulos). */
+/* GPS (Node): leituras descartadas acima de 15 m, pontos da trilha, textos do rodapé e preferências (rótulos). */
 const { afirmar, modulo } = require('../lib');
 
 module.exports = {
-    nome: 'GPS: descarte acima de 15 m, média ponderada do vértice, trilha a cada 3 m, coordenada em graus e UTM e preferências',
+    nome: 'GPS: descarte acima de 15 m, trilha a cada 3 m, coordenada em graus e UTM e preferências',
     async run() {
-        const { PRECISAO_MAX, leituraBoa, mediaLeituras, entraNaTrilha } = await modulo('js/nucleo/gps/coleta.js');
+        const { PRECISAO_MAX, leituraBoa, entraNaTrilha } = await modulo('js/nucleo/gps/leituras.js');
         const { textoCoordenada, textoUtm, textoArea, coordenadaParaCopiar } = await modulo('js/nucleo/geo/textos.js');
         afirmar.igual(PRECISAO_MAX, 15, 'limite de precisão');
         afirmar.ok(leituraBoa({ lat: 1, lon: 1, precisao: 15 }) && !leituraBoa({ lat: 1, lon: 1, precisao: 15.1 }), 'até 15 m');
-
-        const m = mediaLeituras([{ lat: -7, lon: -35, precisao: 2 }, { lat: -7.0001, lon: -35, precisao: 4 }, { lat: -8, lon: -36, precisao: 40 }]);
-        afirmar.igual(m.n, 2, 'a leitura de 40 m fica de fora');
-        afirmar.perto(m.lat, -7 - 0.0001 * (1 / 16) / (1 / 4 + 1 / 16), 1e-12, 'média ponderada pelo inverso do quadrado da precisão');
-        afirmar.perto(m.precisao, 3, 1e-9, 'precisão média');
-        afirmar.ok(m.dispersaoM > 0 && m.dispersaoM < 11, 'dispersão em metros');
-        afirmar.igual(mediaLeituras([{ lat: 1, lon: 1, precisao: 30 }]), null, 'nenhuma leitura boa');
 
         const a = { lat: -7, lon: -35, precisao: 3 };
         afirmar.ok(entraNaTrilha(null, a), 'primeiro ponto entra');

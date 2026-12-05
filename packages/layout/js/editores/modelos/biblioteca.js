@@ -17,7 +17,7 @@ export function montarBiblioteca(el, estado, aoAdicionar) {
         const existe = estado.modelo.blocos.some(x => x.tipo === t);
         const dica = usado ? (TIPOS[t].unico && existe ? 'Já existe no layout (só pode haver um)' : estado.modelo.blocos.length >= MAX_BLOCOS ? 'Limite de blocos atingido' : 'A página da tabela só recebe a tabela') : (TIPOS[t].ligado || 'Clique ou arraste para a página selecionada');
         const titulo = `${nome}${TIPOS[t].unico ? ' (único)' : ''}\n${dica}`;
-        return `<button type="button" class="ed-bib-item" data-tipo="${t}" draggable="${!usado}" ${usado ? 'aria-disabled="true"' : ''} data-tip="${esc(titulo)}" aria-label="${esc(nome)}"><span aria-hidden="true" class="icone icone-${ICONES_BLOCOS[t] || 'square'}"></span></button>`;
+        return `<button type="button" class="ed-bib-item botao-ferramenta" data-tipo="${t}" draggable="${!usado}" ${usado ? 'aria-disabled="true"' : ''} data-tip="${esc(titulo)}" aria-label="${esc(nome)}"><span aria-hidden="true" class="icone icone-${ICONES_BLOCOS[t] || 'square'}"></span></button>`;
     }).join('');
     el.querySelectorAll('.ed-bib-item').forEach(b => {
         b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') aoAdicionar(b.dataset.tipo); });

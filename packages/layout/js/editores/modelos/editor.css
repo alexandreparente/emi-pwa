@@ -10,8 +10,6 @@
 .ed-rodape { border-top: 1px solid var(--ui-borda-suave); padding-top: var(--ui-espaco-4); display: flex; flex-direction: column; gap: var(--ui-espaco-4); }
 .ed-lateral { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--ui-espaco-4); min-height: 0; overflow: hidden; }
 .ed-lateral h3 { font-size: var(--ui-fonte-md); margin: 0 0 var(--ui-espaco-2); }
-.ed-bib-item:hover:not([aria-disabled="true"]) { background: var(--ui-selecao-clara); border-color: var(--ui-primaria); }
-.ed-bib-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .ed-prop { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .ed-lista { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; border: 1px solid var(--ui-borda-suave); border-radius: var(--ui-raio-sm); }
 .ed-li { display: flex; align-items: center; gap: var(--ui-espaco-3); padding: 3px var(--ui-espaco-3); font-size: var(--ui-fonte-sm); cursor: pointer; border-bottom: 1px solid var(--ui-borda-suave); }
@@ -30,13 +28,15 @@
 .ed-ajuda { display: block; font-size: var(--ui-fonte-mini); color: var(--ui-texto-escuro); margin-top: var(--ui-espaco-1); }
 .ed-mini { max-width: 100%; max-height: 60px; display: block; margin: var(--ui-espaco-2) 0; }
 .ed-area { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.ed-barra { display: flex; align-items: center; gap: var(--ui-espaco-3); padding-bottom: var(--ui-espaco-3); flex-wrap: wrap; }
+.ed-barra { display: flex; align-items: center; gap: var(--ui-espaco-3); padding-bottom: var(--ui-espaco-3); flex-wrap: wrap; }   /* só a mensagem de problemas do modelo */
 .ed-pag { font-size: var(--ui-fonte-sm); display: flex; align-items: center; gap: var(--ui-espaco-2); } .ed-pag select { font-size: var(--ui-fonte-sm); }
-.ed-sep { width: 10px; } .ed-zoom { font-size: var(--ui-fonte-sm); min-width: 40px; text-align: center; }
-.ed-msg { margin-left: auto; font-size: var(--ui-fonte-sm); } .ed-prob { color: var(--ui-perigo-escuro); } .ed-aviso { color: var(--ui-aviso-escuro); }
+.ed-msg { margin-left: auto; font-size: var(--ui-fonte-sm); } .ed-msg:empty::before { content: '\200b'; }   /* vazia, ainda ocupa a linha: o canvas não pula quando ela aparece */ .ed-prob { color: var(--ui-perigo-escuro); } .ed-aviso { color: var(--ui-aviso-escuro); }
 .ed-vp-caixa { flex: 1; min-height: 0; position: relative; display: flex; }
-.ed-vp-caixa > .ed-flutuante { display: none; }   /* barra flutuante (viewport-toolbar, viewer.css): só em tela pequena */
-.ed-vp { flex: 1; min-height: 0; min-width: 0; overflow: auto; background: var(--ui-texto-fraco); border-radius: var(--ui-raio-sm); }
+/* botões flutuantes sobre o canvas (.viewport-toolbar, viewer.css): a barra de zoom (.barra-flutuante) no canto de cima
+   à direita, como nos apps; Desfazer e Refazer, soltos, no canto de cima à esquerda, na altura dos botões da barra. A página começa abaixo deles: o canvas tem a
+   folga dos apps (--ui-visor-folga) no topo, descontada a margem que o palco já põe em volta da página (24 px = --ui-espaco-8, margemPx em canvas.js) */
+.ed-vp-caixa > .ed-desfazer { top: calc(var(--ui-flutuante-margem) + var(--ui-zoom-padding)); right: auto; left: var(--ui-flutuante-margem); }
+.ed-vp { flex: 1; min-height: 0; min-width: 0; overflow: auto; padding-top: calc(var(--ui-visor-folga) - var(--ui-espaco-8)); background: var(--ui-texto-fraco); border-radius: var(--ui-raio-sm); }
 .ed-palco { position: relative; margin: 0 auto; }
 .ed-pg { position: absolute; background: var(--ui-superficie); box-shadow: 0 1px 8px color-mix(in srgb, var(--ui-preto) 50%, transparent); }
 .ed-prev { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
@@ -56,9 +56,10 @@
 .ed-info { font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); margin: 0; } .ed-btns { display: flex; gap: var(--ui-espaco-4); } .ed-btns .br-button { flex: 1; }
 .ed-nome { flex: 1 1 260px; }
 
-/* caixa de ferramentas: grade de botões quadrados com ícone */
-.ed-bib-lista { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: var(--ui-espaco-3); }
-.ed-bib-item { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: var(--ui-fonte-xl); color: var(--ui-primaria); border: 1px solid var(--ui-borda); background: var(--ui-superficie); border-radius: var(--ui-raio-sm); cursor: grab; padding: 0; }
+/* caixa de ferramentas: grade de botões quadrados com ícone; o desenho é o de .botao-ferramenta (viewer.css), o mesmo de
+   todos os botões flutuantes dos apps; aqui só a grade e o cursor de arrastar */
+.ed-bib-lista { display: grid; grid-template-columns: repeat(auto-fill, var(--ui-flutuante-lado)); gap: var(--ui-flutuante-espaco); }
+.ed-bib-item:not([aria-disabled="true"]) { cursor: grab; }
 .ed-cfg { display: flex; flex-direction: column; gap: var(--ui-espaco-3); }
 .ed-cfg .ed-nome { flex: none; }
 .ed-inserir { display: flex; align-items: flex-end; gap: var(--ui-espaco-3); } .ed-inserir .ed-nome { flex: 1; }
@@ -101,12 +102,14 @@
     .ed-lateral { right: 0; transform: translateX(100%); }
     .ed-esq.aberta, .ed-lateral.aberta { transform: none; visibility: visible; transition: transform 0.2s ease; }
     .ed-alternar-dir { left: auto; right: var(--alternar-margem); }
-    /* desfazer, refazer e zoom saem da barra de cima e vão para a barra flutuante, centrada embaixo do canvas (longe dos
-       dois botões dos cantos de cima); a barra de cima fica só com as mensagens, entre os dois botões */
-    .ed-barra > :not(.ed-msg) { display: none; }
+    /* a janela ocupa os 90% entre as barras (como as Configurações): com a altura do conteúdo, o canvas fica sem altura */
+    .editor-dialog[open] { height: calc(var(--entre-barras) * 0.9) !important; }
+    /* o canvas é estreito demais para as duas barras lado a lado: Desfazer e Refazer descem para o canto de baixo à
+       esquerda, e a página ganha a mesma folga embaixo */
+    .ed-vp-caixa > .ed-desfazer { top: auto; bottom: var(--ui-flutuante-margem); }
+    .ed-vp { padding-bottom: calc(var(--ui-visor-folga) - var(--ui-espaco-8)); }
+    /* a barra de cima (só as mensagens) fica entre os dois botões; os flutuantes do canvas ficam abaixo dela */
     .ed-barra { padding-left: calc(var(--alternar-lado) + var(--ui-espaco-4)); padding-right: calc(var(--alternar-lado) + var(--ui-espaco-4)); min-height: var(--alternar-lado); }
-    .ed-vp-caixa > .ed-flutuante { display: flex; top: auto; right: auto; bottom: var(--alternar-margem); left: 50%; transform: translateX(-50%); }
-    .ed-flutuante .toolbar-btn:disabled { opacity: 0.4; cursor: default; }
 }
 
 @media (prefers-reduced-motion: reduce) {

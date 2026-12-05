@@ -16,7 +16,8 @@ import { criarAlternador, TELA_PEQUENA } from '../../../componentes/painel-alter
  * Este arquivo só monta a janela e liga os módulos (estado, biblioteca, lista, propriedades, canvas).
  * Em tela pequena (abaixo de 992 px) as duas colunas viram painéis por cima do canvas, um aberto por vez: o da esquerda
  * (botão sanduíche) abre com o editor; o da direita (botão ferramentas) começa fechado. Esc recolhe o aberto.
- * Desfazer, refazer e zoom ficam numa barra flutuante embaixo do canvas, com o visual da barra de zoom da janela principal.
+ * Desfazer e refazer flutuam no canto de cima à esquerda do canvas; zoom e Ajustar, na barra de zoom flutuante dos apps
+ * (.viewport-toolbar, viewer.css), no canto de cima à direita. A página começa abaixo deles (--ui-visor-folga).
  *
  * @param {object} o
  * @param {(m:object) => {pagina:{w,h}, paginas:string[], mapa:number[]}} o.paginas páginas do layout (HTML) para o modelo
@@ -39,23 +40,20 @@ export function initEditor(o) {
 <div class="ed-inserir"><div class="br-input small ed-nome"><label for="ed-pag-nome">Inserir página</label><input id="ed-pag-nome" type="text" maxlength="40" autocomplete="off" placeholder="Nome da página (opcional)"></div><button class="br-button secondary small" id="ed-pag-add" type="button">Inserir</button></div>
 <div class="br-table small camadas-tabela ed-pags"><div class="table-wrapper"><table aria-label="Páginas do modelo"><thead><tr><th class="col-camada" scope="col">Página</th><th class="col-acoes" scope="col"></th></tr></thead><tbody id="ed-pags"></tbody></table></div></div></section>
 <div class="ed-rodape"><p class="ed-info" id="ed-info">Arraste os blocos no canvas; use as alças para redimensionar. Ctrl + roda do mouse: zoom.</p><div class="ed-btns"><button class="br-button secondary small" id="ed-importar" type="button">Importar JSON</button><input accept=".json,application/json" hidden id="ed-arquivo" type="file"/><button class="br-button primary small" id="ed-salvar" type="button">Salvar</button></div></div></aside>
-<main class="ed-area"><div class="ed-barra">
-<button class="br-button secondary small" id="ed-undo" data-ed="undo" type="button" title="Desfazer (Ctrl+Z)">↶</button><button class="br-button secondary small" id="ed-redo" data-ed="redo" type="button" title="Refazer (Ctrl+Y)">↷</button>
-<span class="ed-sep"></span><button class="br-button secondary small" id="ed-zm" data-ed="zm" type="button" title="Diminuir">−</button><span id="ed-zoom" class="ed-zoom" data-ed="zoom">100%</span><button class="br-button secondary small" id="ed-zp" data-ed="zp" type="button" title="Aumentar">+</button><button class="br-button secondary small" id="ed-fit" data-ed="fit" type="button">Ajustar</button>
-<span id="ed-msg" class="ed-msg"></span></div>
+<main class="ed-area"><div class="ed-barra"><span id="ed-msg" class="ed-msg"></span></div>
 <div class="ed-vp-caixa"><div class="ed-vp" id="ed-vp"></div>
-<div class="viewport-toolbar ed-flutuante" role="toolbar" aria-label="Desfazer e zoom">
-<button class="toolbar-btn" data-ed="undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">${iconeHtml('rotate-left')}</button><button class="toolbar-btn" data-ed="redo" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer">${iconeHtml('rotate-right')}</button>
-<div class="toolbar-sep"></div><button class="toolbar-btn" data-ed="zm" type="button" title="Diminuir zoom" aria-label="Diminuir zoom">${iconeHtml('minus')}</button><span class="toolbar-zoom" data-ed="zoom">100%</span><button class="toolbar-btn" data-ed="zp" type="button" title="Aumentar zoom" aria-label="Aumentar zoom">${iconeHtml('plus')}</button>
-<div class="toolbar-sep"></div><button class="toolbar-btn" data-ed="fit" type="button" title="Ajustar a página à tela" aria-label="Ajustar">${iconeHtml('expand')}</button></div></div></main>
+<div class="viewport-toolbar ed-desfazer" role="toolbar" aria-label="Desfazer e refazer">
+<button class="toolbar-btn" id="ed-undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">${iconeHtml('rotate-left')}</button><button class="toolbar-btn" id="ed-redo" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer">${iconeHtml('rotate-right')}</button></div>
+<div class="viewport-toolbar barra-flutuante ed-zoom-barra" role="toolbar" aria-label="Zoom">
+<div class="zoom-grupo" role="group" aria-label="Nível de zoom"><button class="toolbar-btn" id="ed-zp" type="button" title="Aumentar Zoom (Ctrl + roda do mouse)">${iconeHtml('plus')}</button><span class="toolbar-zoom" id="ed-zoom">100%</span><button class="toolbar-btn" id="ed-zm" type="button" title="Diminuir Zoom (Ctrl + roda do mouse)">${iconeHtml('minus')}</button></div>
+<div class="toolbar-sep"></div><button class="toolbar-btn" id="ed-fit" type="button" title="Ajustar a Página à Tela">Ajustar</button></div></div></main>
 <aside class="ed-lateral" id="ed-lateral"><section class="ed-bib"><h3>Caixa de ferramentas</h3><div id="ed-bib" class="ed-bib-lista"></div></section>
 <section class="ed-blocos"><h3>Lista de blocos</h3><ul id="ed-lista" class="ed-lista"></ul></section>
 <section class="ed-prop"><h3>Propriedades do bloco</h3><div id="ed-props" class="ed-props"></div></section></aside></div></div>`;
     document.body.appendChild(dlg);
     initSelects(dlg);   // 'A partir do modelo' (as opções são postas em abrir())
     const $ = (id) => dlg.querySelector('#' + id);
-    const acoes = (acao) => dlg.querySelectorAll(`[data-ed="${acao}"]`);
-    const mostrarZoom = () => acoes('zoom').forEach(z => { z.textContent = canvas.zoomPct() + '%'; });
+    const mostrarZoom = () => { $('ed-zoom').textContent = canvas.zoomPct() + '%'; };
 
     // tela pequena: as duas colunas são painéis por cima do canvas; abrir um fecha o outro
     const paineis = {};
@@ -75,7 +73,7 @@ export function initEditor(o) {
         canvas.render();
         mostrarZoom();
         const p = estado.hist.pode();
-        acoes('undo').forEach(b => { b.disabled = !p.desfazer; }); acoes('redo').forEach(b => { b.disabled = !p.refazer; });
+        $('ed-undo').disabled = !p.desfazer; $('ed-redo').disabled = !p.refazer;
         const prob = estado.problemas().filter(x => !/^nome do modelo/.test(x));
         if (!estado.modelo.nome || !estado.modelo.nome.trim()) prob.unshift('Informe o nome do modelo');
         $('ed-msg').innerHTML = (prob.length ? `<span class="ed-prob">${esc(prob[0])}${prob.length > 1 ? ` (+${prob.length - 1})` : ''}</span> ` : '')
@@ -117,12 +115,12 @@ export function initEditor(o) {
     $('ed-pag-add').addEventListener('click', inserirPagina);
     $('ed-pag-nome').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); inserirPagina(); } });
     ligarDicas($('ed-bib'));
-    // desfazer, refazer e zoom: os da barra de cima (tela grande) e os da barra flutuante (tela pequena)
-    const ligar = (acao, fn) => acoes(acao).forEach(b => b.addEventListener('click', fn));
-    ligar('undo', () => estado.desfazer()); ligar('redo', () => estado.refazer());
-    ligar('zm', () => { canvas.zoomOut(); mostrarZoom(); });
-    ligar('zp', () => { canvas.zoomIn(); mostrarZoom(); });
-    ligar('fit', () => { canvas.ajustar(); mostrarZoom(); });
+    // desfazer, refazer e zoom: botões flutuantes sobre o canvas
+    const ligar = (id, fn) => $(id).addEventListener('click', fn);
+    ligar('ed-undo', () => estado.desfazer()); ligar('ed-redo', () => estado.refazer());
+    ligar('ed-zm', () => { canvas.zoomOut(); mostrarZoom(); });
+    ligar('ed-zp', () => { canvas.zoomIn(); mostrarZoom(); });
+    ligar('ed-fit', () => { canvas.ajustar(); mostrarZoom(); });
 
     dlg.addEventListener('keydown', (ev) => {
         if (!estado) return;

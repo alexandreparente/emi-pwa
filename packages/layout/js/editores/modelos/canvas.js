@@ -16,7 +16,7 @@ export function criarCanvas(vp, estado, { paginas, aoGeometria = () => {}, aoRen
     let k = 2, ajustado = true, dims = { w: 297, h: 420 };
     vp.replaceChildren();   // cada abertura do editor cria um canvas novo: sem isso as páginas se acumulam
     const palco = document.createElement('div'); palco.className = 'ed-palco'; vp.appendChild(palco);
-    const margemPx = 24;
+    const margemPx = 24;   // = --ui-espaco-8: editor.css desconta esta margem da folga dos botões flutuantes
 
     function paginaHtml() {
         const out = paginas(estado.modelo);
@@ -28,7 +28,8 @@ export function criarCanvas(vp, estado, { paginas, aoGeometria = () => {}, aoRen
 
     function ajustar() {
         const d = dims;
-        k = Math.max(0.3, Math.min((vp.clientWidth - 2 * margemPx) / d.w, (vp.clientHeight - 2 * margemPx) / d.h));
+        const cs = getComputedStyle(vp), folga = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);   // espaço dos botões flutuantes (editor.css)
+        k = Math.max(0.3, Math.min((vp.clientWidth - 2 * margemPx) / d.w, (vp.clientHeight - folga - 2 * margemPx) / d.h));
         ajustado = true;
     }
 

@@ -35,9 +35,9 @@ registrarServiceWorker();   // abre sem internet depois da primeira visita (o ma
 
 async function iniciar() {
     // avisos: informação curta (3 s) ou erro (7 s, em vermelho); pequenos, no canto do mapa e sem receber cliques (tokens-app.css).
-    // tipo 'dica' (orientação ao escolher uma ferramenta) só sai com Configurações > Geral > Habilitar dicas ou no primeiro uso
+    // tipo 'dica' (orientação ao escolher uma ferramenta) só sai com Configurações > Geral > Habilitar dicas (desligada por padrão)
     const notify = (texto, tipo) => {
-        if (tipo === 'dica' && !(state.preferencias.dicas || state.dicasPrimeiroUso)) return;
+        if (tipo === 'dica' && !state.preferencias.dicas) return;
         showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
     };
     await carregarVersao();
@@ -50,7 +50,9 @@ async function iniciar() {
         return { camadas: [], trilha: [] };
     })]);
     initSelects();
-    iniciarNumero(); iniciarTooltip();   // componentes: setas nos campos numéricos e dica em preto sobre branco
+    iniciarNumero();   // componentes: setas nos campos numéricos
+    // dica do nome dos botões (só mouse e teclado), também só com Habilitar dicas; a do GPS (data-dica-sempre) traz dados e sai sempre
+    iniciarTooltip({ ativo: () => state.preferencias.dicas === true });
     await iniciarConfiguracoes(notify, provedores);   // antes do mapa: as preferências dizem o mapa base
     const mapa = criarMapa(provedores);
     initComplementos();

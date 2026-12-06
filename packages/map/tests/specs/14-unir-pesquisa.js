@@ -17,7 +17,7 @@ const ARQUIVO = { name: 'lotes.geojson', mimeType: 'application/geo+json', buffe
 module.exports = {
     nome: 'Unir separados (multipolígono), pesquisa na camada, marca de cor na lista, primeira camada ao abrir e avisos discretos',
     async run(ctx) {
-        const { page, erros } = await abrirMapa(ctx, 1400, 850);
+        const { page, erros } = await abrirMapa(ctx, 1400, 850, { dicas: true });
         const estado = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/estado.js');
             const c = state.camadas[0];

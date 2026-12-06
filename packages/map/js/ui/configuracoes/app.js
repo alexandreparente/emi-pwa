@@ -22,9 +22,8 @@ import { bus, state } from '../../nucleo/estado.js';
  * excluir um cadastrado pergunta antes) e os endereços cadastrados da aba Rotas (preferencias.enderecos: nome e coordenada,
  * digitada ou da posição do GPS; a lixeira tira; as redes de ruas da mesma aba ficam em pesquisa/redes.js), lidas ao abrir e gravadas a cada mudança; avisa pelo bus ('preferencias'), e o
  * mapa (mapa/mapa.js) troca o mapa base. O bus 'abrir-configuracoes' (aba) abre a janela numa aba (a barra de pesquisa
- * abre a aba Rotas quando não há rede de ruas). Habilitar dicas (pref-dicas, preferencias.dicas): sem valor gravado (primeira
- * abertura neste navegador), as dicas valem nesta sessão (state.dicasPrimeiroUso) e a preferência é gravada desligada já ao
- * abrir (não depende de a sessão terminar bem); a caixa mostra o valor gravado, e marcá-la ou desmarcá-la vale dali em diante.
+ * abre a aba Rotas quando não há rede de ruas). Habilitar dicas (pref-dicas, preferencias.dicas):
+ * desligada por padrão, inclusive na primeira abertura; marcá-la ou desmarcá-la vale na hora e nas aberturas seguintes.
  * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
  * catalogos/provedores.js). Devolve: nada.
  */
@@ -34,11 +33,6 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase', 'rotas'] });
     bus.on('abrir-configuracoes', (aba) => janela.abrir(aba));
     state.preferencias = await carregarPreferencias(notify);
-    if (state.preferencias.dicas === null) {   // primeira abertura: dicas nesta sessão, desligadas a partir da próxima
-        state.dicasPrimeiroUso = true;
-        state.preferencias = { ...state.preferencias, dicas: false };
-        salvarPreferencias(state.preferencias).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').', 'erro'));
-    }
     const mudar = (p) => {
         state.preferencias = p;
         salvarPreferencias(p).catch(e => notify('Não foi possível guardar a preferência (' + e.message + ').', 'erro'));
@@ -56,7 +50,6 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;
     dicas.addEventListener('change', () => {
-        state.dicasPrimeiroUso = false;
         mudar({ ...state.preferencias, dicas: dicas.checked });
     });
     iniciarMedicoes(mudar);

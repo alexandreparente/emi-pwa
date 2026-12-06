@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-    EMIMap - Versão 0.0.1
+    EMIMap - Versão 0.0.2
     Desenvolvido por: Alexandre Parente Lima
     Mapa de campo: GPS, camadas KML/GeoJSON/GPKG e edição de polígonos (área, divisão e união).
     Licença GPL-3.0-or-later (ver LICENSE).
@@ -62,7 +62,7 @@
 </div>
 <div>
 <h1 class="brand-title">EMIMap</h1>
-<p class="brand-sub" data-version="Versão {v}">Versão 0.0.1</p>
+<p class="brand-sub" data-version="Versão {v}">Versão 0.0.2</p>
 </div>
 </div>
 <div class="header-actions">
@@ -231,7 +231,7 @@
 <button class="br-item" id="exportar-gpx" role="menuitem" type="button">Trilha em GPX</button>
 </div>
 </div>
-<div class="br-switch small gps-chave" title="GPS desligado">
+<div class="br-switch small gps-chave" title="GPS desligado" data-dica-sempre>
 <input id="gps-switch" role="switch" type="checkbox">
 <label for="gps-switch">GPS</label>
 </div>
@@ -242,7 +242,7 @@
 <dialog aria-labelledby="help-title" class="help-dialog" id="help-dialog">
 <div class="br-modal auto">
 <div class="br-modal-header">
-<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIMap {v}">Ajuda — EMIMap 0.0.1</h2>
+<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIMap {v}">Ajuda — EMIMap 0.0.2</h2>
 <button aria-label="Fechar ajuda" class="br-button close circle" id="help-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="br-modal-body help-body">
@@ -341,7 +341,7 @@
 <h3>GPS</h3>
 <ul>
 <li>O switch <strong>GPS</strong>, à direita do rodapé, liga e desliga o GPS do aparelho (alta precisão); na primeira vez o navegador pede a permissão. Ele sempre mostra o estado: <strong>Minha posição</strong> e <strong>Gravar trilha</strong> também ligam o GPS, e o switch liga junto. Desligar com a trilha gravando pede confirmação, porque a gravação para. Se a permissão for negada ou a localização do aparelho estiver desligada, o switch volta a desligado e aparece um aviso.</li>
-<li>No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. Parando o mouse sobre o switch, a dica mostra a precisão em metros, a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar) e a trilha.</li>
+<li>No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. Parando o mouse sobre o switch, a dica mostra (mesmo com as dicas desligadas) a precisão em metros, a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar) e a trilha.</li>
 <li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) centraliza o mapa na sua posição e passa a segui-la (botão azul), ligando o GPS se estiver desligado. Arrastar o mapa para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho.</li>
 <li><strong>Trilha</strong> <span aria-hidden="true" class="icone icone-route"></span>: grava o caminho (um ponto a cada 3 m ou mais) e mantém a tela acesa. Num aplicativo web, a gravação para se a tela for desligada ou outro aplicativo ficar na frente.</li>
 <li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
@@ -385,7 +385,7 @@
 <section>
 <h3>Configurações</h3>
 <ul>
-<li><strong>Geral:</strong> formato das coordenadas (graus decimais ou graus, minutos e segundos), unidade da área, unidade de comprimento (automática, metros ou quilômetros), <strong>Habilitar dicas</strong> e complementos (um pacote .zip com <code>itens_addons/NOME/</code>, que soma mapas base à lista da aba Mapa base). As <strong>dicas</strong> são os avisos curtos que orientam cada ferramenta ao escolhê-la (como "Trace a linha de corte atravessando o polígono" ou "Toque na parte a separar"). Na primeira vez que o EMIMap é aberto neste navegador, elas aparecem durante essa sessão; a partir da segunda abertura ficam desligadas, e só voltam se você marcar <strong>Habilitar dicas</strong> (ficam ligadas até desmarcar). Erros, confirmações e avisos importantes (geometria inválida, permissão do GPS, salvar) aparecem sempre.</li>
+<li><strong>Geral:</strong> formato das coordenadas (graus decimais ou graus, minutos e segundos), unidade da área, unidade de comprimento (automática, metros ou quilômetros), <strong>Habilitar dicas</strong> e complementos (um pacote .zip com <code>itens_addons/NOME/</code>, que soma mapas base à lista da aba Mapa base). As <strong>dicas</strong> são os avisos curtos que orientam cada ferramenta ao escolhê-la (como "Trace a linha de corte atravessando o polígono" ou "Toque na parte a separar"). Com <strong>Habilitar dicas</strong> marcada, também aparece o nome de cada botão ao parar o mouse sobre ele (no toque, nunca). A opção vem <strong>desmarcada</strong>, inclusive na primeira vez que o EMIMap é aberto: as dicas só aparecem se você marcá-la (e ficam ligadas até desmarcar). Erros, confirmações e avisos importantes (geometria inválida, permissão do GPS, salvar) aparecem sempre.</li>
 <li><strong>Medições:</strong> como a área e os comprimentos (perímetro, comprimento da linha, lados, trilha) são calculados, cada um com a sua escolha. <strong>Método plano</strong>: as coordenadas vão para um <strong>sistema de projeção</strong> e a medida é feita no plano; escolha <strong>Albers de área igual do Brasil</strong> (parâmetros do IBGE, a mesma conta do EMILayout; boa para áreas em qualquer parte do país), <strong>UTM no fuso da feição</strong> (SIRGAS 2000; o fuso do centro de cada feição, como em muitos memoriais) ou <strong>Outra</strong> (um código EPSG que o aplicativo conhece, como EPSG:31984, ou a definição proj4 copiada do epsg.io; precisa ser projetada e em metros). <strong>Método elipsoidal</strong>: a medida é feita no elipsoide GRS80 (o do SIRGAS 2000), sem projeção, como a medida elipsoidal do QGIS (GeographicLib). <strong>Padrão</strong>: área plana em Albers e comprimentos elipsoidais. <strong>Restaurar padrões</strong> volta a eles. O método em uso aparece nas propriedades da feição e na dica do cabeçalho das colunas de medidas da tabela.</li>
 <li><strong>Rótulos:</strong> o que o botão Rotular medidas mostra em cada tipo de feição (polígono, linha e ponto).</li>
 <li><strong>Mapa base:</strong> a lista dos mapas base, com o que está em uso destacado. Toque num para usá-lo: o mapa troca na hora e a escolha fica guardada. Os do aplicativo (OpenStreetMap e os dos complementos) têm o cadeado; os cadastrados se excluem pela lixeira (se for o que está em uso, volta o padrão). Para <strong>cadastrar</strong>, informe o nome, o endereço dos blocos XYZ (https, com {z}, {x} e {y}, como https://tile.openstreetmap.org/{z}/{x}/{y}.png) e a atribuição, e toque em Adicionar: o novo já entra em uso. O servidor precisa permitir acesso entre sites (CORS).</li>
@@ -394,7 +394,7 @@
 <section>
 <h3>Privacidade</h3>
 <p>A posição, os arquivos e as camadas ficam no seu aparelho; nada é enviado a servidor. Só os blocos do mapa base são baixados da internet.</p>
-<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.0.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
+<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.0.2 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
 </section>
 </div>
 </div>

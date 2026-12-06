@@ -4,7 +4,8 @@
 const fs = require('fs'), path = require('path');
 const { afirmar, RAIZ } = require('../lib');
 
-async function abrirMapa(ctx, largura, altura) {
+/** Abre o app numa página nova (navegador limpo: dicas desligadas); { dicas: true } liga Habilitar dicas nesta página */
+async function abrirMapa(ctx, largura, altura, { dicas = false } = {}) {
     const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, hasTouch: largura < 992 });
     const erros = [];
     page.on('pageerror', e => erros.push(e.message));
@@ -12,6 +13,7 @@ async function abrirMapa(ctx, largura, altura) {
     await page.goto(ctx.url + '/app.html');
     await page.waitForSelector('.leaflet-container');
     await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+    if (dicas) await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); state.preferencias.dicas = true; });
     return { page, erros };
 }
 

@@ -23,7 +23,7 @@ const RIOS = arquivo('rios.geojson', [{ type: 'Feature', properties: { name: 'Ri
 module.exports = {
     nome: 'Dividir multipolígono e multilinha (só a parte atravessada) e Separar parte de feição múltipla; caixa de ferramentas sem rolar',
     async run(ctx) {
-        const { page, erros } = await abrirMapa(ctx, 1440, 900);
+        const { page, erros } = await abrirMapa(ctx, 1440, 900, { dicas: true });
         const estado = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/estado.js');
             return { ferramenta: state.ferramenta, rascunho: state.rascunho.map(f => `${f.geometry.type}${f.geometry.type.startsWith('Multi') ? f.geometry.coordinates.length : ''}:${f.properties.nome}:${f.properties.codigo || ''}`) };

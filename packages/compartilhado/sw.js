@@ -2,8 +2,9 @@ import { somarJson } from './js/nucleo/util/somar-json.js';
 
 /**
  * Service worker do aplicativo (EMILayout ou EMIPhoto: fica na raiz de cada um e vale só para ele; registrado como módulo).
- * Rede primeiro, cópia em cache como reserva: online, o aplicativo sempre usa a versão publicada; offline, abre com os
- * arquivos da última visita. Só guarda arquivos do próprio site (GET); mapas, STAC e outros servidores passam direto.
+ * Rede primeiro, cópia em cache como reserva: online, o aplicativo sempre usa a versão publicada (o pedido à rede vai com
+ * cache 'no-cache': o navegador confere com o servidor e não usa a cópia HTTP de até 10 min do GitHub Pages, para uma
+ * correção chegar ao celular na abertura seguinte); offline, abre com os arquivos da última visita. Só guarda arquivos do próprio site (GET); mapas, STAC e outros servidores passam direto.
  * Complementos (Configurações > Geral, persistencia/complementos.js), guardados como itens_addons/<nome>/: num pedido a itens/,
  * as listas .json do aplicativo e as dos complementos são somadas (somar-json.js); um .svg ou .css que o aplicativo não
  * tem vem do primeiro complemento (em ordem alfabética) que o tiver. Nada do aplicativo é substituído.
@@ -22,7 +23,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 async function doSite(req) {
     const cache = await caches.open(CACHE);
     try {
-        const resp = await fetch(req);
+        const resp = await fetch(req, { cache: 'no-cache' });
         if (resp.ok) await cache.put(req, resp.clone());
         return resp;
     } catch (err) {

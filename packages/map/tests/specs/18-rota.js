@@ -15,6 +15,20 @@ async function regras() {
     afirmar.igual([r.textoDuracao(20), r.textoDuracao(1110), r.textoDuracao(3900)], ['1 min', '19 min', '1 h 05 min'], 'tempo');
     afirmar.igual(r.perfisDasRedes([{ id: 'v', perfis: ['car', 'truck'] }, { id: 'p', perfis: ['bicycle', 'pedestrian', 'car'] }]).map(o => `${o.nome}:${o.rede}`),
         ['A pé:p', 'Bicicleta:p', 'Carro:v', 'Caminhão:v'], 'perfis das redes, a pé primeiro, o carro da primeira rede');
+    // várias redes: a rota usa as que têm o perfil e cobrem origem e destino, na ordem de carga
+    const caixa = (minLat, minLng, maxLat, maxLng) => ({ minLat, minLng, maxLat, maxLng });
+    const norte = { id: 'n', perfis: ['car'], cobertura: caixa(10, 0, 20, 10) }, sul = { id: 's', perfis: ['car', 'pedestrian'], cobertura: caixa(0, 0, 10, 10) };
+    const grande = { id: 'g', perfis: ['car'], cobertura: caixa(0, 0, 20, 10) }, quebrada = { id: 'q', perfis: ['car'], cobertura: caixa(0, 0, 20, 10), erro: 'x' };
+    const pN = { lat: 15, lng: 5 }, pN2 = { lat: 12, lng: 3 }, pS = { lat: 5, lng: 5 }, fora = { lat: 50, lng: 50 };
+    const ids = (l) => l.map(x => x.id).join(',');
+    afirmar.igual(ids(r.redesDaRota([norte], 'car', pN, pN2)), 'n', 'uma rede que cobre os dois pontos');
+    afirmar.igual(ids(r.redesDaRota([sul, norte], 'car', pN, pN2)), 'n', 'duas redes: a que cobre os pontos, não a primeira');
+    afirmar.igual(ids(r.redesDaRota([quebrada, norte, grande], 'car', pN, pN2)), 'n,g', 'redes sobrepostas, na ordem; a que não abriu fica fora');
+    afirmar.igual(ids(r.redesDaRota([norte, sul], 'car', pN, pS)), '', 'origem e destino em redes diferentes');
+    afirmar.ok(/redes de ruas diferentes/.test(r.mensagemSemRede([norte, sul], 'car', pN, pS)), 'aviso de redes diferentes');
+    afirmar.igual(ids(r.redesDaRota([norte, sul], 'pedestrian', pN, pN2)), '', 'perfil só em rede que não cobre');
+    afirmar.ok(/fora da área/.test(r.mensagemSemRede([norte, sul], 'pedestrian', pN, pN2)) && /fora da área/.test(r.mensagemSemRede([norte], 'car', pN, fora)), 'aviso de fora da área');
+    afirmar.ok(/perfil bicicleta/.test(r.mensagemSemRede([norte, sul], 'bicycle', pN, pN2)) && /Nenhuma rede/.test(r.mensagemSemRede([], null, pN, pN2)), 'aviso de perfil ausente');
     const c = r.coberturaDe([{ bounds: { minLat: 1, minLng: 2, maxLat: 3, maxLng: 4 } }, { bounds: { minLat: 0, minLng: 3, maxLat: 2, maxLng: 6 } }]);
     afirmar.igual(c, { minLat: 0, minLng: 2, maxLat: 3, maxLng: 6 }, 'cobertura de dois pedaços');
     afirmar.ok(r.dentro(c, { lat: 1, lng: 5 }) && !r.dentro(c, { lat: 4, lng: 5 }) && !r.dentro(null, { lat: 1, lng: 5 }), 'dentro e fora da cobertura');

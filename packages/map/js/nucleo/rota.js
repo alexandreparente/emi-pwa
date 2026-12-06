@@ -9,7 +9,11 @@ import { normalizar } from './pesquisa.js';
  *   mensagemErro(codigo, texto) → o aviso para o usuário
  *   coberturaDe(tiles) → { minLat, minLng, maxLat, maxLng } (os limites dos pedaços da rede) ou null
  *   dentro(cobertura, { lat, lng }) → o ponto está na área da rede?
- *   perfisDasRedes(redes) → [{ perfil, nome, rede }] (um por perfil; se duas redes têm o mesmo, vale a primeira)
+ *   perfisDasRedes(redes) → [{ perfil, nome, rede }] (um por perfil, para os botões; rede = a primeira que tem o perfil)
+ *   redesDaRota(redes, perfil, de, para) → as redes (sem erro) que têm o perfil e cobrem a origem e o destino, na ordem
+ *     em que foram carregadas: a rota tenta uma por uma até dar certo
+ *   mensagemSemRede(redes, perfil, de, para) → o aviso quando redesDaRota não acha nenhuma (perfil ausente, origem e
+ *     destino em redes diferentes, ou um deles fora de todas)
  *   feicaoDaRota(rota, perfil) → Feature LineString com nome, observação, distância (m) e tempo (min) (colunas CAMPOS_ROTA)
  *   lerCoordenada(texto) → { lat, lng } de "-7.115, -34.861", "-7,115000, -34,861000" ou "-7,115; -34,861", ou null
  *   sanearLugar(valor) → { lat, lng } válido ou null
@@ -74,6 +78,20 @@ export function perfisDasRedes(redes) {
     const ordem = Object.keys(PERFIS);
     const pos = (p) => { const i = ordem.indexOf(p); return i < 0 ? ordem.length : i; };
     return [...vistos].sort((a, b) => pos(a[0]) - pos(b[0])).map(([perfil, rede]) => ({ perfil, nome: nomePerfil(perfil), rede }));
+}
+
+const comPerfil = (redes, perfil) => (redes || []).filter(r => r && !r.erro && (r.perfis || []).includes(perfil));
+
+export function redesDaRota(redes, perfil, de, para) {
+    return comPerfil(redes, perfil).filter(r => dentro(r.cobertura, de) && dentro(r.cobertura, para));
+}
+
+export function mensagemSemRede(redes, perfil, de, para) {
+    const lista = comPerfil(redes, perfil);
+    if (!lista.length) return perfil ? `Nenhuma rede de ruas tem o perfil ${String(nomePerfil(perfil)).toLowerCase()}.` : 'Nenhuma rede de ruas neste navegador.';
+    const naOrigem = lista.some(r => dentro(r.cobertura, de)), noDestino = lista.some(r => dentro(r.cobertura, para));
+    if (naOrigem && noDestino) return 'A origem e o destino estão em redes de ruas diferentes: carregue uma rede que cubra os dois.';
+    return MENSAGENS.ROUTE_OUTSIDE_COVERAGE;
 }
 
 /** Colunas da camada criada com a rota (nucleo/camadas.js: campos) */

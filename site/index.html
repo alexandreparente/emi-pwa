@@ -46,10 +46,6 @@
         .aviso p { margin: 0; }
         .aviso.info { margin: 20px 0 0; background: #e6eefa; border-left-color: var(--azul); }
         .aviso.info svg { fill: var(--azul); }
-        /* EMIMap: a captura da tela grande e, ao lado, a do celular; empilhadas em tela estreita */
-        .capturas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 20px; align-items: start; margin-bottom: 20px; }
-        .capturas figure { margin: 0; }
-        @media (max-width: 700px) { .capturas { grid-template-columns: 1fr; } .capturas .celular { max-width: 260px; } }
         footer { padding: 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
         @media (max-width: 600px) { header { padding: 40px 20px 36px; } header h1 { font-size: 1.7rem; } .app { padding: 20px; } }
     </style>
@@ -86,7 +82,7 @@
         </div>
         <p>Aplicativo para criação de layouts cartográficos, com recursos para composição, edição e exportação de cartas-imagem.</p>
         <figure>
-            <img src="capturas/emilayout.webp" width="1853" height="1020" loading="lazy"
+            <img src="capturas/emilayout-mockup.webp" width="1853" height="1020" loading="lazy"
                  alt="Tela do EMILayout: painel de controle à esquerda e, à direita, a prévia de uma carta-imagem com mapa de área queimada sobre imagem de satélite, localização, dados e legenda">
             <figcaption>Carta-imagem com imagem Sentinel-2 (índice de área queimada), localização, dados e legenda.</figcaption>
         </figure>
@@ -107,7 +103,7 @@
         </div>
         <p>Aplicativo para elaboração de relatórios fotográficos com informações de localização e metadados das imagens.</p>
         <figure>
-            <img src="capturas/emiphoto.webp" width="1853" height="1020" loading="lazy"
+            <img src="capturas/emiphoto-mockup.webp" width="1853" height="1020" loading="lazy"
                  alt="Tela do EMIPhoto: painel de controle à esquerda e, à direita, a prévia de um relatório fotográfico com fotos aéreas numeradas e os dados de GPS de cada uma">
             <figcaption>Relatório fotográfico com fotos numeradas e os dados de GPS e EXIF de cada uma.</figcaption>
         </figure>
@@ -135,18 +131,11 @@
             <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
         </div>
         <p>Aplicativo de campo, em primeira versão (0.0.1): mapa com a posição do GPS, camadas e edição de polígonos.</p>
-        <div class="capturas">
-            <figure>
-                <img src="capturas/emimap.webp" width="1853" height="960" loading="lazy"
-                     alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
-                <figcaption>Tela grande: polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
-            </figure>
-            <figure class="celular">
-                <img src="capturas/emimap-celular.webp" width="780" height="1688" loading="lazy"
-                     alt="Tela do EMIMap no celular: o mapa ocupa a tela, com o botão das camadas à esquerda, o mapa base e a caixa de ferramentas aberta à direita, e um polígono em desenho">
-                <figcaption>Celular: camadas no botão ☰ e caixa de ferramentas recolhível.</figcaption>
-            </figure>
-        </div>
+        <figure>
+            <img src="capturas/emimap-mockup.webp" width="1853" height="960" loading="lazy"
+                 alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
+            <figcaption>Polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
+        </figure>
         <ul>
             <li>Mostra a posição do GPS do celular, com a precisão, em graus (WGS84) e UTM, e grava trilhas.</li>
             <li>Carrega camadas KML, KMZ, GeoJSON e GPKG sobre o OpenStreetMap, com ordem, visibilidade e opacidade.</li>

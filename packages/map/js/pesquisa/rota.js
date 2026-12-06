@@ -1,6 +1,6 @@
 import { byId, criar } from '../../componentes/dom.js';
 import { textoCoordenada } from '../nucleo/geo/textos.js';
-import { CAMPOS_ROTA, dentro, feicaoDaRota, mensagemErro, nomePerfil, perfisDasRedes, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota.js';
+import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota.js';
 import { bus, definirFerramenta, state } from '../nucleo/estado.js';
 
 /**
@@ -14,14 +14,17 @@ import { bus, definirFerramenta, state } from '../nucleo/estado.js';
  *    mapa. Digitar filtra os endereços pelo nome; sem endereços, a lista oferece cadastrar.
  *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a Pan, para as de desenho não pegarem o toque).
  *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale o primeiro endereço da lista.
- *    Calcula no motor (pesquisa/redes.js), na rede que tem o perfil escolhido; desenha a rota, as marcas A e B e o tracejado
- *    até a via mais próxima.
+ *    Calcula no motor (pesquisa/redes.js) nas redes que têm o perfil escolhido e cobrem a origem e o destino
+ *    (nucleo/rota.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via
+ *    mais próxima.
  *  - ⇅ troca Origem e Destino (e recalcula, se já havia rota); trocar o perfil recalcula.
  *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada').
  * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/lista.js) }.
  * Devolve: { abrir(textoDestino), fechar(), escolher(item), teclado(evento, campo) → true se tratou }.
  */
 const COR_ROTA = '#1351b4';
+/** Erros do motor que dependem da rede: com eles, vale tentar a próxima rede que cobre os dois pontos */
+const TENTA_OUTRA = new Set(['ORIGIN_NOT_ON_GRAPH', 'DESTINATION_NOT_ON_GRAPH', 'NO_ROUTE', 'ROUTE_OUTSIDE_COVERAGE', 'ROUTE_ACROSS_TILES']);
 const ICONES = { local: 'location-crosshairs', endereco: 'location-dot', mapa: 'map-pin', cadastrar: 'gear' };
 
 export function criarModoRota({ mapa, posicao, motor, lista }) {
@@ -237,22 +240,27 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         }
         if (!de || !para) { mostrarStatus(''); desenhar(); return; }
         esperandoGps = false;
-        const opcao = perfisDasRedes(motor.redes().filter(r => !r.erro)).find(o => o.perfil === perfil);
-        const rede = opcao && motor.redes().find(r => r.id === opcao.rede);
-        if (!rede) return;
-        if (!dentro(rede.cobertura, de) || !dentro(rede.cobertura, para)) { mostrarStatus(mensagemErro('ROUTE_OUTSIDE_COVERAGE'), { erro: true }); desenhar(); return; }
+        const candidatas = redesDaRota(motor.redes(), perfil, de, para);
+        if (!candidatas.length) { mostrarStatus(mensagemSemRede(motor.redes(), perfil, de, para), { erro: true }); desenhar(); return; }
         mostrarStatus('Calculando a rota…');
-        try {
-            const r = await motor.rota({ rede: rede.id, perfil, de, para });
-            if (n !== calculo) return;
-            rota = { ...r, de, para, perfil };
-            resumo.textContent = `${textoDistancia(r.distanceMeters)} · ${textoDuracao(r.durationSeconds)} (${nomePerfil(perfil).toLowerCase()})`;
+        let falha = null;
+        for (const rede of candidatas) {
+            try {
+                const r = await motor.rota({ rede: rede.id, perfil, de, para });
+                if (n !== calculo) return;
+                rota = { ...r, de, para, perfil };
+                break;
+            } catch (e) {
+                if (n !== calculo) return;
+                falha = falha || e;   // o aviso é o da primeira rede, a mais provável
+                if (!TENTA_OUTRA.has(e.codigo)) { falha = e; break; }
+            }
+        }
+        if (rota) {
+            resumo.textContent = `${textoDistancia(rota.distanceMeters)} · ${textoDuracao(rota.durationSeconds)} (${nomePerfil(perfil).toLowerCase()})`;
             mostrarStatus('');
             enquadrar();
-        } catch (e) {
-            if (n !== calculo) return;
-            mostrarStatus(mensagemErro(e.codigo, e.message), { erro: true });
-        }
+        } else mostrarStatus(mensagemErro(falha && falha.codigo, falha && falha.message), { erro: true });
         resultado.hidden = !rota;
         desenhar();
     }

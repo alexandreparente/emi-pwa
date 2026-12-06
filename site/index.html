@@ -33,6 +33,7 @@
         .app > p { margin: 12px 0 20px; color: var(--suave); }
         figure { margin: 0 0 20px; }
         figure img { display: block; width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 6px; }
+        figure.mockup img { border: 0; border-radius: 0; }
         figcaption { font-size: .85rem; color: var(--suave); margin-top: 6px; }
         ul { margin: 0; padding-left: 1.3em; }
         li + li { margin-top: 8px; }
@@ -46,6 +47,18 @@
         .aviso p { margin: 0; }
         .aviso.info { margin: 20px 0 0; background: #e6eefa; border-left-color: var(--azul); }
         .aviso.info svg { fill: var(--azul); }
+        .efrb-aviso { margin: 0 0 16px; color: var(--suave); font-size: .95rem; }
+        .efrb-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
+                      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        .efrb-lista li + li { margin-top: 0; }
+        .efrb-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--borda);
+                     border-radius: 8px; text-decoration: none; color: var(--texto); background: #fff; }
+        .efrb-item:hover, .efrb-item:focus-visible { border-color: var(--azul); background: #e6eefa; }
+        .efrb-uf { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px;
+                   background: var(--azul); color: #fff; font-weight: 700; font-size: .95rem; }
+        .efrb-nome { font-weight: 600; line-height: 1.25; }
+        .efrb-meta { font-size: .82rem; color: var(--suave); }
+        .efrb-status { color: var(--suave); }
         footer { padding: 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
         @media (max-width: 600px) { header { padding: 40px 20px 36px; } header h1 { font-size: 1.7rem; } .app { padding: 20px; } }
     </style>
@@ -81,8 +94,8 @@
             <a class="botao primario" href="emilayout/app.html">Abrir o EMILayout</a>
         </div>
         <p>Aplicativo para criação de layouts cartográficos, com recursos para composição, edição e exportação de cartas-imagem.</p>
-        <figure>
-            <img src="capturas/emilayout-mockup.webp" width="1853" height="1020" loading="lazy"
+        <figure class="mockup">
+            <img src="capturas/emilayout-mockup.webp" width="2576" height="1438" loading="lazy"
                  alt="Tela do EMILayout: painel de controle à esquerda e, à direita, a prévia de uma carta-imagem com mapa de área queimada sobre imagem de satélite, localização, dados e legenda">
             <figcaption>Carta-imagem com imagem Sentinel-2 (índice de área queimada), localização, dados e legenda.</figcaption>
         </figure>
@@ -102,8 +115,8 @@
             <a class="botao primario" href="emiphoto/app.html">Abrir o EMIPhoto</a>
         </div>
         <p>Aplicativo para elaboração de relatórios fotográficos com informações de localização e metadados das imagens.</p>
-        <figure>
-            <img src="capturas/emiphoto-mockup.webp" width="1853" height="1020" loading="lazy"
+        <figure class="mockup">
+            <img src="capturas/emiphoto-mockup.webp" width="2576" height="1438" loading="lazy"
                  alt="Tela do EMIPhoto: painel de controle à esquerda e, à direita, a prévia de um relatório fotográfico com fotos aéreas numeradas e os dados de GPS de cada uma">
             <figcaption>Relatório fotográfico com fotos numeradas e os dados de GPS e EXIF de cada uma.</figcaption>
         </figure>
@@ -131,8 +144,8 @@
             <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
         </div>
         <p>Aplicativo de campo, em primeira versão (0.0.1): mapa com a posição do GPS, camadas e edição de polígonos.</p>
-        <figure>
-            <img src="capturas/emimap-mockup.webp" width="1853" height="960" loading="lazy"
+        <figure class="mockup">
+            <img src="capturas/emimap-mockup.webp" width="2576" height="1438" loading="lazy"
                  alt="Tela do EMIMap: lista de camadas e painel Identificar feição à esquerda, com nome, área e perímetro do polígono; no centro, o polígono em edição, em vermelho, sobre uma ortofoto GeoTIFF e o OpenStreetMap, sendo dividido por uma linha; à direita, a caixa de ferramentas">
             <figcaption>Polígono em edição sobre ortofoto (GeoTIFF), com a ferramenta Dividir e o painel Identificar feição.</figcaption>
         </figure>
@@ -141,8 +154,21 @@
             <li>Carrega camadas KML, KMZ, GeoJSON e GPKG sobre o OpenStreetMap, com ordem, visibilidade e opacidade.</li>
             <li>Calcula a área (Albers, como no EMILayout), o perímetro e o ponto na superfície do polígono selecionado.</li>
             <li>Desenha e corrige polígonos e linhas, divide um polígono por uma linha e une polígonos, com a área de cada parte.</li>
+            <li>Traça rotas off-line a partir de arquivos EFRB compilados com dados do OpenStreetMap (OSM), disponibilizados pelo Geofabrik.</li>
             <li>Exporta o resultado em GeoJSON e KML, e a trilha também em GPX.</li>
         </ul>
+    </section>
+
+    <section class="app" id="rotas-offline">
+        <div class="app-titulo">
+            <h3>Arquivos de rotas off-line (EFRB)</h3>
+        </div>
+        <p class="efrb-aviso">Arquivos por estado, compilados com dados do OpenStreetMap, para o cálculo de rotas off-line do EMIMap.
+            Têm entre 15 e 90 MB; prefira baixar com Wi-Fi.</p>
+        <p class="efrb-status" id="efrb-status" role="status">Carregando a lista de arquivos…</p>
+        <ul class="efrb-lista" id="efrb-lista"></ul>
+        <noscript><p>Ative o JavaScript ou acesse a
+            <a href="https://github.com/alexandreparente/emi-pwa/releases/tag/efrb">página dos arquivos</a>.</p></noscript>
     </section>
 
     <h2 id="licenca">Licença e créditos</h2>
@@ -172,11 +198,80 @@
         <p>A malha municipal utilizada é fornecida pelo
             <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html">IBGE</a>
             (Fonte: IBGE, Malha Municipal).</p>
+        <p>Os dados de ruas e vias utilizados para o cálculo de rotas off-line são provenientes do
+            <a href="https://www.openstreetmap.org/">OpenStreetMap (OSM)</a>,
+            disponibilizados em arquivos compilados pelo
+            <a href="https://www.geofabrik.de/">Geofabrik</a>.</p>
     </section>
 </main>
 
 <footer>
     Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a>
 </footer>
+
+<script>
+(function () {
+    var REPO = 'alexandreparente/emi-pwa';
+    var TAG = 'efrb';                       // tag da release que guarda os arquivos
+    var PAGINA = 'https://github.com/' + REPO + '/releases/tag/' + TAG;
+    var UFS = { AC:'Acre', AL:'Alagoas', AP:'Amapá', AM:'Amazonas', BA:'Bahia', CE:'Ceará', DF:'Distrito Federal',
+        ES:'Espírito Santo', GO:'Goiás', MA:'Maranhão', MT:'Mato Grosso', MS:'Mato Grosso do Sul', MG:'Minas Gerais',
+        PA:'Pará', PB:'Paraíba', PR:'Paraná', PE:'Pernambuco', PI:'Piauí', RJ:'Rio de Janeiro', RN:'Rio Grande do Norte',
+        RS:'Rio Grande do Sul', RO:'Rondônia', RR:'Roraima', SC:'Santa Catarina', SP:'São Paulo', SE:'Sergipe', TO:'Tocantins' };
+    var lista = document.getElementById('efrb-lista');
+    var status = document.getElementById('efrb-status');
+
+    function falha() {
+        status.innerHTML = 'Não foi possível carregar a lista agora. Acesse <a href="' + PAGINA + '">a página dos arquivos</a>.';
+    }
+
+    function obter(url) {
+        return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+
+    function carregar() {
+        try {
+            var c = JSON.parse(sessionStorage.getItem('efrb-assets') || 'null');
+            if (c && Date.now() - c.t < 3600000) return Promise.resolve(c.dados);
+        } catch (e) {}
+        var base = 'https://api.github.com/repos/' + REPO + '/releases';
+        return obter(base + '/tags/' + TAG)
+            .then(function (rel) { return obter(base + '/' + rel.id + '/assets?per_page=100'); })
+            .then(function (dados) {
+                try { sessionStorage.setItem('efrb-assets', JSON.stringify({ t: Date.now(), dados: dados })); } catch (e) {}
+                return dados;
+            });
+    }
+
+    function mostrar(assets) {
+        var porUf = {};
+        assets.forEach(function (a) {
+            var m = /^([A-Z]{2})-offroad-(\d{8})\.efrb$/.exec(a.name);
+            if (!m || !UFS[m[1]]) return;
+            if (!porUf[m[1]] || m[2] > porUf[m[1]].data) porUf[m[1]] = { data: m[2], a: a };
+        });
+        var ufs = Object.keys(porUf).sort(function (x, y) { return UFS[x].localeCompare(UFS[y], 'pt-BR'); });
+        if (!ufs.length) { status.textContent = 'Nenhum arquivo disponível no momento.'; return; }
+        ufs.forEach(function (uf) {
+            var d = porUf[uf].data, a = porUf[uf].a;
+            var li = document.createElement('li');
+            var link = document.createElement('a');
+            link.className = 'efrb-item';
+            link.href = a.browser_download_url;
+            link.setAttribute('download', a.name);
+            link.innerHTML = '<span class="efrb-uf"></span><span><span class="efrb-nome"></span><br><span class="efrb-meta"></span></span>';
+            link.querySelector('.efrb-uf').textContent = uf;
+            link.querySelector('.efrb-nome').textContent = UFS[uf];
+            link.querySelector('.efrb-meta').textContent =
+                d.slice(6, 8) + '/' + d.slice(4, 6) + '/' + d.slice(0, 4) + ' · ' + Math.round(a.size / 1048576) + ' MB';
+            li.appendChild(link);
+            lista.appendChild(li);
+        });
+        status.hidden = true;
+    }
+
+    carregar().then(mostrar).catch(falha);
+})();
+</script>
 </body>
 </html>

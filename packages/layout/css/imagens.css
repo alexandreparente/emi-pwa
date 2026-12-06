@@ -1,9 +1,13 @@
-/* Janela de resultados da busca STAC: visor + carrossel de 5 miniaturas */
+/* Janela de resultados da busca STAC: visor + carrossel de 5 miniaturas (2 em tela pequena, sem a miniatura grande) */
 .imagens-dialog { width: min(860px, calc(100vw - 32px)); padding: 0; }
-.im-body { display: flex; flex-direction: column; gap: var(--ui-espaco-5); }
+.im-body { position: relative; display: flex; flex-direction: column; gap: var(--ui-espaco-5); }
 /* Áreas de tamanho fixo: a janela não muda de tamanho ao selecionar, ao trocar de item nem sem resultado */
 .im-visor { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: 320px; gap: 14px; }
-.im-img { background: var(--ui-borda-suave); border: 1px solid var(--ui-borda); height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--ui-texto-fraco); }
+/* Visor + legenda. Em tela grande a imagem expandida ocupa o corpo da janela, entre os divisores do cabeçalho e do rodapé
+   (visor, legenda e carrossel; o .im-ex ancora no .im-body); em tela pequena, só a área das áreas recolhíveis (o
+   .im-topo vira a âncora, no @media do fim do arquivo) */
+.im-topo { display: flex; flex-direction: column; gap: var(--ui-espaco-5); flex: none; }
+.im-img { position: relative; background: var(--ui-borda-suave); border: 1px solid var(--ui-borda); height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--ui-texto-fraco); }
 .im-img img { max-width: 100%; max-height: 318px; display: block; }
 .im-meta { display: grid; grid-template-columns: auto 1fr; gap: var(--ui-espaco-2) var(--ui-espaco-5); margin: 0; font-size: var(--ui-fonte-md); }
 .im-meta dt { font-weight: 600; } .im-meta dd { margin: 0; overflow-wrap: anywhere; } .im-erro { color: var(--ui-perigo-escuro); grid-column: 1 / -1; }
@@ -64,3 +68,32 @@
 #img-lista .queue-item.is-par-cima { border-bottom-color: transparent; }
 #img-lista .queue-item.is-par-baixo .camada-btn:disabled { color: var(--ui-texto-fraco); }
 #im-indices .im-rec label .icone { color: var(--ui-primaria); vertical-align: middle; }
+
+/* Expandir a imagem: botão no canto superior esquerdo da miniatura grande (e das do carrossel, em tela pequena); expandir e
+   fechar têm fundo transparente e ícone branco (a sombra mantém o ícone legível sobre imagens claras). */
+.im-exp { position: absolute; top: var(--ui-espaco-3); left: var(--ui-espaco-3); z-index: 2; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--ui-raio-sm); background: transparent; color: var(--ui-texto-sobre-escuro); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ui-preto) 75%, transparent)); font-size: var(--ui-fonte-md); line-height: 1; cursor: pointer; }
+.im-exp:focus-visible { outline: 2px solid var(--ui-texto-sobre-escuro); outline-offset: 0; }
+.im-ex { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--ui-espaco-3); min-width: 0; min-height: 0; background: var(--ui-preto); }
+.im-ex[hidden] { display: none; }
+.im-ex-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ui-texto-fraco); }
+.im-ex-img .im-enq img { width: 100%; height: 100%; max-width: none; max-height: none; }
+.im-ex .im-leg { padding: 0 var(--ui-espaco-3) var(--ui-espaco-2); color: var(--ui-texto-sobre-escuro); }
+/* miniatura do carrossel: o quadro (borda, seleção, "adicionada") é da div; o botão de selecionar preenche a div */
+.im-th { position: relative; }
+.im-th-btn { all: unset; box-sizing: border-box; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--ui-espaco-1); align-items: center; cursor: pointer; }
+.im-th-btn:focus-visible { outline: 2px solid var(--ui-primaria); outline-offset: 2px; }
+.im-th-btn > small { max-width: 100%; text-align: center; }
+.im-th .im-th-exp { display: none; top: var(--ui-espaco-3); left: var(--ui-espaco-3); }
+
+/* Tela pequena (abaixo de 992 px, a mesma de TELA_PEQUENA em painel-alternar.js): a miniatura grande some e acima do
+   carrossel (2 miniaturas por página) ficam só as áreas recolhíveis; o expandir passa para as miniaturas do carrossel */
+@media (max-width: 991.98px) {
+    .im-topo { position: relative; }
+    .im-ex { border: 1px solid var(--ui-borda); border-radius: 0; }
+    .im-visor { grid-template-columns: minmax(0, 1fr); }
+    .im-img { display: none; }
+    .im-topo > .im-leg { display: none; }
+    .im-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .im-th .im-th-exp { display: inline-flex; }
+    .im-th.add::after { left: auto; right: var(--ui-espaco-2); }
+}

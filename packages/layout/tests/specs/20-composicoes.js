@@ -216,10 +216,14 @@ module.exports = {
         afirmar.ok(/dataset\.rampa/.test(sel) && /data-rampa/.test(app), 'select mostra a faixa da rampa (data-rampa)');
         // janela de resultados: recursos e composições em seções recolhíveis (Accordion do DS), composições fechadas
         const dlg = fs.readFileSync(path.join(RAIZ, 'js/editores/imagens/dialogo.js'), 'utf8');
-        afirmar.ok(/acordeaoHtml/.test(dlg) && /'im-sec-imagens': true, 'im-sec-composicoes': false, 'im-sec-indices': false, 'im-sec-outros': false/.test(dlg), 'áreas Imagens (aberta), Composições, Índices e Recursos (fechadas)');
-        const ordem = ['im-sec-imagens', 'im-sec-composicoes', 'im-sec-indices', 'im-sec-outros'].map(id => dlg.indexOf(`{ id: '${id}'`));
-        afirmar.ok(ordem.every((p, k) => p > 0 && (k === 0 || p > ordem[k - 1])), 'áreas nesta ordem: Imagens, Composições, Índices, Recursos');
+        afirmar.ok(/acordeaoHtml/.test(dlg) && /'im-sec-imagens': true, 'im-sec-composicoes': false, 'im-sec-indices': false, 'im-sec-outros': false, 'im-sec-detalhes': false/.test(dlg), 'áreas Imagens (aberta), Composições, Índices, Recursos e Detalhes (fechadas)');
+        const ordem = ['im-sec-imagens', 'im-sec-composicoes', 'im-sec-indices', 'im-sec-outros', 'im-sec-detalhes'].map(id => dlg.indexOf(`{ id: '${id}'`));
+        afirmar.ok(ordem.every((p, k) => p > 0 && (k === 0 || p > ordem[k - 1])), 'áreas nesta ordem: Imagens, Composições, Índices, Recursos, Detalhes (no fim)');
         afirmar.ok(/composicoesHtml\(it, 'rgb'\)/.test(dlg) && /composicoesHtml\(it, 'indice'\)/.test(dlg), 'composições coloridas e índices em áreas separadas');
+        afirmar.ok(/ligarAcordeao\([^\n]*exclusivo: true/.test(dlg), 'áreas recolhíveis: uma aberta por vez');
+        afirmar.ok(/formatDataNumerica/.test(dlg) && /rotuloCurto = \(it\) => formatDataNumerica/.test(dlg) && !/small>\$\{esc\(rotulo\(it\)\)/.test(dlg), 'data do carrossel em dd/mm/aaaa');
+        afirmar.ok(/iconeHtml\('expand-alt'\)/.test(dlg) && /iconeHtml\('close'\)/.test(dlg) && /matchMedia\(TELA_PEQUENA\)/.test(dlg), 'expandir e fechar a imagem; 2 miniaturas por página em tela pequena');
+        ['expand-alt', 'close'].forEach(n => afirmar.ok(fs.existsSync(path.join(RAIZ, `vendor/icons/fontawesome-free/svg/solid/${n}.svg`)) && new RegExp(`\\.icone-${n} \\{`).test(fs.readFileSync(path.join(RAIZ, 'componentes/govbr-ds-mod/icone/icone.css'), 'utf8')), `ícone ${n} em vendor/ e em icone.css`));
         afirmar.ok(!/<dt>Coleção<\/dt>/.test(dlg), 'sem a coleção nos dados do item (o usuário já a escolheu)');
         afirmar.ok(['Marque uma imagem, composição ou índice para adicionar ao mapa.', 'imagens disponíveis no provedor', 'composições calculadas internamente', 'Índices calculados internamente', 'Recursos disponíveis apenas para download'].every(t => dlg.includes(t)), 'textos da janela');
         afirmar.ok(/marcados\.set\(it\.id, new Set\(\)\)/.test(dlg), 'ao abrir um item nada vem marcado (o RGB não entra junto com uma composição)');

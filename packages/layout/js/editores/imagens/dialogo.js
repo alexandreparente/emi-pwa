@@ -2,10 +2,11 @@ import { esc } from '../../nucleo/util/texto.js';
 import { legendaValores, ehGeoTiff, tipoRecurso, recursosVisiveis } from '../../nucleo/stac/client.js';
 import { receitasDisponiveis, resumoReceita, permiteDiferenca, nomeDiferenca } from '../../nucleo/stac/composicoes.js';
 import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
-import { formatDataExtenso } from '../../nucleo/geo/format.js';
+import { formatDataExtenso, formatDataNumerica } from '../../nucleo/geo/format.js';
 import { fecharPeloFundo } from '../../../componentes/dom.js';
 import { montarCarrossel } from '../../../componentes/govbr-ds-mod/carrossel/carrossel.js';
 import { acordeaoHtml, ligarAcordeao } from '../../../componentes/govbr-ds-mod/acordeao/acordeao.js';
+import { TELA_PEQUENA } from '../../../componentes/painel-alternar.js';
 
 /**
  * Editor independente (editores/): só importa de nucleo/ e componentes/; o que é do aplicativo (lista do card, mapa de
@@ -15,11 +16,15 @@ import { acordeaoHtml, ligarAcordeao } from '../../../componentes/govbr-ds-mod/a
  * Sem resultado, o carrossel mostra uma só miniatura com "nenhuma imagem encontrada".
  * O visor mostra a imagem selecionada, os dados do item e a lista dos seus recursos
  * (arquivos do item: imagem RGB, bandas, metadados), em duas colunas com caixas de marcar; abaixo, um carrossel de
- * miniaturas (carrossel do GovBR-DS, 5 por página). Nada vem marcado: o usuário escolhe o que entra na lista
+ * miniaturas (carrossel do GovBR-DS, 5 por página; em tela pequena, abaixo de 992 px, 2 por página, sem a miniatura
+ * grande: só as áreas recolhíveis ficam acima do carrossel). A miniatura grande e cada miniatura do carrossel (tela
+ * pequena) têm o ícone de expandir: a imagem passa a ocupar o corpo da janela, entre os divisores do
+ * cabeçalho e do rodapé (em tela pequena, só a área das áreas recolhíveis), e o ícone de fechar volta ao normal. No carrossel a data sai como dd/mm/aaaa. Nada vem marcado: o usuário escolhe o que entra na lista
  * (marcar o RGB por padrão fazia uma composição entrar junto com ele, sem o usuário perceber).
- * O painel tem três áreas recolhíveis (acordeao.js, visual do Accordion do DS), nesta ordem: Composições (fechada; as de
- * Configurações > Composições que o item permite, por ter todas as bandas), Imagens (aberta) e Recursos (fechada;
- * PNG, XML e demais arquivos, só para download). Aberta ou fechada, a área continua assim ao trocar de item. A composição
+ * O painel tem cinco áreas recolhíveis (acordeao.js, visual do Accordion do DS), nesta ordem: Imagens (aberta),
+ * Composições (fechada; as de Configurações > Composições que o item permite, por ter todas as bandas), Índices
+ * (fechada), Recursos (fechada; PNG, XML e demais arquivos, só para download) e Detalhes (fechada; data, nuvens e cena
+ * do item). Só uma fica aberta por vez (abrir uma fecha a outra). Aberta ou fechada, a área continua assim ao trocar de item. A composição
  * que forma diferença de duas datas (dNBR, dNDVI) mostra o ícone de corrente, só indicativo: a ligação é feita na lista do card.
  *   Adicionar: cada recurso GeoTIFF marcado entra na lista do card como uma imagem (bandas avulsas saem em tons de cinza),
  *   e cada composição marcada, como uma imagem calculada das bandas.
@@ -44,25 +49,36 @@ import { acordeaoHtml, ligarAcordeao } from '../../../componentes/govbr-ds-mod/a
  *   usuário cancelar
  */
 export const POR_PAGINA = 5;
+/** Miniaturas por página em tela pequena (abaixo de 992 px) */
+export const POR_PAGINA_PEQUENA = 2;
+
+/** Miniaturas por página agora: 5, ou 2 em tela pequena (o CSS faz a mesma troca) */
+export const porPagina = () => (matchMedia(TELA_PEQUENA).matches ? POR_PAGINA_PEQUENA : POR_PAGINA);
 
 /** Página do carrossel que mostra a miniatura `i` */
-export const paginaDe = (i) => Math.floor(i / POR_PAGINA);
+export const paginaDe = (i, por = POR_PAGINA) => Math.floor(i / por);
 
 let dlg = null;
+/** Desfaz o que a abertura atual ligou fora da janela (mudança de tamanho de tela, redimensionamento) */
+let limpar = null;
+/** Esc com a imagem expandida fecha só a expandida: devolve true se tratou */
+let aoCancelar = null;
 function garantir() {
     if (dlg) return dlg;
     dlg = document.createElement('dialog');
     dlg.className = 'help-dialog imagens-dialog'; dlg.setAttribute('aria-labelledby', 'im-title');
     dlg.innerHTML = `<div class="br-modal auto"><div class="br-modal-header"><h2 class="modal-title" id="im-title">Imagens encontradas</h2>
 <button aria-label="Fechar" class="br-button close circle" id="im-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
-<div class="br-modal-body im-body"><div class="im-visor"><div class="im-img" id="im-img"></div><div class="im-lado" id="im-lado"></div></div>
+<div class="br-modal-body im-body"><div class="im-topo" id="im-topo"><div class="im-visor"><div class="im-img" id="im-img"></div><div class="im-lado" id="im-lado"></div></div>
 <p class="im-leg" id="im-leg"></p>
+<div class="im-ex" id="im-ex" hidden><button class="im-exp" id="im-ex-fechar" type="button" aria-label="Fechar a imagem expandida" title="Fechar a imagem expandida">${iconeHtml('close')}</button><div class="im-ex-img" id="im-ex-img"></div><p class="im-leg" id="im-ex-leg"></p></div></div>
 <div class="im-carrossel" id="im-carrossel"></div>
 <p class="im-pag" id="im-pag"></p></div>
 <div class="br-modal-footer im-foot"><p class="im-status" id="im-status" role="status"></p><button class="br-button secondary small" id="im-cancelar" type="button">Fechar</button><button class="br-button secondary small" id="im-baixar" type="button" disabled title="Grava os recursos marcados, sem recorte, numa pasta escolhida por você">Download</button><button class="br-button primary small" id="im-add" type="button" disabled>Adicionar</button></div></div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('#im-close').addEventListener('click', () => dlg.close());
     dlg.querySelector('#im-cancelar').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('cancel', (e) => { if (aoCancelar && aoCancelar()) e.preventDefault(); });
     fecharPeloFundo(dlg);
     return dlg;
 }
@@ -75,9 +91,9 @@ export function pontosNoBbox(poly, bbox) {
 
 export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, aoAdicionar, aoBaixar, receitas = [], equivalencias = {} }) {
     const d = garantir(), $ = (id) => d.querySelector('#' + id);
-    let sel = -1, baixando = false, carrossel = null;
-    /** Áreas do painel: composições e demais recursos fechados, imagens GeoTIFF abertas (o estado vale para todos os itens desta busca) */
-    const abertas = { 'im-sec-imagens': true, 'im-sec-composicoes': false, 'im-sec-indices': false, 'im-sec-outros': false };
+    let sel = -1, baixando = false, carrossel = null, expandida = false, por = porPagina();
+    /** Áreas do painel: só as imagens GeoTIFF abertas, uma área por vez (o estado vale para todos os itens desta busca) */
+    const abertas = { 'im-sec-imagens': true, 'im-sec-composicoes': false, 'im-sec-indices': false, 'im-sec-outros': false, 'im-sec-detalhes': false };
     /** Título de cada área, para atualizar a contagem de marcados sem redesenhar */
     const titulos = {
         'im-imagens': (it) => recursosHtml(it, true).titulo, 'im-composicoes': (it) => composicoesHtml(it, 'rgb').titulo,
@@ -110,6 +126,8 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
         }).join('')}</div>` };
     }
     const rotulo = (it) => formatDataExtenso(it.datetime) || '—';
+    /** Data do carrossel: dd/mm/aaaa */
+    const rotuloCurto = (it) => formatDataNumerica(it.datetime) || '—';
     /**
      * Uma área de recursos: `geotiff` true dá as imagens (vão para a lista ou para o download), false os demais arquivos
      * (PNG, XML, JSON…: só download). Sem nenhum recurso visível, a área de imagens explica por quê.
@@ -127,52 +145,85 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
             return `<div class="im-rec${ja ? ' is-add' : ''}" title="${esc(titulo)}"><div class="br-checkbox small"><input id="${id}-${k}" type="checkbox" data-k="${esc(r.chave)}"${m.has(r.chave) ? ' checked' : ''}><label for="${id}-${k}">${esc(r.chave)}</label></div><small>${esc(tipo)}${ja ? ' · na lista' : ''}</small></div>`;
         }).join('')}</div>` };
     }
+    /** Botão de expandir (canto superior esquerdo da imagem); `i` é o item que ele expande */
+    const botaoExpandir = (i, cls = '') => `<button type="button" class="im-exp${cls}" data-exp="${i}" aria-label="Expandir a imagem" title="Expandir a imagem">${iconeHtml('expand-alt')}</button>`;
+    /** Miniatura do item com o quadro do enquadramento por cima (se houver) e a legenda dele */
+    function imagemEnquadrada(it) {
+        const alvo = destino(), enquadramento = alvo && alvo.enquadramento;
+        const enq = it.miniatura && enquadramento && it.bbox && it.bbox.length >= 4
+            ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="im-enq-quadro" points="${pontosNoBbox(enquadramento.quadro, it.bbox)}"/></svg>` : '';
+        const imagem = it.miniatura ? `<span class="im-enq"><img src="${esc(it.miniatura)}" alt="Imagem de ${esc(rotulo(it))}">${enq}</span>` : '<span>Sem miniatura</span>';
+        const proxima = !alvo ? '' : alvo.proximo === alvo.nome ? ', que recebe a próxima imagem'
+            : alvo.proximo ? ` · a próxima imagem vai para o mapa “${esc(alvo.proximo)}”` : ' · a próxima imagem fica fora do layout (todos os mapas já têm imagem)';
+        return { imagem, legenda: enq ? `<span><i></i>Enquadramento do mapa principal “${esc(alvo.nome)}”${proxima}</span>` : '' };
+    }
+    /** A imagem expandida ocupa toda a área, sem passar dela e sem deformar: o tamanho sai da proporção da miniatura */
+    function ajustarExpandida() {
+        const caixa = $('im-ex-img'), enq = caixa.querySelector('.im-enq'), img = enq && enq.querySelector('img');
+        if (!img || !img.naturalWidth || !caixa.clientWidth || !caixa.clientHeight) return;
+        const k = Math.min(caixa.clientWidth / img.naturalWidth, caixa.clientHeight / img.naturalHeight);
+        enq.style.width = `${Math.floor(img.naturalWidth * k)}px`; enq.style.height = `${Math.floor(img.naturalHeight * k)}px`;
+    }
+    /** Mostra (ou esconde) a imagem expandida do item selecionado; sem item selecionado nada se expande */
+    function expandir(v) {
+        const it = itens[sel], jaEstava = expandida;
+        expandida = !!(v && it);
+        $('im-ex').hidden = !expandida;
+        $('im-topo').classList.toggle('is-expandida', expandida);
+        if (!expandida) { $('im-ex-img').replaceChildren(); $('im-ex-leg').replaceChildren(); return; }
+        const { imagem, legenda } = imagemEnquadrada(it);
+        $('im-ex-img').innerHTML = imagem; $('im-ex-leg').innerHTML = legenda;
+        const img = $('im-ex-img').querySelector('img');
+        if (img) { if (img.complete) ajustarExpandida(); else img.addEventListener('load', ajustarExpandida, { once: true }); }
+        if (!jaEstava) $('im-ex-fechar').focus();
+    }
     function visor() {
         const it = itens[sel];
         if (!it) { $('im-img').replaceChildren(); $('im-lado').replaceChildren(); $('im-leg').replaceChildren(); return; }
-        const lv = legendaValores(it, fonte), alvo = destino(), enquadramento = alvo && alvo.enquadramento;
-        const enq = it.miniatura && enquadramento && it.bbox && it.bbox.length >= 4
-            ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="im-enq-quadro" points="${pontosNoBbox(enquadramento.quadro, it.bbox)}"/></svg>` : '';
-        $('im-img').innerHTML = it.miniatura ? `<span class="im-enq"><img src="${esc(it.miniatura)}" alt="Imagem de ${esc(rotulo(it))}">${enq}</span>` : '<span>Sem miniatura</span>';
-        const proxima = !alvo ? '' : alvo.proximo === alvo.nome ? ', que recebe a próxima imagem'
-            : alvo.proximo ? ` · a próxima imagem vai para o mapa “${esc(alvo.proximo)}”` : ' · a próxima imagem fica fora do layout (todos os mapas já têm imagem)';
-        $('im-leg').innerHTML = enq ? `<span><i></i>Enquadramento do mapa principal “${esc(alvo.nome)}”${proxima}</span>` : '';
-        $('im-lado').innerHTML = `<dl class="im-meta"><dt>Data</dt><dd>${esc(lv.data || rotulo(it))}</dd>${it.nuvens != null ? `<dt>Nuvens</dt><dd>${Math.round(it.nuvens)}%</dd>` : ''}<dt>Cena</dt><dd><code>${esc(it.cena)}</code></dd></dl>
-<p class="im-instrucao">Marque uma imagem, composição ou índice para adicionar ao mapa.</p>
+        const lv = legendaValores(it, fonte), { imagem, legenda } = imagemEnquadrada(it);
+        $('im-img').innerHTML = imagem + (it.miniatura ? botaoExpandir(sel) : '');
+        $('im-leg').innerHTML = legenda;
+        const detalhes = `<dl class="im-meta"><dt>Data</dt><dd>${esc(lv.data || rotulo(it))}</dd>${it.nuvens != null ? `<dt>Nuvens</dt><dd>${Math.round(it.nuvens)}%</dd>` : ''}<dt>Cena</dt><dd><code>${esc(it.cena)}</code></dd></dl>`;
+        $('im-lado').innerHTML = `<p class="im-instrucao">Marque uma imagem, composição ou índice para adicionar ao mapa.</p>
 <div class="im-listas">${acordeaoHtml([
             { id: 'im-sec-imagens', ...recursosHtml(it, true), aberta: abertas['im-sec-imagens'] },
             { id: 'im-sec-composicoes', ...composicoesHtml(it, 'rgb'), aberta: abertas['im-sec-composicoes'] },
             { id: 'im-sec-indices', ...composicoesHtml(it, 'indice'), aberta: abertas['im-sec-indices'] },
             { id: 'im-sec-outros', ...recursosHtml(it, false), aberta: abertas['im-sec-outros'] },
+            { id: 'im-sec-detalhes', titulo: 'Detalhes', conteudo: detalhes, aberta: abertas['im-sec-detalhes'] },
         ])}</div>`;
-        ligarAcordeao($('im-lado'), (id, aberta) => { abertas[id] = aberta; });
+        // uma área aberta por vez: ao abrir uma, as outras avisam que fecharam e o estado guardado acompanha
+        ligarAcordeao($('im-lado'), (id, aberta) => { abertas[id] = aberta; }, { exclusivo: true });
         $('im-lado').querySelectorAll('.im-recursos input').forEach(c => c.addEventListener('change', () => {
             const m = marcadosDe(it); if (c.checked) m.add(c.dataset.k); else m.delete(c.dataset.k); botoes();
             const grade = c.closest('.im-recursos').id;
             $(grade).closest('.content').previousElementSibling.querySelector('.title').textContent = titulos[grade](it);
         }));
     }
-    const miniatura = (it, i) => `<button type="button" class="im-th" data-i="${i}" title="${esc(rotulo(it))}">${it.miniatura ? `<img src="${esc(it.miniatura)}" alt="" loading="lazy">` : '<span class="im-sem">sem miniatura</span>'}<small>${esc(rotulo(it))}${it.nuvens != null ? ` · ${Math.round(it.nuvens)}%` : ''}</small></button>`;
+    /** Miniatura: o botão que seleciona e, só em tela pequena (o CSS mostra), o de expandir sobre a imagem */
+    const miniatura = (it, i) => `<div class="im-th" data-i="${i}"><button type="button" class="im-th-btn" data-i="${i}" title="${esc(rotuloCurto(it))}">${it.miniatura ? `<img src="${esc(it.miniatura)}" alt="" loading="lazy">` : '<span class="im-sem">sem miniatura</span>'}<small>${esc(rotuloCurto(it))}${it.nuvens != null ? ` · ${Math.round(it.nuvens)}%` : ''}</small></button>${it.miniatura ? botaoExpandir(i, ' im-th-exp') : ''}</div>`;
     /** Texto "1–5 de 15" da página ativa */
-    const paginacao = (pg) => { const a = pg * POR_PAGINA; $('im-pag').textContent = `${a + 1}–${Math.min(a + POR_PAGINA, itens.length)} de ${itens.length}`; };
-    /** Carrossel do DS montado uma vez por busca: uma página por 5 miniaturas */
+    const paginacao = (pg) => { const a = pg * por; $('im-pag').textContent = `${a + 1}–${Math.min(a + por, itens.length)} de ${itens.length}`; };
+    /** Carrossel do DS: uma página por 5 miniaturas (2 em tela pequena; é remontado quando a tela muda de tamanho) */
     function montarMiniaturas() {
         if (!itens.length) {
             montarCarrossel($('im-carrossel'), { rotulo: 'Miniaturas das imagens encontradas', paginas: ['<div class="im-thumbs"><div class="im-th im-th-vazio"><span class="im-sem">nenhuma imagem<br>encontrada</span></div></div>'] });
             $('im-pag').textContent = '0 imagens'; return;
         }
         const paginas = [];
-        for (let a = 0; a < itens.length; a += POR_PAGINA) paginas.push(`<div class="im-thumbs">${itens.slice(a, a + POR_PAGINA).map((it, k) => miniatura(it, a + k)).join('')}</div>`);
-        carrossel = montarCarrossel($('im-carrossel'), { rotulo: 'Miniaturas das imagens encontradas', paginas, aoMudar: paginacao });
-        $('im-carrossel').querySelectorAll('.im-th').forEach(b => b.addEventListener('click', () => { sel = Number(b.dataset.i); atualizar(); }));
-        paginacao(0);
+        for (let a = 0; a < itens.length; a += por) paginas.push(`<div class="im-thumbs">${itens.slice(a, a + por).map((it, k) => miniatura(it, a + k)).join('')}</div>`);
+        const inicial = sel < 0 ? 0 : paginaDe(sel, por);
+        carrossel = montarCarrossel($('im-carrossel'), { rotulo: 'Miniaturas das imagens encontradas', paginas, inicial, aoMudar: paginacao });
+        $('im-carrossel').querySelectorAll('.im-th-btn').forEach(b => b.addEventListener('click', () => { sel = Number(b.dataset.i); atualizar(); }));
+        $('im-carrossel').querySelectorAll('.im-th-exp').forEach(b => b.addEventListener('click', () => { sel = Number(b.dataset.exp); atualizar(); expandir(true); }));
+        paginacao(inicial);
     }
     /** Marca a selecionada e as já adicionadas, sem remontar o carrossel (a página ativa fica onde está) */
     function marcarMiniaturas() {
         $('im-carrossel').querySelectorAll('.im-th[data-i]').forEach(b => {
             const it = itens[Number(b.dataset.i)], ja = jaAdicionado(it);
             b.classList.toggle('sel', Number(b.dataset.i) === sel); b.classList.toggle('add', ja);
-            b.title = rotulo(it) + (ja ? ' (já adicionada)' : '');
+            b.querySelector('.im-th-btn').title = rotuloCurto(it) + (ja ? ' (já adicionada)' : '');
         });
     }
     function botoes() {
@@ -186,7 +237,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
         $('im-baixar').disabled = baixando || !n;
         $('im-baixar').textContent = baixando ? 'Baixando…' : n > 1 ? `Download (${n})` : 'Download';
     }
-    function atualizar() { visor(); marcarMiniaturas(); botoes(); }
+    function atualizar() { visor(); marcarMiniaturas(); botoes(); if (expandida) expandir(true); }
     $('im-title').textContent = `Imagens encontradas (${itens.length})`;
     $('im-add').onclick = () => {
         const it = itens[sel]; if (!it) return;
@@ -207,7 +258,20 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
             .catch(e => status('Falha no download: ' + (e.message || e)))
             .finally(() => { baixando = false; botoes(); });
     };
+    // expandir (botão da miniatura grande) e fechar a expandida; Esc fecha só a expandida
+    $('im-img').onclick = (e) => { if (e.target.closest('[data-exp]')) expandir(true); };
+    $('im-ex-fechar').onclick = () => expandir(false);
+    aoCancelar = () => { if (!expandida) return false; expandir(false); return true; };
+    // a janela refaz o carrossel (5 ou 2 por página) e ajusta a imagem expandida quando a tela muda de tamanho
+    if (limpar) limpar();
+    const tela = matchMedia(TELA_PEQUENA);
+    const aoTrocarTela = () => { por = porPagina(); montarMiniaturas(); marcarMiniaturas(); };
+    const observador = new ResizeObserver(() => { if (expandida) ajustarExpandida(); });
+    tela.addEventListener('change', aoTrocarTela); observador.observe($('im-ex-img'));
+    limpar = () => { tela.removeEventListener('change', aoTrocarTela); observador.disconnect(); limpar = null; aoCancelar = null; };
+    d.addEventListener('close', () => { if (limpar) limpar(); }, { once: true });
     $('im-status').textContent = '';
+    expandir(false);
     montarMiniaturas();
     atualizar();
     d.showModal();

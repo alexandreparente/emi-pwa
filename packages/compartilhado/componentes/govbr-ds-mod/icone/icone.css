@@ -499,3 +499,13 @@
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/pen.svg");
 }
 
+
+.icone-expand-alt {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand-alt.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/expand-alt.svg");
+}
+
+.icone-close {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/close.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/close.svg");
+}

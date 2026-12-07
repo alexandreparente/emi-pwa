@@ -22,7 +22,8 @@
 .im-th.im-th-vazio .im-sem { text-align: center; padding: var(--ui-espaco-3); }
 .im-th.sel { border-color: var(--ui-primaria); background: var(--ui-selecao-clara); }
 .im-pag { min-height: 1.5em; margin: 0; text-align: center; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
-.im-foot { display: flex; justify-content: flex-end; gap: var(--ui-espaco-4); }
+/* Rodapé: a mensagem (status) fica numa linha própria acima dos botões, que não se apertam em tela pequena */
+.im-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-espaco-4); }
 
 /* Botões do card Imagens: afastados do campo de cima e alinhados à direita */
 .card-acoes { display: flex; justify-content: flex-end; margin-top: var(--ui-espaco-4); }
@@ -36,7 +37,8 @@
 /* Janela STAC: miniatura já adicionada e mensagem do último Adicionar (a janela fica aberta para adicionar outras) */
 .im-th.add { position: relative; }
 .im-th.add::after { content: "adicionada"; position: absolute; top: var(--ui-espaco-2); left: var(--ui-espaco-2); padding: 0 var(--ui-espaco-2); border-radius: var(--ui-raio-sm); background: var(--ui-sucesso-claro); border: 1px solid var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); font-size: var(--ui-fonte-xs); line-height: 1.4; }
-.im-status { flex: 1; margin: 0; align-self: center; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
+.im-status { flex: 0 0 100%; margin: 0; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
+.im-status:empty { display: none; }
 
 /* Lista de imagens do card: a imagem além do número de mapas fica guardada, fora do layout */
 #img-lista .queue-item.is-fora .queue-item-name { color: var(--ui-texto-fraco); font-style: italic; }

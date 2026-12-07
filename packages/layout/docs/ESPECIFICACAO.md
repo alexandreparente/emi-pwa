@@ -1,6 +1,6 @@
 # EMILayout — Especificação
 
-Versão da especificação: 1.0 · Produto: EMILayout 0.3.4 · Escopo: o aplicativo EMILayout (a EMIPhoto, da mesma família, tem especificação própria).
+Versão da especificação: 1.0 · Produto: EMILayout 0.3.3 · Escopo: o aplicativo EMILayout (a EMIPhoto, da mesma família, tem especificação própria).
 
 Este documento descreve **o que** o produto deve fazer e **como saber que está pronto**; o **como** está no `README.md` (estrutura, fluxo de dados, como estender). Em caso de divergência, vale a especificação: ou o código é corrigido, ou a especificação é alterada de forma explícita (ver seção 14).
 
@@ -450,7 +450,7 @@ Regras:
 - **F07-CB03** Zoom acima de 19 em XYZ: limitado ao zoom máximo.
 - **F07-CB04** GeoTIFF sem CRS identificável: usa a definição EPSG/GeoKeys; se nada identificar e for imagem do BDC, assume o Albers do BDC; senão erro.
 - **F07-CB05** Busca STAC sem resultados: a janela "Imagens encontradas (0)" abre do mesmo jeito, com a mesma disposição; o carrossel mostra uma só miniatura com "nenhuma imagem encontrada" e Adicionar e Download ficam desligados.
-- **F07-CB05a** Janela "Imagens encontradas" (telas grande e pequena): a miniatura grande e, em tela pequena (abaixo de 992 px), cada miniatura do carrossel têm o ícone de expandir no canto superior esquerdo; a imagem expandida ocupa o corpo da janela, entre os divisores do cabeçalho e do rodapé, cobrindo as áreas recolhíveis e o carrossel (em tela pequena, só a área das áreas recolhíveis), e o ícone de fechar volta ao normal (Esc também). Os ícones de expandir e fechar têm fundo transparente e cor azul (a cor primária). O carrossel mostra a data em dd/mm/aaaa. As áreas recolhíveis são Imagens (aberta), Composições, Índices, Recursos e Detalhes (data, nuvens e cena), uma aberta por vez. Em tela pequena a miniatura grande some, o carrossel tem 2 miniaturas por página e acima dele ficam só as áreas recolhíveis.
+- **F07-CB05a** Janela "Imagens encontradas" (telas grande e pequena): a miniatura grande e, em tela pequena (abaixo de 992 px), cada miniatura do carrossel têm o ícone de expandir no canto superior esquerdo; a imagem expandida ocupa o corpo da janela, entre os divisores do cabeçalho e do rodapé, cobrindo as áreas recolhíveis e o carrossel (em tela pequena, só a área das áreas recolhíveis), e o ícone de fechar volta ao normal (Esc também). Os ícones de expandir e fechar têm fundo transparente e cor branca. O carrossel mostra a data em dd/mm/aaaa. As áreas recolhíveis são Imagens (aberta), Composições, Índices, Recursos e Detalhes (data, nuvens e cena), uma aberta por vez. Em tela pequena a miniatura grande some, o carrossel tem 2 miniaturas por página e acima dele ficam só as áreas recolhíveis.
 - **F07-CB06** **Concorrência:** trocar o modelo, a escala ou o enquadramento durante o carregamento de uma imagem; o resultado atrasado não deve sobrescrever o estado mais novo (*a confirmar; Q04*).
 - **F07-CB07** Imagem não cobre o quadro: a parte sem cobertura fica sem fundo.
 - **F07-CB08** Serviço de token fora do ar ou sem token na resposta: a imagem não é lida e a mensagem diz que o serviço de token falhou; a miniatura não aparece.

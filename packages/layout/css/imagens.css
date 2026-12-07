@@ -72,9 +72,9 @@
 #im-indices .im-rec label .icone { color: var(--ui-primaria); vertical-align: middle; }
 
 /* Expandir a imagem: botão no canto superior esquerdo da miniatura grande (e das do carrossel, em tela pequena); expandir e
-   fechar têm fundo transparente e ícone azul (--ui-primaria) (a sombra mantém o ícone legível sobre imagens claras). */
-.im-exp { position: absolute; top: var(--ui-espaco-3); left: var(--ui-espaco-3); z-index: 2; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--ui-raio-sm); background: transparent; color: var(--ui-primaria); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ui-preto) 75%, transparent)); font-size: var(--ui-fonte-md); line-height: 1; cursor: pointer; }
-.im-exp:focus-visible { outline: 2px solid var(--ui-primaria); outline-offset: 0; }
+   fechar têm fundo transparente e ícone branco (a sombra mantém o ícone legível sobre imagens claras). */
+.im-exp { position: absolute; top: var(--ui-espaco-3); left: var(--ui-espaco-3); z-index: 2; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--ui-raio-sm); background: transparent; color: var(--ui-texto-sobre-escuro); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ui-preto) 75%, transparent)); font-size: var(--ui-fonte-md); line-height: 1; cursor: pointer; }
+.im-exp:focus-visible { outline: 2px solid var(--ui-texto-sobre-escuro); outline-offset: 0; }
 .im-ex { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--ui-espaco-3); min-width: 0; min-height: 0; background: var(--ui-preto); }
 .im-ex[hidden] { display: none; }
 .im-ex-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ui-texto-fraco); }

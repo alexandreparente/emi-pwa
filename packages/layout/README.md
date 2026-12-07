@@ -1,6 +1,6 @@
 # EMILayout
 
-Aplicativo web instalável (PWA, JavaScript puro em módulos ES, sem build) que gera layouts cartográficos A3/A4 a partir de feições KML/GeoJSON/GPKG: grade UTM, escala predefinida, tabela perimétrica, imagens STAC/XYZ, exportação PDF/GeoPDF. Interface no padrão Gov.br Design System. Versão atual: **0.3.4**.
+Aplicativo web instalável (PWA, JavaScript puro em módulos ES, sem build) que gera layouts cartográficos A3/A4 a partir de feições KML/GeoJSON/GPKG: grade UTM, escala predefinida, tabela perimétrica, imagens STAC/XYZ, exportação PDF/GeoPDF. Interface no padrão Gov.br Design System. Versão atual: **0.3.3**.
 
 Família de aplicativos: o EMILayout e o EMIPhoto devem manter o mesmo padrão de UX (por exemplo, título e subtítulo em um único campo multilinha).
 

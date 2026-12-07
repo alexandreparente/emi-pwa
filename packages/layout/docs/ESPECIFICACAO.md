@@ -1,6 +1,6 @@
 # EMILayout — Especificação
 
-Versão da especificação: 1.0 · Produto: EMILayout 0.3.2 · Escopo: o aplicativo EMILayout (a EMIPhoto, da mesma família, tem especificação própria).
+Versão da especificação: 1.0 · Produto: EMILayout 0.3.3 · Escopo: o aplicativo EMILayout (a EMIPhoto, da mesma família, tem especificação própria).
 
 Este documento descreve **o que** o produto deve fazer e **como saber que está pronto**; o **como** está no `README.md` (estrutura, fluxo de dados, como estender). Em caso de divergência, vale a especificação: ou o código é corrigido, ou a especificação é alterada de forma explícita (ver seção 14).
 

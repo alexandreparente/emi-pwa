@@ -74,10 +74,9 @@ function garantir() {
 <div class="im-ex" id="im-ex" hidden><button class="im-exp" id="im-ex-fechar" type="button" aria-label="Fechar a imagem expandida" title="Fechar a imagem expandida">${iconeHtml('close')}</button><div class="im-ex-img" id="im-ex-img"></div><p class="im-leg" id="im-ex-leg"></p></div></div>
 <div class="im-carrossel" id="im-carrossel"></div>
 <p class="im-pag" id="im-pag"></p></div>
-<div class="br-modal-footer im-foot"><p class="im-status" id="im-status" role="status"></p><button class="br-button secondary small" id="im-cancelar" type="button">Fechar</button><button class="br-button secondary small" id="im-baixar" type="button" disabled title="Grava os recursos marcados, sem recorte, numa pasta escolhida por você">Download</button><button class="br-button primary small" id="im-add" type="button" disabled>Adicionar</button></div></div>`;
+<div class="br-modal-footer im-foot"><p class="im-status" id="im-status" role="status"></p><button class="br-button secondary small" id="im-baixar" type="button" disabled title="Grava os recursos marcados, sem recorte, numa pasta escolhida por você">Download</button><button class="br-button primary small" id="im-add" type="button" disabled>Adicionar</button></div></div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('#im-close').addEventListener('click', () => dlg.close());
-    dlg.querySelector('#im-cancelar').addEventListener('click', () => dlg.close());
     dlg.addEventListener('cancel', (e) => { if (aoCancelar && aoCancelar()) e.preventDefault(); });
     fecharPeloFundo(dlg);
     return dlg;

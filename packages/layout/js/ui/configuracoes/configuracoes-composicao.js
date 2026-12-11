@@ -11,6 +11,7 @@ import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
 import { NORTES, listaNortes, norteUrl } from '../../catalogos/nortes.js';
 import { refreshSelect, initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { baixarArquivo } from '#interface/componentes/dom.js';
+import { iconeEl } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from '#modulos/ui/configuracoes/base.js';
 import { fixosEditaveis, renderList, svgDe } from '#modulos/ui/configuracoes/configuracoes-lista.js';
 import { arranjar } from '../../persistencia/padroes.js';
@@ -73,9 +74,10 @@ async function testStac() {
         const r = await testarServidor(stacToFonte(s));
         if (r.sugestao.colecoes && !$('settings-stac-colecoes').value.trim()) $('settings-stac-colecoes').value = r.sugestao.colecoes;
         if (r.sugestao.assinatura) $('settings-stac-assinatura').value = r.sugestao.assinatura;
-        const linhas = r.etapas.map(e => (e.ok ? '✓ ' : e.aviso ? '! ' : '✗ ') + e.texto);
-        linhas.push(r.ok ? 'O servidor funciona com o EMILayout.' : 'O servidor ainda não funciona com o EMILayout: veja a etapa marcada com ✗.');
-        msg.replaceChildren(...linhas.flatMap((t, i) => i ? [document.createElement('br'), t] : [t]));
+        // cada etapa com o ícone do resultado (SVG, não caractere): circle-check, triangle-exclamation ou xmark
+        const etapa = (e) => { const i = iconeEl(e.ok ? 'circle-check' : e.aviso ? 'triangle-exclamation' : 'xmark'); i.classList.add('teste-etapa-' + (e.ok ? 'ok' : e.aviso ? 'aviso' : 'erro')); return [i, ' ' + e.texto]; };
+        const linhas = [...r.etapas.map(etapa), [r.ok ? 'O servidor funciona com o EMILayout.' : 'O servidor ainda não funciona com o EMILayout: veja a etapa marcada em vermelho.']];
+        msg.replaceChildren(...linhas.flatMap((l, i) => i ? [document.createElement('br'), ...l] : l));
         msg.classList.toggle('is-error', !r.ok);
     } catch (err) { message('settings-stac-msg', 'Não foi possível testar: ' + (err.message || err), true); }
     botao.disabled = false;

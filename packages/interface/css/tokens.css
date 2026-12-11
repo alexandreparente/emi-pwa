@@ -68,6 +68,8 @@
     --ui-espaco-7: var(--spacing-scale-2x);     /* 16 */
     --ui-espaco-8: var(--spacing-scale-3x);     /* 24 */
     --ui-espaco-9: var(--spacing-scale-4x);     /* 32 */
+    --ui-espaco-recuo: var(--spacing-scale-2xh);  /* 20: recuo de listas */
+    --ui-espaco-amplo: var(--spacing-scale-5x);   /* 40: folga de telas vazias e das setas do campo numérico */
 
     /* Tipografia */
     --ui-fonte: var(--font-family-base), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -88,6 +90,8 @@
     /* Forma */
     --ui-raio-sm: var(--surface-rounder-sm);   /* 4 */
     --ui-raio-md: var(--surface-rounder-md);   /* 8 */
+    --ui-raio-pilula: var(--surface-rounder-pill);
+    --ui-desabilitado: var(--disabled);   /* opacidade de item desabilitado (0,45) */
     --ui-sombra-sm: var(--surface-shadow-sm);
     --ui-sombra-md: var(--surface-shadow-md);
     --ui-sombra-lg: var(--surface-shadow-xl);
@@ -122,7 +126,7 @@
     --ui-flutuante-ligado: var(--ui-primaria);
     --ui-flutuante-ligado-hover: var(--ui-primaria-hover);
     --ui-flutuante-ligado-icone: var(--ui-superficie);
-    --ui-flutuante-desabilitado: 0.45;
+    --ui-flutuante-desabilitado: var(--ui-desabilitado);
     --ui-flutuante-raio: var(--ui-raio-sm);
     --ui-flutuante-icone-tamanho: var(--ui-fonte-xl);
     --ui-flutuante-espaco: var(--ui-espaco-3);   /* entre um botão e o seguinte */

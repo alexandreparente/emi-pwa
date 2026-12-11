@@ -32,7 +32,7 @@ export function initEditor(o) {
     dlg.className = 'help-dialog editor-dialog'; dlg.id = 'editor-layout'; dlg.setAttribute('aria-labelledby', 'ed-title');
     dlg.innerHTML = `<div class="br-modal auto"><div class="br-modal-header"><h2 class="modal-title" id="ed-title">Editor de layout</h2>
 <button aria-label="Fechar editor" class="br-button close circle" id="ed-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
-<div class="ed-barra-msg" id="ed-barra-msg" role="status" aria-live="polite" hidden><span class="icone ed-msg-ic" aria-hidden="true"></span><span class="ed-msg-txt" id="ed-msg-txt"></span><button type="button" class="ed-msg-x" id="ed-msg-x" aria-label="Fechar mensagem">×</button></div>
+<div class="ed-barra-msg" id="ed-barra-msg" role="status" aria-live="polite" hidden><span class="icone ed-msg-ic" aria-hidden="true"></span><span class="ed-msg-txt" id="ed-msg-txt"></span><button type="button" class="ed-msg-x" id="ed-msg-x" aria-label="Fechar mensagem"><span class="icone icone-close" aria-hidden="true"></span></button></div>
 <div class="br-modal-body ed-body">
 <aside class="ed-esq" id="ed-esq"><section class="ed-cfg"><h3>Configurações</h3>
 <div class="br-input small ed-nome"><label for="ed-nome">Nome do modelo</label><input id="ed-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Embargo A4 paisagem"></div>

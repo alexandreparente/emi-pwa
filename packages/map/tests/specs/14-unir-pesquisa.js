@@ -32,7 +32,8 @@ module.exports = {
 
         // marca da cor da camada antes do nome
         const marca = await page.evaluate(() => { const m = document.querySelector('.camada-item .queue-item-name > span:first-child > .camada-marca'), r = m.getBoundingClientRect();
-            return { cor: getComputedStyle(m).backgroundColor, lado: [Math.round(r.width), Math.round(r.height)], antes: m === m.parentElement.firstChild, texto: m.parentElement.textContent }; });
+            const q = m.querySelector('.icone-square');   // ícone square (SVG) na cor da camada
+            return { cor: q && getComputedStyle(q).backgroundColor, lado: [Math.round(r.width), Math.round(r.height)], antes: m === m.parentElement.firstChild, texto: m.parentElement.textContent }; });
         const hex = (await estado()).cor, rgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
         afirmar.ok(marca.cor === rgb && marca.antes && marca.lado[0] === marca.lado[1] && marca.lado[0] <= 12 && marca.texto === 'lotes', 'quadrado pequeno com a cor da camada antes do nome: ' + JSON.stringify(marca) + ' ' + rgb);
 
@@ -42,7 +43,7 @@ module.exports = {
             itens: [...document.querySelectorAll('#pesquisa-resultados:not([hidden]) .pesquisa-item')].map(b => b.innerText.replace(/\s+/g, ' ')),
             resumo: (document.querySelector('#pesquisa-resultados:not([hidden]) .pesquisa-resumo') || {}).textContent || '' }));
         afirmar.igual(await barra(), { nome: 'lotes', campo: false, lupa: true, itens: [], resumo: '' }, 'barra de pesquisa com o nome da camada selecionada');
-        const marcaPq = await page.evaluate(() => { const m = document.querySelector('#pesquisa-nome > .camada-marca'); return m && { cor: getComputedStyle(m).backgroundColor, antes: m === m.parentElement.firstChild }; });
+        const marcaPq = await page.evaluate(() => { const m = document.querySelector('#pesquisa-nome > .camada-marca'); const q = m && m.querySelector('.icone-square'); return m && { cor: q && getComputedStyle(q).backgroundColor, antes: m === m.parentElement.firstChild }; });
         afirmar.ok(marcaPq && marcaPq.cor === rgb && marcaPq.antes, 'na barra de pesquisa, a mesma marca de cor antes do nome: ' + JSON.stringify(marcaPq));
         await page.click('#pesquisa-nome');
         afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo'), 'tocar no nome troca o nome pelo campo, com o foco');

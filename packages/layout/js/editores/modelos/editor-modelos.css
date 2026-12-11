@@ -76,7 +76,7 @@
 .ed-barra-msg.ed-msg-erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); color: var(--ui-perigo-texto); }
 .ed-msg-ic { font-size: var(--ui-fonte-xl); flex: none; }
 .ed-msg-txt { flex: 1; }
-.ed-msg-x { border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; padding: 0 var(--ui-espaco-2); }
+.ed-msg-x { display: inline-flex; align-items: center; border: 0; background: transparent; font-size: var(--ui-fonte-lg); line-height: 1; cursor: pointer; color: inherit; padding: 0 var(--ui-espaco-2); }
 
 /* O contorno tracejado do foco não pode ser cortado pelos contêineres com overflow: folga interna compensada por margem negativa */
 .ed-esq, .ed-lateral, .ed-prop { padding: var(--ui-espaco-4); margin: calc(-1 * var(--ui-espaco-4)); }

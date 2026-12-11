@@ -101,7 +101,7 @@
 }
 
 .settings-panel.is-visualizando .br-button:disabled {
-    opacity: .45;
+    opacity: var(--ui-desabilitado);
     cursor: not-allowed;
 }
 

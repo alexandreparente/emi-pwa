@@ -632,17 +632,18 @@
     opacity: 0.5;
 }
 
-/* marca antes do nome: quadrado pequeno e cheio com a cor da camada (--camada-cor, posta pelo js/camadas/), com uma borda
-   fina para a cor branca aparecer; na camada de imagem, o ícone de imagem */
+/* marca antes do nome: o ícone square (Font Awesome) na cor da camada (--camada-cor, posta pelo js/camadas/), com um
+   contorno fino para a cor branca aparecer; na camada de imagem, o ícone de imagem */
 .camada-marca {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
+    display: inline-flex;
     margin-right: var(--ui-espaco-3);
-    vertical-align: 0;
-    background: var(--camada-cor);
-    border: 1px solid var(--ui-borda-forte);
-    border-radius: 1px;
+    vertical-align: -0.125em;
+}
+.camada-marca .icone-square {
+    width: 12px;
+    height: 12px;
+    color: var(--camada-cor);
+    filter: drop-shadow(0 0 1px var(--ui-borda-forte));
 }
 
 .camada-marca-imagem {
@@ -704,9 +705,10 @@
     align-items: center;
     justify-content: center;
     color: var(--ui-primaria);
-    font-size: 26px;
     filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 2px var(--ui-superficie));
 }
+
+.marca-gps .icone { width: 26px; height: 26px; }
 
 /* ícone da ferramenta Excluir vértice (assets/icons/ferramentas/delete-vertex.svg) */
 .icone-delete-vertex {

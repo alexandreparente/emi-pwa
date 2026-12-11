@@ -1,7 +1,7 @@
 /* Campo numérico com setas (numero.js): esconde as setas nativas e põe caret-up / caret-down (Font Awesome) à direita do campo */
 .numero-campo { position: relative; display: inline-flex; align-items: stretch; max-width: 100%; vertical-align: middle; }
 .br-input .numero-campo, .ed-f .numero-campo { display: flex; width: 100%; }
-.numero-campo > input[type=number] { flex: 1 1 auto; min-width: 0; padding-right: 40px; -moz-appearance: textfield; appearance: textfield; }
+.numero-campo > input[type=number] { flex: 1 1 auto; min-width: 0; padding-right: var(--ui-espaco-amplo); -moz-appearance: textfield; appearance: textfield; }
 .numero-campo > input::-webkit-outer-spin-button,
 .numero-campo > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 

@@ -114,12 +114,13 @@ input[type="color"] {
             gap: var(--ui-espaco-6);
             color: var(--ui-texto-desabilitado);
             text-align: center;
-            padding: 40px;
+            padding: var(--ui-espaco-amplo);
         }
 
 .placeholder-icon {
             color: var(--ui-texto-escuro);
-            font-size: 64px;
+            width: 64px;
+            height: 64px;
         }
 
 .placeholder-title {

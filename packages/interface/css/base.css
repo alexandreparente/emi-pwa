@@ -48,7 +48,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
             background: var(--ui-borda);
-            border-radius: 9999px;
+            border-radius: var(--ui-raio-pilula);
         }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -145,7 +145,7 @@ body {
 
 .help-body ul,
 .help-body ol {
-            padding-left: 20px;
+            padding-left: var(--ui-espaco-recuo);
         }
 
 .help-body li + li {

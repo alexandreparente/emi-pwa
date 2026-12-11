@@ -65,12 +65,11 @@
 
 /* Salvar com mudança não salva: em destaque, amarelo com ícone escuro */
 .caixa-ferramentas .botao-ferramenta.pendente:not(:disabled) {
-    background: var(--ui-aviso);
-    border-color: var(--ui-aviso);
+    background-color: var(--ui-aviso);
     color: var(--ui-texto);
 }
 
-/* BOTÕES DA TABELA (barra lateral): quadrados claros */
+/* BOTÕES DA TABELA (barra lateral): botões do DS sem superfície, como os das caixas de ferramentas */
 .ferramenta {
     width: var(--mapa-ferramenta-lado);
     height: var(--mapa-ferramenta-lado);
@@ -89,7 +88,6 @@
 
 .ferramenta:hover {
     background: var(--ui-hover);
-    border-color: var(--ui-borda);
 }
 
 .ferramenta.ativa,
@@ -614,11 +612,10 @@
     color: var(--ui-texto-fraco);
 }
 
-/* Minha posição (js/gps/posicao.js): seguindo a posição, ligado (aria-pressed, viewer.css: azul cheio, ícone branco);
-   GPS ligado sem seguir, borda azul dupla */
+/* Minha posição (js/gps/posicao.js): seguindo a posição, ligado (aria-pressed, viewer.css: --active, ícone claro);
+   GPS ligado sem seguir, um contorno azul de 2 px por dentro (o botão não tem borda) */
 .mapa-flutuante .toolbar-btn[data-gps="ligado"] {
-    border-color: var(--ui-flutuante-hover-borda);
-    box-shadow: inset 0 0 0 1px var(--ui-flutuante-hover-borda);
+    box-shadow: inset 0 0 0 var(--surface-width-md) var(--ui-flutuante-icone);
 }
 
 

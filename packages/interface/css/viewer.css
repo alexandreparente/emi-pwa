@@ -73,36 +73,26 @@
     height: var(--ui-zoom-lado);
 }
 
-/* + | nível | −: um só botão segmentado, no contorno dos botões (borda cinza, cantos de 4 px), dividido por traços
-   verticais; as partes não têm borda nem cantos próprios */
+/* + | nível | −: um grupo de botões sem superfície, lado a lado na barra */
 .zoom-grupo {
-    box-sizing: border-box;
     display: flex;
     height: var(--ui-zoom-lado);
-    background: var(--ui-flutuante-fundo);
-    border: 1px solid var(--ui-flutuante-borda);
-    border-radius: var(--ui-flutuante-raio);
-    overflow: hidden;
 }
 
 .viewport-toolbar .zoom-grupo > .toolbar-btn,
 .viewport-toolbar .zoom-grupo > .toolbar-zoom {
     height: 100%;
-    border: 0;
-    border-radius: 0;
 }
 
-.viewport-toolbar .zoom-grupo > :not(:first-child) {
-    border-left: 1px solid var(--ui-flutuante-borda);
-}
-
-/* BOTÃO DE FERRAMENTA: o desenho dos botões da caixa de ferramentas do editor de modelos (tokens --ui-flutuante-*), um
-   conjunto só de regras para eles (.botao-ferramenta), os botões da barra flutuante (.toolbar-btn) e os botões soltos
-   sobre o mapa ou a pré-visualização (.botao-flutuante: ☰ e ← da barra lateral, abas da barra em tela pequena;
-   tamanho, posição e display ficam com quem o usa). Quadrado de --ui-flutuante-lado (o de texto, como
-   Ajustar, cresce na largura), fundo branco, borda cinza, cantos de 4 px, ícone azul; ao passar o mouse (só onde há
-   mouse: no toque, o :hover fica preso), fundo azul bem claro e borda azul; ligado (.ativa, aria-pressed), azul cheio e
-   ícone branco; inativo (disabled ou aria-disabled), apagado */
+/* BOTÃO DE FERRAMENTA: o botão do GovBR-DS sem superfície (tokens --ui-flutuante-*), um conjunto só de regras para os
+   botões das caixas de ferramentas (.botao-ferramenta), os da barra flutuante (.toolbar-btn) e os soltos sobre o mapa
+   ou a pré-visualização (.botao-flutuante: ☰ e ← da barra lateral, abas da barra em tela pequena; tamanho, posição e
+   display ficam com quem o usa). Lado de --ui-flutuante-lado (o de texto, como Ajustar, cresce na largura), fundo com
+   opacidade 0%, sem borda, ícone azul. Os estados vêm por cima do fundo (background-image, como no DS), então valem
+   também sobre a área de proteção: ao passar o mouse (só onde há mouse: no toque, o :hover fica preso), o azul
+   interativo a 16%; pressionado, a 45%; ligado (.ativa, aria-pressed), --active com ícone claro; inativo (disabled ou
+   aria-disabled), a opacidade do DS. O botão fora de uma barra (.botao-flutuante, e Desfazer e Refazer do editor) tem
+   a área de proteção: a superfície e a sombra da barra */
 .botao-ferramenta,
 .toolbar-btn,
 .botao-flutuante {
@@ -113,14 +103,21 @@
     min-width: var(--ui-flutuante-lado);
     height: var(--ui-flutuante-lado);
     padding: 0;
-    background: var(--ui-flutuante-fundo);
-    border: 1px solid var(--ui-flutuante-borda);
+    background-color: var(--ui-flutuante-fundo);
+    border: 0;
     border-radius: var(--ui-flutuante-raio);
     color: var(--ui-flutuante-icone);
     font-size: var(--ui-fonte-sm);
     font-weight: var(--ui-peso-semi);
     cursor: pointer;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s;
+}
+
+/* área de proteção do botão solto sobre o mapa ou a pré-visualização */
+.botao-flutuante,
+.viewport-toolbar:not(.barra-flutuante) > .toolbar-btn {
+    background-color: var(--ui-flutuante-protecao);
+    box-shadow: var(--ui-barra-sombra);
 }
 
 /* o .botao-flutuante fica com o display de quem o usa (some em tela grande, por exemplo) */
@@ -145,30 +142,24 @@
 .toolbar-btn[aria-pressed="true"],
 .botao-flutuante.ativa,
 .botao-flutuante[aria-pressed="true"] {
-    background: var(--ui-flutuante-ligado);
-    border-color: var(--ui-flutuante-ligado);
+    background-color: var(--ui-flutuante-ligado);
     color: var(--ui-flutuante-ligado-icone);
+    --ui-flutuante-hover: var(--ui-hover-sobre-escuro);
+    --ui-flutuante-pressionado: var(--ui-pressionado-sobre-escuro);
 }
 
 @media (hover: hover) {
     .botao-ferramenta:not(:disabled, [aria-disabled="true"]):hover,
     .toolbar-btn:not(:disabled):hover,
     .botao-flutuante:not(:disabled):hover {
-        background: var(--ui-flutuante-hover);
-        border-color: var(--ui-flutuante-hover-borda);
+        background-image: linear-gradient(var(--ui-flutuante-hover), var(--ui-flutuante-hover));
     }
+}
 
-    /* no botão segmentado, o traço entre as partes não muda de cor */
-    .viewport-toolbar .zoom-grupo > .toolbar-btn:not(:disabled):hover {
-        border-color: var(--ui-flutuante-borda);
-    }
-
-    .botao-ferramenta:is(.ativa, [aria-pressed="true"]):not(:disabled):hover,
-    .toolbar-btn[aria-pressed="true"]:not(:disabled):hover,
-    .botao-flutuante:is(.ativa, [aria-pressed="true"]):not(:disabled):hover {
-        background: var(--ui-flutuante-ligado-hover);
-        border-color: var(--ui-flutuante-ligado-hover);
-    }
+.botao-ferramenta:not(:disabled, [aria-disabled="true"]):active,
+.toolbar-btn:not(:disabled):active,
+.botao-flutuante:not(:disabled):active {
+    background-image: linear-gradient(var(--ui-flutuante-pressionado), var(--ui-flutuante-pressionado));
 }
 
 .botao-ferramenta:is(:disabled, [aria-disabled="true"]),
@@ -185,7 +176,6 @@
     align-items: center;
     justify-content: center;
     padding: 0 var(--ui-espaco-4);
-    background: var(--ui-flutuante-fundo);
     color: var(--ui-flutuante-icone);
     font-size: var(--ui-fonte-sm);
     font-weight: var(--ui-peso-semi);

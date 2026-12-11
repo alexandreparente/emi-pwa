@@ -96,6 +96,9 @@
        texto claro; desabilitado é a opacidade --disabled (0,45) */
     --ui-hover: color-mix(in srgb, var(--interactive) calc(var(--hover) * 100%), transparent);
     --ui-pressionado: color-mix(in srgb, var(--interactive) calc(var(--pressed) * 100%), transparent);
+    /* sobre fundo escuro (ligado, selecionado), o DS troca o azul pelo branco (--hover-dark) */
+    --ui-hover-sobre-escuro: color-mix(in srgb, var(--pure-0) calc(var(--hover) * 100%), transparent);
+    --ui-pressionado-sobre-escuro: color-mix(in srgb, var(--pure-0) calc(var(--pressed) * 100%), transparent);
     --ui-ligado: var(--active);
     --ui-selecionado: var(--selected);
     --ui-desabilitado: var(--disabled);
@@ -119,19 +122,19 @@
     --ui-toast-padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);
 }
 
-/* Botão de ferramenta (.botao-ferramenta, viewer.css): o desenho dos botões da caixa de ferramentas do editor de modelos,
-   usado também por todos os botões flutuantes sobre a imagem ou o mapa (barra de zoom, ☰, ←, abas, Minha
-   posição, Desfazer e Refazer do editor, caixa de ferramentas do EMIMap). Quadrado de 40 px, fundo branco, borda cinza
-   fina, cantos de 4 px, ícone azul; ao passar o mouse, fundo azul bem claro e borda azul; ligado, azul cheio com ícone
-   branco; inativo, apagado. Os botões ficam soltos, a --ui-flutuante-espaco um do outro (grupos: o dobro) */
+/* Botão de ferramenta (.botao-ferramenta, viewer.css): o botão do GovBR-DS sem superfície (fundo com opacidade 0%, sem
+   borda, ícone no azul interativo; decisão da responsável, F2b C8), usado em todas as barras de ferramentas (caixa de
+   ferramentas do editor de modelos e do EMIMap, barra de zoom, Minha posição) e nos botões soltos sobre a imagem ou o
+   mapa (☰, ←, abas, Desfazer e Refazer do editor). Na barra, a superfície da barra é a área de proteção; o botão solto
+   tem a sua (--ui-flutuante-protecao). Estados do DS: hover e pressionado, o azul interativo a 16% e 45% por cima;
+   ligado, --active com ícone claro; inativo, a opacidade --disabled */
 :root {
-    --ui-flutuante-fundo: var(--ui-superficie);
-    --ui-flutuante-borda: var(--ui-borda);
+    --ui-flutuante-fundo: transparent;
+    --ui-flutuante-protecao: var(--ui-barra-fundo);
     --ui-flutuante-icone: var(--ui-primaria);
     --ui-flutuante-hover: var(--ui-hover);
-    --ui-flutuante-hover-borda: var(--ui-primaria);
+    --ui-flutuante-pressionado: var(--ui-pressionado);
     --ui-flutuante-ligado: var(--ui-ligado);
-    --ui-flutuante-ligado-hover: color-mix(in srgb, var(--ui-ligado), var(--pure-0) calc(var(--hover) * 100%));
     --ui-flutuante-ligado-icone: var(--ui-superficie);
     --ui-flutuante-desabilitado: var(--ui-desabilitado);
     --ui-flutuante-raio: var(--ui-raio-sm);

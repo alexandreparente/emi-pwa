@@ -41,7 +41,7 @@ module.exports = {
                 faixa: (() => { const e = getComputedStyle(card), m = document.getElementById('mapa').getBoundingClientRect(), b = getComputedStyle(card.querySelector('.botao-ferramenta'));
                     const z = getComputedStyle(document.querySelector('.mapa-flutuante'));
                     return card.classList.contains('barra-flutuante') && e.backgroundColor === 'rgb(255, 255, 255)' && e.boxShadow !== 'none' && parseFloat(e.paddingTop) > 0
-                        && z.backgroundColor === e.backgroundColor && z.boxShadow === e.boxShadow && parseFloat(b.borderTopLeftRadius) > 0 && b.borderTopWidth === '1px' && e.position === 'absolute' && caixa.bottom < m.bottom && card.scrollHeight <= card.clientHeight; })(),
+                        && z.backgroundColor === e.backgroundColor && z.boxShadow === e.boxShadow && b.borderTopWidth === '0px' && b.backgroundColor === 'rgba(0, 0, 0, 0)' && e.position === 'absolute' && caixa.bottom < m.bottom && card.scrollHeight <= card.clientHeight; })(),
                 adicionar: (() => { const b = document.getElementById('ferr-adicionar').getBoundingClientRect(), i = document.querySelector('#ferr-adicionar .icone').getBoundingClientRect();
                     return i.width / b.width; })(),
                 ativa: [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
@@ -55,7 +55,7 @@ module.exports = {
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
         afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
-        afirmar.ok(r.faixa, 'caixa e barra de zoom: botões (com borda e cantos arredondados) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
+        afirmar.ok(r.faixa, 'caixa e barra de zoom: botões do DS sem superfície (sem borda, fundo transparente) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
@@ -172,8 +172,8 @@ module.exports = {
         afirmar.igual(cor.soltos, [], ':hover dos botões de alternância só com mouse');
         afirmar.ok(await pg.evaluate(() => {
             const fundo = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
-            return ['.painel-alternar'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.viewport-toolbar .toolbar-btn'));
-        }), 'o ☰ com o fundo dos botões da barra de zoom (.botao-flutuante)');
+            return ['.painel-alternar'].every(q => document.querySelector(q).classList.contains('botao-flutuante') && fundo(q) === fundo('.mapa-flutuante'));
+        }), 'o ☰, solto sobre o mapa, com a área de proteção: o fundo da barra de zoom (.botao-flutuante)');
         // barra lateral: Recolher + três abas; uma por vez; a última volta ao abrir
         await pg.click('.painel-alternar');
         await pg.waitForFunction(() => document.querySelector('.sidebar').classList.contains('aberta'));

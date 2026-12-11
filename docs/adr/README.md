@@ -17,3 +17,4 @@ Uma decisão por arquivo: contexto, decisão, consequências e condição de rev
 | [ADR-0011](0011-padrao-visual-ds.md) | Padrão visual: GovBR-DS com geometria própria | Aceita |
 | [ADR-0012](0012-sem-regressao-visual.md) | Sem regressão visual por captura de tela | Aceita |
 | [ADR-0013](0013-import-maps.md) | Pacotes compartilhados em pastas próprias, importados por import map | Aceita |
+| [ADR-0014](0014-sw-rede-lenta.md) | Service worker: cópia guardada em rede muito lenta, com trava de versão (D7) | Aceita |

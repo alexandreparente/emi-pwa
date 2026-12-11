@@ -90,7 +90,7 @@ montarConfiguracoes({
                 { botoes: [{ id: 'rotas-carregar', rotulo: 'Carregar rede (.efrb)', nome: 'Carregar uma rede de ruas (.efrb)', arquivo: '.efrb', estilo: 'primario' }] },
                 { msg: 'rotas-msg' },
                 { lista: { titulo: 'Redes guardadas', contagem: 'rotas-redes-count', lista: 'rotas-redes-list' } },
-                { nota: 'A rede se gera a partir de um recorte <strong>.osm.pbf</strong> do OpenStreetMap (por exemplo, do Geofabrik), num computador com Node 22.5 ou mais novo: <code>npx -p roadgraph-router-v2 roadgraph-compile recorte.osm.pbf --output veiculos.efrb --profile car,motorcycle,truck --compression gzip</code>. A pé e de bicicleta usam outra rede (<code>--profile pedestrian,bicycle</code>), com calçadas, trilhas e ciclovias. Podem ficar as duas guardadas. Toque numa rede da lista para ver a área dela no mapa.' },
+                { nota: 'Baixe arquivos de rotas off-line na <a href="https://alexandreparente.github.io/emi-pwa/#rotas-offline" target="_blank" rel="noopener">página do EMImap</a> e instale-os em <strong>Carregar rede (.efrb)</strong>.' },
                 { sub: 'Endereços cadastrados' },
                 { nota: 'Lugares com nome (por exemplo, Casa, Sede, Ponto de apoio), oferecidos na Origem e no Destino da rota.' },
                 { campo: { id: 'rotas-endereco-nome', rotulo: 'Nome', dica: 'Casa', max: 60 } },

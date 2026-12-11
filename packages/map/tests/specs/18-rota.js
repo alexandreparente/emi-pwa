@@ -192,6 +192,14 @@ module.exports = {
         afirmar.ok(/^1,2 km · \d+ min \(carro\)$/.test(offline), 'sem internet, com a rede guardada: ' + offline);
         await contexto.setOffline(false);
 
+        // a nota leva à página dos arquivos de rotas; o botão de enquadrar fecha a janela e mostra a área da rede no mapa
+        await page.click('#settings-btn');
+        await page.click('#settings-tab-rotas');
+        afirmar.ok(await page.$('#settings-panel-rotas a[href$="#rotas-offline"][target="_blank"]'), 'nota com o link dos arquivos de rotas off-line');
+        await page.click('#rotas-redes-list .queue-item-enquadrar');
+        await page.waitForSelector('.rota-area', { timeout: 5000 });
+        afirmar.ok(!(await page.evaluate(() => document.getElementById('settings-dialog').open)), 'enquadrar fecha a janela de Configurações');
+
         // remover a rede: a barra avisa e leva a Configurações
         await page.click('#settings-btn');
         await page.click('#settings-tab-rotas');

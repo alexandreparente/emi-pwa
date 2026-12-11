@@ -27,6 +27,7 @@ const ativarComTeclado = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' '
  *                          do cadeado, a seta de restaurar
  *   oculto                 { ligado, alternar }: olho (item do aplicativo): oculto, ele sai das listas do aplicativo e a linha fica em cinza
  *   mover                  { subir, descer }: setas de ordem; cada uma é a função ou null (no topo ou no fim da lista)
+ *   enquadrar              { titulo, fn }: botão de enquadrar (o mesmo ícone do card Camadas), por exemplo a área do item no mapa
  */
 
 /** Botão pequeno da linha (ícone): `fn` null o deixa desabilitado */
@@ -48,7 +49,7 @@ function botaoLinha(icone, titulo, aria, fn, classe) {
     return b;
 }
 
-export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icone, aoEditar, estrela, editado, oculto, mover }) {
+export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icone, aoEditar, estrela, editado, oculto, mover, enquadrar }) {
     const nome = umaLinha(texto);
     const item = criar('div', 'br-item queue-item');
     const rotulo = criar('span', 'queue-item-name', nome);
@@ -101,10 +102,11 @@ export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icon
         (oculto.ligado ? 'Mostrar ' : 'Ocultar ') + nome, oculto.alternar, 'queue-item-olho') : null;
     if (olho) { olho.setAttribute('aria-pressed', String(!oculto.ligado)); item.classList.toggle('is-oculto', !!oculto.ligado); }
     const ordem = mover ? [botaoLinha('chevron-up', 'Subir', 'Subir ' + nome, mover.subir, 'queue-item-ordem'), botaoLinha('chevron-down', 'Descer', 'Descer ' + nome, mover.descer, 'queue-item-ordem')] : [];
+    const enq = enquadrar ? botaoLinha('expand', enquadrar.titulo, enquadrar.titulo + ': ' + nome, enquadrar.fn, 'queue-item-enquadrar') : null;
     const ed = aoEditar ? botaoLinha('edit', 'Editar', 'Editar ' + nome, aoEditar, 'queue-item-edit') : null;
-    // comandos à direita, como no card Camadas: estrela, olho, subir, descer, editar e remover (ou cadeado)
+    // comandos à direita, como no card Camadas: estrela, olho, subir, descer, enquadrar, editar e remover (ou cadeado)
     const comandos = criar('div', 'queue-item-actions queue-item-comandos');
-    comandos.append(...[botaoEstrela, olho, ...ordem, ed, remover].filter(Boolean));
+    comandos.append(...[botaoEstrela, olho, ...ordem, enq, ed, remover].filter(Boolean));
     item.append(...[rotulo, marca, comandos].filter(Boolean));
     return item;
 }

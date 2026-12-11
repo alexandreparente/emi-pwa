@@ -81,8 +81,8 @@ export function criarMotor(mapa, notify) {
     function desenharAba() {
         const item = (r) => ({
             texto: `${r.nome} · ${tamanho(r.tamanho)} · ${r.erro ? 'não abriu' : r.perfis.map(nomePerfil).join(', ')}`,
-            dica: r.erro ? `${r.nome}: ${r.erro}` : `${r.nome}\nToque para ver a área da rede no mapa`,
-            ...(r.cobertura ? { selecao: { selecionado: false, aoSelecionar: () => mostrarArea(r) } } : {}),
+            dica: r.erro ? `${r.nome}: ${r.erro}` : r.nome,
+            ...(r.cobertura ? { enquadrar: { titulo: 'Ver a área da rede no mapa', fn: () => mostrarArea(r) } } : {}),
             tituloRemover: 'Remover ' + r.nome + ' deste navegador', aoRemover: () => remover(r),
         });
         desenharLista({ lista: 'rotas-redes-list', contador: 'rotas-redes-count', rotulo: 'Redes guardadas', vazio: 'Nenhuma rede. Carregue um arquivo .efrb.', itens: redes.map(item) });

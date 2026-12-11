@@ -1,23 +1,13 @@
 /* Infraestrutura dos testes: servidor estático, abertura do app e asserções mínimas. */
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const servidor = require('./servidor.cjs');
 
 const RAIZ = path.resolve(__dirname, '..');
 const FIXTURES = path.join(__dirname, 'fixtures');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.kml': 'application/xml', '.topojson': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.txt': 'text/plain' };
 
-/** Serve a pasta do aplicativo em uma porta livre. */
-function servir() {
-    const srv = http.createServer((req, res) => {
-        const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'app.html';
-        const arq = path.join(RAIZ, rel);
-        if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
-        res.writeHead(200, { 'Content-Type': MIME[path.extname(arq)] || 'application/octet-stream' });
-        fs.createReadStream(arq).pipe(res);
-    });
-    return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}`, fechar: () => srv.close() })));
-}
+/** Serve a pasta do aplicativo numa porta livre de 127.0.0.1 (servidor único do projeto: tests/servidor.cjs). */
+const servir = () => servidor.servir({ raiz: RAIZ, indice: 'app.html' });
 
 const fixture = (nome) => path.join(FIXTURES, nome);
 const espera = (ms) => new Promise(r => setTimeout(r, ms));

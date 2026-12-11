@@ -6,6 +6,8 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "montar": "node scripts/montar.mjs",
+    "test": "node scripts/testar.mjs",
+    "test:estatico": "node scripts/testar.mjs --estatico",
     "test:layout": "node scripts/montar.mjs layout && cd dist/emilayout/tests && node run.js",
     "modelo-tema:layout": "node scripts/montar.mjs layout && node scripts/gerar-modelo-tema.mjs layout && node scripts/montar.mjs layout",
     "modelo-tema:photo": "node scripts/montar.mjs photo && node scripts/gerar-modelo-tema.mjs photo && node scripts/montar.mjs photo",
@@ -19,6 +21,6 @@
     "apk:layout": "node scripts/montar-apk.mjs layout",
     "aab:photo": "node scripts/montar-apk.mjs photo --release",
     "aab:layout": "node scripts/montar-apk.mjs layout --release",
-    "servir": "node scripts/montar.mjs && python3 -m http.server 8000 -d dist"
+    "servir": "node scripts/montar.mjs && node scripts/servir.mjs"
   }
 }

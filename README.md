@@ -32,7 +32,7 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 - Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.
 - Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.
 
-### EMIMap (versão inicial, 0.0.1)
+### EMIMap (versão inicial)
 
 Mapa de campo para o celular e o computador: posição do GPS, camadas e edição de polígonos.
 
@@ -41,17 +41,17 @@ Mapa de campo para o celular e o computador: posição do GPS, camadas e ediçã
 ![EMIMap: polígono em edição sobre ortofoto, com a ferramenta Dividir e o painel Identificar feição](site/capturas/emimap.webp)
 
 - Mostra a posição do GPS (graus e UTM, com a precisão), grava a trilha (com a tela acesa) e coleta polígonos, linhas e pontos pela média das leituras em cada vértice; leituras piores que 15 m são descartadas.
-- Sobrepõe ao mapa base (OpenStreetMap) camadas KML, KMZ, GeoJSON e GPKG, com visibilidade, ordem e opacidade.
+- Sobrepõe ao mapa base (OpenStreetMap ou um mapa base cadastrado em Configurações) camadas KML, KMZ, GeoJSON e GPKG, e GeoPDF e GeoTIFF como camadas de imagem, com visibilidade, ordem e opacidade.
 - Seleciona polígonos e mostra a área (Albers, a mesma conta do EMILayout), o perímetro geodésico e o ponto na superfície.
 - Desenha e edita polígonos, linhas e pontos: vértices (mover, inserir e apagar), **divisão de um polígono por uma linha** (por exemplo, entre dois proprietários), união de vizinhos, desfazer e refazer, proprietário e observação.
 - Guarda o trabalho no navegador e exporta em GeoJSON e KML (com área e perímetro) e a trilha em GPX, tudo em WGS84.
 - **Rota sem internet (protótipo):** o seletor da barra de pesquisa (🔍▾) troca Buscar na camada por Traçar rota, calculada no próprio aparelho, a pé, de bicicleta, de carro, moto ou caminhão, sobre uma rede de ruas do OpenStreetMap (arquivo `.efrb`, gerado com o [roadgraph-router](https://github.com/danieljvsa/roadgraph-router)). Origem no GPS, num endereço cadastrado ou num ponto tocado no mapa; destino num endereço ou num ponto do mapa; distância e tempo, e a rota vira camada de linha. A rede e os endereços se cadastram em Configurações > Rotas. Como gerar a rede: [`packages/map/vendor/roadgraph-router/LEIAME.md`](packages/map/vendor/roadgraph-router/LEIAME.md).
-- Ainda não tem: mapa sem internet, GeoPDF como camada e mapas base do usuário.
+- Ainda não tem: mapa base sem internet.
 
 ## Como usar
 
 - Utilize o **Chrome** ou o **Edge** em um computador. A impressão em PDF e a geração de GeoPDF dependem do mecanismo de impressão do Chrome.
-- Para instalar o aplicativo, abra-o no navegador e clique no ícone de instalação na barra de endereço. Após a primeira visita, ele pode funcionar sem internet, em uma janela própria. Mapas-base e imagens de satélite continuam dependendo de conexão.
+- Para instalar o aplicativo, abra-o no navegador e clique no ícone de instalação na barra de endereço. Após a primeira visita, ele pode funcionar sem internet, em uma janela própria, com as partes já usadas com internet. Mapas-base e imagens de satélite continuam dependendo de conexão.
 - **Privacidade:** os arquivos utilizados (feições, fotografias e definições) são processados no próprio navegador e não são enviados a servidores. A conexão com a internet é utilizada para baixar o aplicativo, os mapas-base e as imagens de satélite.
 - Os itens cadastrados em Configurações ficam armazenados no navegador, associados a este site. A limpeza dos dados do site apaga esses itens. Para preservar o trabalho, salve também o arquivo de definições.
 - Mapas-base e servidores STAC cadastrados pelo usuário precisam permitir acesso entre sites (CORS). Os serviços incluídos no aplicativo já oferecem esse suporte.
@@ -101,9 +101,12 @@ packages/
   photo/           EMIPhoto
   map/             EMIMap
   android/         app Android do EMIPhoto e do EMILayout (WebView com o site montado; veja packages/android/README.md)
+testes/estaticos/  testes do repositório que leem packages/ (dependências entre pacotes)
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
-scripts/           montar.mjs, servir.mjs, testar.mjs, medir-carregamento.mjs, montar-apk.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
-docs/              ARQUITETURA.md (regras de código), adr/ (decisões), plano/ (reestruturação em curso), relatorios/
+scripts/           montar.mjs, servir.mjs, testar.mjs, hook-estatico.mjs, medir-carregamento.mjs, montar-apk.mjs,
+                   gerar-modelo-tema.mjs, ordenar-itens.mjs, atualizar-roadgraph.mjs, gerar-efrb.mjs
+docs/              ARQUITETURA.md (regras de código), INTERFACE.md (padrão visual e exceções ao GovBR-DS),
+                   adr/ (decisões), plano/ (plano de reestruturação), relatorios/ (relatório de cada fase)
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```
@@ -156,7 +159,7 @@ núcleo ← catálogos, persistência ← interface e seções da barra lateral 
 
 - `nucleo/` concentra regras e cálculos, sem interface, rede ou armazenamento. `catalogos/` lê os dados fornecidos com o aplicativo (`itens/`), enquanto `persistencia/` armazena os dados do usuário (IndexedDB). Cada seção da barra lateral fica em uma pasta própria, e `main.js` integra os componentes.
 - O código compartilhado não importa módulos dos aplicativos. As dependências específicas são fornecidas por meio de portas (`nucleo/util/portas.js`), preenchidas no `main.js` de cada aplicativo.
-- A interface utiliza exclusivamente tokens `--ui-*`, enquanto os documentos impressos utilizam `--rp-*` (`css/tokens.css`). Os seletores do Gov.br Design System (`.br-*`) ficam restritos a `componentes/` e `css/ds-ajustes*.css`.
+- A interface utiliza exclusivamente tokens `--ui-*`, enquanto os documentos impressos utilizam `--rp-*` (`css/tokens.css`). Os seletores do Gov.br Design System (`.br-*`) ficam restritos a `componentes/`, `editores/` e `css/ds-ajustes*.css`. O padrão visual e as exceções ao Design System estão em `docs/INTERFACE.md`.
 - Dados e textos oficiais são mantidos em `itens/` (JSON, SVG e CSS), separados do código.
 
 O teste `100-arquitetura` verifica essas regras e falha quando alguma delas é violada.
@@ -175,7 +178,7 @@ Cada push na branch `main` aciona o fluxo `.github/workflows/pages.yml`, que mon
 
 Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanifest` do aplicativo correspondente.
 
-Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache.
+Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache. Em rede muito lenta (a página não chega em 2,5 s), a visita abre com a cópia guardada, e a versão nova, trazida em segundo plano, vale a partir da visita seguinte (`docs/adr/0014-sw-rede-lenta.md`).
 
 O app Android leva o mesmo site montado (`dist/site/emi<app>`): uma versão nova chega aos aparelhos só com um APK ou AAB novo (`npm run apk` ou `npm run aab:<app>`). Consulte [`packages/android/README.md`](packages/android/README.md).
 

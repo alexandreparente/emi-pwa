@@ -26,7 +26,7 @@ estão no `README.md`. Escreva código, comentários e respostas em português d
 ```
 emi-pwa/                                raiz do repositório (monorepo)
 ├── CLAUDE.md                           resumo para o Claude Code (local, fora do git); o detalhe está em docs/
-├── docs/                               ARQUITETURA.md (este documento), adr/, plano/, relatorios/
+├── docs/                               ARQUITETURA.md (este documento), INTERFACE.md (padrão visual e exceções ao DS), adr/, plano/, relatorios/
 ├── README.md                           visão geral, comandos e scripts
 ├── package.json                        atalhos npm (montar, servir, site, test, test:*, modelo-tema:*)
 ├── .github/workflows/pages.yml         publica dist/site no GitHub Pages a cada push na main
@@ -34,7 +34,11 @@ emi-pwa/                                raiz do repositório (monorepo)
 │   ├── montar.mjs                      monta dist/emi<app> = pacotes compartilhados + app (--site monta dist/site, o que vai ao GitHub Pages)
 │   ├── testar.mjs                      npm test / test:estatico: monta e roda os specs dos 3 apps (estáticos em Node, depois os de navegador)
 │   ├── servir.mjs                      npm run servir: serve dist/ em http://localhost:8000 (só 127.0.0.1); não use outro servidor
-│   └── gerar-modelo-tema.mjs           gera itens/temas/_tema.css a partir de campos-tema.js
+│   ├── hook-estatico.mjs               roda os specs estáticos depois de cada edição em packages/ (hook do Claude Code)
+│   ├── medir-carregamento.mjs          npm run medir:carregamento: a medida M (primeira visita, rede limitada); não é teste
+│   ├── gerar-modelo-tema.mjs           gera itens/temas/_tema.css a partir de campos-tema.js
+│   └── lib/imports.mjs                 analisador único de imports (montagem, specs e testes/estaticos/)
+├── testes/estaticos/                   specs do repositório que leem packages/ (pacotes.mjs: dependências entre pacotes)
 ├── site/                               página inicial do site (index.html, leva aos três apps)
 ├── dist/                               SAÍDA gerada (emilayout/, emiphoto/, emimap/, site/). Não versiona nem edita
 └── packages/
@@ -46,11 +50,11 @@ emi-pwa/                                raiz do repositório (monorepo)
     │   ├── util/ geo/ raster/ vector/ tema/   DOMÍNIO comum: bus, data, svg, mapa-xyz, portas...; warp, crs, cog
     │   └── vendor/                     proj4, jsts, geotiff, pdf-lib
     ├── plataforma/                     APIs do navegador: rede, armazenamento, PWA (importa de nucleo)
-    │   ├── sw.js                       service worker (cache para abrir sem internet); vai para a raiz de cada app
+    │   ├── sw.js                       service worker (rede primeiro; cópia sem internet ou em rede muito lenta, ADR-0014); vai para a raiz de cada app
     │   ├── itens/                      dados únicos: logotipos/, provedores/ (mapa base), equipe/ (cargos), timbres/; vão para itens/ do app
     │   └── catalogos/ persistencia/ ui/   leitura de itens/; itens do usuário, padrões, saneadores; pwa.js, version.js
     ├── interface/                      componentes e CSS, sem regra de negócio (importa de nucleo)
-    │   ├── componentes/                govbr-ds-mod/ (kit sobre o GovBR-DS: select, combobox, upload, toast, ícones...), dom.js, painel-alternar.js
+    │   ├── componentes/                govbr-ds-mod/ (kit sobre o GovBR-DS: select, combobox, upload, toast, mensagem, tooltip, ícones...), dom.js, painel-alternar.js
     │   ├── css/                        tokens, base, sidebar, viewer, settings, gallery, ds-ajustes
     │   ├── vendor/                     govbr-ds, icons
     │   └── ui/                         painel (barra lateral em tela pequena), zoom, menu-tabela
@@ -130,7 +134,7 @@ nucleo  ←  catalogos, persistencia  ←  ui e seções (cards)  ←  main
 2. Sem estado global escondido: o estado do app é um objeto entregue aos módulos (`st` no layout, `nucleo/aplicativo-estado.js` no photo) e as mudanças se anunciam pelo `bus`.
 3. Um módulo faz uma coisa; o arquivo abre com um comentário que diz qual e o que recebe e devolve.
 4. Dado é dado: catálogos e textos oficiais ficam em `itens/` (JSON, SVG, CSS), não no código.
-5. Todo acesso ao DS (`.br-*`) passa por `componentes/` ou por `css/ds-ajustes*.css`.
+5. Todo acesso ao DS (`.br-*`) passa por `componentes/`, `editores/` ou `css/ds-ajustes*.css`; o padrão visual e as exceções ao DS estão em `docs/INTERFACE.md` (ADR-0011).
 6. Sem marcas de órgãos públicos (logotipos oficiais, timbres): as listas de `itens/logotipos` e `itens/timbres` saem vazias, e o usuário envia o próprio logotipo e digita o timbre. Nada de marca oficial no código, nos itens nem no `app.html` (spec `101-marcas-oficiais`).
 7. É um aplicativo web, não extensão: nada de `chrome.*`, `eval` ou `new Function`; cada app tem `manifest.webmanifest` (fonte única da versão), `sw.js` e a CSP em `app.html` (só scripts do próprio site). Servidores de mapa e STAC precisam permitir CORS (spec `102-pwa`).
 8. **Cartografia por biblioteca consolidada.** Antes de escrever cálculo geométrico ou cartográfico (projeção, área, distância, perímetro, validação, divisão, união, simplificação, recorte, leitura de formatos geográficos, rotulagem geográfica etc.), use a biblioteca consolidada que já faz isso: JSTS (geometria), proj4 (projeções), Terra Draw (desenho e edição), Leaflet (mapa) ou outra de uso amplo, posta em `vendor/` (seção 8). Implementação própria só em caso excepcional (a biblioteca não tem a função, ou ela custa caro demais para o uso), com a justificativa escrita no comentário de cabeçalho do arquivo. A "cola" entre o app e a biblioteca (converter formatos, traduzir mensagens) não conta como implementação própria.
@@ -183,7 +187,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 
 ## 8. Convenções de código
 
-- Módulos ES, imports relativos com extensão `.js`. Em `export`, sem desestruturação (`export const a = x.a`): o spec de imports não lê.
+- Módulos ES, imports com extensão `.js`: relativos dentro do mesmo pacote, `#pacote/...` entre pacotes (ADR-0013; mudou o import map, recalcule o hash da CSP nos 3 `app.html`, spec 102). Em `export`, sem desestruturação (`export const a = x.a`): o spec de imports não lê.
 - Nomes de domínio em português; funções curtas, uma responsabilidade; comentário de cabeçalho em cada arquivo (o quê, o que recebe, o que devolve).
 - Estado: cada app tem um só objeto, `state`, em `nucleo/aplicativo-estado.js` (com `bus` e `requestRefresh`). Seções, `ui/` e `report/` o importam direto; funções de `nucleo/` e unidades compartilhadas (`initLogo`, `initGallery`) o recebem por parâmetro. Nenhuma seção guarda cópia do estado.
 - Fábrica em vez de cópia: se dois módulos diferem só em parâmetros, vira uma fábrica no compartilhado.
@@ -195,10 +199,11 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 
 1. **Estáticos (regras de arquitetura):** `100-arquitetura` (camadas, seções, editores e núcleo sem navegador; um só, no compartilhado), `imports` (todo import resolve), `tokens` (CSS), `temas-modelo`. **Toda regra deste arquivo deve ter um spec que a faça valer**; regra nova ⇒ spec novo.
 2. **Funcionais de módulo:** geometria, temas, SVG, itens do usuário, mapa XYZ.
-3. **Ponta a ponta (Playwright, Chromium):** a tela abre, o fluxo roda, sem erro no console.
-4. Specs comuns ficam em `compartilhado/tests/specs/` (numeração 90+) e rodam nos três apps; os de um app, em `<app>/tests/specs/`.
-5. Mexeu no compartilhado: rode **os três** apps (`npm test`). Mudou CSS: compare capturas de tela antes e depois (principal e cada aba de Configurações).
-6. Um spec é estático quando `run()` não recebe parâmetro: roda em Node, sem navegador (`npm run test:estatico`). Os que recebem `ctx` abrem o app no Chromium.
+3. **Ponta a ponta (Playwright, Chrome do sistema; `EMI_NAVEGADOR=chromium` usa o do Playwright):** a tela abre, o fluxo roda, sem erro no console.
+4. Specs comuns ficam em `packages/testes/tests/specs/` (numeração 90+) e rodam nos três apps; os de um app, em `<app>/tests/specs/`; os do repositório (leem `packages/`), em `testes/estaticos/`.
+5. Mexeu no compartilhado: rode **os três** apps (`npm test`). Não há regressão visual por captura de tela (ADR-0012): mudança de CSS ou HTML vai para a revisão manual da responsável, com a lista das telas afetadas. Spec só de aparência não entra: os specs conferem regra e comportamento.
+6. Mudou `sw.js` ou o carregamento inicial: spec 102 e a medida M (`npm run medir:carregamento`) antes e depois; o spec 115 confere o service worker em rede lenta.
+7. Um spec é estático quando `run()` não recebe parâmetro: roda em Node, sem navegador (`npm run test:estatico`). Os que recebem `ctx` abrem o app no Chromium.
 
 ## 10. Fluxo de trabalho
 
@@ -206,7 +211,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 2. Testes: `npm test` (os três apps), `npm run test:estatico` (só os estáticos, ~1 s), `npm run test:<app>`; ou, em `dist/emi<app>/tests`, `node run.js [filtro] [--estatico|--navegador] [--detalhe]`. O Playwright vem do `npm install` na raiz.
 3. Variáveis de tema (`campos-tema.js`): `npm run modelo-tema:<app>` (monta, gera o `_tema.css`, monta de novo). O `_tema.css` é gerado: não edite à mão.
 4. Entrega: `node scripts/montar.mjs --site` monta `dist/site` (página inicial e os apps, sem testes); no GitHub, `.github/workflows/pages.yml` faz o mesmo e publica no Pages a cada push na `main`. A versão é a de
-   `manifest.webmanifest`. Atualize o `README.md` quando a estrutura mudar.
+   `manifest.webmanifest`. Atualize o `README.md` quando a estrutura mudar, e o `CLAUDE.md` da pasta quando uma regra dela mudar.
 5. Só declare pronto com os testes dos três apps passando (`npm test`). Fora do que os testes cobrem: impressão real, GeoPDF, instalação e uso sem internet, camadas grandes.
 
 ## 11. Checklists

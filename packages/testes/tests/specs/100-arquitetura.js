@@ -9,7 +9,7 @@
  * Os pacotes compartilhados ficam em pastas próprias no app montado (nucleo/, plataforma/, interface/, modulos/, docs/adr/0013);
  * as regras valem pelo caminho lógico de cada arquivo (logico(): nucleo/util/x.js conta como js/nucleo/util/x.js,
  * interface/componentes/ como componentes/), o mesmo de antes da divisão em pacotes.
- * Qualquer violação falha o teste. Os desvios conhecidos (CLAUDE.md, seção 12) ficam em DESVIOS; um desvio que deixou
+ * Qualquer violação falha o teste. Os desvios conhecidos (docs/ARQUITETURA.md, seção 12) ficam em DESVIOS; um desvio que deixou
  * de existir vira aviso, para sair da lista. */
 const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');
@@ -19,7 +19,7 @@ const CAMADAS = ['nucleo', 'catalogos', 'persistencia', 'ui', 'editores', 'inici
 const COMPOSICAO = ['inicio', 'main.js'];
 /** Arquivos pelos quais o resto do app usa os editores (o interior de cada editor é dele) */
 const ENTRADA = /^js\/editores\/(temas\/(editor-temas|previa)|galeria\/galeria|configuracoes\/(janela|montar|item-lista|configuracoes-edicao|apoio)|modelos\/editor-modelos|imagens\/imagens-encontradas-janela)\.js$/;
-/** Dívida conhecida (CLAUDE.md, seção 12): [origem, destino, sinal], prefixos de caminho na árvore montada; o desvio só vale
+/** Dívida conhecida (docs/ARQUITETURA.md, seção 12): [origem, destino, sinal], prefixos de caminho na árvore montada; o desvio só vale
  *  no app que tem o `sinal` (por padrão, o destino) */
 const DESVIOS = [
     ['js/report/', 'js/mapas/'],                 // photo: o relatório desenha o mapa com o código da seção Mapas

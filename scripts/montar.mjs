@@ -26,7 +26,7 @@ const COMPARTILHADOS = ['nucleo', 'plataforma', 'interface', 'modulos', 'testes'
     .filter(n => fs.existsSync(path.join(PACOTES, n)));
 /** Nome do app montado: o do pacote com o prefixo emi (layout -> emilayout), na pasta em dist/ e no endereço do site */
 const nomeApp = (app) => 'emi' + app;
-const IGNORAR = /(^|[\\/])(\.DS_Store|node_modules)([\\/]|$)/;
+const IGNORAR = /(^|[\\/])(\.DS_Store|node_modules|CLAUDE\.md)([\\/]|$)/;   // CLAUDE.md: instruções do Claude Code por pasta (F4), nunca no app montado
 /** Fora do site publicado: só servem para desenvolver */
 const SO_DESENVOLVIMENTO = /^(tests|docs)([\\/]|$)|^(README\.md|package\.json)$/;
 

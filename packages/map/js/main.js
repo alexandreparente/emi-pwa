@@ -17,6 +17,7 @@ import { lerProjeto } from './persistencia/projeto.js';
 import { criarMapa } from './mapa/mapa.js';
 import { iniciarCamadas } from './camadas/camadas-cartao.js';
 import { iniciarEdicao } from './edicao/edicao-camada.js';
+import { iniciarBuffer } from './edicao/buffer-ferramenta.js';
 import { iniciarContexto } from './contexto/contexto.js';
 import { iniciarRotulos } from './rotulos/rotulos-botoes.js';
 import { criarPosicao } from './gps/posicao.js';
@@ -62,6 +63,7 @@ async function iniciar() {
     iniciarFerramentas();
     iniciarCamadas(mapa, projeto.camadas, notify);
     iniciarEdicao(mapa, notify);
+    iniciarBuffer();
     iniciarContexto(mapa, notify);
     iniciarRotulos(mapa);
     const posicao = criarPosicao(mapa, notify);

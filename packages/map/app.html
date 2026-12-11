@@ -131,6 +131,7 @@
 <button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar as mudanças da camada em edição" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar no mapa a feição escolhida na tabela" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
+<button aria-label="Buffer" class="ferramenta" id="tabela-buffer" title="Buffer: área a uma distância em metros em volta da feição escolhida" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
 <button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna (texto ou número) em todas as feições" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
 </div>
 <div class="tabela-atributos" id="tabela-quadro">
@@ -374,6 +375,7 @@
 <li>Toque numa linha para escolher a feição: ela fica destacada no mapa (selecionada, na camada em edição). <strong>Enquadrar feição</strong> <span aria-hidden="true" class="icone icone-expand"></span> leva o mapa até ela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>
 <li>Os botões da tabela seguem os da caixa de ferramentas. <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga e desliga a edição da camada (o mesmo botão Editar da caixa de ferramentas). Em edição, as células de nome, observação e colunas criadas viram campos: digite e saia da célula (ou tecle Enter). <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> grava, como o Salvar da caixa de ferramentas.</li>
 <li><strong>Criar coluna</strong> <span aria-hidden="true" class="icone icone-table-columns"></span>: dê o nome e o tipo (texto ou número). A coluna entra vazia em todas as feições, fica na camada na hora (mesmo sem Salvar) e vai para a exportação.</li>
+<li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: informe a distância em metros; a área em volta da feição escolhida entra como polígono na camada "Buffers", com o nome da feição e a distância. Vale para qualquer camada vetorial, sem precisar editar. Também está no menu de contexto da feição (botão direito, ou tocar e manter o dedo).</li>
 </ul>
 </section>
 <section>
@@ -462,6 +464,28 @@
 <div class="br-modal-footer justify-content-end">
 <button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
 <button class="br-button primary small" id="coluna-ok" type="button">OK</button>
+</div>
+</div>
+</dialog>
+
+<!-- Buffer: distância em metros (tabela de atributos e menu de contexto; js/edicao/buffer-ferramenta.js) -->
+<dialog aria-labelledby="buffer-titulo" class="help-dialog pergunta-dialog camada-dialog" id="buffer-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="buffer-titulo">Buffer</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="br-input small">
+<label for="buffer-distancia">Distância (m)</label>
+<input id="buffer-distancia" min="0.01" step="any" type="number" value="10"/>
+</div>
+<p class="report-info">O buffer é a área até essa distância em volta da feição escolhida. Ele entra como polígono na camada "Buffers".</p>
+<p class="feedback danger" hidden="" id="buffer-erro" role="alert"></p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
+<button class="br-button primary small" id="buffer-ok" type="button">OK</button>
 </div>
 </div>
 </dialog>

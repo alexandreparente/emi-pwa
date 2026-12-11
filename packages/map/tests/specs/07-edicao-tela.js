@@ -77,7 +77,7 @@ module.exports = {
 
         // menu de contexto na camada em edição e Propriedades com o nome editável
         const itens = await menu(cx - 100, cy);
-        afirmar.igual(itens, ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar camada da seleção', 'Excluir vértice', 'Excluir feição'], 'menu da feição em edição');
+        afirmar.igual(itens, ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar buffer', 'Criar camada da seleção', 'Excluir vértice', 'Excluir feição'], 'menu da feição em edição');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
         const props = await page.evaluate(() => document.querySelector('.propriedades-dialog').innerText);
@@ -178,7 +178,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', arq);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
         const alvo = await page.evaluate(() => { const r = document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect(); return [r.x + r.width / 2 + 20, r.y + r.height / 2 + 20]; });
-        afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide'], 'menu da feição de outra camada');
+        afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar buffer'], 'menu da feição de outra camada');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
         afirmar.ok(await page.isDisabled('#propriedades-nome') && (await page.inputValue('#propriedades-nome')) === 'Fazenda A', 'nome só de leitura fora da edição');

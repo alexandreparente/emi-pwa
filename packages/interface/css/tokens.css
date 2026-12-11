@@ -74,14 +74,15 @@
     /* Tipografia */
     --ui-fonte: var(--font-family-base), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     --ui-fonte-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
-    /* escala de fontes do DS, um degrau abaixo do mais próximo do valor antigo (decisão da responsável, F2b C4) */
-    --ui-fonte-xs: var(--font-size-scale-down-03);     /* 8,1 (era 10) */
-    --ui-fonte-mini: var(--font-size-scale-down-02);   /* 9,7 (era 11,7) */
-    --ui-fonte-sm: var(--font-size-scale-down-02);     /* 9,7 (era 12) */
-    --ui-fonte-md: var(--font-size-scale-down-01);     /* 11,7 (era 13) */
-    --ui-fonte-base: var(--font-size-scale-down-01);   /* 11,7 (era 14) */
-    --ui-fonte-lg: var(--font-size-scale-base);        /* 14 (era 16) */
-    --ui-fonte-xl: var(--font-size-scale-up-01);       /* 16,8 (era 18) */
+    /* tamanhos próprios, fora da escala do DS: os do DS não ficaram bem na interface densa (decisão da responsável,
+       F2b C4, 11/12/2026; exceção E6 em docs/INTERFACE.md) */
+    --ui-fonte-xs: 10px;
+    --ui-fonte-mini: 12px;
+    --ui-fonte-sm: 12px;
+    --ui-fonte-md: 13px;
+    --ui-fonte-base: 13px;
+    --ui-fonte-lg: 16px;
+    --ui-fonte-xl: 18px;
     --ui-fonte-maior: var(--font-size-scale-up-01);    /* 16,8 */
     --ui-peso-regular: var(--font-weight-regular);
     --ui-peso-medio: var(--font-weight-medium);

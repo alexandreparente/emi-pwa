@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const { servir } = require(path.join(RAIZ, 'packages/compartilhado/tests/servidor.cjs'));
+const { servir } = require(path.join(RAIZ, 'packages/testes/tests/servidor.cjs'));
 
 const args = process.argv.slice(2);
 const valor = (nome, padrao) => (args.find(a => a.startsWith(`--${nome}=`)) || '').split('=')[1] || padrao;

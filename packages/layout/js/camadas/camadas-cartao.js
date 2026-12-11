@@ -8,7 +8,7 @@ import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { esc } from '../nucleo/util/texto.js';
 import { byId as $, fecharPeloFundo } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card "1. Dados Vetoriais": a tabela das camadas (a principal é a primeira inserida) e a janela de edição de uma camada.
@@ -23,7 +23,7 @@ import { state } from '../nucleo/estado.js';
  * (área, comprimento ou quantidade de pontos, conforme a camada). A principal já nasce com as duas opções ligadas.
  *
  * @param {object} o
- * (o estado é o `state` de nucleo/estado.js; state.arquivos = camadas)
+ * (o estado é o `state` de nucleo/aplicativo-estado.js; state.arquivos = camadas)
  * @param {() => object[]} o.modelos modelos de camada (os do aplicativo e os do usuário)
  * @param {(c: object) => boolean} o.temArea a camada tem o item de área na lista do card 7?
  * @param {(c: object, ligado: boolean) => void} o.definirArea liga/desliga o item de área do card 7

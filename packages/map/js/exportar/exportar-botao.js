@@ -1,7 +1,7 @@
 import { trechosTrilha, paraGeoJson, paraGpx, paraKml } from '../nucleo/exportar-regras.js';
 import { camadaDaTrilha } from '../nucleo/camadas-regras.js';
 import { baixarArquivo, byId } from '#interface/componentes/dom.js';
-import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Botão Exportar do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON

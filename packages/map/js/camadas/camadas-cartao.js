@@ -11,7 +11,7 @@ import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card 1. Camadas: a lista das camadas (state.camadas) e o desenho delas no mapa.

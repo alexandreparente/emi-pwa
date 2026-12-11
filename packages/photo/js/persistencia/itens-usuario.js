@@ -1,5 +1,5 @@
 import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
-import { bus } from '../nucleo/estado.js';
+import { bus } from '../nucleo/aplicativo-estado.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
 import { novoIdUsuario, limparLinhas } from '#nucleo/util/limpar.js';
 import { criarSaneadores } from '#plataforma/persistencia/saneadores.js';

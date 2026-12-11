@@ -7,7 +7,7 @@ import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
 import { imagensDoLayout, imagemDoMapa, antesDepois } from '../nucleo/layout/imagens.js';
 import { lugarDoQuadro, iniciarLeitura, concluirLeitura, falharLeitura } from '../nucleo/layout/leitura-imagem.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state, bus } from '../nucleo/estado.js';
+import { state, bus } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Imagens do layout → pixels: COG por Range ou XYZ, reprojetados para o quadro do mapa (js/raster/). A imagem k da lista

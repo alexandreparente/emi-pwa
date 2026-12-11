@@ -7,7 +7,7 @@ import { describeNorte } from '../norte/norte.js';
 import { describeTema } from './aparencia.js';
 import { descreverCamada } from '../nucleo/camadas/modelo-camada.js';
 import { limparEstilos } from '../nucleo/camadas/estilo-fixas.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 export function coletar() {
     return {

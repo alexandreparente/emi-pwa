@@ -10,7 +10,7 @@ import { readReportOptions } from './options.js';
 import { buildPage } from './pages-dom.js';
 import { ensureEntries, processPhotos, pruneCache, reportCache } from './photo-cache.js';
 import { zoom } from '../ui/zoom-previa.js';
-import { bus, state } from '../nucleo/estado.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
 import { emptyStateHTML } from '../ui/placeholder.js';
 
 /**

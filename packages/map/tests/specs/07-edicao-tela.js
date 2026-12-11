@@ -14,7 +14,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const estado = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { n: state.rascunho.length, ferramenta: state.ferramenta, editando: state.editando && state.camadas.find(c => c.id === state.editando).nome,
                 camadas: state.camadas.map(c => `${c.nome}:${c.tipo}:${c.feicoes.length}`) };
         });
@@ -32,7 +32,7 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao');
         afirmar.igual((await estado()).editando, 'Lotes', 'camada criada e em edição');
         await page.evaluate(async () => {
-            const { bus } = await import('./js/nucleo/estado.js');
+            const { bus } = await import('./js/nucleo/aplicativo-estado.js');
             const q = [[-34.90, -7.10], [-34.89, -7.10], [-34.89, -7.09], [-34.90, -7.09], [-34.90, -7.10]];
             bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Polygon', coordinates: [q] }, properties: {} });
             bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Point', coordinates: [-34.895, -7.095] }, properties: {} });
@@ -144,7 +144,7 @@ module.exports = {
         await page.evaluate(() => { const s = document.getElementById('camada-rotulo'); s.value = 'observacao'; s.dispatchEvent(new Event('change', { bubbles: true })); });
         await page.click('#camada-salvar');
         const estilo = await page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0], p = document.querySelector(`.leaflet-camada-${c.id}-pane path`);
             return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
         });
@@ -152,7 +152,7 @@ module.exports = {
 
         // Rótulo = Observação: o rótulo do mapa mostra a observação, não o nome (nem o nome da camada)
         const textos = await page.evaluate(async () => {
-            const { state, bus } = await import('./js/nucleo/estado.js');
+            const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0];
             window.__props = c.feicoes.map(f => ({ ...f.properties }));
             c.feicoes.forEach((f, i) => { f.properties.nome = 'Nome ' + i; f.properties.observacao = 'Obs ' + i; });
@@ -167,7 +167,7 @@ module.exports = {
         afirmar.ok(textosRotulo.length > 0 && textosRotulo.every(t => /^Obs \d$/.test(t)), 'rótulos com a observação: ' + textosRotulo.join(', '));
         await page.click('#ferr-rotulos');
         await page.evaluate(async () => {   // devolve nome e observação, que o resto do teste confere
-            const { state, bus } = await import('./js/nucleo/estado.js');
+            const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             state.camadas[0].feicoes.forEach((f, i) => { f.properties = window.__props[i]; });
             bus.emit('camadas');
         });
@@ -210,7 +210,7 @@ module.exports = {
 
         // trilha na lista
         await page.evaluate(async () => {
-            const { bus, state } = await import('./js/nucleo/estado.js');
+            const { bus, state } = await import('./js/nucleo/aplicativo-estado.js');
             state.trilha = [{ lat: -7.1, lon: -34.9, precisao: 4, t: 1 }, { lat: -7.1009, lon: -34.9, precisao: 4, t: 2 }];
             bus.emit('trilha', state.trilha);
         });
@@ -226,7 +226,7 @@ module.exports = {
 
         // tabela de atributos da camada selecionada: linhas, medidas, escolher a feição, editar, criar coluna, salvar, excluir e criar linha
         const tabela = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { titulo: document.getElementById('tabela-titulo').innerText, aberta: !document.getElementById('tabela').hidden, linhas: document.querySelectorAll('#tabela-corpo .tabela-linha').length,
                 colunas: [...document.querySelectorAll('#tabela-cabecalho th')].map(t => t.innerText.trim()).filter(Boolean),
                 campos: document.querySelectorAll('#tabela-corpo .tabela-campo').length, atual: state.feicaoAtual && state.feicaoAtual.chave,
@@ -265,7 +265,7 @@ module.exports = {
         afirmar.ok(!(await page.isDisabled('#tabela-salvar')), 'Salvar ativo com atributo mudado');
         await page.click('#tabela-salvar');
         await page.waitForTimeout(200);
-        const salvos = await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); const c = state.camadas.find(x => x.nome === 'Lotes A'); return { campos: c.campos, valores: c.feicoes.map(f => f.properties.matricula ?? '') }; });
+        const salvos = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'Lotes A'); return { campos: c.campos, valores: c.feicoes.map(f => f.properties.matricula ?? '') }; });
         afirmar.igual(salvos, { campos: [{ nome: 'matricula', tipo: 'numero' }], valores: [12.5, ''] }, 'coluna e valor salvos na camada');
         afirmar.ok(await page.isDisabled('#tabela-salvar'), 'Salvar inativo depois de salvar');
         afirmar.ok(await page.evaluate(() => !!document.querySelector('#tabela-corpo .tabela-linha:nth-child(2) .br-checkbox.small > input.tabela-marcar + label')), 'caixa de marcar do DS (br-checkbox)');
@@ -286,7 +286,7 @@ module.exports = {
         afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('#identificar') && await page.evaluate(() => !document.getElementById('tabela-abrir').classList.contains('ativa')
             && document.getElementById('identificar-abrir').classList.contains('ativa')), 'Identificar liga e desliga a tabela');
         await page.evaluate(async () => {
-            const { state, bus } = await import('./js/nucleo/estado.js');
+            const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             state.feicaoAtual = { camada: state.camadas.find(c => c.nome === 'Lotes A').id, chave: 1 };
             bus.emit('feicao-atual', state.feicaoAtual);
         });
@@ -302,7 +302,7 @@ module.exports = {
         await page.fill('#identificar-corpo .tabela-campo[data-coluna="matricula"]', '7,5');
         await page.click('#identificar-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        const salvoId = await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); return state.camadas.find(c => c.nome === 'Lotes A').feicoes[1].properties.matricula; });
+        const salvoId = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.camadas.find(c => c.nome === 'Lotes A').feicoes[1].properties.matricula; });
         id1 = await ident();
         afirmar.ok(salvoId === 7.5 && id1[2][1] === '7,5', 'Salvar grava na feição, sai da edição que ligou e volta à leitura: ' + JSON.stringify(id1));
         await page.click('#tabela-abrir');

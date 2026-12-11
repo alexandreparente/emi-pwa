@@ -4,7 +4,7 @@ import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 import { atualizarLegendaColunas } from './legenda-colunas.js';
 
 /** Estado da tela que decorre do documento calculado: avisos, escala, contador e cartões sem bloco no modelo (chamado a cada render) */

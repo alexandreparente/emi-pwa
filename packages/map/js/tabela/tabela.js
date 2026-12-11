@@ -3,7 +3,7 @@ import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
 import { iniciarIdentificar } from './identificar.js';
 
 /**

@@ -1,5 +1,5 @@
 import { limparTitulosBloco } from '../nucleo/blocos/titulo.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Textos do layout editáveis ao clicar (como as descrições e os títulos de seção do EMIPhoto): o elemento `.ed-clique`

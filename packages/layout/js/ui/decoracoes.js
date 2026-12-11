@@ -1,7 +1,7 @@
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { GRADES, MOLDURAS, GRADE_PADRAO, MOLDURA_PADRAO, gradeDe, molduraDe } from '../nucleo/render/moldura.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Decorações do mapa (card 8): tipo de grade e de moldura dos blocos Mapa e, se marcado, também dos blocos

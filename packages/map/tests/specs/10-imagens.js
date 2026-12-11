@@ -48,7 +48,7 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const camadas = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas.map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, imagem: c.imagem, transparencia: c.transparencia,
                 z: Number((document.querySelector(`.leaflet-camada-${c.id}-pane`) || { style: {} }).style.zIndex) }));
         });
@@ -136,13 +136,13 @@ module.exports = {
         afirmar.igual(await botoesRotulo(), ['desligado', 'desligado'], 'camada vetorial selecionada: botões clicáveis, desligados');
         await page.click('#ferr-rotulos');
         afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'Rótulos ligado na camada');
-        const flags = () => page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos, !!c.medidas]));
+        const flags = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos, !!c.medidas]));
         afirmar.igual((await flags())[0], ['ponto', true, false], 'estado guardado na camada');
 
         // imagem não se edita, não tem tabela, não se exporta nem tem rótulos
         await page.click('.camada-item:nth-child(2) .queue-item-name');
         await page.waitForTimeout(100);
-        const selec = await page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.selecionada);
+        const selec = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.selecionada);
         afirmar.igual(selec, tif, 'ortofoto selecionada na lista');
         const bloqueios = await page.evaluate(() => ['ferr-editar', 'tabela-abrir', 'exportar-geojson', 'exportar-kml'].map(id => document.getElementById(id).disabled));
         afirmar.igual(bloqueios, [true, true, true, true], 'imagem selecionada: sem edição, tabela e exportação (editar, tabela, GeoJSON, KML)');

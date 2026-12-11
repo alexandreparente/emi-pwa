@@ -1,7 +1,7 @@
 import { altitudeSourceSelect, dateTimeFormatSelect, droneModelInput, fileNameFormatSelect, headingFormatSelect, showAltCheck, showFileNameCheck, showDateTimeCheck, showDroneCheck, showGpsCheck, showHeadingCheck, processAlign, processScope, processText, rpFit, rpGap, rpLayout, rpNumber, rpOrient, rpPrint, rpRestart, rpSecMaps, rpSecNumbers, rpSections, rpTitles, tAlign, tScope, timbreText, titleAlign, titleScope, titleText } from '../ui/elementos.js';
 import { clearAllEdits } from './editable.js';
 import { scheduleReport } from './render.js';
-import { bus, requestRefresh } from '../nucleo/estado.js';
+import { bus, requestRefresh } from '../nucleo/aplicativo-estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /**

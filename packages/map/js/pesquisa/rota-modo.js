@@ -1,7 +1,7 @@
 import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '../nucleo/geo/textos.js';
 import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota-regras.js';
-import { bus, definirFerramenta, state } from '../nucleo/estado.js';
+import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Modo Traçar rota da barra de pesquisa (pesquisa/pesquisa-barra.js liga e desliga): a barra cresce para duas linhas,

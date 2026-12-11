@@ -48,7 +48,7 @@ module.exports = {
         await page.fill('#med-area-def', 'EPSG:4674');
         await page.press('#med-area-def', 'Tab');
         afirmar.ok(/geográfico/.test(await page.innerText('#med-area-msg')), 'motivo da recusa: ' + await page.innerText('#med-area-msg'));
-        const guardada = () => page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.preferencias.medicao.area);
+        const guardada = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.medicao.area);
         afirmar.igual((await guardada()).projecao, 'albers', 'definição inválida não grava');
         await page.fill('#med-area-def', 'EPSG:31983');
         await page.press('#med-area-def', 'Tab');

@@ -79,7 +79,7 @@ module.exports = {
         await page.click('#rotas-endereco-gps');
         afirmar.ok(/Ligue o GPS/.test(await page.textContent('#rotas-enderecos-msg')), 'sem GPS: pede para ligar');
         await page.evaluate(() => document.getElementById('gps-switch').click());
-        await page.waitForFunction(async () => { const { state } = await import('./js/nucleo/estado.js'); return !!state.gps; }, null, { timeout: 10000 });
+        await page.waitForFunction(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return !!state.gps; }, null, { timeout: 10000 });
         await page.click('#rotas-endereco-gps');
         afirmar.ok((await page.inputValue('#rotas-endereco-coord')).startsWith('43,738400'), 'Usar minha posição preenche a coordenada');
         await page.fill('#rotas-endereco-nome', 'Casa');
@@ -124,14 +124,14 @@ module.exports = {
 
         // origem e destino marcados no mapa (uma camada com a linha A–B dá a posição deles na tela)
         await page.evaluate(async ([a, b]) => {
-            const { bus } = await import('./js/nucleo/estado.js');
+            const { bus } = await import('./js/nucleo/aplicativo-estado.js');
             bus.emit('criar-camada', { nome: 'Teste', tipo: 'linha', feicao: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[a.lng, a.lat], [b.lng, b.lat]] }, properties: { nome: 'AB' } } });
         }, [A, B]);
         const posicoes = async () => {
-            await page.evaluate(async () => { const { bus } = await import('./js/nucleo/estado.js'); bus.emit('ajustar'); });
+            await page.evaluate(async () => { const { bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('ajustar'); });
             await page.waitForTimeout(600);
             return page.evaluate(async () => {
-                const { state } = await import('./js/nucleo/estado.js');
+                const { state } = await import('./js/nucleo/aplicativo-estado.js');
                 const cor = state.camadas.find(c => c.nome === 'Teste').cor.toLowerCase();
                 const r = [...document.querySelectorAll('.leaflet-container path')].find(p => (p.getAttribute('stroke') || '').toLowerCase() === cor).getBoundingClientRect();
                 const a = { x: r.right, y: r.top }, b = { x: r.left, y: r.bottom };
@@ -155,7 +155,7 @@ module.exports = {
         afirmar.ok(/km · \d+ min \(caminhão\)$/.test(tocado) && /^Ponto no mapa: 43,73/.test((await estado()).origem), 'origem e destino capturados no mapa (o perfil escolhido continua): ' + tocado);
         await page.click('#rota-camada');
         const camada = await page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas.find(x => x.nome === 'Rotas');
             return c && { tipo: c.tipo, n: c.feicoes.length, campos: c.campos.map(k => k.nome), dist: c.feicoes[0].properties.distancia_m };
         });
@@ -163,7 +163,7 @@ module.exports = {
         await page.click('#pesquisa-limpar');
 
         // busca na camada → rota: o texto vai para o Destino
-        await page.evaluate(async () => { const { bus, state } = await import('./js/nucleo/estado.js'); bus.emit('selecionar-camada', state.camadas.find(c => c.nome === 'Teste').id); });
+        await page.evaluate(async () => { const { bus, state } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('selecionar-camada', state.camadas.find(c => c.nome === 'Teste').id); });
         await page.click('#pesquisa-nome');
         afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo') && await page.isDisabled('#pesquisa-ir'), 'o nome vira o campo, ↵ inativo vazio');
         await page.keyboard.type('Praç');

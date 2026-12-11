@@ -5,7 +5,7 @@ import { marcaCamada } from '../ui/marca-camada.js';
 import { criarLista } from './pesquisa-resultados.js';
 import { criarMotor } from './redes.js';
 import { criarModoRota } from './rota-modo.js';
-import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas), em três

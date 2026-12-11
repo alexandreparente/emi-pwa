@@ -20,7 +20,7 @@ import { createZoom } from '#interface/ui/zoom.js';
 import { initHelp } from '#modulos/ui/help.js';
 import { iniciarPainel } from '#interface/ui/painel.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
-import { state, bus } from './nucleo/estado.js';
+import { state, bus } from './nucleo/aplicativo-estado.js';
 import { renderDados } from './report/dados-cartao.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from './nucleo/util/texto.js';
@@ -32,7 +32,7 @@ import { medirTituloLocalizacao, atualizarLocalizacao, atualizarMunicipio } from
 import { atualizarMunicipiosMapa } from './report/municipios-mapa.js';
 import { avisarEstouro, atualizarEscala, atualizarEstado } from './ui/tela-estado.js';
 import { semearCentroide, temArea, definirArea, inserirAreaDoArquivo, tirarAreasOrfas } from './report/dados-lista.js';
-import { initUserSettings, fontesSugeridas } from './ui/configuracoes/app.js';
+import { initUserSettings, fontesSugeridas } from './ui/configuracoes/configuracoes-composicao.js';
 import { initEquipe } from './inicio/equipe.js';
 import { initPapel } from './inicio/papel.js';
 import { carregarCatalogos } from './inicio/catalogos.js';

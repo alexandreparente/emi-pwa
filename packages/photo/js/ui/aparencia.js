@@ -1,5 +1,5 @@
 import { reportThemeSelect } from './elementos.js';
-import { requestRefresh, state } from '../nucleo/estado.js';
+import { requestRefresh, state } from '../nucleo/aplicativo-estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /**

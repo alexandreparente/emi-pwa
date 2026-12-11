@@ -199,7 +199,7 @@ module.exports = {
         afirmar.ok(dif[3] === 255 && dif[0] > 200, 'antes − depois positivo (queima) no fim da rampa');
 
         // aba de Configurações descrita e ligada
-        const html = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/html.js'), 'utf8'), app = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/app.js'), 'utf8');
+        const html = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/configuracoes-abas.js'), 'utf8'), app = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/configuracoes-composicao.js'), 'utf8');
         afirmar.ok(/id: 'composicoes', rotulo: 'Composições'/.test(html) && /fimCadastro\('composicao'/.test(html), 'aba Composições em html.js');
         afirmar.ok(/selecao: \{ id: 'settings-composicao-rampa'/.test(html) && /selecao: \{ id: 'settings-composicao-dif-rampa'/.test(html) && !/composicao-(dif-)?cores/.test(html), 'rampas escolhidas em select (sem digitar cores)');
         ['', 'dif-'].forEach(p => afirmar.ok(new RegExp(`par: \\{ id: 'settings-composicao-${p}faixa', campos: \\[\\s*\\{ selecao: \\{ id: 'settings-composicao-${p}rampa'[^}]*\\} \\},\\s*\\{ id: 'settings-composicao-${p}min'[^}]*\\} \\},\\s*\\{ id: 'settings-composicao-${p}max'`).test(html), `rampa, mínimo e máximo lado a lado (${p || 'índice'})`));

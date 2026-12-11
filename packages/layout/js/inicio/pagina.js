@@ -9,7 +9,7 @@ import { coletar } from '../ui/settings-file.js';
 import { validar } from '../persistencia/definicoes-arquivo.js';
 import { byId as $, baixarArquivo } from '#interface/componentes/dom.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 export function initPagina({ agendar, render, modelos, imagens, carga, definicoes }) {
     /** Imprime com o desenho em dia; antes de qualquer impressão (botão ou Ctrl+P), as marcas de dados recebem o que o

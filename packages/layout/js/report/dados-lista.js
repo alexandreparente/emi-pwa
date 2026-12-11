@@ -1,7 +1,7 @@
 import { padroesDe } from '../persistencia/padroes.js';
 import { catalogoDados } from './dados-cartao.js';
 import { semAcento } from '../nucleo/util/texto.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Itens automáticos da lista da seção Dados (state.dados) que nascem das camadas e do modelo: área de cada arquivo, centroide, município e dados padrão.

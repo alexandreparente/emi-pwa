@@ -9,7 +9,7 @@ import { userCatalog } from '../persistencia/itens-usuario.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Lista de camadas do layout (state.arquivos): leitura dos arquivos, camada principal, exclusão e ordem.

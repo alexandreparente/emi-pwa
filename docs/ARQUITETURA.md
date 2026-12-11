@@ -16,7 +16,7 @@ estão no `README.md`. Escreva código, comentários e respostas em português d
 | **Módulos por funcionalidade** (vertical slices) | cada seção da barra lateral é uma pasta (`camadas/`, `imagens/`, `fotos/`, `norte/`...) com tela, regras de uso e ligação. |
 | **Plugin / módulo independente** | `editores/` (temas, modelos, galeria, janela de Configurações, Imagens encontradas) funcionam sozinhos e recebem tudo do app por parâmetros. |
 | **Injeção de dependência por fábrica** | `criarListaSvg`, `criarTemasOficiais`, `criarPadroes`, `criarItensUsuario`, `criarSaneadores`, `criarEdicao`, `iniciarJanela`, `iniciarGaleria`, `createZoom`: o comum é uma função que recebe a configuração do app. |
-| **UI orientada a dados** (declarativa) | a janela de Configurações é gerada de uma descrição (`ui/configuracoes/html.js` → `editores/configuracoes/montar.js`); o editor de temas, de `campos-tema.js`. |
+| **UI orientada a dados** (declarativa) | a janela de Configurações é gerada de uma descrição (`ui/configuracoes/configuracoes-abas.js` → `editores/configuracoes/montar.js`); o editor de temas, de `campos-tema.js`. |
 | **Observer** (publicar/assinar) | `nucleo/util/bus.js`: módulos se avisam por eventos, sem se importar. |
 | **Design tokens** | `--ui-*` (interface) e `--rp-*` (papel impresso), em `css/tokens.css`. |
 | **Fitness functions** (testes de arquitetura) | os specs de arquitetura, imports e tokens falham quando uma regra daqui é quebrada. |
@@ -127,7 +127,7 @@ nucleo  ←  catalogos, persistencia  ←  ui e seções (cards)  ←  main
 
 **Regras que valem sempre**
 1. A dependência nunca aponta para fora (de `nucleo` para `ui`, de `editores` para o app).
-2. Sem estado global escondido: o estado do app é um objeto entregue aos módulos (`st` no layout, `nucleo/estado.js` no photo) e as mudanças se anunciam pelo `bus`.
+2. Sem estado global escondido: o estado do app é um objeto entregue aos módulos (`st` no layout, `nucleo/aplicativo-estado.js` no photo) e as mudanças se anunciam pelo `bus`.
 3. Um módulo faz uma coisa; o arquivo abre com um comentário que diz qual e o que recebe e devolve.
 4. Dado é dado: catálogos e textos oficiais ficam em `itens/` (JSON, SVG, CSS), não no código.
 5. Todo acesso ao DS (`.br-*`) passa por `componentes/` ou por `css/ds-ajustes*.css`.
@@ -168,7 +168,7 @@ Em `main.js`, antes de iniciar qualquer seção, o app chama `registrarPortas({ 
 | `modeloTema` | `MODELO` de `nucleo/tema/campos-tema.js` (grupos = abas do editor) | editor, validador, modelo |
 | `previaTema` | `PREVIA` de `editores/temas/previa.js` | editor de temas |
 
-Não são portas de código, e sim arquivos que o app fornece: `js/ui/configuracoes/html.js` (descrição das abas, roda antes de `main.js`), `css/tokens-app.css` (tokens por app) e `itens/temas/*.css`.
+Não são portas de código, e sim arquivos que o app fornece: `js/ui/configuracoes/configuracoes-abas.js` (descrição das abas, roda antes de `main.js`), `css/tokens-app.css` (tokens por app) e `itens/temas/*.css`.
 
 ## 7. UI e CSS
 
@@ -178,14 +178,14 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 - Interface só com `--ui-*` (sem hex, rgb, nem tokens do DS direto). O papel (`report.css`, `--rp-*`) e a interface não se misturam. `.br-*` só em `ds-ajustes*.css`, `componentes/` e `editores/`.
 - Janela de Configurações: HTML **gerado** (`montar.js`), nunca escrito em `app.html`. Ids: `settings-tab-<aba>`, `settings-panel-<aba>`, `settings-<p>-restaurar|cancel|add|msg|count|list`.
 - Item oficial editável: a edição grava uma cópia do usuário com `substitui` (id do oficial) e `base` (impressão), que o substitui na interface; restaurar apaga a cópia. A junção oficial + usuário é sempre `mesclarOficiais`/`listaEfetiva` (`nucleo/util/substituicoes.js`) e a lista usa `fixosEditaveis` (`ui/configuracoes/configuracoes-lista.js`). Vale em STAC, Composições, Legendas, Dados, Fontes, Mapa base, Cargos e Timbres (em Timbres o nome fica fixo); Logotipos, Setas de norte, Temas e Modelos ficam de fora. Clicar num item o mostra no formulário, inativo (`edicao.visualizar*`); o lápis libera a edição. A ordem (subir e descer) e os itens do aplicativo ocultos (olho) ficam no arranjo (`persistencia/criar-arranjos.js`, porta `padroes`), e as listas do aplicativo passam por `arranjar` com as chaves de `entradasEfetivas`.
-  Aba comum aos apps = descrição em `html.js` + formulário em `modulos/ui/configuracoes/comuns.js` + lista em `lista.js`. Aba de um app só = descrição em `html.js` e lógica em `ui/configuracoes/app.js` (opção `extras`).
+  Aba comum aos apps = descrição em `html.js` + formulário em `modulos/ui/configuracoes/comuns.js` + lista em `lista.js`. Aba de um app só = descrição em `html.js` e lógica em `ui/configuracoes/configuracoes-composicao.js` (opção `extras`).
 - Temas: o mecanismo é único e o conteúdo é do app (`--rp-*` diferentes). `campos-tema.js` é a fonte única do editor, do validador e do `_tema.css` gerado.
 
 ## 8. Convenções de código
 
 - Módulos ES, imports relativos com extensão `.js`. Em `export`, sem desestruturação (`export const a = x.a`): o spec de imports não lê.
 - Nomes de domínio em português; funções curtas, uma responsabilidade; comentário de cabeçalho em cada arquivo (o quê, o que recebe, o que devolve).
-- Estado: cada app tem um só objeto, `state`, em `nucleo/estado.js` (com `bus` e `requestRefresh`). Seções, `ui/` e `report/` o importam direto; funções de `nucleo/` e unidades compartilhadas (`initLogo`, `initGallery`) o recebem por parâmetro. Nenhuma seção guarda cópia do estado.
+- Estado: cada app tem um só objeto, `state`, em `nucleo/aplicativo-estado.js` (com `bus` e `requestRefresh`). Seções, `ui/` e `report/` o importam direto; funções de `nucleo/` e unidades compartilhadas (`initLogo`, `initGallery`) o recebem por parâmetro. Nenhuma seção guarda cópia do estado.
 - Fábrica em vez de cópia: se dois módulos diferem só em parâmetros, vira uma fábrica no compartilhado.
 - Sem retrocompatibilidade: o aplicativo está em desenvolvimento. O formato dos arquivos de definições, de itens do usuário e de modelos muda quando for preciso, e o código não lê formatos antigos nem converte campos. Código novo nasce limpo.
 - Ordem das chaves: temas.json, modelos.json e os modelos seguem uma ordem fixa (`nucleo/layout/modelo-chaves-ordem.js`, `#nucleo/util/ordem-chaves.js`); o editor de modelos já grava ordenado. Ao editar um arquivo à mão, rode `npm run ordenar`.

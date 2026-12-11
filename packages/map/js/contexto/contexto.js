@@ -4,7 +4,7 @@ import { ROTULO_TIPO } from '../nucleo/camadas-regras.js';
 import { coordenadaParaCopiar, textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
 import { criar } from '#interface/componentes/dom.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
-import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Menu de contexto do mapa: botão direito ou, na tela de toque, tocar e manter o dedo (evento 'contextmenu' do Leaflet).

@@ -75,7 +75,7 @@ module.exports = {
 
         // feição escolhida no mapa, em outra página: monta só aquela página e marca a linha
         await page.evaluate(async () => {
-            const { bus, state } = await import('./js/nucleo/estado.js');
+            const { bus, state } = await import('./js/nucleo/aplicativo-estado.js');
             state.feicaoAtual = { camada: state.camadas.find(c => c.nome === 'grade').id, chave: 4321 };
             bus.emit('feicao-atual', state.feicaoAtual);
         });

@@ -4,7 +4,7 @@ import { setDateField } from '#interface/componentes/govbr-ds-mod/datetimepicker
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Responsáveis (cartão Responsável, porte do EMIPhoto): lista state.respList = [{ name, role }], na ordem do documento,

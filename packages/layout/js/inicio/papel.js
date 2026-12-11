@@ -11,7 +11,7 @@ import { initGeral } from '../ui/geral.js';
 import { initTemas } from '../ui/aparencia.js';
 import { initGallery } from '#modulos/logotipos/logotipos-galeria.js';
 import { atualizarEscala } from '../ui/tela-estado.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 export async function initPapel(agendar) {
     initGallery(state);

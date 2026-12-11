@@ -1,6 +1,6 @@
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Nº de colunas da legenda (card 1). O valor inicial vem do bloco Legenda do modelo (props.colunas);

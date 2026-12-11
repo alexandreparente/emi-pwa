@@ -2,7 +2,7 @@ import { scaleBarSvg, modeloEscala } from '../nucleo/render/escala-svg.js';
 import { ESCALAS, DEFAULT_ESCALA_ID } from '../catalogos/escalas-graficas.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Modelo de escala gráfica do card Decorações do Mapa (a seta de norte está em js/norte/).

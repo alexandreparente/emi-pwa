@@ -9,7 +9,7 @@ import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select
 import { getJson } from '../catalogos/json.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Seletor de modelos de layout (os do aplicativo e, no fim, os do usuário, marcados com *) e o que o editor de modelos precisa do estado:

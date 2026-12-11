@@ -2,7 +2,7 @@ import { showHeadingCheck } from '../ui/elementos.js';
 import { mapEnabled, mapSettings } from './controls.js';
 import { layoutMarkers, mapWorldPx } from '../nucleo/geo/geo.js';
 import { buildMapCanvas, mapCanvasCache, mapKeyOf } from './tiles.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 import { hexToRGBA } from '../nucleo/util/cor-formato.js';
 
 const sat = (hex) => {

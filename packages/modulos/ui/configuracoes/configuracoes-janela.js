@@ -9,7 +9,7 @@ import { renderComuns, restaurarOficial } from './configuracoes-lista.js';
 /**
  * Janela de Configurações (<dialog>, como a Ajuda e a Galeria), comum aos dois aplicativos: o usuário guarda temas, logotipos,
  * mapas base, equipe, cargos e timbres (e o que mais o aplicativo oferecer), que passam a aparecer nas listas do aplicativo. As abas
- * e seus campos vêm da descrição do aplicativo (js/ui/configuracoes/html.js, montada por editores/configuracoes/montar.js).
+ * e seus campos vêm da descrição do aplicativo (js/ui/configuracoes/configuracoes-abas.js, montada por editores/configuracoes/montar.js).
  * Os dados ficam no armazenamento do navegador (porta `itensUsuario`, do app). Os itens de itens/ aparecem em cada lista
  * com cadeado e sem opção de remover; o contador soma os do aplicativo e os do usuário.
  *

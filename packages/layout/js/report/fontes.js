@@ -3,7 +3,7 @@ import { semAcento } from '../nucleo/util/texto.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Fontes de dados cartográficos (card 9): lista state.fontesLista = [texto], na ordem do documento. Uma fonte vale para o

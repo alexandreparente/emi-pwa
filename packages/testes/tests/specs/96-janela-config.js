@@ -9,7 +9,7 @@ const CFG = { campo: 'settings-person-name', add: 'settings-people-add', lista: 
 module.exports = {
     nome: 'Janela de Configurações: abas, lista, edição (Adicionar/Atualizar/Cancelar) e remover',
     async run(ctx) {
-        if (!fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/html.js'), 'utf8').includes("id: 'people'")) return;   // aplicativo sem a aba Equipe (EMIMap)
+        if (!fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/configuracoes-abas.js'), 'utf8').includes("id: 'people'")) return;   // aplicativo sem a aba Equipe (EMIMap)
         const { page, erros } = await abrir(ctx, {});
         const cfg = { ...CFG, aba: 'people', abaInicial: await page.evaluate(() => document.querySelector('.settings-tab').id.replace('settings-tab-', '')) };
         await page.click('#settings-btn');

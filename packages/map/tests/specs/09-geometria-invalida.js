@@ -47,7 +47,7 @@ module.exports = {
         await page.mouse.click(...A); await page.waitForTimeout(150);
         await page.mouse.click(...A); await page.waitForTimeout(300);
         const estado = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { n: state.rascunho.length, salvas: state.camadas[0].feicoes.length, marcas: document.querySelectorAll('.marca-erro-geometria').length,
                 internas: state.camadas[0].feicoes.some(f => 'coordinatePointIds' in f.properties) };
         });
@@ -55,7 +55,7 @@ module.exports = {
 
         // polígono em 8 (como viria de um arquivo): Salvar pergunta, marca o erro; Voltar a editar não grava
         const oito = async () => page.evaluate(async () => {
-            const { bus } = await import('./js/nucleo/estado.js');
+            const { bus } = await import('./js/nucleo/aplicativo-estado.js');
             const x = -34.9, y = -7.1, d = 0.002;
             bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[x, y], [x + d, y + d], [x + d, y], [x, y + d], [x, y]]] }, properties: { nome: 'Oito' } });
         });

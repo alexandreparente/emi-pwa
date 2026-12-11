@@ -25,7 +25,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1440, 900, { dicas: true });
         const estado = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { ferramenta: state.ferramenta, rascunho: state.rascunho.map(f => `${f.geometry.type}${f.geometry.type.startsWith('Multi') ? f.geometry.coordinates.length : ''}:${f.properties.nome}:${f.properties.codigo || ''}`) };
         });
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
@@ -97,7 +97,7 @@ module.exports = {
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
-        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/estado.js'); const c = state.camadas.find(x => x.nome === 'rios'); bus.emit('pedir-edicao', c.id); });
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'rios'); bus.emit('pedir-edicao', c.id); });
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
@@ -123,7 +123,7 @@ module.exports = {
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', DUPLA);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
-        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/estado.js'); const c = state.camadas.find(x => x.nome === 'dupla'); bus.emit('pedir-edicao', c.id); });
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'dupla'); bus.emit('pedir-edicao', c.id); });
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
@@ -133,7 +133,7 @@ module.exports = {
         await tocar([bx, by]);
         afirmar.ok(await ativo('ferr-dividir') && await page.evaluate(() => document.querySelectorAll('.leaflet-desenho-multi-pane path').length) === 0,
             'multipolígono selecionado pela parte a cortar: as partes estão no desenho (explodidas) e Dividir ativo');
-        const antes = await page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.rascunho[0].geometry.coordinates[0]);
+        const antes = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry.coordinates[0]);
         await page.click('#ferr-dividir');
         await page.waitForTimeout(200);
         // corte vertical a 1/4 da parte da direita: pedaços de 1/4 e 3/4
@@ -143,14 +143,14 @@ module.exports = {
         await page.mouse.click(cx + 1, by + caminho.h * 0.7); await page.waitForTimeout(500);
         e = await estado();
         afirmar.igual(e.rascunho, ['MultiPolygon2:Dupla:D1', 'Polygon:Dupla:D1'], 'o multipolígono continua (a parte intacta e o maior pedaço); só o pedaço menor vira feição');
-        const depois = await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); const { medir } = await import('./js/nucleo/geo/feicoes.js');
+        const depois = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const { medir } = await import('./js/nucleo/geo/feicoes.js');
             const [o, n] = state.rascunho; const parte = (c) => medir({ type: 'Polygon', coordinates: c }).areaM2;
             return { intacta: o.geometry.coordinates[0], fica: parte(o.geometry.coordinates[1]), sai: medir(n.geometry).areaM2 }; });
         afirmar.igual(depois.intacta, antes, 'a parte não atravessada fica igual, na mesma posição');
         afirmar.ok(depois.fica > depois.sai * 2, `fica o pedaço maior (${Math.round(depois.fica)} m² contra ${Math.round(depois.sai)} m²)`);
         afirmar.ok(/O maior pedaço ficou na feição original, com a parte não atravessada\./.test(await toast()), 'aviso: ' + await toast());
         await page.click('#ferr-salvar'); await page.waitForTimeout(300);
-        const gravada = await page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.camadas.find(x => x.nome === 'dupla').feicoes.map(f => f.geometry.type + (f.geometry.coordinates.length)));
+        const gravada = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.find(x => x.nome === 'dupla').feicoes.map(f => f.geometry.type + (f.geometry.coordinates.length)));
         afirmar.igual(gravada, ['MultiPolygon2', 'Polygon1'], 'Salvar grava o multipolígono de duas partes e o pedaço');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();

@@ -4,7 +4,7 @@
  */
 import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
-import { bus, state } from '../nucleo/estado.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
 import { initDatePickers } from '#interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
 import { loadRoleDefaults, syncTeamLists } from '#modulos/equipe/team.js';
 import { loadTimbreDefaults, syncTimbreList } from '#modulos/equipe/timbre.js';

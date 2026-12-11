@@ -7,7 +7,7 @@ import { apagarRede, guardarRede, lerRede, listarRedes } from '../persistencia/r
 
 /**
  * Redes de ruas das rotas sem internet e o motor que calcula sobre elas (Web Worker, pesquisa/trabalhador.js).
- * A aba Rotas de Configurações (ui/configuracoes/html.js) mostra a lista das redes guardadas e carrega novas (.efrb): cada
+ * A aba Rotas de Configurações (ui/configuracoes/configuracoes-abas.js) mostra a lista das redes guardadas e carrega novas (.efrb): cada
  * rede fica no IndexedDB (persistencia/rotas.js) e abre de novo ao iniciar o aplicativo, sem internet. Tocar numa rede da
  * lista fecha a janela e enquadra a área dela no mapa (tracejada por alguns segundos).
  * O worker é criado ao iniciar o aplicativo, e não só ao traçar a primeira rota: assim o service worker guarda os arquivos

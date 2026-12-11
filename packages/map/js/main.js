@@ -10,7 +10,7 @@ import { iniciarPartes } from './ui/partes.js';
 import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
 import { initComplementos } from '#modulos/ui/complementos-aba.js';
 import { iniciarFerramentas } from './ui/ferramentas.js';
-import { iniciarConfiguracoes } from './ui/configuracoes/app.js';
+import { iniciarConfiguracoes } from './ui/configuracoes/configuracoes-composicao.js';
 import { carregarProvedores } from './catalogos/provedores.js';
 import { lerProjeto } from './persistencia/projeto.js';
 import { criarMapa } from './mapa/mapa.js';
@@ -24,11 +24,11 @@ import { iniciarExportar } from './exportar/exportar-botao.js';
 import { iniciarTabela } from './tabela/tabela.js';
 import { iniciarPesquisa } from './pesquisa/pesquisa-barra.js';
 import { initMenusTabela } from '#interface/ui/menu-tabela.js';
-import { bus, state } from './nucleo/estado.js';
+import { bus, state } from './nucleo/aplicativo-estado.js';
 
 /**
  * EMIMap — raiz de composição: lê a versão, os mapas base, as preferências e o trabalho guardado, cria o mapa e entrega
- * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, pesquisa e rota sem internet, exportação). As seções conversam pelo bus (nucleo/estado.js).
+ * a ele as seções (camadas, edição, menu de contexto, rótulos, GPS, tabela de atributos, pesquisa e rota sem internet, exportação). As seções conversam pelo bus (nucleo/aplicativo-estado.js).
  * Não usa as portas do compartilhado (nucleo/util/portas.js): não tem temas, logotipos nem itens do usuário.
  */
 registrarServiceWorker();   // abre sem internet depois da primeira visita (o mapa base continua precisando de rede)

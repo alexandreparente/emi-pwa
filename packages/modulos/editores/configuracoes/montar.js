@@ -1,5 +1,5 @@
 /**
- * Monta o HTML da janela de Configurações a partir de uma descrição. Cada aplicativo descreve as suas abas (js/ui/configuracoes/html.js) e este
+ * Monta o HTML da janela de Configurações a partir de uma descrição. Cada aplicativo descreve as suas abas (js/ui/configuracoes/configuracoes-abas.js) e este
  * módulo cria o <dialog>, as abas e os painéis, de modo que as abas comuns e as próprias de cada app saem do mesmo código. Os ids são os da
  * convenção de `janela.js` (settings-tab-<aba>, settings-panel-<aba>); os dos campos e botões vêm da descrição.
  *

@@ -4,7 +4,7 @@ import { iniciarGaleria } from '#modulos/editores/galeria/galeria.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { arranjar } from '../persistencia/padroes.js';
 import { svgToDataUrl } from '#nucleo/util/svg.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /** Setas do catálogo e as que o usuário salvou em Configurações > Setas de Norte (marcadas com *), na ordem e sem as ocultas de lá */
 const itens = () => arranjar('nortes', [

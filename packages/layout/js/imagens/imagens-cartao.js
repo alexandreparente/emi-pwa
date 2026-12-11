@@ -18,7 +18,7 @@ import { esc } from '../nucleo/util/texto.js';
 import { abrirResultados } from '../editores/imagens/imagens-encontradas-janela.js';
 import { baixarRecursos } from './baixar.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state, bus } from '../nucleo/estado.js';
+import { state, bus } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card "4. Imagens": escolhe o provedor (STAC, XYZ ou arquivo GeoTIFF/ortofotografia) e as opções de busca, e mantém a

@@ -2,7 +2,7 @@ import { showHeadingCheck } from '../ui/elementos.js';
 import { mapKmlSig } from './controls.js';
 import { overviewCanvas } from './draw.js';
 import { sourceSig } from '../catalogos/provedores.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 const mapPageCache = new Map();
 

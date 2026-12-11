@@ -1,6 +1,6 @@
 import { rpOverview } from '../ui/elementos.js';
 import { ensureMapFor, mapBad } from './tiles.js';
-import { requestRefresh, state } from '../nucleo/estado.js';
+import { requestRefresh, state } from '../nucleo/aplicativo-estado.js';
 
 /** O mapa sobre cada foto está ligado? */
 export function mapEnabled() { const c = document.getElementById('map-check'); return !!(c && c.checked); }

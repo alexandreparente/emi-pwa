@@ -4,7 +4,7 @@ import { prepararAndroid } from './android.js';
 import { lerZip, ehZip } from '../nucleo/fotos/fotos-zip.js';
 import { resetInfoPanel, showPhotoInfo } from './info.js';
 import { applySavedOrder, compareFiles, fileKey, reorder, textoDaLinha } from '../nucleo/fotos/order.js';
-import { bus, requestRefresh, state } from '../nucleo/estado.js';
+import { bus, requestRefresh, state } from '../nucleo/aplicativo-estado.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 

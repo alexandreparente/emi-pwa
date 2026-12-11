@@ -19,7 +19,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850, { dicas: true });
         const estado = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0];
             return { sel: state.selecionada === (c && c.id), atual: state.feicaoAtual, ferramenta: state.ferramenta, editando: !!state.editando,
                 rascunho: state.rascunho.map(f => f.geometry.type + ':' + f.properties.nome), feicoes: c ? c.feicoes.map(f => f.geometry.type + ':' + f.properties.nome) : [], cor: c && c.cor };
@@ -82,7 +82,7 @@ module.exports = {
         await page.waitForTimeout(500);
         // os dois lotes, embaixo (o da esquerda é o Lote 1); o sítio, em cima
         const pts = await page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const ps = [...document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`)].map(p => p.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
             ps.sort((a, b) => a[1] - b[1]);
             const [l1, l2] = ps.slice(1).sort((a, b) => a[0] - b[0]);
@@ -121,9 +121,9 @@ module.exports = {
         afirmar.igual((await estado()).feicoes, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'salvo na camada');
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); return document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
+        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
         afirmar.ok(/\(2 partes\)/.test(await page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas[0].feicoes[0].geometry.coordinates.length === 2 ? '(2 partes)' : '';
         })), 'duas partes');
 

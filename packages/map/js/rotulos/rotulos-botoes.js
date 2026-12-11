@@ -2,7 +2,7 @@ import { colunaRotulo, textoRotulo } from '../nucleo/camadas-regras.js';
 import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
-import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Rótulos no mapa (botões Rótulos e Rotular medidas da caixa de ferramentas), ligados e desligados por camada (`rotulos` e

@@ -1,4 +1,4 @@
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 import { restaurarCamada, novoIdArquivo } from '../nucleo/camadas/modelo-camada.js';
 import { reconciliar, ordenarArquivos } from '../nucleo/camadas/camadas-ordem.js';
 import { limparEstilos } from '../nucleo/camadas/estilo-fixas.js';
@@ -20,7 +20,7 @@ import { restoreDecoracoes } from './decoracoes.js';
 import { restoreLegendaColunas } from './legenda-colunas.js';
 import { restoreTema } from './aparencia.js';
 import { limparTitulosBloco } from '../nucleo/blocos/titulo.js';
-import { fontesEfetivas } from './configuracoes/app.js';
+import { fontesEfetivas } from './configuracoes/configuracoes-composicao.js';
 import { resizeCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';

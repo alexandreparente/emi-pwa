@@ -5,7 +5,7 @@ import { reportLines } from './description.js';
 import { descEdits, setupEditableCaption, setupEditableTitle } from './editable.js';
 import { reportCache } from './photo-cache.js';
 import { respDateText } from './responsibles.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Construção do DOM das páginas A4 a partir do modelo (nucleo/relatorio/model.js).

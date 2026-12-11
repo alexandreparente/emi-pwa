@@ -1,6 +1,6 @@
 import { byId } from '#interface/componentes/dom.js';
 import { listaMapasBase, mapaBaseEmUso } from '../nucleo/mapas-base.js';
-import { bus, state } from '../nucleo/estado.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Mapa (Leaflet, global L): cria o mapa em #mapa, sem o controle de zoom do Leaflet (a barra flutuante faz o zoom), com o mapa

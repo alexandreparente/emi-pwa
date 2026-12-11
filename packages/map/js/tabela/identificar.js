@@ -3,7 +3,7 @@ import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar } from '#interface/componentes/dom.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
-import { bus, camadaVetorial, medidor, state } from '../nucleo/estado.js';
+import { bus, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Identificar feição (botão ao lado do da tabela; a tabela liga e desliga o painel): os campos da feição escolhida

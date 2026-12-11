@@ -14,7 +14,7 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const vertices = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/estado.js');
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const f = state.rascunho.find(x => x.geometry.type === 'Polygon');
             return f ? f.geometry.coordinates[0].length - 1 : 0;
         });
@@ -28,7 +28,7 @@ module.exports = {
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');
         await page.evaluate(async (anel) => {
-            const { bus } = await import('./js/nucleo/estado.js');
+            const { bus } = await import('./js/nucleo/aplicativo-estado.js');
             bus.emit('criar-feicao', { type: 'Feature', geometry: { type: 'Polygon', coordinates: [anel] }, properties: {} });
             bus.emit('ajustar');
         }, ANEL);
@@ -55,7 +55,7 @@ module.exports = {
         afirmar.igual(await vertices(), 4, 'vértice D apagado');
         pts = await marcas();
         afirmar.igual(pts.length, 4, 'marcas atualizadas');
-        afirmar.igual(await page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.ferramenta), 'vertice', 'a ferramenta continua ativa');
+        afirmar.igual(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.ferramenta), 'vertice', 'a ferramenta continua ativa');
 
         await tocar(pts[0]);
         afirmar.igual(await vertices(), 3, 'mais um vértice apagado');

@@ -4,7 +4,7 @@ import { isSvgText, svgFromDataUrl, svgIntrinsicSize, svgTemConteudoAtivo, svgTo
 import { byId as $ } from '#interface/componentes/dom.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { padroesDe } from '../persistencia/padroes.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Seta de norte do layout: uma só, usada por todos os blocos Norte do modelo.

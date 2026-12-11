@@ -11,7 +11,7 @@ import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
 import { novoEndereco } from '../../nucleo/rota-regras.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
-import { bus, state } from '../../nucleo/estado.js';
+import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
 /**
  * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Geral (formato das

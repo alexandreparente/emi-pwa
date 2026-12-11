@@ -4,7 +4,7 @@ import { COR_TRILHA } from '../nucleo/camadas-regras.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { gravarTrilha } from '../persistencia/projeto.js';
 import { byId } from '#interface/componentes/dom.js';
-import { bus, medidor, state } from '../nucleo/estado.js';
+import { bus, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Trilha do GPS (botão da caixa de ferramentas): grava as leituras boas (até 15 m de precisão), uma a cada 3 m ou mais

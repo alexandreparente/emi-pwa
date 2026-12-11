@@ -1,5 +1,5 @@
 import { resizeCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
-import { requestRefresh, state } from '../nucleo/estado.js';
+import { requestRefresh, state } from '../nucleo/aplicativo-estado.js';
 import { cleanRole } from '../persistencia/itens-usuario.js';
 import { parseDate } from '#nucleo/util/data.js';
 import { setDateField } from '#interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';

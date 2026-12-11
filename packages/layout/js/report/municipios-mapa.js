@@ -1,6 +1,6 @@
 import { fromUtm, toUtm } from '#nucleo/geo/utm.js';
 import { obterMalha } from './malha-ibge.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Camada fixa "Divisão municipal (IBGE)": as divisas dos municípios que cabem nos mapas do layout, já em UTM

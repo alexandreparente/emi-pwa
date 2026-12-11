@@ -5,7 +5,7 @@ import { fileKey, fotosForaDe, fotosVisiveis } from '../nucleo/fotos/order.js';
 import { applyPendingOrder, updateQueueUI } from '../fotos/queue.js';
 import { clearAllEdits, descEdits, mapCapEdits, titleEdits } from '../report/editable.js';
 import { renderRespList } from '../report/responsibles.js';
-import { requestRefresh, state } from '../nucleo/estado.js';
+import { requestRefresh, state } from '../nucleo/aplicativo-estado.js';
 import { mergeItems, userCatalog } from '../persistencia/itens-usuario.js';
 import { isDsControl } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { syncUserProviders } from '../catalogos/provedores.js';

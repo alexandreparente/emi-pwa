@@ -18,7 +18,7 @@ module.exports = {
     nome: 'Vértices de feições múltiplas: mover, inserir e excluir em qualquer parte, com recusa e desfazer',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1440, 900);
-        const geom = () => page.evaluate(async () => (await import('./js/nucleo/estado.js')).state.rascunho[0].geometry);
+        const geom = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry);
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
         const vermelhos = () => page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#e52207').length);
@@ -111,7 +111,7 @@ module.exports = {
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
-        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/estado.js'); const c = state.camadas.find(x => x.nome === 'rios'); bus.emit('pedir-edicao', c.id); });
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'rios'); bus.emit('pedir-edicao', c.id); });
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);

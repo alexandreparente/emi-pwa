@@ -10,7 +10,7 @@ import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feic
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/estado.js';
+import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho (Terra Draw, globais

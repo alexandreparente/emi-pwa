@@ -1,5 +1,5 @@
 import { rpPrint } from './elementos.js';
-import { bus, state } from '../nucleo/estado.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Opções da barra lateral (cartões 2 a 8), o botão Carregar definições salvas e os do rodapé (Salvar definições e Imprimir):

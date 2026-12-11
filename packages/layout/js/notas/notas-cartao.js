@@ -2,7 +2,7 @@ import { blocosDo, rotuloBloco } from '../nucleo/layout/model.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { esc } from '../nucleo/util/texto.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card "10. Notas do Mapa": o seletor escolhe um bloco Notas do layout e a área de texto edita o texto dele

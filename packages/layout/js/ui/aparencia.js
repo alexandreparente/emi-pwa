@@ -6,7 +6,7 @@ import { loadThemes, syncUserThemes, temaPadraoOficial } from '../catalogos/tema
 import { padroesDe } from '../persistencia/padroes.js';
 import { validateThemeCss } from '#nucleo/tema/theme-css.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card 2 (Estilo Visual e Cores): escolha do tema. As cores, as formas dos títulos e das tabelas, os

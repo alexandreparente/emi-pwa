@@ -3,7 +3,7 @@ import { textoCoordenada, textoUtm } from '../nucleo/geo/textos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { bus, state } from '../nucleo/estado.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * GPS do aparelho (navigator.geolocation.watchPosition, alta precisão). O switch GPS do rodapé (#gps-switch) liga e

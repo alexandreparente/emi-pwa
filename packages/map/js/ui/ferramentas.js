@@ -1,5 +1,5 @@
 import { byId } from '#interface/componentes/dom.js';
-import { bus, definirFerramenta, state } from '../nucleo/estado.js';
+import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Caixa de ferramentas (coluna à direita): destaca a ferramenta ativa (aria-pressed e .ativa) e troca a ferramenta pelos

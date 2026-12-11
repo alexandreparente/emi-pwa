@@ -1,5 +1,5 @@
 import { onMapChange } from './controls.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { hexToRGBA } from '../nucleo/util/cor-formato.js';

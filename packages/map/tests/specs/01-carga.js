@@ -13,7 +13,7 @@ async function abrirMapa(ctx, largura, altura, { dicas = false } = {}) {
     await page.goto(ctx.url + '/app.html');
     await page.waitForSelector('.leaflet-container');
     await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
-    if (dicas) await page.evaluate(async () => { const { state } = await import('./js/nucleo/estado.js'); state.preferencias.dicas = true; });
+    if (dicas) await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); state.preferencias.dicas = true; });
     return { page, erros };
 }
 

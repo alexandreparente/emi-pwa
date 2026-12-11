@@ -11,7 +11,7 @@ const importar = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 module.exports = {
     nome: 'Itens do aplicativo editáveis: abas e listas do aplicativo usam a versão do usuário',
     async run() {
-        const app = ler('js/ui/configuracoes/app.js'), lista = ler('modulos/ui/configuracoes/configuracoes-lista.js');
+        const app = ler('js/ui/configuracoes/configuracoes-composicao.js'), lista = ler('modulos/ui/configuracoes/configuracoes-lista.js');
         ['stacs', 'composicoes', 'legendas', 'dados', 'fontes'].forEach(k => afirmar.ok(new RegExp(`fixosEditaveis\\('${k}', mesclarOficiais\\(`).test(app) && new RegExp(`items: proprios\\(c\\.${k}\\)`).test(app), `aba ${k}: oficiais editáveis`));
         ['providers', 'roles', 'timbres'].forEach(k => afirmar.ok(new RegExp(`fixosEditaveis\\('${k}', mesclarOficiais\\(`).test(lista) && new RegExp(`items: proprios\\(c\\.${k}\\)`).test(lista), `aba comum ${k}: oficiais editáveis`));
         ['stacs', 'legendas', 'dados', 'composicoes', 'fontes'].forEach(k => afirmar.ok(new RegExp(`${k}: \\(id\\) =>`).test(app), `${k} registrado como oficial`));

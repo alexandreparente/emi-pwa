@@ -8,7 +8,7 @@ import { resolverDado } from '../nucleo/util/dados-auto.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { state } from '../nucleo/estado.js';
+import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Cartão Dados: seletor (combobox) do tipo de dado + valor + Adicionar; a lista state.dados = [{ rotulo, valor, bloco }]

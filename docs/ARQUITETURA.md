@@ -25,7 +25,8 @@ estão no `README.md`. Escreva código, comentários e respostas em português d
 
 ```
 emi-pwa/                                raiz do repositório (monorepo)
-├── CLAUDE.md                           resumo para o Claude Code (local, fora do git); o detalhe está em docs/
+├── CLAUDE.md                           resumo para o Claude Code (local, fora do git); o detalhe está em docs/. Cada pacote e app
+│                                       tem o seu CLAUDE.md, versionado, com as regras da pasta (o montar.mjs não o copia)
 ├── docs/                               ARQUITETURA.md (este documento), INTERFACE.md (padrão visual e exceções ao DS), adr/, plano/, relatorios/
 ├── README.md                           visão geral, comandos e scripts
 ├── package.json                        atalhos npm (montar, servir, site, test, test:*, modelo-tema:*)
@@ -203,7 +204,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 4. Specs comuns ficam em `packages/testes/tests/specs/` (numeração 90+) e rodam nos três apps; os de um app, em `<app>/tests/specs/`; os do repositório (leem `packages/`), em `testes/estaticos/`.
 5. Mexeu no compartilhado: rode **os três** apps (`npm test`). Não há regressão visual por captura de tela (ADR-0012): mudança de CSS ou HTML vai para a revisão manual da responsável, com a lista das telas afetadas. Spec só de aparência não entra: os specs conferem regra e comportamento.
 6. Mudou `sw.js` ou o carregamento inicial: spec 102 e a medida M (`npm run medir:carregamento`) antes e depois; o spec 115 confere o service worker em rede lenta.
-7. Um spec é estático quando `run()` não recebe parâmetro: roda em Node, sem navegador (`npm run test:estatico`). Os que recebem `ctx` abrem o app no Chromium.
+7. Um spec é estático quando `run()` não recebe parâmetro: roda em Node, sem navegador (`npm run test:estatico`). Os que recebem `ctx` abrem o app no navegador (item 3).
 
 ## 10. Fluxo de trabalho
 

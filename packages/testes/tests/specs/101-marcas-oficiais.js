@@ -1,4 +1,4 @@
-/* Marcas de órgãos públicos (CLAUDE.md, seção 3, regra 6): o aplicativo não traz logotipos oficiais nem timbres de órgãos.
+/* Marcas de órgãos públicos (docs/ARQUITETURA.md, seção 3, regra 6): o aplicativo não traz logotipos oficiais nem timbres de órgãos.
  *   - código, CSS, app.html e itens/ não citam órgão;
  *   - a lista de logotipos e a de timbres saem vazias e não há SVG de logotipo: o usuário envia o próprio e digita o timbre. */
 const fs = require('fs'), path = require('path');

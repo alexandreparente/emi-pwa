@@ -1,4 +1,4 @@
-/* Bibliotecas e dados de terceiros (CLAUDE.md, seção 8): cada um fica numa pasta própria em vendor/, com a licença ou a nota de
+/* Bibliotecas e dados de terceiros (docs/ARQUITETURA.md, seção 8): cada um fica numa pasta própria em vendor/, com a licença ou a nota de
  * origem junto (LICENSE*, LICENCE*, COPYING* ou LEIAME*). As licenças pedem que o aviso acompanhe as cópias, e o site publicado
  * é uma cópia: a montagem leva vendor/ inteiro. */
 const fs = require('fs'), path = require('path');

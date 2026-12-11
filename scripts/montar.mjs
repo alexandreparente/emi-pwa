@@ -39,7 +39,7 @@ for (const a of apps) if (!todos.includes(a)) { console.error(`app desconhecido:
 function listar(dir, base = dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
         const p = path.join(dir, e.name);
-        return IGNORAR.test(p) ? [] : e.isDirectory() ? listar(p, base) : [path.relative(base, p)];
+        return IGNORAR.test(path.relative(base, p)) ? [] : e.isDirectory() ? listar(p, base) : [path.relative(base, p)];
     });
 }
 

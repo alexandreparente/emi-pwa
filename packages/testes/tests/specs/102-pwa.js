@@ -1,4 +1,4 @@
-/* Aplicativo web (PWA), não extensão (CLAUDE.md, seção 3, regra 7):
+/* Aplicativo web (PWA), não extensão (docs/ARQUITETURA.md, seção 3, regra 7):
  *   - manifest.webmanifest com nome, versão, start_url app.html, modo standalone e ícones que existem;
  *   - sw.js na raiz e app.html com o manifesto e a política de segurança (CSP: só scripts do próprio site, sem eval);
  *   - nenhum código usa APIs de extensão (chrome.*) nem arquivos de extensão (manifest.json, background.js). */

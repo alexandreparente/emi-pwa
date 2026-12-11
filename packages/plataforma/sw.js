@@ -5,14 +5,14 @@ import { somarJson } from './nucleo/util/somar-json.js';
  * Rede primeiro, cópia em cache como reserva: online, o aplicativo sempre usa a versão publicada (o pedido à rede vai com
  * cache 'no-cache': o navegador confere com o servidor e não usa a cópia HTTP de até 10 min do GitHub Pages, para uma
  * correção chegar ao celular na abertura seguinte); offline, abre com os arquivos da última visita. Só guarda arquivos do próprio site (GET); mapas, STAC e outros servidores passam direto.
- * Complementos (Configurações > Geral, persistencia/complementos.js), guardados como itens_addons/<nome>/: num pedido a itens/,
+ * Complementos (Configurações > Geral, persistencia/complementos-instalados.js), guardados como itens_addons/<nome>/: num pedido a itens/,
  * as listas .json do aplicativo e as dos complementos são somadas (somar-json.js); um .svg ou .css que o aplicativo não
  * tem vem do primeiro complemento (em ordem alfabética) que o tiver. Nada do aplicativo é substituído.
  * Recebe: os pedidos da página. Devolve: a resposta da rede (somada aos complementos) ou, sem rede, a do cache.
  */
 const ESCOPO = self.registration.scope;
 const CACHE = 'emi-' + new URL(ESCOPO).pathname;
-const COMPLEMENTOS = 'emi-complementos';   // o mesmo nome em persistencia/complementos.js
+const COMPLEMENTOS = 'emi-complementos';   // o mesmo nome em persistencia/complementos-instalados.js
 const ITENS = new URL('itens/', ESCOPO).href;
 const ADDONS = new URL('itens_addons/', ESCOPO).href;
 

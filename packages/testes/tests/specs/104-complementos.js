@@ -4,7 +4,7 @@ const { afirmar, RAIZ } = require('../lib');
 
 /* Complementos (Configurações > Geral): o pacote .zip tem itens_addons/<nome>/, uma pasta por complemento, na estrutura de itens/.
  * nucleo/util/complementos-pacote.js lê (só .json válido, .svg seguro e .css dentro de uma pasta de catálogo, sem `..`); o sw.js soma as
- * listas aos itens do aplicativo com nucleo/util/somar-json.js (nada é substituído) e lê o mesmo cache que persistencia/complementos.js grava. Roda no Node. */
+ * listas aos itens do aplicativo com nucleo/util/somar-json.js (nada é substituído) e lê o mesmo cache que persistencia/complementos-instalados.js grava. Roda no Node. */
 const imp = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 
 /** ZIP sem compressão (método 0) com os arquivos dados: { nome: texto } */
@@ -59,9 +59,9 @@ module.exports = {
             { padrao: 'a', logotipos: [1, 2, 3], equivalencias: { x: 1, y: 2 }, novo: 3 }, 'listas somadas; o do aplicativo vale em chave repetida');
         afirmar.igual(somarJson(null, [{ modelos: [1] }, { modelos: [2] }]), { modelos: [1, 2] }, 'arquivo que o aplicativo não tem: os dos complementos somados');
 
-        const { CACHE_COMPLEMENTOS } = await imp('plataforma/persistencia/complementos.js');
+        const { CACHE_COMPLEMENTOS } = await imp('plataforma/persistencia/complementos-instalados.js');
         const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-        afirmar.ok(sw.includes("'" + CACHE_COMPLEMENTOS + "'"), 'sw.js lê o mesmo cache de complementos que persistencia/complementos.js grava');
+        afirmar.ok(sw.includes("'" + CACHE_COMPLEMENTOS + "'"), 'sw.js lê o mesmo cache de complementos que persistencia/complementos-instalados.js grava');
         afirmar.ok(/import \{ somarJson \} from '\.\/nucleo\/util\/somar-json\.js'/.test(sw), 'sw.js soma as listas com somar-json.js');
     }
 };

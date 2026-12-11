@@ -1,4 +1,4 @@
-import { listarComplementos } from '../persistencia/complementos.js';
+import { listarComplementos } from '../persistencia/complementos-instalados.js';
 
 /**
  * Instalação como aplicativo (PWA): registra o service worker (sw.js, na raiz do aplicativo), que guarda os arquivos para

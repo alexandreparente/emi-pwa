@@ -1,5 +1,5 @@
 import { reportThemeSelect } from '../ui/elementos.js';
-import { cssColorToHex } from '../nucleo/util/format.js';
+import { cssColorToHex } from '../nucleo/util/cor-formato.js';
 
 /**
  * Leitura do estilo do relatório (Card 2): transforma o tema escolhido em um objeto.

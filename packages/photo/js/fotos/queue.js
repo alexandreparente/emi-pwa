@@ -1,7 +1,7 @@
 import { clearQueueBtn, filesUpload, folderUpload, queueCountLabel, queueList } from '../ui/elementos.js';
 import { collectDropped } from './dropzone.js';
 import { prepararAndroid } from './android.js';
-import { lerZip, ehZip } from '../nucleo/fotos/zip.js';
+import { lerZip, ehZip } from '../nucleo/fotos/fotos-zip.js';
 import { resetInfoPanel, showPhotoInfo } from './info.js';
 import { applySavedOrder, compareFiles, fileKey, reorder, textoDaLinha } from '../nucleo/fotos/order.js';
 import { bus, requestRefresh, state } from '../nucleo/estado.js';
@@ -77,7 +77,7 @@ function addPhotos(list) {
 export async function handleIncomingFiles(fileList) {
     const recebidos = Array.from(fileList);
     if (!recebidos.length) return;
-    // cada .zip vira as fotos de dentro, com o caminho das pastas (nucleo/fotos/zip.js)
+    // cada .zip vira as fotos de dentro, com o caminho das pastas (nucleo/fotos/fotos-zip.js)
     const all = recebidos.filter(f => !ehZip(f));
     for (const z of recebidos.filter(ehZip)) {
         showToast(`Abrindo ${z.name}…`);

@@ -2,7 +2,7 @@ import { droneModelInput, telemetryGrid, telemetryToggle, exifAltDisplay, exifAl
 import { extractCleanDroneModel, isNadir, lerMetadados } from '../nucleo/fotos/exif-reader.js';
 import { requestRefresh, state } from '../nucleo/estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
-import { formatDateTime, getCardinal } from '../nucleo/util/format.js';
+import { formatDateTime, getCardinal } from '../nucleo/util/cor-formato.js';
 
 /** Reseta o quadro de resumo (card 1) */
 export function resetInfoPanel() {

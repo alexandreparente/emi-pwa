@@ -1,6 +1,6 @@
 import { altitudeSourceSelect, dateTimeFormatSelect, droneModelInput, fileNameFormatSelect, headingFormatSelect, rpNumber, showAltCheck, showDateTimeCheck, showDroneCheck, showFileNameCheck, showGpsCheck, showHeadingCheck, coordFormatSelect } from '../ui/elementos.js';
 import { extractCleanDroneModel } from '../nucleo/fotos/exif-reader.js';
-import { formatDateTime, formatFileName, formatGpsPair, formatHeading } from '../nucleo/util/format.js';
+import { formatDateTime, formatFileName, formatGpsPair, formatHeading } from '../nucleo/util/cor-formato.js';
 
 /**
  * Define o texto do equipamento exibido na descrição de uma foto.

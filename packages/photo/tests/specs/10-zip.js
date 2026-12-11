@@ -1,4 +1,4 @@
-/* Fotos de um .zip (nucleo/fotos/zip.js): entradas guardadas (método 0) e com deflate (método 8), com e sem pastas;
+/* Fotos de um .zip (nucleo/fotos/fotos-zip.js): entradas guardadas (método 0) e com deflate (método 8), com e sem pastas;
    o que não é JPEG, as pastas e os restos do macOS ficam de fora; a pasta única do pacote ou o nome do .zip viram a
    raiz do caminho relativo, que dá as seções do relatório. */
 const zlib = require('zlib');
@@ -33,7 +33,7 @@ function montarZip(itens) {
 module.exports = {
     nome: 'Fotos de um .zip: guardadas e com deflate, com e sem pastas, só JPEG',
     async run() {
-        const { lerZip, ehZip, dataDoDos } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/fotos/zip.js')).href);
+        const { lerZip, ehZip, dataDoDos } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/fotos/fotos-zip.js')).href);
         const jpeg = (n) => /\.jpe?g$/i.test(n);
         const foto = 'JPEG ' + 'x'.repeat(500);
         // sem pastas: a raiz é o nome do .zip

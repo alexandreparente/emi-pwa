@@ -3,7 +3,7 @@ import { mapEnabled, mapSettings } from './controls.js';
 import { layoutMarkers, mapWorldPx } from '../nucleo/geo/geo.js';
 import { buildMapCanvas, mapCanvasCache, mapKeyOf } from './tiles.js';
 import { state } from '../nucleo/estado.js';
-import { hexToRGBA } from '../nucleo/util/format.js';
+import { hexToRGBA } from '../nucleo/util/cor-formato.js';
 
 const sat = (hex) => {
     const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;

@@ -3,7 +3,7 @@ import { byId as $ } from '#interface/componentes/dom.js';
 
 /**
  * Card 1 no Android. O Android entrega ao navegador as fotos sem a localização (GPS zerado) e com o nome trocado por um
- * número; dentro de um .zip, elas chegam inteiras (nucleo/fotos/zip.js). Por isso, no Android, "Selecionar Arquivos"
+ * número; dentro de um .zip, elas chegam inteiras (nucleo/fotos/fotos-zip.js). Por isso, no Android, "Selecionar Arquivos"
  * aceita só .zip, "Selecionar Pasta" (que o Chrome do celular não tem) fica inativo e o card mostra o aviso #aviso-android,
  * que o X fecha até a próxima abertura do aplicativo.
  * No app Android (packages/android, que expõe a ponte window.EMINativo), o seletor é o nativo e entrega as fotos inteiras:

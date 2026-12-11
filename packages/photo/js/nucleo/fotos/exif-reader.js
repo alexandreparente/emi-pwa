@@ -1,4 +1,4 @@
-import { normAngle } from '../util/format.js';
+import { normAngle } from '../util/cor-formato.js';
 
 /**
  * Converte coordenadas geográficas sexagesimais (Graus, Minutos, Segundos - DMS)

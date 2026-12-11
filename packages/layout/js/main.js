@@ -88,6 +88,7 @@ function render() {
 
 /* ---------- inicialização ---------- */
 async function init() {
+    iniciarPainel();   // primeiro, antes de qualquer await: o botão do menu responde sem esperar catálogos (D1)
     modelos = initModelos({ agendar, imagens: () => imagens, notas: () => notas });
     carga = initCarga({ agendar, camadas: () => camadas, dados: { inserirArea: inserirAreaDoArquivo, tirarOrfas: tirarAreasOrfas, render: renderDados } });
     definicoes = initDefinicoes({ agendar, aplicarModelo: modelos.aplicar, aoMudarVetores: carga.aoMudar, imagens: () => imagens, notas: () => notas });
@@ -119,7 +120,7 @@ async function init() {
 
     editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000) });
     initPagina({ agendar, render, modelos, imagens, carga, definicoes });
-    zoom.init(); initHelp(); iniciarPainel(); initMenusTabela();
+    zoom.init(); initHelp(); initMenusTabela();
     initEdicaoNoLayout({ raiz: $('report-pages'), aoMudar: agendar });
     initGeoPdf();
     definicoes.sincronizarCampos();

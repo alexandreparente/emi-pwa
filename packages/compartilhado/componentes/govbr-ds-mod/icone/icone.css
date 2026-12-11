@@ -25,6 +25,12 @@
     mask-size: contain;
 }
 
+/* Ícone em SVG inline (os da primeira tela, escritos no app.html para aparecer sem baixar o arquivo do ícone): mesmo
+   tamanho e cor do .icone de máscara; o desenho é o próprio SVG (fill="currentColor"), sem o fundo da máscara */
+svg.icone {
+    background-color: transparent;
+}
+
 /* caret-up e caret-down: o svg original deixa o triângulo fora do centro da caixa (o de cima sobe, o de baixo desce); os
    dois svg em vendor/icons/.../solid/ têm o viewBox deslocado (0 -32 e 0 32, mesma escala) para o triângulo ficar centralizado. */
 

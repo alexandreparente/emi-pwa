@@ -7,7 +7,8 @@
  *   node run.js --detalhe       -> uma linha por spec, com o tempo (sem a opção: só falhas, avisos e o resumo)
  * Um spec é estático quando a função run não recebe parâmetro (`async run()`); os de navegador recebem o
  * contexto (`async run(ctx)`, com ctx.browser e ctx.url). O Playwright só é carregado se algum spec de navegador
- * for rodar (npm install na raiz do repositório, ou NODE_PATH). */
+ * for rodar (npm install na raiz do repositório, ou NODE_PATH). Navegador: o Google Chrome instalado no sistema
+ * (channel 'chrome'); EMI_NAVEGADOR escolhe outro canal do Playwright (ex.: chromium, se baixado com npx playwright install). */
 const fs = require('fs');
 const path = require('path');
 const { servir } = require('./lib');
@@ -28,7 +29,8 @@ const { servir } = require('./lib');
     if (comNavegador) {
         const { chromium } = require('playwright');
         srv = await servir();
-        browser = await chromium.launch();
+        const canal = process.env.EMI_NAVEGADOR || 'chrome';
+        browser = await chromium.launch(canal === 'chromium' ? {} : { channel: canal });
     }
     let falhas = 0, avisos = 0;
     const t00 = Date.now();

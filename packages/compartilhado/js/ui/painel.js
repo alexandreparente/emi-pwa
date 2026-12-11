@@ -1,9 +1,9 @@
 import { criarAlternador, TELA_PEQUENA } from '../../componentes/painel-alternar.js';
 
 /**
- * Barra lateral em tela pequena (abaixo de 992 px, o ponto de corte do GovBR-DS), comum aos dois aplicativos.
- * Põe no <main> o botão que mostra e oculta a barra (componentes/painel-alternar.js: sanduíche quando oculta, seta
- * para a esquerda quando aberta); Esc também a oculta. Na tela grande a barra é fixa e o botão não aparece (css/sidebar.css).
+ * Barra lateral em tela pequena (abaixo de 992 px, o ponto de corte do GovBR-DS), comum aos apps.
+ * Liga o botão que mostra e oculta a barra (escrito no app.html, ou criado no <main> se faltar; componentes/painel-alternar.js:
+ * sanduíche quando oculta, seta para a esquerda quando aberta); Esc também a oculta. Na tela grande a barra é fixa e o botão não aparece (css/sidebar.css).
  * Mede ainda a altura do cabeçalho e do rodapé (--barra-topo e --barra-base, no <html>), que dão o espaço das
  * janelas em tela pequena (css/base.css).
  * Não recebe nada: usa o .sidebar, o <header> e o <footer> do app.html. Devolve o alternador da barra
@@ -13,8 +13,10 @@ export function iniciarPainel() {
     const painel = document.querySelector('.sidebar');
     if (!painel) return null;
     if (!painel.id) painel.id = 'painel-lateral';
-    const alt = criarAlternador({ painel, icones: ['bars', 'arrow-left'] });
-    painel.before(alt.botao);
+    // o botão vem do app.html (no primeiro desenho, sem esperar o JS); sem ele, é criado aqui
+    const existente = document.querySelector(`.painel-alternar[aria-controls="${painel.id}"]`);
+    const alt = criarAlternador({ painel, icones: ['bars', 'arrow-left'], botao: existente });
+    if (!existente) painel.before(alt.botao);
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || !alt.aberto() || !matchMedia(TELA_PEQUENA).matches || document.querySelector('dialog[open]')) return;

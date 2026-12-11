@@ -40,10 +40,11 @@ async function iniciar() {
         if (tipo === 'dica' && !state.preferencias.dicas) return;
         showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
     };
+    const painel = iniciarPainel();   // primeiro, antes de qualquer await: o botão do menu responde sem esperar o manifesto (D1, D6)
     await carregarVersao();
     showVersion();
     initHelp();
-    iniciarPartes(iniciarPainel());
+    iniciarPartes(painel);
     initUploadButtons();
     const [provedores, projeto] = await Promise.all([carregarProvedores((t) => notify(t, 'erro')), lerProjeto().catch((e) => {
         notify('Não foi possível ler as camadas guardadas (' + e.message + ').', 'erro');

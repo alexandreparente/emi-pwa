@@ -51,10 +51,10 @@ registrarServiceWorker();   // abre sem internet depois da primeira visita
  */
 
 async function iniciar() {
+    iniciarPainel();   // primeiro, antes de qualquer await: o botão do menu responde sem esperar o manifesto (D1, D6)
     await carregarVersao();
     showVersion();
     initHelp();
-    iniciarPainel();
     initTelemetryToggle();
     // Listas de itens/ (temas, logotipos e provedores de mapa) e fontes, antes da aparência e do primeiro desenho
     const notify = (text) => showToast(text, 6000);

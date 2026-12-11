@@ -79,9 +79,9 @@
 .ed-msg-x { border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; padding: 0 var(--ui-espaco-2); }
 
 /* O contorno tracejado do foco não pode ser cortado pelos contêineres com overflow: folga interna compensada por margem negativa */
-.ed-esq, .ed-lateral, .ed-prop { padding: var(--ui-espaco-4); margin: -8px; }
+.ed-esq, .ed-lateral, .ed-prop { padding: var(--ui-espaco-4); margin: calc(-1 * var(--ui-espaco-4)); }
 .ed-esq .ed-cfg, .ed-props { padding: var(--ui-espaco-4); }
-.ed-esq .ed-cfg { margin: -8px; }
+.ed-esq .ed-cfg { margin: calc(-1 * var(--ui-espaco-4)); }
 .ed-lista :focus-visible, .ed-pags :focus-visible { outline-offset: -3px; }
 
 

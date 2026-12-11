@@ -450,7 +450,7 @@ export function iniciarEdicao(mapa, notify) {
         bus.emit('salvar-camada', c.id, lista);
         salvo = JSON.stringify(lista);
         botoes();
-        notify(`"${c.nome}" salva (${lista.length} ${lista.length === 1 ? 'feição' : 'feições'}).`);
+        notify(`"${c.nome}" salva (${lista.length} ${lista.length === 1 ? 'feição' : 'feições'}).`, 'sucesso');
     }
 
     /** Salvar: valida os polígonos mudados e, com algum inválido, pergunta o que fazer. Devolve true se gravou */
@@ -579,7 +579,7 @@ export function iniciarEdicao(mapa, notify) {
         if (nome === 'vertice') {
             const f = selecionado && feicao(selecionado);
             if (!f || !COM_VERTICES.includes(f.geometry.type)) {
-                notify('Selecione um polígono ou uma linha.');
+                notify('Selecione um polígono ou uma linha.', 'aviso');
                 definirFerramenta('selecionar');
                 return;
             }
@@ -588,7 +588,7 @@ export function iniciarEdicao(mapa, notify) {
         } else if (nome === 'dividir' || nome === 'unir') {
             const f = selecionado && feicao(selecionado);
             if (!f || !['poligono', 'linha'].includes(tipoDe(f))) {
-                notify('Selecione um polígono ou uma linha.');
+                notify('Selecione um polígono ou uma linha.', 'aviso');
                 definirFerramenta('selecionar');
                 return;
             }
@@ -599,7 +599,7 @@ export function iniciarEdicao(mapa, notify) {
         } else if (nome === 'separar') {
             const f = selecionado && feicao(selecionado);
             if (!f || !ehMultipla(f.geometry)) {
-                notify('Selecione uma feição múltipla (multipolígono, multilinha ou multiponto).');
+                notify('Selecione uma feição múltipla (multipolígono, multilinha ou multiponto).', 'aviso');
                 definirFerramenta('selecionar');
                 return;
             }
@@ -648,7 +648,7 @@ export function iniciarEdicao(mapa, notify) {
             const cortadas = partesDe(original.geometry).length - intactas;
             const resto = !ehMultipla(original.geometry) ? ''
                 : ` O maior pedaço${cortadas > 1 ? ' de cada parte' : ''} ficou na feição original${intactas ? `, com ${intactas === 1 ? 'a parte não atravessada' : `as ${intactas} partes não atravessadas`}` : ''}.`;
-            notify(`Dividido em ${pedacos.length} pedaços: ${medidas}.${resto}`);
+            notify(`Dividido em ${pedacos.length} pedaços: ${medidas}.${resto}`, 'sucesso');
         } catch (e) {
             notify(e.message, 'erro');
             definirFerramenta('selecionar');
@@ -711,11 +711,11 @@ export function iniciarEdicao(mapa, notify) {
             if (restam > 1 && idResto) {
                 alvo = feicao(idResto);
                 destacar(idResto);
-                notify(`Parte separada${medida}. A original ficou com ${restam} partes: toque em outra para separar.`);
+                notify(`Parte separada${medida}. A original ficou com ${restam} partes: toque em outra para separar.`, 'sucesso');
             } else {
                 definirFerramenta('selecionar');
                 if (idParte) selecionar(idParte);
-                notify(`Parte separada${medida}. A original voltou a ser uma feição simples.`);
+                notify(`Parte separada${medida}. A original voltou a ser uma feição simples.`, 'sucesso');
             }
         } catch (err) {
             notify(err.message, 'erro');
@@ -745,7 +745,7 @@ export function iniciarEdicao(mapa, notify) {
             definirFerramenta('selecionar');
             if (id) selecionar(id);
             const multipla = ehMultipla(unido), medida = textoMedida(unido);
-            notify(`${tipo === 'linha' ? (multipla ? 'Multilinha' : 'Linhas unidas') : (multipla ? 'Multipolígono' : 'Polígonos unidos')}: ${medida}.`);
+            notify(`${tipo === 'linha' ? (multipla ? 'Multilinha' : 'Linhas unidas') : (multipla ? 'Multipolígono' : 'Polígonos unidos')}: ${medida}.`, 'sucesso');
         } catch (err) {
             notify(err.message, 'erro');
             definirFerramenta('selecionar');

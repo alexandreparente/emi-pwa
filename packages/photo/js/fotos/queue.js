@@ -39,7 +39,7 @@ function addPhotos(list) {
         return isJpeg(f);
     });
     if (incoming.length === 0) {
-        showToast('Nenhuma imagem JPEG válida encontrada.');
+        showToast('Nenhuma imagem JPEG válida encontrada.', 2800, 'aviso');
         return;
     }
     const fresh = [];
@@ -49,7 +49,7 @@ function addPhotos(list) {
         if (!state.batchFiles.some(b => fileKey(b) === key) && !fresh.some(b => fileKey(b) === key)) fresh.push(f);
     });
     if (fresh.length === 0) {
-        showToast('As imagens selecionadas já estão na lista.');
+        showToast('As imagens selecionadas já estão na lista.', 2800, 'aviso');
         return;
     }
     // Ordem por pasta e, dentro de cada uma, alfabética (numeração natural). Se o usuário já
@@ -62,7 +62,7 @@ function addPhotos(list) {
         if (prevActive) state.activeIndex = Math.max(0, state.batchFiles.indexOf(prevActive));
     }
     updateQueueUI();
-    showToast(fresh.length + ' imagem(ns) adicionada(s) à lista.');
+    showToast(fresh.length + ' imagem(ns) adicionada(s) à lista.', 2800, 'sucesso');
     // Sem foto selecionada (fila estava vazia): seleciona a primeira
     if (!state.activeFile || !state.batchFiles.includes(state.activeFile) || state.batchFiles.length === fresh.length) {
         state.activeIndex = 0;
@@ -81,9 +81,9 @@ export async function handleIncomingFiles(fileList) {
     const all = recebidos.filter(f => !ehZip(f));
     for (const z of recebidos.filter(ehZip)) {
         showToast(`Abrindo ${z.name}…`);
-        try { all.push(...await lerZip(z, nomeJpeg)); } catch (e) { showToast(`Não foi possível abrir ${z.name}: ${e.message}`, 6000); }
+        try { all.push(...await lerZip(z, nomeJpeg)); } catch (e) { showToast(`Não foi possível abrir ${z.name}: ${e.message}`, 6000, 'erro'); }
     }
-    if (!all.length) { if (recebidos.every(ehZip)) showToast('Nenhuma imagem JPEG dentro do .zip.'); return; }
+    if (!all.length) { if (recebidos.every(ehZip)) showToast('Nenhuma imagem JPEG dentro do .zip.', 2800, 'aviso'); return; }
     addPhotos(all);
     if (state.pendingOrder) { applyPendingOrder(); updateQueueUI(); }
 }
@@ -109,7 +109,7 @@ function removeFileFromQueue(indexToRemove) {
 
 export function clearQueue() {
     if (state.batchFiles.length === 0) {
-        showToast('A lista de imagens já está vazia.');
+        showToast('A lista de imagens já está vazia.', 2800, 'aviso');
         return;
     }
     state.batchFiles = [];
@@ -122,7 +122,7 @@ export function clearQueue() {
     filesUpload.value = '';
     folderUpload.value = '';
     updateQueueUI();
-    showToast('Lista de imagens limpa.');
+    showToast('Lista de imagens limpa.', 2800, 'sucesso');
 }
 
 /** Oculta a foto (sai do relatório e fica na lista) ou volta a exibi-la (entra no relatório) */

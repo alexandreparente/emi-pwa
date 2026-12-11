@@ -1,0 +1,41 @@
+const { abrir, afirmar } = require('../lib');
+
+/* Avisos flutuantes (toast.js, F2c C13), nos 3 aplicativos: as 4 variantes do br-message do DS (info, success, warning,
+ * danger) com o ícone de cada uma e o texto no .message-body; o erro é anunciado na hora (role="alert") e fica até ser
+ * fechado pelo X, o único ponto do aviso que recebe cliques; os demais (role="status") somem sozinhos. */
+module.exports = {
+    nome: 'Avisos: variantes do DS, erro com role="alert" fica até o X; os demais somem sozinhos',
+    async run(ctx) {
+        const { page, erros } = await abrir(ctx, { largura: 1440, altura: 900 });
+        const mostrar = (texto, ms, tipo) => page.evaluate(async ([t, m, k]) => {
+            const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast(t, m, k);
+        }, [texto, ms, tipo]);
+        const estado = () => page.evaluate(() => {
+            const el = document.getElementById('toast'), x = el.querySelector('.toast-fechar');
+            return { visivel: el.classList.contains('show'), classes: ['info', 'success', 'warning', 'danger'].filter(c => el.classList.contains(c)),
+                icone: [...el.querySelector('.icon .icone').classList].find(c => c.startsWith('icone-')), texto: el.querySelector('.message-body').textContent,
+                papel: el.getAttribute('role'), x: !!x && !x.hidden, cliqueAviso: getComputedStyle(el).pointerEvents, cliqueX: x ? getComputedStyle(x).pointerEvents : '' };
+        });
+
+        const esperado = { info: ['info', 'icone-circle-info'], sucesso: ['success', 'icone-circle-check'], aviso: ['warning', 'icone-triangle-exclamation'] };
+        for (const [tipo, [classe, icone]] of Object.entries(esperado)) {
+            await mostrar('Teste ' + tipo, 400, tipo);
+            const e = await estado();
+            afirmar.igual([e.visivel, e.classes, e.icone, e.texto, e.papel, e.x], [true, [classe], icone, 'Teste ' + tipo, 'status', false], `aviso ${tipo}`);
+            await page.waitForTimeout(700);
+            afirmar.ok(!(await estado()).visivel, `aviso ${tipo} some sozinho`);
+        }
+
+        await mostrar('Teste erro', 400, 'erro');
+        let e = await estado();
+        afirmar.igual([e.classes, e.icone, e.papel, e.x, e.cliqueAviso, e.cliqueX], [['danger'], 'icone-triangle-exclamation', 'alert', true, 'none', 'auto'], 'erro: vermelho, role="alert", com o X (só ele recebe cliques)');
+        await page.waitForTimeout(900);
+        afirmar.ok((await estado()).visivel, 'o erro continua na tela depois do tempo');
+        await page.click('#toast .toast-fechar');
+        await page.waitForTimeout(100);
+        e = await estado();
+        afirmar.ok(!e.visivel && e.cliqueX === 'none', 'o X fecha o erro (e, fora da tela, não recebe cliques)');
+        await page.close();
+        afirmar.semErros(erros);
+    }
+};

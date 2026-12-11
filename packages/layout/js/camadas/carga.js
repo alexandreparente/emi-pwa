@@ -66,10 +66,10 @@ export function initCarga({ agendar, camadas, dados }) {
                 n++;
             } catch (e) {
                 erros.push(`Não foi possível ler ${f.name}: ${e.message}`);
-                showToast(`Não foi possível ler ${f.name}: ${e.message}`, 5000);
+                showToast(`Não foi possível ler ${f.name}: ${e.message}`, 5000, 'erro');
             }
         }
-        if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`);
+        if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`, 2800, 'sucesso');
         aoMudar(erros);
     }
 
@@ -77,7 +77,7 @@ export function initCarga({ agendar, camadas, dados }) {
     function tornarPrincipal(nova) {
         state.arquivos.forEach(c => { c.principal = c === nova; });
         nova.tabelaVertices = true; dados.inserirArea(nova);
-        showToast(`"${nova.nome}" é agora a camada principal.`);
+        showToast(`"${nova.nome}" é agora a camada principal.`, 2800, 'sucesso');
     }
 
     /** Exclui a camada i; se era a principal, a primeira da tabela que tenha polígonos passa a ser */

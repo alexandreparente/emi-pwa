@@ -64,7 +64,7 @@ async function applySettings(obj) {
     try {
         adopted = (await mergeItems(obj.userItems)).added;
     } catch (err) {
-        showToast('Não foi possível guardar os itens personalizados do arquivo: ' + err.message, 5000);
+        showToast('Não foi possível guardar os itens personalizados do arquivo: ' + err.message, 5000, 'erro');
     }
     state.settingsLoading = true;
     try {
@@ -85,7 +85,7 @@ async function applySettings(obj) {
         kmlLayers.length = 0;
         (obj.kml || []).forEach(k => {
             try { kmlLayers.push({ file: k.file, text: k.text, data: parseKml(k.text, k.file) }); }
-            catch (err) { showToast('KML ignorado (' + k.file + '): ' + err.message, 5000); }
+            catch (err) { showToast('KML ignorado (' + k.file + '): ' + err.message, 5000, 'aviso'); }
         });
         rebuildKml();
         renderKmlList();
@@ -121,7 +121,7 @@ async function loadSettingsFile(f) {
         if (!obj || obj.app !== 'EMIPhoto') throw new Error('não é um arquivo de definições do EMIPhoto');
         await applySettings(obj);
     } catch (err) {
-        showToast('Não foi possível usar ' + f.name + ': ' + err.message, 5000);
+        showToast('Não foi possível usar ' + f.name + ': ' + err.message, 5000, 'erro');
     }
 }
 
@@ -142,6 +142,6 @@ export function initSettings() {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        showToast('Arquivo de definições salvo.');
+        showToast('Arquivo de definições salvo.', 2800, 'sucesso');
     });
 }

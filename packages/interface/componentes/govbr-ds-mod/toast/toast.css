@@ -1,5 +1,6 @@
 /* Notificação: br-message (GovBR-DS) posicionada como toast. Posição, largura e texto pelos tokens --ui-toast-*
-   (css/tokens.css; o app pode mudá-los em tokens-app.css). Não recebe cliques: o que está embaixo continua respondendo */
+   (css/tokens.css; o app pode mudá-los em tokens-app.css). Só o X (erro) recebe cliques: o que está embaixo continua
+   respondendo (exceção E10: posição fixa, tempo na tela e pointer-events, docs/INTERFACE.md) */
 .toast {
     position: fixed;
     bottom: var(--ui-toast-base);
@@ -24,3 +25,15 @@
     transform: translateX(var(--ui-toast-desloca)) translateY(0);
     opacity: 1;
     }
+
+/* o X do erro: o único ponto que recebe cliques; fora da tela (sem .show), nem ele */
+.toast .toast-fechar {
+    align-self: center;
+    flex: none;
+    margin-right: var(--ui-espaco-3);
+    pointer-events: auto;
+}
+
+.toast:not(.show) .toast-fechar {
+    pointer-events: none;
+}

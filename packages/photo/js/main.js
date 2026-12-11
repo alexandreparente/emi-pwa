@@ -57,7 +57,7 @@ async function iniciar() {
     initHelp();
     initTelemetryToggle();
     // Listas de itens/ (temas, logotipos e provedores de mapa) e fontes, antes da aparência e do primeiro desenho
-    const notify = (text) => showToast(text, 6000);
+    const notify = (text) => showToast(text, 6000, 'erro');
     await Promise.all([loadUserCatalog(notify), carregarPadroes(notify)]);   // temas, logotipos e mapas base salvos em Configurações (armazenamento do navegador)
     await Promise.all([loadThemes(), loadLogoCatalog(notify), loadProviders(notify), loadRoleDefaults(notify), loadTimbreDefaults(notify)]);
     syncUserThemes();   // os temas do usuário entram depois dos de itens/temas

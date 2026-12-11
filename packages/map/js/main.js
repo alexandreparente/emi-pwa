@@ -34,11 +34,12 @@ import { bus, state } from './nucleo/aplicativo-estado.js';
 registrarServiceWorker();   // abre sem internet depois da primeira visita (o mapa base continua precisando de rede)
 
 async function iniciar() {
-    // avisos: informação curta (3 s) ou erro (7 s, em vermelho); pequenos, no canto do mapa e sem receber cliques (tokens-app.css).
+    // avisos (variantes do DS, toast.js): 'info' (padrão), 'sucesso', 'aviso' e 'dica' somem em 3 s; 'erro' fica até ser
+    // fechado. Pequenos, no canto do mapa e sem receber cliques, fora o X do erro (tokens-app.css).
     // tipo 'dica' (orientação ao escolher uma ferramenta) só sai com Configurações > Geral > Habilitar dicas (desligada por padrão)
     const notify = (texto, tipo) => {
         if (tipo === 'dica' && !state.preferencias.dicas) return;
-        showToast(texto, tipo === 'erro' ? 7000 : 3000, tipo === 'erro' ? 'erro' : 'info');
+        showToast(texto, 3000, tipo === 'dica' ? 'info' : tipo || 'info');
     };
     const painel = iniciarPainel();   // primeiro, antes de qualquer await: o botão do menu responde sem esperar o manifesto (D1, D6)
     await carregarVersao();

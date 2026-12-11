@@ -15,7 +15,7 @@ module.exports = {
         // toast: o componente compartilhado mostra a mensagem
         await page.evaluate(async () => { const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast('teste', 5000); });
         afirmar.ok(await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'toast visível');
-        afirmar.igual(await page.textContent('#toast .message-title'), 'teste', 'texto do toast');
+        afirmar.igual(await page.textContent('#toast .message-body'), 'teste', 'texto do toast');
 
         // data: aceita dd/mm/aaaa
         await page.evaluate(async () => { const m = await import('./nucleo/util/data.js'); window.__d = [m.parseDate('05/03/2024'), m.parseDate('2024-03-05'), m.parseDate('31/02/2024')]; });

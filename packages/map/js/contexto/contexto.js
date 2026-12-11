@@ -58,7 +58,7 @@ export function iniciarContexto(mapa, notify) {
 
     async function copiar(lat, lon) {
         const texto = coordenadaParaCopiar(lat, lon);
-        try { await navigator.clipboard.writeText(texto); notify('Coordenada copiada: ' + texto); }
+        try { await navigator.clipboard.writeText(texto); notify('Coordenada copiada: ' + texto, 'sucesso'); }
         catch { notify('Não foi possível copiar. Coordenada: ' + texto, 'erro'); }
     }
 

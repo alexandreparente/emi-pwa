@@ -95,8 +95,8 @@ async function init() {
     // componentes: setas nos campos numéricos e dica em preto sobre branco, só com Configurações > Geral > Habilitar dicas
     iniciarNumero(); iniciarTooltip({ ativo: () => state.dicas === true });
     initUploadButtons();                 // botões de carregar arquivo focáveis com Tab (Enter/Espaço abrem o seletor)
-    await carregarPadroes(m => showToast(m, 5000));
-    await carregarXyzOficiais(m => showToast(m, 5000));
+    await carregarPadroes(m => showToast(m, 5000, 'erro'));
+    await carregarXyzOficiais(m => showToast(m, 5000, 'erro'));
     const cat = await carregarCatalogos();   // modelos, versão, STAC, itens do usuário, logotipos, nortes, escalas, legendas, fontes e dados
     $('modelo').innerHTML = modelos.opcoes(cat.modelos);
     imagens = initImagens({ agendar });
@@ -119,7 +119,7 @@ async function init() {
     imagens.aplicarColecaoPadrao(false);
     imagens.carregarColecoes();
 
-    editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000) });
+    editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000, 'aviso') });
     initPagina({ agendar, render, modelos, imagens, carga, definicoes });
     zoom.init(); initHelp(); initMenusTabela();
     initEdicaoNoLayout({ raiz: $('report-pages'), aoMudar: agendar });

@@ -13,8 +13,8 @@ import { initDados, syncDadosOpcoes } from '../report/dados-cartao.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 
 export async function initEquipe(agendar) {
-    await loadRoleDefaults(m => showToast(m, 5000));
-    await loadTimbreDefaults(m => showToast(m, 5000));
+    await loadRoleDefaults(m => showToast(m, 5000, 'erro'));
+    await loadTimbreDefaults(m => showToast(m, 5000, 'erro'));
     ['timbre-text', 'resp-name', 'resp-role'].forEach(id => initCombobox($(id)));
     const sugestoesEquipe = () => { syncTeamLists(); syncTimbreList(); };
     sugestoesEquipe(); bus.on('user-catalog-change', sugestoesEquipe);

@@ -35,7 +35,7 @@ export function iniciarExportar(notify) {
 
     function baixar(ext, fazer, tipo) {
         const c = escolhida();
-        if (!c || !c.feicoes.length) { notify('A camada selecionada está vazia.'); return; }
+        if (!c || !c.feicoes.length) { notify('A camada selecionada está vazia.', 'aviso'); return; }
         baixarArquivo(`${nomeArquivo(c.nome)}.${ext}`, fazer(c, medidor()), tipo);
     }
 

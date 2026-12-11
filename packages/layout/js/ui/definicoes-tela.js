@@ -50,7 +50,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
                 const invalida = textoInvalidez(validarFeicoes(features));
                 if (invalida) throw new Error(invalida);   // mesma regra do carregamento: camada inválida não entra
                 state.arquivos.push(restaurarCamada({ ...a, id: a.id || novoIdArquivo() }, features));
-            } catch (e) { showToast(`Não foi possível reler ${a.file}: ${e.message}`, 5000); }
+            } catch (e) { showToast(`Não foi possível reler ${a.file}: ${e.message}`, 5000, 'erro'); }
         });
         state.municipiosVisivel = j.municipiosVisivel !== false; state.malhaMapa = null; state.estiloFixas = limparEstilos(j.estiloFixas);
         state.ordem = reconciliar(Array.isArray(j.ordemCamadas) ? j.ordemCamadas.filter(x => typeof x === 'string') : [], state.arquivos);

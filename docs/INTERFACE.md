@@ -32,3 +32,4 @@ responsável; no V7, entra na lista do spec 110 com o número daqui.
 | E7 | C6 | `--ui-espaco-1`, `-3` e `-5`: 2, 6 e 10 px, fora da escala do DS (4, 8, 12...) | densidade da interface; mantidos pela responsável | 11/12/2026 |
 | E8 | C7 | `combobox.css`: `padding-right: 29px` (espaço da seta) e `margin-top: -2px` (lista encostada no campo) | geometria do componente, cópia do br-select do DS | 11/12/2026 |
 | E9 | C12 | componente `upload` próprio (`.drop-btn`), só com tokens do DS | o upload do DS é envio de formulário: não escolhe pasta nem aceita arrastar sobre a janela | 11/12/2026 |
+| E10 | C13 | `toast`: br-message flutuante em posição fixa, some sozinho em 2,8 a 6 s (o erro fica até o X), `pointer-events: none` fora o X; erro com o ícone `triangle-exclamation` (o conjunto de ícones do projeto não tem o `circle-xmark` do DS) | não cobrir o mapa nem a folha; ícone disponível em vendor/icons | 11/12/2026 |

@@ -18,7 +18,7 @@ import { $, ABRE_EDITOR, FORMS, config, edicao, editingId, ehOficial, message, o
 /** Configuração da estrela de um tipo de lista: `tipo` (chave dos padrões), `multi`, `oficiais` (chaves padrão do aplicativo), `chaves` (dos itens fixos, na ordem) e `chave` (do item do usuário) */
 function estrelaDe(cfg, chave) {
     if (!cfg || chave == null || chave === '') return undefined;
-    return { ligado: ehPadrao(cfg.tipo, chave, cfg.oficiais), alternar: () => alternarPadrao(cfg.tipo, chave, cfg.oficiais, cfg.multi).catch(err => showToast('Não foi possível salvar o padrão: ' + err.message, 4000)) };
+    return { ligado: ehPadrao(cfg.tipo, chave, cfg.oficiais), alternar: () => alternarPadrao(cfg.tipo, chave, cfg.oficiais, cfg.multi).catch(err => showToast('Não foi possível salvar o padrão: ' + err.message, 4000, 'erro')) };
 }
 
 /** Item fixo (do aplicativo) de um tipo com editor próprio: dá para selecioná-lo e exportá-lo */
@@ -45,8 +45,8 @@ export async function restaurarOficial(kind, copia) {
     try {
         if (editingId[kind] === copia.id) stopEditing(kind);
         await removeItem(kind, copia.id);
-        showToast('"' + oneLine(copia.name) + '" voltou ao padrão do aplicativo.');
-    } catch (err) { showToast('Não foi possível restaurar: ' + err.message, 4000); }
+        showToast('"' + oneLine(copia.name) + '" voltou ao padrão do aplicativo.', 2800, 'sucesso');
+    } catch (err) { showToast('Não foi possível restaurar: ' + err.message, 4000, 'erro'); }
 }
 
 /**
@@ -93,8 +93,8 @@ export function renderList({ listId, countId, fixed = [], items, empty, kind, la
         op: {
             texto: label(item), dica: tip && tip(item), icone: icon && icon(item), tituloRemover: removeTitle,
             aoRemover: async () => {
-                try { await removeItem(kind, item.id); showToast('"' + oneLine(item.name) + '" removido.'); }
-                catch (err) { showToast('Não foi possível remover: ' + err.message, 4000); }
+                try { await removeItem(kind, item.id); showToast('"' + oneLine(item.name) + '" removido.', 2800, 'sucesso'); }
+                catch (err) { showToast('Não foi possível remover: ' + err.message, 4000, 'erro'); }
             },
             selecao: { selecionado: editingId[kind] === item.id, aoSelecionar: abreEditor ? () => marcarItem(kind, item.id) : () => edicao.visualizar(kind, item.id) },
             aoEditar: () => edicao.selecionar(kind, item.id),
@@ -105,7 +105,7 @@ export function renderList({ listId, countId, fixed = [], items, empty, kind, la
     if (arranjo) {
         linhas = arranjar(arranjo.tipo, linhas, l => l.chave, { comOcultos: true });
         const chaves = linhas.map(l => l.chave);
-        const falha = (err) => showToast('Não foi possível salvar: ' + err.message, 4000);
+        const falha = (err) => showToast('Não foi possível salvar: ' + err.message, 4000, 'erro');
         linhas.forEach((l, i) => {
             l.op.mover = {
                 subir: i > 0 ? () => moverItem(arranjo.tipo, chaves, l.chave, -1).catch(falha) : null,

@@ -46,7 +46,7 @@ export async function showPhotoInfo(index) {
     try {
         exif = await lerMetadados(file);
     } catch (e) {
-        if (seq === state.loadSequence) showToast('Erro ao ler os metadados da foto selecionada.');
+        if (seq === state.loadSequence) showToast('Erro ao ler os metadados da foto selecionada.', 2800, 'erro');
         return;
     }
     if (seq !== state.loadSequence) return;   // uma seleção mais recente tornou esta obsoleta

@@ -174,7 +174,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     function enquadrar(feicoes) {
         const b = L.geoJSON({ type: 'FeatureCollection', features: feicoes }).getBounds();
         if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
-        else notify('A camada está vazia.');
+        else notify('A camada está vazia.', 'aviso');
     }
 
     function selecionar(id) {
@@ -520,7 +520,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const nome = nomeUnico(`${origem.nome} (seleção)`, state.camadas);
         const copia = { type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) };
         adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...(origem.campos || [])], feicoes: [copia] }, false);
-        notify(`Camada "${nome}" criada com a feição selecionada.`);
+        notify(`Camada "${nome}" criada com a feição selecionada.`, 'sucesso');
     });
     /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada com esse nome e tipo, criada na primeira vez */
     bus.on('criar-camada', ({ nome, tipo, campos = [], feicao }) => {
@@ -531,16 +531,16 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             c.visivel = true;
             mudou();
         } else adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
-        notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`);
+        notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`, 'sucesso');
     });
     bus.on('criar-centroide', ([lon, lat]) => {
         const ponto = { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { nome: '', observacao: 'Centroide' } };
         const editada = camadaPorId(state.editando);
-        if (editada && editada.tipo === 'ponto') { bus.emit('criar-feicao', ponto); notify(`Ponto criado na camada "${editada.nome}" (em edição).`); return; }
+        if (editada && editada.tipo === 'ponto') { bus.emit('criar-feicao', ponto); notify(`Ponto criado na camada "${editada.nome}" (em edição).`, 'sucesso'); return; }
         const c = state.camadas.find(x => x.nome === CENTROIDES && x.tipo === 'ponto');
         if (c) { c.feicoes = [...c.feicoes, ponto]; c.visivel = true; mudou(); }
         else adicionar({ id: novoId(), nome: CENTROIDES, tipo: 'ponto', origem: 'criada', visivel: true, cor: proximaCor(), feicoes: [ponto] }, false);
-        notify(`Ponto criado na camada "${CENTROIDES}".`);
+        notify(`Ponto criado na camada "${CENTROIDES}".`, 'sucesso');
     });
 
     state.camadas.forEach(desenhar);

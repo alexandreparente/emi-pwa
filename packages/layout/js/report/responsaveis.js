@@ -52,7 +52,7 @@ export function renderRespList() {
 function addResponsible() {
     const nameEl = $('resp-name'), roleEl = $('resp-role');
     const name = nameEl.value.trim();
-    if (!name) { showToast('Informe o nome do responsável.'); nameEl.focus(); return; }
+    if (!name) { showToast('Informe o nome do responsável.', 2800, 'aviso'); nameEl.focus(); return; }
     state.respList.push({ name, role: cleanRole(roleEl.value) });
     nameEl.value = ''; roleEl.value = '';
     resizeCombobox(roleEl);

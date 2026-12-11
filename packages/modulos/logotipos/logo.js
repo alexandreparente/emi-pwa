@@ -137,7 +137,7 @@ function addPendingLogo() {
     const pos = opt.alinhamento ? $('logo-align').value : POS_PADRAO;
     const same = (l) => l.kind === p.kind && (p.kind === 'gallery' ? l.id === p.id : l.src === p.src) && (!opt.alinhamento || l.pos === pos);
     if (st.logos.some(same)) {
-        showToast('Este logotipo já está na lista' + (opt.alinhamento ? ' com esse alinhamento.' : '.'));
+        showToast('Este logotipo já está na lista' + (opt.alinhamento ? ' com esse alinhamento.' : '.'), 2800, 'aviso');
         return false;
     }
     st.logos.push({ ...p, pos });
@@ -160,7 +160,7 @@ export async function restoreLogos(obj) {
         try {
             if (d.mode === 'custom' && typeof d.src === 'string' && /^data:image\//.test(d.src)) out.push({ ...(await customEntry(d.src, d.name)), pos: d.pos });
             else out.push({ ...(await galleryEntry(d.mode === 'gallery' && d.id ? d.id : listaLogos.padrao)), pos: d.pos });
-        } catch (err) { showToast('Logotipo ignorado: ' + err.message, 4000); }
+        } catch (err) { showToast('Logotipo ignorado: ' + err.message, 4000, 'aviso'); }
     }
     st.logos = out.map(l => ({ ...l, pos: POSITION_LABELS[l.pos] ? l.pos : POS_PADRAO }));
     if (!st.logoPending && st.logos.length) st.logoPending = st.logos[0];
@@ -177,7 +177,7 @@ export function initLogo(estado, aoMudar, opcoes = {}) {
         try {
             await selectLogoFile(file);
             showToast('Logotipo selecionado. ' + (opt.alinhamento ? 'Escolha o alinhamento e clique' : 'Clique') + ' em "Adicionar logomarca".', 4500);
-        } catch (err) { showToast('Não foi possível usar o logotipo: ' + err.message, 5000); }
+        } catch (err) { showToast('Não foi possível usar o logotipo: ' + err.message, 5000, 'erro'); }
         e.target.value = '';
     });
     if (opt.escala) {
@@ -195,5 +195,5 @@ export function initLogo(estado, aoMudar, opcoes = {}) {
         st.logoPending = entradas[0] || null;
         st.logos = entradas.map(e => ({ ...e, pos: POS_PADRAO }));
         commit();
-    }).catch(() => showToast('Não foi possível carregar o logotipo padrão.'));
+    }).catch(() => showToast('Não foi possível carregar o logotipo padrão.', 2800, 'erro'));
 }

@@ -343,12 +343,12 @@ export function iniciarTabela(notify) {
         if (r !== 'sim' || !emEdicao(c)) return;
         marcadas = new Set();
         chaves.forEach(k => bus.emit('excluir-feicao', k));
-        notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`} (falta Salvar).`);
+        notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`} (falta Salvar).`, 'sucesso');
     });
     bLinha.addEventListener('click', () => {
         const c = camada();
         if (!emEdicao(c)) return;
-        if (!TIPOS[c.tipo]) { notify('Camada mista: escolha Polígono, Linha ou Ponto na caixa de ferramentas e desenhe a feição no mapa.'); return; }
+        if (!TIPOS[c.tipo]) { notify('Camada mista: escolha Polígono, Linha ou Ponto na caixa de ferramentas e desenhe a feição no mapa.', 'aviso'); return; }
         definirFerramenta(c.tipo);
         notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa.`, 'dica');
     });
@@ -370,7 +370,7 @@ export function iniciarTabela(notify) {
             const n = nomeColuna(nome.value, c);
             dlg.close();
             bus.emit('campos-camada', c.id, [...(c.campos || []), { nome: n, tipo: tipo.value }]);
-            notify(`Coluna "${n}" criada na camada "${c.nome}".`);
+            notify(`Coluna "${n}" criada na camada "${c.nome}".`, 'sucesso');
         } catch (e) { erro.textContent = e.message; erro.hidden = false; }
     });
     nome.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); byId('coluna-ok').click(); } });

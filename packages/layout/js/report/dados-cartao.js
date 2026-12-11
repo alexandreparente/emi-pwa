@@ -101,14 +101,14 @@ function erro(texto) {
 
 function adicionar() {
     const rotulo = $('dado-rotulo').value.replace(/\s+/g, ' ').trim(), valor = $('dado-valor').value.replace(/\s+/g, ' ').trim();
-    if (!rotulo) { showToast('Escolha ou digite o dado (ex.: Nome).'); $('dado-rotulo').focus(); return; }
-    if (!valor) { showToast('Preencha o valor de "' + rotulo + '".'); $('dado-valor').focus(); return; }
+    if (!rotulo) { showToast('Escolha ou digite o dado (ex.: Nome).', 2800, 'aviso'); $('dado-rotulo').focus(); return; }
+    if (!valor) { showToast('Preencha o valor de "' + rotulo + '".', 2800, 'aviso'); $('dado-valor').focus(); return; }
     const v = validarDado(rotulo, valor);
     if (!v.ok) { erro(v.erro); $('dado-valor').focus(); return; }
     erro('');
     const tipo = acharDado(rotulo, catalogoDados());
     const r = inserirDado(state.dados, { rotulo: tipo ? tipo.rotulo : rotulo, valor: v.valor, bloco: tipo ? tipo.bloco : 'dados' });
-    if (r === 'atualizado') showToast('"' + rotulo + '" atualizado.');
+    if (r === 'atualizado') showToast('"' + rotulo + '" atualizado.', 2800, 'sucesso');
     $('dado-rotulo').value = ''; $('dado-valor').value = '';
     modoEdicao('');
     syncDadosOpcoes();

@@ -69,6 +69,6 @@ export function iniciarGaleria({ dialogo, grade, abrir, fechar, itens, seleciona
         const t = e.target.closest('.gallery-tile');
         if (!t) return;
         try { await escolher(t.dataset.id); dlg.close(); }
-        catch (err) { showToast(erro + ': ' + err.message, 5000); }
+        catch (err) { showToast(erro + ': ' + err.message, 5000, 'erro'); }
     });
 }

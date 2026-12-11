@@ -92,7 +92,8 @@ async function init() {
     modelos = initModelos({ agendar, imagens: () => imagens, notas: () => notas });
     carga = initCarga({ agendar, camadas: () => camadas, dados: { inserirArea: inserirAreaDoArquivo, tirarOrfas: tirarAreasOrfas, render: renderDados } });
     definicoes = initDefinicoes({ agendar, aplicarModelo: modelos.aplicar, aoMudarVetores: carga.aoMudar, imagens: () => imagens, notas: () => notas });
-    iniciarNumero(); iniciarTooltip();   // componentes: setas nos campos numéricos e dica em preto sobre branco
+    // componentes: setas nos campos numéricos e dica em preto sobre branco, só com Configurações > Geral > Habilitar dicas
+    iniciarNumero(); iniciarTooltip({ ativo: () => state.dicas === true });
     initUploadButtons();                 // botões de carregar arquivo focáveis com Tab (Enter/Espaço abrem o seletor)
     await carregarPadroes(m => showToast(m, 5000));
     await carregarXyzOficiais(m => showToast(m, 5000));

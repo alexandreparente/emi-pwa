@@ -5,15 +5,24 @@ import { requestRefresh } from '../nucleo/aplicativo-estado.js';
 import { rpCompress } from './elementos.js';
 
 /**
- * Configurações > Geral do EMIPhoto: compressão das imagens do relatório (Impressão). O valor fica no próprio select
- * (`rpCompress`, lido por report/options.js), persiste entre sessões (persistencia/preferencias.js) e não vai no arquivo de definições.
+ * Configurações > Geral do EMIPhoto: compressão das imagens do relatório (Impressão) e Habilitar dicas (Dicas). A compressão
+ * fica no próprio select (`rpCompress`, lido por report/options.js); as dicas, em `dicasLigadas()` (lido pelo tooltip em
+ * main.js). As duas persistem entre sessões (persistencia/preferencias.js) e não vão no arquivo de definições.
  */
+let dicas = false;
+
+/** Configurações > Geral > Habilitar dicas (padrão desligado) */
+export const dicasLigadas = () => dicas;
+
 export async function initGeral() {
     const p = await carregarPreferencias(m => showToast(m, 5000));
+    const caixa = document.getElementById('pref-dicas');
     rpCompress.value = p.compressao; refreshSelect(rpCompress);
-    rpCompress.addEventListener('change', async () => {
-        requestRefresh();
-        try { await salvarPreferencias({ compressao: rpCompress.value }); }
+    dicas = p.dicas; caixa.checked = dicas;
+    const guardar = async () => {
+        try { await salvarPreferencias({ compressao: rpCompress.value, dicas }); }
         catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000); }
-    });
+    };
+    rpCompress.addEventListener('change', () => { requestRefresh(); guardar(); });
+    caixa.addEventListener('change', () => { dicas = caixa.checked; guardar(); });
 }

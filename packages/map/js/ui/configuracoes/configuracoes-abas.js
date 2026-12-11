@@ -32,7 +32,7 @@ montarConfiguracoes({
                 { nota: 'Valem para as propriedades das feições, os rótulos de medidas, a lista de camadas e o rodapé, e ficam guardadas neste navegador. A exportação leva sempre graus decimais, a área em ha e m² e os comprimentos em m.' },
                 { sub: 'Dicas' },
                 { marcar: { id: 'pref-dicas', rotulo: 'Habilitar dicas' } },
-                { nota: 'As dicas orientam o uso de cada ferramenta (por exemplo, "Trace a linha de corte atravessando o polígono"). Com a opção marcada, também aparece o nome de cada botão ao parar o mouse sobre ele. Vem desmarcada. Erros e avisos importantes aparecem sempre.' },
+                { nota: 'As dicas orientam o uso de cada ferramenta (por exemplo, "Trace a linha de corte atravessando o polígono"). Com a opção marcada, também aparece o nome de cada botão ao parar o mouse sobre ele, só em tela grande (no celular o nome dos botões não aparece). Vem desmarcada. Erros e avisos importantes aparecem sempre.' },
                 { sub: 'Complementos' },
                 { nota: 'Instala catálogos extras (por exemplo, mapas base), que se somam aos do aplicativo.' },
                 { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },

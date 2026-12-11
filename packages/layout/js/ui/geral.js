@@ -11,6 +11,7 @@ import { state } from '../nucleo/aplicativo-estado.js';
 /**
  * Configurações > Geral e Escalas:
  * - Geral, impressão: reamostragem e compressão das imagens do mapa (state.reamostragem, state.compressao);
+ * - Geral, dicas: Habilitar dicas (state.dicas, padrão desligado; lido pelo tooltip em main.js);
  * - Escalas: lista de denominadores (state.escalas), editável. As do aplicativo (itens/escalas/numericas.json) são fixas; as do usuário são acrescentadas e gravadas.
  * Tudo persiste entre sessões (js/persistencia/preferencias.js).
  */
@@ -20,7 +21,7 @@ export async function initGeral(onChange) {
     let proprias = []; // escalas acrescentadas pelo usuário (é o que se grava)
 
     const guardar = async () => {
-        try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, escalas: proprias }); }
+        try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, dicas: state.dicas, escalas: proprias }); }
         catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000); }
     };
     const msg = (t, erro) => { const p = $('settings-escala-msg'); p.textContent = t || ''; p.classList.toggle('is-error', !!erro); };
@@ -38,6 +39,7 @@ export async function initGeral(onChange) {
 
     $('pref-reamostragem').addEventListener('change', () => { state.reamostragem = $('pref-reamostragem').value; onChange(); guardar(); });
     $('pref-compressao').addEventListener('change', () => { state.compressao = $('pref-compressao').value; onChange(); guardar(); });
+    $('pref-dicas').addEventListener('change', () => { state.dicas = $('pref-dicas').checked; guardar(); });
 
     const adicionar = () => {
         const txt = $('settings-escala-nova').value.replace(/[.\s]/g, '').replace(/^1:/, '');
@@ -51,7 +53,8 @@ export async function initGeral(onChange) {
     $('settings-escala-nova').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); adicionar(); } });
 
     const p = await carregarPreferencias(m => showToast(m, 5000));
-    state.reamostragem = p.reamostragem; state.compressao = p.compressao; proprias = p.escalas;
+    state.reamostragem = p.reamostragem; state.compressao = p.compressao; state.dicas = p.dicas; proprias = p.escalas;
+    $('pref-dicas').checked = state.dicas;
     $('pref-reamostragem').value = state.reamostragem; refreshSelect($('pref-reamostragem'));
     $('pref-compressao').value = state.compressao; refreshSelect($('pref-compressao'));
     atualizar();

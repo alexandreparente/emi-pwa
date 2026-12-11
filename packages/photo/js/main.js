@@ -31,7 +31,7 @@ import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { loadRoleDefaults, syncTeamLists } from '#modulos/equipe/team.js';
 import { loadTimbreDefaults, syncTimbreList } from '#modulos/equipe/timbre.js';
 import { initUserSettings } from './ui/configuracoes/configuracoes-composicao.js';
-import { initGeral } from './ui/geral.js';
+import { initGeral, dicasLigadas } from './ui/geral.js';
 import { carregarVersao, showVersion } from '#plataforma/ui/version.js';
 import { registrarPortas } from '#nucleo/util/portas.js';
 import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
@@ -73,7 +73,8 @@ async function iniciar() {
         syncTimbreList();
         requestRefresh();
     });
-    iniciarNumero(); iniciarTooltip();   // componentes: setas nos campos numéricos e dica em preto sobre branco
+    // componentes: setas nos campos numéricos e dica em preto sobre branco, só com Configurações > Geral > Habilitar dicas
+    iniciarNumero(); iniciarTooltip({ ativo: dicasLigadas });
     initSelects();      // br-select do DS sobre os <select> (depois das listas, que acrescentam opções)
     initDatePickers();  // DateTimePicker do DS no campo Data (antes de initResponsibles, que define a data de hoje)
     initAppearance();   // antes dos demais ouvintes: o redesenho já usa os valores atualizados

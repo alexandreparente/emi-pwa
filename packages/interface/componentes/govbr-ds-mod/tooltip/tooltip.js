@@ -7,7 +7,7 @@
  * `data-dica` e retirado para o navegador não mostrar a dele; ao sair, o `title` volta (leitores de tela continuam lendo
  * o nome do botão).
  *
- * Nunca aparece: no toque ou na caneta (o toque não tem "passar por cima"; o celular emula mouseover e foco a cada toque),
+ * Nunca aparece: em tela pequena (TELA_PEQUENA, até 991,98 px: celular e tablet; nem com `data-dica-sempre`), no toque ou na caneta (o toque não tem "passar por cima"; o celular emula mouseover e foco a cada toque),
  * depois de um clique no próprio elemento (só volta ao sair e entrar de novo), em campos de texto e listas (input,
  * textarea, select: não cobre o que se digita) e fora da janela (<dialog>) aberta, quando há uma (não fica sobre ela).
  *
@@ -17,6 +17,8 @@
  * dica do navegador também não sair); um elemento com `data-dica-sempre` mostra a dica mesmo assim (informação que só
  * está nela). Sem opção, sempre ativo. Devolve: nada.
  */
+import { TELA_PEQUENA } from '../../painel-alternar.js';
+
 const ATRASO = 350;
 const CAMPOS = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable]';
 let dica = null, alvo = null, timer = null, clicado = null;
@@ -52,6 +54,7 @@ function entrar(el) {
     if (!t || !t.trim()) return;
     esconder();
     alvo = el; el.dataset.dica = t; el.removeAttribute('title');
+    if (matchMedia(TELA_PEQUENA).matches) return;   // em tela pequena, nenhuma dica (o title fica guardado: nem a do navegador)
     if ((ativo() || el.hasAttribute('data-dica-sempre')) && !el.matches(CAMPOS)) timer = setTimeout(() => mostrar(el), ATRASO);
 }
 

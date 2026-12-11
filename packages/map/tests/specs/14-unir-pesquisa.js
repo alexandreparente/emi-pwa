@@ -75,8 +75,8 @@ module.exports = {
         await page.waitForTimeout(500);
         const t = await page.evaluate(() => { const el = document.getElementById('toast'), r = el.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect(), s = getComputedStyle(el);
             return { erro: el.classList.contains('danger'), dentro: r.left >= m.left + 10 && r.bottom <= m.bottom - 10 && r.top > m.top + m.height / 2, largura: r.width, clique: s.pointerEvents,
-                fonte: getComputedStyle(el.querySelector('.content')).fontSize }; });
-        afirmar.ok(t.erro && t.dentro && t.largura <= 380 && t.clique === 'none' && t.fonte === '12px', 'aviso de erro: vermelho, no canto de baixo à esquerda do mapa, estreito, sem receber cliques: ' + JSON.stringify(t));
+                fonte: getComputedStyle(el.querySelector('.content')).fontSize, sm: (() => { const d = document.createElement('div'); d.style.fontSize = 'var(--ui-fonte-sm)'; document.body.append(d); const f = getComputedStyle(d).fontSize; d.remove(); return f; })() }; });
+        afirmar.ok(t.erro && t.dentro && t.largura <= 380 && t.clique === 'none' && t.fonte === t.sm, 'aviso de erro: vermelho, no canto de baixo à esquerda do mapa, estreito, sem receber cliques, texto em --ui-fonte-sm: ' + JSON.stringify(t));
 
         // edição: unir dois polígonos separados vira um multipolígono
         await page.click('#mapa-ajustar');

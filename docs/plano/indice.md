@@ -73,7 +73,7 @@ Cada fase termina com relatório (skill `relatorio-de-fase`, em `docs/relatorios
 | F2b | [F2b.md](F2b.md) | Conformidade com o GovBR-DS, item a item (C1–C17) | Aprovada em 11/12/2026 ([relatório](../relatorios/F2b.md)) |
 | F2c | [F2c.md](F2c.md) | Mensagens e dicas: mudança de comportamento (C11, C13, C18) | Aprovada em 11/12/2026 ([relatório](../relatorios/F2c.md)) |
 | F3 | [F3.md](F3.md) | Robustez do JS do DS e medidas condicionais (D4, D5, D7, D8b, D9), só se a medida M pedir | Aprovada em 11/12/2026 ([relatório](../relatorios/F3.md)): só o D7 |
-| F4 | [F4.md](F4.md) | Documentação final | — |
+| F4 | [F4.md](F4.md) | Documentação final | Concluída, aguardando aprovação ([relatório](../relatorios/F4.md)) |
 
 Anexos: [verificações e medida M](verificacoes.md), [configuração do Claude Code e economia de tokens](claude-code.md), [padrões de referência](referencias.md), [glossário](glossario.md).
 

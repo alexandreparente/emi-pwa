@@ -38,6 +38,18 @@ module.exports = {
         const perto = bufferMetros({ type: 'MultiPoint', coordinates: ll([[0, 0], [60, 0]]) }, 50);
         afirmar.igual([longe.type, longe.coordinates.length, perto.type], ['MultiPolygon', 2, 'Polygon'], 'multiponto: partes separadas ou unidas');
 
+        // projeção do buffer (Configurações > Medições): UTM do fuso (fator 0,9996 a 1,0010) e EPSG digitado; a definição
+        // inválida é recusada com o motivo
+        const pt = { type: 'Point', coordinates: centro };
+        const raio = (g) => { const ds = g.coordinates[0].map(([lon, lat]) => distanciaM([centro[1], centro[0]], [lat, lon])); return [Math.min(...ds), Math.max(...ds)]; };
+        const [u0, u1] = raio(bufferMetros(pt, 100, { projecao: 'utm', def: '' }));
+        afirmar.ok(u0 > 99.8 && u1 < 100.2 && u1 - u0 < 0.2, `UTM: vértices a ~100 m (${u0.toFixed(3)} a ${u1.toFixed(3)})`);
+        const [e0, e1] = raio(bufferMetros(pt, 100, { projecao: 'outra', def: 'EPSG:31983' }));
+        afirmar.ok(Math.abs(e0 - u0) < 0.001 && Math.abs(e1 - u1) < 0.001, 'EPSG:31983 = UTM do fuso 23S');
+        let motivo = '';
+        try { bufferMetros(pt, 100, { projecao: 'outra', def: 'EPSG:4674' }); } catch (e) { motivo = e.message; }
+        afirmar.ok(/geográfico|não está entre/.test(motivo), 'projeção em graus recusada: ' + motivo);
+
         for (const [d, re] of [[0, /maior que zero/], [-5, /maior que zero/], ['abc', /maior que zero/], [200000, /máxima/]]) {
             let erro = '';
             try { bufferMetros({ type: 'Point', coordinates: centro }, d); } catch (e) { erro = e.message; }

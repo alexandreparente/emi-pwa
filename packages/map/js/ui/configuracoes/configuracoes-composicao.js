@@ -70,27 +70,26 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
 /** Aba Medições: lê a escolha guardada, mostra a projeção só no método plano e a definição só em "Outra"; grava a cada
  * mudança válida (a definição, ao sair do campo, se o proj4 a aceita; senão, o motivo fica abaixo do campo) */
 function iniciarMedicoes(mudar) {
-    const QUAIS = ['area', 'comprimento'];
+    const QUAIS = ['area', 'comprimento', 'buffer'];   // o buffer não tem método: é sempre plano
     const el = (qual, parte) => byId(`med-${qual}-${parte}`);
     function mostrar(qual) {
         const e = state.preferencias.medicao[qual];
-        el(qual, 'metodo').value = e.metodo;
+        if (el(qual, 'metodo')) { el(qual, 'metodo').value = e.metodo; sincronizarSelect(el(qual, 'metodo')); }
         el(qual, 'projecao').value = e.projecao;
         el(qual, 'def').value = e.def;
-        sincronizarSelect(el(qual, 'metodo'));
         sincronizarSelect(el(qual, 'projecao'));
         visibilidade(qual);
     }
     function visibilidade(qual) {
-        const plano = el(qual, 'metodo').value === 'plano';
+        const plano = !el(qual, 'metodo') || el(qual, 'metodo').value === 'plano';
         el(qual, 'projecao-campo').hidden = !plano;
         el(qual, 'def-campo').hidden = !plano || el(qual, 'projecao').value !== 'outra';
         if (el(qual, 'def-campo').hidden) el(qual, 'msg').textContent = '';
     }
     function gravar(qual) {
         visibilidade(qual);
-        const e = { metodo: el(qual, 'metodo').value, projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
-        if (e.metodo === 'plano' && e.projecao === 'outra') {
+        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
+        if (e.metodo !== 'elipsoidal' && e.projecao === 'outra') {
             if (!e.def) { el(qual, 'msg').textContent = 'Informe o código EPSG ou a definição proj4.'; return; }
             try { definicaoProjecao(e.def); el(qual, 'msg').textContent = ''; }
             catch (erro) { el(qual, 'msg').textContent = erro.message; return; }
@@ -101,11 +100,11 @@ function iniciarMedicoes(mudar) {
     }
     QUAIS.forEach(qual => {
         mostrar(qual);
-        ['metodo', 'projecao'].forEach(p => el(qual, p).addEventListener('change', () => gravar(qual)));
+        ['metodo', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
         el(qual, 'def').addEventListener('change', () => gravar(qual));
     });
     byId('med-restaurar').addEventListener('click', () => {
-        mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento } } });
+        mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { ...MEDICAO_PADRAO.buffer } } });
         QUAIS.forEach(mostrar);
     });
 }

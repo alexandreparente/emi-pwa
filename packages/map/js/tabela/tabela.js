@@ -24,7 +24,6 @@ import { iniciarIdentificar } from './identificar.js';
  *    viram campos; o valor entra ao sair da célula (bus 'atributos').
  *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir feição fica na caixa de ferramentas.
  *  - Enquadrar feição: enquadra no mapa a feição escolhida (bus 'enquadrar-feicao'); inativo sem feição escolhida.
- *  - Buffer: pede o buffer da feição escolhida (bus 'pedir-buffer', edicao/buffer-ferramenta.js); inativo sem feição escolhida.
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
  * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca, sem mover);
  * escolher no mapa marca a linha e vai à página dela.
@@ -43,7 +42,7 @@ export function iniciarTabela(notify) {
     let modo = null;               // 'tabela' | 'identificar' | null (os dois desligados)
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
     const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar');
-    const bEnquadrar = byId('tabela-enquadrar'), bBuffer = byId('tabela-buffer'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
+    const bEnquadrar = byId('tabela-enquadrar'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
     const dica = byId('tabela-dica');
     const bAnterior = byId('tabela-anterior'), bProxima = byId('tabela-proxima'), textoPagina = byId('tabela-pagina');
 
@@ -225,7 +224,7 @@ export function iniciarTabela(notify) {
         bSalvar.disabled = !editando || !state.pendente;
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bColuna.disabled = !editando;
-        bEnquadrar.disabled = bBuffer.disabled = chaveAtual(c) === null;
+        bEnquadrar.disabled = chaveAtual(c) === null;
     }
 
     /** Abre a tabela da camada (vetorial) dada */
@@ -296,11 +295,6 @@ export function iniciarTabela(notify) {
         const c = camada(), k = c ? chaveAtual(c) : null;
         const l = k === null ? null : linhas(c).find(x => x.chave === k);
         if (l) bus.emit('enquadrar-feicao', l.feicao);
-    });
-    bBuffer.addEventListener('click', () => {
-        const c = camada(), k = c ? chaveAtual(c) : null;
-        const l = k === null ? null : linhas(c).find(x => x.chave === k);
-        if (l) bus.emit('pedir-buffer', c, l.feicao);
     });
 
     // --- janela Criar coluna

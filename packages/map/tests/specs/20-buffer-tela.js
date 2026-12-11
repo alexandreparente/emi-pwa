@@ -1,6 +1,6 @@
-/* Buffer (Chromium): o botão da tabela de atributos fica inativo sem feição escolhida; com a linha escolhida, fora da
- * edição, a janela pede a distância, recusa zero e põe o buffer na camada "Buffers" (criada na primeira vez); o item
- * Criar buffer do menu de contexto põe o segundo na mesma camada. */
+/* Buffer (Chromium): o botão da caixa de ferramentas fica inativo sem feição escolhida; com a linha escolhida na tabela,
+ * fora da edição, a janela pede a distância, recusa zero e põe o buffer na camada "Buffers" (criada na primeira vez); o
+ * item Criar buffer do menu de contexto põe o segundo na mesma camada; a tabela não tem o botão. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -8,7 +8,7 @@ const quadrado = { name: 'lote.geojson', mimeType: 'application/geo+json', buffe
     features: [{ type: 'Feature', properties: { name: 'Lote 1' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] })) };
 
 module.exports = {
-    nome: 'Buffer na tela: botão da tabela (inativo sem feição), janela da distância, recusa zero, camada "Buffers"; menu de contexto',
+    nome: 'Buffer na tela: botão da caixa de ferramentas (inativo sem feição), janela da distância, recusa zero, camada "Buffers"; menu de contexto',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         await page.setInputFiles('#camadas-arquivo', quadrado);
@@ -18,12 +18,12 @@ module.exports = {
         await page.waitForTimeout(500);
         await page.click('#tabela-abrir');
         await page.waitForSelector('#tabela-corpo .tabela-linha');
-        afirmar.ok(await page.isDisabled('#tabela-buffer'), 'sem feição escolhida, Buffer inativo');
+        afirmar.ok(await page.isDisabled('#ferr-buffer') && !(await page.$('#tabela-buffer')), 'sem feição escolhida, Buffer inativo (e fora da tabela)');
         await page.click('#tabela-corpo .tabela-linha .col-numero');
-        afirmar.ok(!(await page.isDisabled('#tabela-buffer')), 'com a linha escolhida (fora da edição), Buffer ativo');
+        afirmar.ok(!(await page.isDisabled('#ferr-buffer')), 'com a linha escolhida (fora da edição), Buffer ativo');
         const r = await page.evaluate(() => document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect().toJSON());
 
-        await page.click('#tabela-buffer');
+        await page.click('#ferr-buffer');
         await page.waitForSelector('#buffer-dialog[open]');
         await page.fill('#buffer-distancia', '0');
         await page.click('#buffer-ok');

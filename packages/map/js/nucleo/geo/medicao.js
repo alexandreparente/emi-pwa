@@ -10,19 +10,25 @@ import { distanciaM, elipsoide, fechar } from './geodesia.js';
  *    segmento, do centro do segmento) ou outra projeção em metros;
  *  - elipsoidal: no elipsoide GRS80, pela GeographicLib (geodésicas de Karney: Inverse e PolygonArea), sem projeção.
  * Padrão (o cálculo de antes): área plana em Albers; comprimento e perímetro elipsoidais.
+ * Buffer (nucleo/edicao/buffer.js): sempre plano, numa projeção em metros: { projecao: 'aeqd' | 'utm' | 'outra', def }; a
+ *   azimutal equidistante centrada na feição (padrão), a UTM SIRGAS 2000 do fuso da feição ou outra projeção em metros.
+ * Nomes na tela: os oficiais (EPSG), como SIRGAS 2000 / Brasil Albers (EPSG:10857), a mesma definição de ALBERS_DEF.
  * O ponto na superfície (centroide) é sempre o do JSTS em Albers (geo/geometria.js).
  * Bibliotecas lidas de globalThis: proj4, jsts, geodesic. Funções puras.
  *
- *   MEDICAO_PADRAO, METODOS, PROJECOES
- *   sanearMedicao(raw) → { area, comprimento }          definicaoProjecao(texto) → def proj4 (lança Error com o motivo)
+ *   MEDICAO_PADRAO, METODOS, PROJECOES, PROJECOES_BUFFER
+ *   sanearMedicao(raw) → { area, comprimento, buffer }  definicaoProjecao(texto) → def proj4 (lança Error com o motivo)
+ *   defBuffer(escolha, [lat, lon] do centro da feição) → def proj4 da projeção do buffer
  *   medidorDe(medicao) → { area(feicoes), comprimento(coords), perimetro(rings), distancia(a, b), descricao: { area, comprimento } }
  * Coordenadas [lat, lon]; feições no formato dos leitores ({ kind: 'poly', rings }).
  */
-export const METODOS = { plano: 'Plano, numa projeção', elipsoidal: 'Elipsoidal (geodésico, sem projeção)' };
-export const PROJECOES = { albers: 'Albers de área igual do Brasil (IBGE)', utm: 'UTM no fuso da feição (SIRGAS 2000)', outra: 'Outra (código EPSG ou definição proj4)' };
+export const METODOS = { plano: 'Plano (numa projeção)', elipsoidal: 'Elipsoidal: SIRGAS 2000 (Geográfico), EPSG:4674' };
+export const PROJECOES = { albers: 'SIRGAS 2000 / Brasil Albers (EPSG:10857)', utm: 'SIRGAS 2000 / UTM (fuso da feição)', outra: 'Outra (código EPSG ou definição proj4)' };
+export const PROJECOES_BUFFER = { aeqd: 'SIRGAS 2000 / Azimutal Equidistante (centro na feição)', utm: 'SIRGAS 2000 / UTM (fuso da feição)', outra: 'Outra (código EPSG ou definição proj4)' };
 export const MEDICAO_PADRAO = Object.freeze({
     area: Object.freeze({ metodo: 'plano', projecao: 'albers', def: '' }),
     comprimento: Object.freeze({ metodo: 'elipsoidal', projecao: 'albers', def: '' }),
+    buffer: Object.freeze({ projecao: 'aeqd', def: '' }),
 });
 
 function libs() {
@@ -42,7 +48,7 @@ export function definicaoProjecao(texto) {
     const codigo = /^(?:epsg:)?(\d{4,6})$/i.exec(t);
     if (codigo) {
         def = defEpsg(codigo[1]);
-        if (!def) throw new Error(`EPSG:${codigo[1]} não está entre os códigos que o aplicativo conhece (UTM WGS 84 e SIRGAS 2000, Web Mercator, Albers BDC). Informe a definição proj4 (+proj=…), que o epsg.io mostra.`);
+        if (!def) throw new Error(`EPSG:${codigo[1]} não está entre os códigos que o aplicativo conhece (UTM WGS 84 e SIRGAS 2000, Web Mercator, SIRGAS 2000 / Brasil Albers). Informe a definição proj4 (+proj=…), que o epsg.io mostra.`);
     } else if (/^\+proj=/.test(t)) def = t;
     else throw new Error('Use um código EPSG (ex. EPSG:31984) ou uma definição proj4 (+proj=…).');
     let proj;
@@ -65,9 +71,26 @@ function sanearEscolha(raw, padrao) {
     return e;
 }
 
+/** A escolha do buffer saneada: projeção conhecida; "outra" com definição inválida volta ao padrão */
+function sanearBuffer(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {}, padrao = MEDICAO_PADRAO.buffer;
+    const e = { projecao: PROJECOES_BUFFER[r.projecao] ? r.projecao : padrao.projecao, def: typeof r.def === 'string' ? r.def.trim().slice(0, 500) : '' };
+    if (e.projecao === 'outra') { try { definicaoProjecao(e.def); } catch { e.projecao = padrao.projecao; } }
+    return e;
+}
+
 export function sanearMedicao(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    return { area: sanearEscolha(r.area, MEDICAO_PADRAO.area), comprimento: sanearEscolha(r.comprimento, MEDICAO_PADRAO.comprimento) };
+    return { area: sanearEscolha(r.area, MEDICAO_PADRAO.area), comprimento: sanearEscolha(r.comprimento, MEDICAO_PADRAO.comprimento), buffer: sanearBuffer(r.buffer) };
+}
+
+/** Projeção do buffer para uma feição de centro [lat, lon]: azimutal equidistante centrada nele (GRS80, o elipsoide do
+ *  SIRGAS 2000), UTM SIRGAS 2000 do fuso dele ou a definição dada (lança Error com o motivo, se inválida) */
+export function defBuffer(escolha, [lat, lon]) {
+    const e = escolha || MEDICAO_PADRAO.buffer;
+    if (e.projecao === 'utm') return defUtmSirgas([lat, lon]);
+    if (e.projecao === 'outra') return definicaoProjecao(e.def);
+    return `+proj=aeqd +lat_0=${lat} +lon_0=${lon} +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs`;
 }
 
 /** UTM SIRGAS 2000 (elipsoide GRS80) do fuso de um ponto [lat, lon] */
@@ -85,11 +108,11 @@ function centro(pontos) {
 
 /** Texto curto do método, para a tela (propriedades e tabela) */
 function descrever(e) {
-    if (e.metodo === 'elipsoidal') return 'elipsoidal (GRS80)';
-    if (e.projecao === 'albers') return 'plana em Albers (IBGE)';
-    if (e.projecao === 'utm') return 'plana em UTM (fuso da feição)';
+    if (e.metodo === 'elipsoidal') return 'elipsoidal, SIRGAS 2000 (Geográfico), EPSG:4674';
+    if (e.projecao === 'albers') return 'plana, SIRGAS 2000 / Brasil Albers (EPSG:10857)';
+    if (e.projecao === 'utm') return 'plana, SIRGAS 2000 / UTM (fuso da feição)';
     const codigo = /^(?:epsg:)?(\d{4,6})$/i.exec(e.def);
-    return 'plana em ' + (codigo ? 'EPSG:' + codigo[1] : 'projeção própria');
+    return 'plana, ' + (codigo ? 'EPSG:' + codigo[1] : 'projeção própria');
 }
 
 function criarMedidor(medicao) {

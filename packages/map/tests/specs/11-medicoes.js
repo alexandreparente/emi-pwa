@@ -74,8 +74,22 @@ module.exports = {
         await abrirAba();
         afirmar.ok(await page.inputValue('#med-area-def') === 'EPSG:31983' && (await vis())['area-def'], 'aba mostra a escolha guardada');
 
+        // buffer: só a projeção (sem método); "Outra" mostra a definição; UTM grava
+        const buffer = () => page.evaluate(async () => ({ guardada: (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.medicao.buffer,
+            metodo: !!document.getElementById('med-buffer-metodo'), def: !document.getElementById('med-buffer-def-campo').hidden,
+            opcoes: [...document.getElementById('med-buffer-projecao').options].map(o => o.textContent) }));
+        let b = await buffer();
+        afirmar.ok(b.guardada.projecao === 'aeqd' && !b.metodo && !b.def && b.opcoes.includes('SIRGAS 2000 / Azimutal Equidistante (centro na feição)'), 'buffer: azimutal equidistante, sem método: ' + JSON.stringify(b));
+        await escolher(page, 'med-buffer-projecao', 'outra');
+        afirmar.ok((await buffer()).def, 'buffer em "Outra" mostra a definição');
+        await escolher(page, 'med-buffer-projecao', 'utm');
+        b = await buffer();
+        afirmar.ok(b.guardada.projecao === 'utm' && !b.def, 'buffer em UTM guardado: ' + JSON.stringify(b.guardada));
+        afirmar.ok(await page.evaluate(() => [...document.getElementById('med-area-projecao').options].some(o => o.textContent === 'SIRGAS 2000 / Brasil Albers (EPSG:10857)')), 'nome oficial do Albers');
+
         // restaurar padrões: volta à tabela de antes
         await page.click('#med-restaurar');
+        afirmar.igual((await buffer()).guardada, { projecao: 'aeqd', def: '' }, 'restaurar volta o buffer ao padrão');
         afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false }, 'padrões restaurados na aba');
         await page.click('#settings-close');
         await page.click('.camada-item:nth-child(1) .queue-item-name');

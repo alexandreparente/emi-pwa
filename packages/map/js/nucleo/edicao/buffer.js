@@ -1,11 +1,14 @@
+import { defBuffer } from '../geo/medicao.js';
+
 /**
  * Buffer em metros de uma geometria (ponto, linha ou polígono, simples ou múltiplos), pelo JSTS (Geometry.buffer).
- * O JSTS mede no plano: a geometria vai para uma projeção azimutal equidistante (proj4, +proj=aeqd no GRS80) centrada
- * no meio da feição, onde as distâncias a partir do centro são exatas e, no tamanho de uma feição de campo, a
- * deformação é desprezível (fator de escala ≈ 1 + d²/6R²: 1,00001 a 50 km do centro). O resultado volta a [lon, lat].
- * Bibliotecas de globalThis (vendor/jsts, vendor/proj4). Função pura.
+ * O JSTS mede no plano: a geometria vai para a projeção escolhida em Configurações > Medições (geo/medicao.js, defBuffer)
+ * e o resultado volta a [lon, lat]. Padrão: azimutal equidistante (proj4, +proj=aeqd no GRS80) centrada no meio da
+ * feição, onde as distâncias a partir do centro são exatas e, no tamanho de uma feição de campo, a deformação é
+ * desprezível (fator de escala ≈ 1 + d²/6R²: 1,00001 a 50 km do centro). A UTM do fuso erra até ~0,04% (fator 0,9996
+ * no meridiano central). Bibliotecas de globalThis (vendor/jsts, vendor/proj4). Função pura.
  *
- *   bufferMetros(geometria GeoJSON, distância em metros) → GeoJSON Polygon ou MultiPolygon
+ *   bufferMetros(geometria GeoJSON, distância em metros, escolha = { projecao, def }) → GeoJSON Polygon ou MultiPolygon
  * Lança Error (mensagem para o usuário) com distância fora de (0, DISTANCIA_MAX] ou geometria sem resultado.
  */
 export const DISTANCIA_MAX = 100000;
@@ -30,14 +33,14 @@ function centro(coords) {
     return [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 
-export function bufferMetros(geometria, distancia) {
+export function bufferMetros(geometria, distancia, escolha) {
     const d = Number(distancia);
     if (!Number.isFinite(d) || d <= 0) throw new Error('Informe uma distância maior que zero, em metros.');
     if (d > DISTANCIA_MAX) throw new Error(`A distância máxima é de ${DISTANCIA_MAX / 1000} km.`);
     if (!geometria || !geometria.coordinates) throw new Error('Feição sem geometria.');
     const { jsts, proj4 } = libs();
     const [lon0, lat0] = centro(geometria.coordinates);
-    const proj = proj4('EPSG:4326', `+proj=aeqd +lat_0=${lat0} +lon_0=${lon0} +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs`);
+    const proj = proj4('EPSG:4326', defBuffer(escolha, [lat0, lon0]));
     const plana = { type: geometria.type, coordinates: mapear(geometria.coordinates, (p) => proj.forward([p[0], p[1]])) };
     const g = new jsts.io.GeoJSONReader().read(plana).buffer(d, SEGMENTOS);
     if (g.isEmpty()) throw new Error('O buffer não gerou área.');

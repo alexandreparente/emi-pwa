@@ -1,9 +1,9 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
-import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js';
+import { METODOS, MEDICAO_PADRAO, PROJECOES, PROJECOES_BUFFER } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
- * dicas e complementos), Medições (método e projeção da área e do comprimento; ids med-<area|comprimento>-<metodo|projecao|def|msg>)
+ * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|projecao|def|msg>, o buffer sem método)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -18,6 +18,14 @@ const escolha = (qual, titulo) => [
     { selecao: { id: `med-${qual}-projecao`, rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES), padrao: MEDICAO_PADRAO[qual].projecao, idCampo: `med-${qual}-projecao-campo` } },
     { campo: { id: `med-${qual}-def`, rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: `med-${qual}-def-campo`, oculto: true } },
     { msg: `med-${qual}-msg` },
+];
+/** Bloco do buffer: só a projeção (o buffer é sempre plano) e, em "Outra", o código EPSG ou a definição proj4 */
+const escolhaBuffer = () => [
+    { sub: 'Buffer' },
+    { selecao: { id: 'med-buffer-projecao', rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_BUFFER), padrao: MEDICAO_PADRAO.buffer.projecao, idCampo: 'med-buffer-projecao-campo' } },
+    { campo: { id: 'med-buffer-def', rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: 'med-buffer-def-campo', oculto: true } },
+    { msg: 'med-buffer-msg' },
+    { nota: 'O buffer é calculado no plano da projeção escolhida. A azimutal equidistante, centrada em cada feição, mantém as distâncias a partir do centro; a UTM tem fator de escala de 0,9996 a 1,0010 dentro do fuso.' },
 ];
 
 montarConfiguracoes({
@@ -43,9 +51,10 @@ montarConfiguracoes({
         {
             id: 'medicoes', rotulo: 'Medições',
             blocos: [
-                { nota: 'Como o aplicativo calcula a área e os comprimentos (perímetro, comprimento da linha, lados nos rótulos, trilha). <strong>Plano</strong>: as coordenadas vão para a projeção escolhida e a medida é feita no plano. <strong>Elipsoidal</strong>: a medida é feita no elipsoide GRS80 (o do SIRGAS 2000), sem projeção. Padrão: área plana em Albers do Brasil (IBGE) e comprimentos elipsoidais.' },
+                { nota: 'Como o aplicativo calcula a área, os comprimentos (perímetro, comprimento da linha, lados nos rótulos, trilha) e o buffer. <strong>Plano</strong>: as coordenadas vão para a projeção escolhida e a medida é feita no plano. <strong>Elipsoidal</strong>: a medida é feita no elipsoide GRS80 do SIRGAS 2000 (Geográfico), EPSG:4674, sem projeção. Padrão: área plana em SIRGAS 2000 / Brasil Albers (EPSG:10857), comprimentos elipsoidais e buffer em SIRGAS 2000 / Azimutal Equidistante.' },
                 ...escolha('area', 'Área'),
                 ...escolha('comprimento', 'Comprimento e perímetro'),
+                ...escolhaBuffer(),
                 { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões das medições' }] },
                 { nota: 'Vale para a tabela de atributos, as propriedades, os rótulos de medidas, a exportação e a trilha, e fica guardado neste navegador.' },
             ],

@@ -383,7 +383,7 @@
 }
 
 .pesquisa-modo[aria-expanded="true"] {
-    background: var(--ui-flutuante-hover);
+    background: var(--ui-flutuante-pressionado);
 }
 
 .pesquisa-botao .icone {
@@ -402,10 +402,15 @@
 }
 
 @media (hover: hover) {
-    .pesquisa-modo:hover,
+    .pesquisa-modo:not([aria-expanded="true"]):hover,
     .pesquisa-botao:not(:disabled):hover {
         background: var(--ui-flutuante-hover);
     }
+}
+
+.pesquisa-modo:active,
+.pesquisa-botao:not(:disabled):active {
+    background: var(--ui-flutuante-pressionado);
 }
 
 .pesquisa-botao[hidden],
@@ -969,10 +974,11 @@
     gap: var(--ui-espaco-2);
 }
 
+/* Perfis e Calcular da rota: o botão secundário do DS (borda no azul interativo); estados por cima do fundo */
 .rota-perfil,
 .rota-botao {
     padding: var(--ui-espaco-1) var(--ui-espaco-4);
-    border: 1px solid var(--ui-borda);
+    border: 1px solid var(--ui-primaria);
     border-radius: var(--ui-raio-sm);
     background: var(--ui-superficie);
     color: var(--ui-primaria);
@@ -982,21 +988,27 @@
 }
 
 .rota-botao {
-    border-color: var(--ui-primaria);
     font-weight: var(--ui-peso-semi);
 }
 
 .rota-perfil.ativa {
-    background: var(--ui-ligado);
+    background-color: var(--ui-ligado);
     border-color: var(--ui-ligado);
     color: var(--ui-superficie);
+    --ui-hover: var(--ui-hover-sobre-escuro);
+    --ui-pressionado: var(--ui-pressionado-sobre-escuro);
 }
 
 @media (hover: hover) {
-    .rota-perfil:not(.ativa):hover,
+    .rota-perfil:hover,
     .rota-botao:hover {
-        background: var(--ui-hover);
+        background-image: linear-gradient(var(--ui-hover), var(--ui-hover));
     }
+}
+
+.rota-perfil:active,
+.rota-botao:active {
+    background-image: linear-gradient(var(--ui-pressionado), var(--ui-pressionado));
 }
 
 .rota-status {

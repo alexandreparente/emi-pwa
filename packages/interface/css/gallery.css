@@ -70,12 +70,12 @@
 }
 
 .gallery-tile:hover {
-    border-color: var(--ui-primaria);
+    border-color: var(--ui-primaria); background: var(--ui-hover);
 }
 
 .gallery-tile.selected {
-    border-color: var(--ui-primaria);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-marca) 18%, transparent);
+    border-color: var(--ui-selecionado);
+    box-shadow: 0 0 0 var(--surface-width-md) var(--ui-selecionado);
 }
 
 .gallery-thumb {

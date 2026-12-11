@@ -42,11 +42,11 @@
 
 .drop-btn:hover {
     border-color: var(--ui-primaria);
-    background: var(--ui-primaria-clara);
+    background: var(--ui-hover);
 }
 
 .drop-btn:has(input:disabled) {
-    opacity: .5;
+    opacity: var(--ui-desabilitado);
     cursor: not-allowed;
     border-color: var(--ui-borda-forte);
     background: var(--ui-superficie);

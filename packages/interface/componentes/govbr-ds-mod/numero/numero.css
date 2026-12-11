@@ -13,7 +13,7 @@
     margin: 0; padding: 0; border: 0; border-radius: var(--ui-raio-sm); background: transparent; cursor: pointer;
     color: var(--interactive, var(--ui-primaria)); font-size: var(--ui-fonte-maior); line-height: 1;
 }
-.numero-spin button:hover { background: var(--ui-selecao-clara); }
-.numero-spin button:active { background: var(--ui-primaria-clara); }
+.numero-spin button:hover { background: var(--ui-hover); }
+.numero-spin button:active { background: var(--ui-pressionado); }
 .numero-campo > input:disabled ~ .numero-spin button,
-fieldset:disabled .numero-spin button { color: var(--ui-texto-desabilitado); cursor: not-allowed; pointer-events: none; }
+fieldset:disabled .numero-spin button { opacity: var(--ui-desabilitado); cursor: not-allowed; pointer-events: none; }

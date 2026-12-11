@@ -13,9 +13,9 @@
 .ed-prop { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .ed-lista { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; border: 1px solid var(--ui-borda-suave); border-radius: var(--ui-raio-sm); }
 .ed-li { display: flex; align-items: center; gap: var(--ui-espaco-3); padding: 3px var(--ui-espaco-3); font-size: var(--ui-fonte-sm); cursor: pointer; border-bottom: 1px solid var(--ui-borda-suave); }
-.ed-li.sel { background: var(--ui-selecao); }
+.ed-li.sel { background: var(--ui-selecionado); color: var(--ui-texto-sobre-escuro); --ui-texto: var(--ui-texto-sobre-escuro); --ui-texto-escuro: var(--ui-texto-sobre-escuro); --ui-texto-secundario: var(--ui-texto-sobre-escuro); --ui-texto-fraco: var(--ui-texto-sobre-escuro); --ui-primaria: var(--ui-texto-sobre-escuro); --color: var(--color-dark); --color-rgb: var(--color-dark-rgb); --interactive: var(--interactive-dark); --interactive-rgb: var(--interactive-dark-rgb); --hover: var(--hover-dark); }
 .ed-li.pagina { background: var(--ui-fundo-sutil); font-weight: 600; }
-.ed-li.pagina.sel { background: var(--ui-selecao); }
+.ed-li.pagina.sel { background: var(--ui-selecionado); color: var(--ui-texto-sobre-escuro); --ui-texto: var(--ui-texto-sobre-escuro); --ui-texto-escuro: var(--ui-texto-sobre-escuro); --ui-texto-secundario: var(--ui-texto-sobre-escuro); --ui-texto-fraco: var(--ui-texto-sobre-escuro); --ui-primaria: var(--ui-texto-sobre-escuro); --color: var(--color-dark); --color-rgb: var(--color-dark-rgb); --interactive: var(--interactive-dark); --interactive-rgb: var(--interactive-dark-rgb); --hover: var(--hover-dark); }
 .ed-li.alvo { box-shadow: inset 0 2px 0 var(--ui-primaria); }
 .ed-li small { color: var(--ui-texto-fraco); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-li-b { display: flex; gap: var(--ui-espaco-1); }
@@ -44,8 +44,8 @@
 .ed-ov { position: absolute; inset: 0; }
 .ed-mg { position: absolute; border: 1px dashed color-mix(in srgb, var(--ui-destaque-edicao) 70%, transparent); pointer-events: none; box-sizing: border-box; }
 .ed-bk { position: absolute; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--ui-primaria) 55%, transparent); cursor: move; }
-.ed-bk:hover { background: color-mix(in srgb, var(--ui-primaria) 8%, transparent); }
-.ed-bk.sel { border: 2px solid var(--ui-primaria); background: color-mix(in srgb, var(--ui-primaria) 8%, transparent); }
+.ed-bk:hover { background: var(--ui-hover); }
+.ed-bk.sel { border: 2px solid var(--ui-selecionado); background: var(--ui-hover); }
 .ed-bk.estouro { border-color: var(--ui-perigo); }
 .ed-rot { position: absolute; left: 0; top: 0; font-size: var(--ui-fonte-xs); background: color-mix(in srgb, var(--ui-primaria) 85%, transparent); color: var(--ui-superficie); padding: 0 3px; pointer-events: none; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ed-h { position: absolute; width: 9px; height: 9px; background: var(--ui-superficie); border: 1px solid var(--ui-primaria); box-sizing: border-box; }

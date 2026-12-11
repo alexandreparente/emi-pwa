@@ -88,19 +88,19 @@
 }
 
 .ferramenta:hover {
-    background: var(--ui-fundo-sutil);
+    background: var(--ui-hover);
     border-color: var(--ui-borda);
 }
 
 .ferramenta.ativa,
 .ferramenta.ativa:hover {
-    background: var(--ui-primaria);
-    border-color: var(--ui-primaria);
+    background: var(--ui-ligado);
+    border-color: var(--ui-ligado);
     color: var(--ui-superficie);
 }
 
 .ferramenta:disabled {
-    opacity: 0.35;
+    opacity: var(--ui-desabilitado);
     cursor: default;
     background: transparent;
     border-color: transparent;
@@ -287,7 +287,7 @@
 }
 
 .tabela-linha:hover td {
-    background: var(--ui-fundo-sutil);
+    background: var(--ui-hover);
 }
 
 .tabela-linha.is-atual td {
@@ -455,7 +455,18 @@
 
 .pesquisa-menu-item[aria-checked="true"]:not(:disabled) {
     font-weight: var(--ui-peso-semi);
-    background: var(--ui-primaria-clara);
+    background: var(--ui-selecionado);
+    color: var(--ui-texto-sobre-escuro);
+    --ui-texto: var(--ui-texto-sobre-escuro);
+    --ui-texto-escuro: var(--ui-texto-sobre-escuro);
+    --ui-texto-secundario: var(--ui-texto-sobre-escuro);
+    --ui-texto-fraco: var(--ui-texto-sobre-escuro);
+    --ui-primaria: var(--ui-texto-sobre-escuro);
+    --color: var(--color-dark);
+    --color-rgb: var(--color-dark-rgb);
+    --interactive: var(--interactive-dark);
+    --interactive-rgb: var(--interactive-dark-rgb);
+    --hover: var(--hover-dark);
 }
 
 .pesquisa-menu-item:disabled {
@@ -464,12 +475,12 @@
 }
 
 .pesquisa-menu-item:not(:disabled):focus-visible {
-    background: var(--ui-fundo-sutil);
+    background: var(--ui-hover);
 }
 
 @media (hover: hover) {
     .pesquisa-menu-item:not(:disabled):hover {
-        background: var(--ui-fundo-sutil);
+        background: var(--ui-hover);
     }
 }
 
@@ -557,7 +568,7 @@
 .pesquisa-item:hover,
 .pesquisa-item.foco,
 .pesquisa-item:focus-visible {
-    background: var(--ui-fundo-sutil);
+    background: var(--ui-hover);
 }
 
 .pesquisa-item > span {
@@ -624,7 +635,7 @@
 }
 
 .camada-item button:disabled {
-    opacity: 0.35;
+    opacity: var(--ui-desabilitado);
     cursor: default;
 }
 
@@ -979,15 +990,15 @@
 }
 
 .rota-perfil.ativa {
-    background: var(--ui-primaria);
-    border-color: var(--ui-primaria);
+    background: var(--ui-ligado);
+    border-color: var(--ui-ligado);
     color: var(--ui-superficie);
 }
 
 @media (hover: hover) {
     .rota-perfil:not(.ativa):hover,
     .rota-botao:hover {
-        background: var(--ui-primaria-clara);
+        background: var(--ui-hover);
     }
 }
 

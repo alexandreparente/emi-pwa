@@ -24,7 +24,7 @@
 }
 
 /* Cartão inativo: o modelo em uso não tem o bloco que ele controla */
-.br-card.is-inativo { opacity: .55; }
+.br-card.is-inativo { opacity: var(--ui-desabilitado); }
 
 .br-card.is-inativo .card-header,
 .br-card.is-inativo .card-header-icon,

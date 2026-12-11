@@ -91,7 +91,14 @@
     --ui-raio-sm: var(--surface-rounder-sm);   /* 4 */
     --ui-raio-md: var(--surface-rounder-md);   /* 8 */
     --ui-raio-pilula: var(--surface-rounder-pill);
-    --ui-desabilitado: var(--disabled);   /* opacidade de item desabilitado (0,45) */
+    /* Estados interativos do DS (decisão da responsável, F2b C16/C17): hover e pressionado são o azul interativo com a
+       opacidade --hover (0,16) e --pressed (0,45) do DS; ligado (botão ativo) é --active; selecionado é --selected com
+       texto claro; desabilitado é a opacidade --disabled (0,45) */
+    --ui-hover: color-mix(in srgb, var(--interactive) calc(var(--hover) * 100%), transparent);
+    --ui-pressionado: color-mix(in srgb, var(--interactive) calc(var(--pressed) * 100%), transparent);
+    --ui-ligado: var(--active);
+    --ui-selecionado: var(--selected);
+    --ui-desabilitado: var(--disabled);
     --ui-sombra-sm: var(--surface-shadow-sm);
     --ui-sombra-md: var(--surface-shadow-md);
     --ui-sombra-lg: var(--surface-shadow-xl);
@@ -121,10 +128,10 @@
     --ui-flutuante-fundo: var(--ui-superficie);
     --ui-flutuante-borda: var(--ui-borda);
     --ui-flutuante-icone: var(--ui-primaria);
-    --ui-flutuante-hover: var(--ui-selecao-clara);
+    --ui-flutuante-hover: var(--ui-hover);
     --ui-flutuante-hover-borda: var(--ui-primaria);
-    --ui-flutuante-ligado: var(--ui-primaria);
-    --ui-flutuante-ligado-hover: var(--ui-primaria-hover);
+    --ui-flutuante-ligado: var(--ui-ligado);
+    --ui-flutuante-ligado-hover: color-mix(in srgb, var(--ui-ligado), var(--pure-0) calc(var(--hover) * 100%));
     --ui-flutuante-ligado-icone: var(--ui-superficie);
     --ui-flutuante-desabilitado: var(--ui-desabilitado);
     --ui-flutuante-raio: var(--ui-raio-sm);

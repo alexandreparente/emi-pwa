@@ -81,7 +81,7 @@
 
 /* Opções bloqueadas até haver fotos na fila */
 .sidebar .card-content:disabled {
-    opacity: 0.55;
+    opacity: var(--ui-desabilitado);
 }
 
 .sidebar-lock-note {

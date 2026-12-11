@@ -2,7 +2,7 @@
    A altura vem do token --ui-carrossel-altura, definido por quem usa (padrão 240 px). */
 .br-carousel.carrossel { --carousel-min-height: var(--ui-carrossel-altura, 240px); --carousel-button-fix-height: 40px; min-height: var(--carousel-min-height); height: var(--carousel-min-height); }
 .br-carousel.carrossel .carousel-btn-next, .br-carousel.carrossel .carousel-btn-prev { font-size: var(--ui-fonte-md); }
-.br-carousel.carrossel .carousel-btn-next[disabled], .br-carousel.carrossel .carousel-btn-prev[disabled] { opacity: .35; }
+.br-carousel.carrossel .carousel-btn-next[disabled], .br-carousel.carrossel .carousel-btn-prev[disabled] { opacity: var(--ui-desabilitado); }
 .br-carousel.carrossel .carousel-page .carousel-content, .br-carousel.carrossel .carousel-page > * { width: 100%; }
 .br-carousel.carrossel .carousel-step .br-step { padding-block: 0; }   /* o padding do DS (8 px) passava da faixa de 40 px reservada ao indicador */
 .br-carousel.carrossel .carousel-stage { left: 50px; width: calc(100% - var(--carousel-button-fix-width)); }   /* o palco fica entre as setas em qualquer largura de janela (o DS o alarga abaixo de 992 px, com as setas por cima) */

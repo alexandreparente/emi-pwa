@@ -14,9 +14,9 @@
     cursor: pointer;
 }
 
-.br-cor:hover:not(:disabled) { border-color: var(--hover, var(--ui-texto-secundario)); }
+.br-cor:hover:not(:disabled) { border-color: var(--interactive); }
 .br-cor:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 var(--surface-width-md, 2px) var(--focus); }
-.br-cor:disabled { opacity: .5; cursor: not-allowed; }
+.br-cor:disabled { opacity: var(--ui-desabilitado); cursor: not-allowed; }
 
 .br-cor::-webkit-color-swatch-wrapper { padding: 0; }
 .br-cor::-webkit-color-swatch { border: 0; border-radius: calc(var(--ui-raio-sm) - 1px); }

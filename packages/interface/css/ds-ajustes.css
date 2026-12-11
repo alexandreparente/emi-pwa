@@ -40,7 +40,7 @@
 
 /* O DS só troca o cursor dos botões desabilitados; no rodapé eles também ficam esmaecidos */
 .app-footer .br-button:disabled {
-    opacity: 0.55;
+    opacity: var(--ui-desabilitado);
 }
 
 .br-button.link-btn {
@@ -96,7 +96,7 @@
 
 /* Configurações, item aberto só para ver (configuracoes-edicao.js, is-visualizando): o br-select fica em cinza e não abre */
 .settings-panel.is-visualizando .br-select {
-    opacity: .6;
+    opacity: var(--ui-desabilitado);
     pointer-events: none;
 }
 

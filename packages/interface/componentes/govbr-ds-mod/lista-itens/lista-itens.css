@@ -56,7 +56,7 @@
 }
 
 .queue-item.br-item:hover {
-    background: var(--ui-fundo-sutil);
+    background: var(--ui-hover);
 }
 
 .queue-item.dragging { opacity: 0.4; }
@@ -65,9 +65,20 @@
 
 .queue-item.drop-after { box-shadow: inset 0 -2px 0 var(--ui-primaria); }
 
+/* selecionado (DS --selected): fundo azul e texto claro; dentro dele os tokens de texto e o --interactive viram claros, como o .br-item.active do DS */
 .queue-item.br-item.active {
-    background: var(--ui-selecao-clara);
-    color: var(--ui-texto);
+    background: var(--ui-selecionado);
+    color: var(--ui-texto-sobre-escuro);
+    --ui-texto: var(--ui-texto-sobre-escuro);
+    --ui-texto-escuro: var(--ui-texto-sobre-escuro);
+    --ui-texto-secundario: var(--ui-texto-sobre-escuro);
+    --ui-texto-fraco: var(--ui-texto-sobre-escuro);
+    --ui-primaria: var(--ui-texto-sobre-escuro);
+    --color: var(--color-dark);
+    --color-rgb: var(--color-dark-rgb);
+    --interactive: var(--interactive-dark);
+    --interactive-rgb: var(--interactive-dark-rgb);
+    --hover: var(--hover-dark);
     font-weight: var(--ui-peso-semi);
 }
 
@@ -122,7 +133,7 @@
 }
 
 .queue-item-move:hover {
-    background: var(--ui-borda-suave);
+    background: var(--ui-hover);
     color: var(--ui-primaria);
 }
 
@@ -135,7 +146,7 @@
 
 .queue-item-remove:hover {
     color: var(--ui-perigo);
-    background: var(--ui-perigo-claro);
+    background: var(--ui-hover);
 }
 
 .queue-empty-msg {
@@ -160,20 +171,20 @@
 .tabela-menu-lista { position: fixed; z-index: 1200; min-width: 168px; width: max-content; background: var(--ui-superficie); border: 1px solid var(--ui-borda); box-shadow: var(--ui-sombra-md); padding: var(--ui-espaco-2) 0; }
 .tabela-menu-lista[hidden] { display: none; }
 .tabela-menu-lista .br-item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: var(--ui-espaco-4) var(--ui-espaco-7); font-size: var(--ui-fonte-mini); cursor: pointer; }
-.tabela-menu-lista .br-item:hover:not(:disabled), .tabela-menu-lista .br-item:focus-visible { background: var(--ui-fundo-sutil); }
-.tabela-menu-lista .br-item:disabled { color: var(--ui-texto-desabilitado); cursor: not-allowed; }
+.tabela-menu-lista .br-item:hover:not(:disabled), .tabela-menu-lista .br-item:focus-visible { background: var(--ui-hover); }
+.tabela-menu-lista .br-item:disabled { opacity: var(--ui-desabilitado); cursor: not-allowed; }
 
 /* Estrela de item padrão (Configurações > Temas) */
 .camada-estrela { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; border-radius: 50%; color: var(--ui-borda-forte); }
 button.camada-estrela { cursor: pointer; }
-button.camada-estrela:hover, button.camada-estrela:focus-visible { background: var(--ui-fundo-sutil); color: var(--ui-texto-secundario); }
+button.camada-estrela:hover, button.camada-estrela:focus-visible { background: var(--ui-hover); color: var(--ui-texto-secundario); }
 .camada-estrela.is-ativa { color: var(--ui-aviso); }
 .camada-estrela-inline { color: var(--ui-aviso); width: 1em; height: 1em; vertical-align: -0.12em; margin-right: var(--ui-espaco-1); }
 
 /* Botão da linha sem efeito (seta de subir no primeiro item, de descer no último) */
 .queue-item-move.is-desabilitado,
 .queue-item-move.is-desabilitado:hover {
-    color: var(--ui-texto-desabilitado);
+    opacity: var(--ui-desabilitado);
     background: none;
     cursor: default;
 }

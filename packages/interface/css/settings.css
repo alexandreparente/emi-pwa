@@ -140,7 +140,7 @@
 }
 
 .settings-tab:hover {
-    color: var(--ui-primaria);
+    background: var(--ui-hover);
 }
 
 .settings-tab.is-active {
@@ -217,12 +217,11 @@
    ficam em cinza e sem resposta até o lápis liberar a edição. A lista do painel continua ativa. */
 .settings-panel.is-visualizando input:disabled,
 .settings-panel.is-visualizando textarea:disabled {
-    color: var(--ui-texto-secundario);
-    background: var(--ui-fundo-sutil);
+    opacity: var(--ui-desabilitado);
 }
 
 .settings-panel.is-visualizando .drop-btn {
-    opacity: .5;
+    opacity: var(--ui-desabilitado);
     pointer-events: none;
 }
 

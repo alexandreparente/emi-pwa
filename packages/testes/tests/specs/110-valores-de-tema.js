@@ -28,17 +28,8 @@ const EXCECOES = [
     ['css/app.css', 'border-radius', '2px', 'C10', 'emimap'],
     ['css/imagens.css', 'gap', '14px', 'C7', 'emilayout'],
     ['js/editores/modelos/editor-modelos.css', 'padding', '3px', 'C7', 'emilayout'],
-    ['interface/css/ds-ajustes.css', 'opacity', '0.55', 'C17'],
-    ['interface/css/ds-ajustes.css', 'opacity', '.6', 'C17'],
-    ['interface/css/sidebar.css', 'opacity', '0.55', 'C17'],
-    ['css/ds-ajustes-app.css', 'opacity', '.55', 'C17', 'emilayout'],
-    ['interface/css/settings.css', 'opacity', '.5', 'C17'],
-    ['interface/componentes/govbr-ds-mod/carrossel/carrossel.css', 'opacity', '.35', 'C17'],
-    ['interface/componentes/govbr-ds-mod/cor/cor.css', 'opacity', '.5', 'C17'],
-    ['interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'C17'],
-    ['interface/componentes/govbr-ds-mod/upload/upload.css', 'opacity', '.5', 'C17'],
-    ['css/app.css', 'opacity', '0.35', 'C17', 'emimap'],
-    ['css/app.css', 'opacity', '0.5', 'C17', 'emimap'],
+    ['interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
+    ['css/app.css', 'opacity', '0.5', 'camada oculta no mapa: não é estado do DS', 'emimap'],
 ];
 
 function listar(dir) {

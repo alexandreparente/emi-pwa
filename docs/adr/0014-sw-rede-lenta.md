@@ -21,10 +21,16 @@ guardada numa mesma abertura e quebrar o app.
 
 - Logo depois de uma publicação, quem tem rede muito lenta pode abrir a versão anterior uma vez; a correção chega na
   abertura seguinte.
-- A trava é guardada na memória do service worker; se o navegador o encerrar no meio de uma abertura (raro), os
-  pedidos que faltam voltam à rede primeiro.
+- A trava fica num cache próprio (`emi-trava-*`): vale mesmo se o navegador reiniciar o service worker no meio da
+  abertura. A versão que chega em segundo plano numa abertura travada fica à parte (`emi-*-novo`) e só entra na cópia
+  no começo da abertura seguinte: a cópia não muda no meio de uma abertura.
+- A cópia não é uma versão inteira: tem os arquivos que o app usou com internet, como antes do D7. Um arquivo que não
+  está nela vem da rede, e um arquivo pouco usado pode ser de uma versão mais antiga que os outros (já era assim sem
+  internet). Uma cópia por versão exigiria a lista dos arquivos de cada versão, gerada na montagem: peça nova, fora do
+  D7.
 - Um arquivo que nunca foi usado com internet não está na cópia: nessa abertura ele vem da rede.
-- O spec 115 confere, nos 3 apps, a abertura com a cópia em rede lenta, a trava e a versão publicada em rede boa.
+- O spec 115 confere, nos 3 apps: abertura com a cópia em rede lenta; a trava (também num pedido tardio e depois de
+  reiniciar o service worker); a abertura lenta seguinte com a versão nova; a versão publicada em rede boa.
 
 ## Condição de revisão
 

@@ -2,7 +2,9 @@ const { afirmar } = require('../lib');
 
 /* Service worker em rede muito lenta (D7, plataforma/sw.js), nos 3 aplicativos. Depois de uma visita (cópia guardada):
  *   - a página demora mais que o limite (2,5 s): o app abre com a cópia, sem esperar a rede;
- *   - trava de versão: nessa abertura, nenhum arquivo vem da rede (uma folha de CSS servida "nova" não aparece);
+ *   - trava de versão: nessa abertura, nenhum arquivo vem da rede (uma folha de CSS servida "nova" não aparece), nem um
+ *     pedido feito depois de o navegador reiniciar o service worker;
+ *   - a abertura seguinte, mesmo lenta, já tem a versão nova trazida em segundo plano;
  *   - a página chega a tempo: os arquivos vêm da rede, como antes (a folha "nova" aparece).
  * A rede lenta e a folha nova são simuladas por context.route, que no Chromium também intercepta os pedidos do service worker. */
 module.exports = {
@@ -34,6 +36,21 @@ module.exports = {
         const tempo = Date.now() - t0;
         afirmar.ok(tempo < 5500, `rede lenta: abre com a cópia, sem esperar os 6 s da página (${tempo} ms)`);
         afirmar.igual(await marca(), '', 'trava de versão: a folha nova não entra numa abertura feita com a cópia');
+        // pedido tardio na mesma abertura (a rede, em segundo plano, já trouxe a versão nova): continua a cópia
+        const ler = () => page.evaluate(() => fetch('interface/css/base.css').then(r => r.text()));
+        await page.waitForTimeout(500);
+        afirmar.ok(!(await ler()).includes('--marca-d7'), 'trava de versão: pedido tardio na mesma abertura vem da cópia');
+        // o navegador encerra o service worker (ocioso) e um arquivo é pedido depois: a trava continua valendo
+        const cdp = await contexto.newCDPSession(page);
+        await cdp.send('ServiceWorker.enable');
+        await cdp.send('ServiceWorker.stopAllWorkers');
+        afirmar.ok(!(await ler()).includes('--marca-d7'), 'trava de versão: pedido feito depois de reiniciar o service worker vem da cópia');
+
+        // a abertura seguinte, ainda lenta, já abre com a versão nova trazida em segundo plano (página e folha)
+        await page.waitForTimeout(6500);
+        const t1 = Date.now();
+        await page.reload({ waitUntil: 'domcontentloaded' }); await pronto();
+        afirmar.ok(Date.now() - t1 < 5500 && await marca() === 'nova', `abertura seguinte lenta: cópia com a versão nova (${Date.now() - t1} ms, marca "${await marca()}")`);
 
         // rede boa: a página chega a tempo e a folha nova entra
         await contexto.unroute('**/app.html');

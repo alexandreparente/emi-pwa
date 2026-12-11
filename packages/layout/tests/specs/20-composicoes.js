@@ -200,7 +200,7 @@ module.exports = {
 
         // aba de Configurações descrita e ligada
         const html = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/configuracoes-abas.js'), 'utf8'), app = fs.readFileSync(path.join(RAIZ, 'js/ui/configuracoes/configuracoes-composicao.js'), 'utf8');
-        afirmar.ok(/id: 'composicoes', rotulo: 'Composições'/.test(html) && /fimCadastro\('composicao'/.test(html), 'aba Composições em html.js');
+        afirmar.ok(/id: 'composicoes', rotulo: 'Composições'/.test(html) && /fimCadastro\('composicao'/.test(html), 'aba Composições em configuracoes-abas.js');
         afirmar.ok(/selecao: \{ id: 'settings-composicao-rampa'/.test(html) && /selecao: \{ id: 'settings-composicao-dif-rampa'/.test(html) && !/composicao-(dif-)?cores/.test(html), 'rampas escolhidas em select (sem digitar cores)');
         ['', 'dif-'].forEach(p => afirmar.ok(new RegExp(`par: \\{ id: 'settings-composicao-${p}faixa', campos: \\[\\s*\\{ selecao: \\{ id: 'settings-composicao-${p}rampa'[^}]*\\} \\},\\s*\\{ id: 'settings-composicao-${p}min'[^}]*\\} \\},\\s*\\{ id: 'settings-composicao-${p}max'`).test(html), `rampa, mínimo e máximo lado a lado (${p || 'índice'})`));
         // composições do aplicativo se editam sem destruir o original: a versão do usuário as substitui, com o mesmo id
@@ -231,6 +231,6 @@ module.exports = {
         afirmar.ok(!/ParaAdicionar = \(it\) =>[^\n]*jaAdicionado/.test(dlg) && !/paraAdicionar = \(it\) =>[^\n]*jaAdicionado/.test(dlg), 'o que já está na lista não é filtrado de Adicionar (F07-CA16)');
         afirmar.ok(/forEach\(k => m\.delete\(k\)\)/.test(dlg), 'Adicionar limpa as marcas do que entrou');
         afirmar.ok(fs.existsSync(path.join(RAIZ, 'interface/vendor/govbr-ds/components/accordion.min.css')), 'CSS do Accordion do GovBR-DS em vendor/');
-        afirmar.ok(/'composicoes'/.test(app.match(/const ABAS = \[[^\]]*\]/)[0]) && /composicoes: FORM\(/.test(app), 'aba Composições ligada em app.js');
+        afirmar.ok(/'composicoes'/.test(app.match(/const ABAS = \[[^\]]*\]/)[0]) && /composicoes: FORM\(/.test(app), 'aba Composições ligada em configuracoes-composicao.js');
     },
 };

@@ -146,7 +146,7 @@ export function registrarComuns() {
     } });
 }
 
-/** Liga os botões e campos dos formulários comuns (o Cancelar de cada tipo é ligado em dialogo.js) */
+/** Liga os botões e campos dos formulários comuns (o Cancelar de cada tipo é ligado em configuracoes-janela.js) */
 export function iniciarComuns() {
     $('settings-theme-import').addEventListener('change', (e) => importTheme(e.target));
     $('settings-theme-export').addEventListener('click', exportTheme);

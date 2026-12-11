@@ -9,7 +9,7 @@ import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta
  * nucleo/util/complementos-pacote.js, gravado por persistencia/complementos-instalados.js) e lista os instalados, um por pasta, cada um com a
  * lixeira (apaga a pasta). Os catálogos são lidos ao abrir o aplicativo: depois de instalar ou remover, uma pergunta oferece
  * atualizar agora (recarrega a página) ou depois (a janela de Configurações continua aberta).
- * Ids (descrição das abas, html.js): pref-complementos (arquivo), pref-complementos-msg, pref-complementos-count, pref-complementos-list.
+ * Ids (descrição das abas, configuracoes-abas.js): pref-complementos (arquivo), pref-complementos-msg, pref-complementos-count, pref-complementos-list.
  * Recebe: nada. Devolve: nada.
  */
 function mensagem(texto, erro) {

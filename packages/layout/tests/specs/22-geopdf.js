@@ -1,6 +1,6 @@
 /* GeoPDF com um arquivo só: o plano gravado nas marcas de dados volta igual na leitura, e o PDF impresso basta para
  * georreferenciar. Roda sem navegador: os PDFs "impressos" são montados com a pdf-lib, com as marcas nas posições que a
- * impressão usaria (registro.js), e passam pelo mesmo georreferenciarPdf do diálogo. */
+ * impressão usaria (geopdf-marcas.js), e passam pelo mesmo georreferenciarPdf do diálogo. */
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');

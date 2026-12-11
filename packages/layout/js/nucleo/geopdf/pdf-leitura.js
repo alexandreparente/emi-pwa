@@ -4,7 +4,7 @@ import { decodificarPlano } from './geopdf-dados.js';
 /**
  * Leitura do PDF impresso pelo Chrome: acha as marcas de cada página no conteúdo (retângulos preenchidos com a
  * transparência das marcas, já com as transformações `cm` aplicadas). As de registro dão a medida da impressão (escala e
- * deslocamento, que precisam ser 100% e zero); com ela, as de dados devolvem o plano de georreferenciamento (dados.js).
+ * deslocamento, que precisam ser 100% e zero); com ela, as de dados devolvem o plano de georreferenciamento (geopdf-dados.js).
  *
  *   lerPlanoDoPdf(PDFLib, pdf) → { plano, problemas }   problemas: mensagens para o usuário (vazio = impressão correta)
  */

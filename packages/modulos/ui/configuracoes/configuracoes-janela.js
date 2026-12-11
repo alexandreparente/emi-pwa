@@ -21,7 +21,7 @@ import { renderComuns, restaurarOficial } from './configuracoes-lista.js';
  * Atalhos: um link com `data-config="<aba>"` em qualquer ponto da página (textos ao fim dos cartões, galeria vazia) abre a
  * janela nessa aba; se estiver dentro de outra janela (<dialog>), ela é fechada antes.
  *
- * Arquivos: base.js (registros e estado de edição), comuns.js (formulários das abas comuns), lista.js (as listas) e este.
+ * Arquivos: base.js (registros e estado de edição), comuns.js (formulários das abas comuns), configuracoes-lista.js (as listas) e este.
  * O que só um aplicativo tem entra pela opção `extras` de `initUserSettings`.
  */
 
@@ -32,7 +32,7 @@ export function openSettings(tab) { janela.abrir(tab); }
 
 /**
  * @param {object} o
- * @param {string[]} o.abas              ids das abas, na ordem (os mesmos de html.js)
+ * @param {string[]} o.abas              ids das abas, na ordem (os mesmos de configuracoes-abas.js)
  * @param {object} o.textos              { secaoTemas, secaoResponsavel, secaoCabecalho, destinoMapaBase }: onde o item aparece, nas mensagens
  * @param {object} o.padroes             quais listas têm a estrela de item padrão: { logos, themes, providers, timbres }
  * @param {object} o.provedores          { oficiais: () => [{ id, name, url }], padrao: () => id } dos mapas base do aplicativo

@@ -94,7 +94,7 @@
     max-width: none;
 }
 
-/* Configurações, item aberto só para ver (edicao.js, is-visualizando): o br-select fica em cinza e não abre */
+/* Configurações, item aberto só para ver (configuracoes-edicao.js, is-visualizando): o br-select fica em cinza e não abre */
 .settings-panel.is-visualizando .br-select {
     opacity: .6;
     pointer-events: none;

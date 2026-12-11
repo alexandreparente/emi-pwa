@@ -1,6 +1,6 @@
 /**
  * Dados do GeoPDF gravados no próprio PDF: o plano de georreferenciamento (`planoGeorref`, em georref.js) vira uma
- * sequência de bits, que a impressão grava nas marcas de dados (registro.js), e volta a ser o plano na leitura do PDF.
+ * sequência de bits, que a impressão grava nas marcas de dados (geopdf-marcas.js), e volta a ser o plano na leitura do PDF.
  *
  *   codificarPlano(plano) → bits (0/1)    plano = { dims: {w, h}, total, zona, sul, mapas: [{ pagina, retangulo: {x, y, w, h}, quadro: {x0, x1, y0, y1} }] }
  *   decodificarPlano(lerBit) → { plano } | { erro }     lerBit(i) devolve 0, 1 ou -1 (marca ausente ou ilegível)

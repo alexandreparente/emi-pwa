@@ -8,7 +8,7 @@ import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js'
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
  * cadastrados, ids rotas-endereco-<nome|coord|gps|add> e rotas-enderecos-<msg|count|list>, nas preferências).
- * O HTML sai de editores/configuracoes/montar.js; o comportamento está em app.js (preferências) e em ui/complementos-aba.js.
+ * O HTML sai de editores/configuracoes/montar.js; o comportamento está em configuracoes-composicao.js (preferências) e em ui/complementos-aba.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
 /** Blocos de uma medida da aba Medições: método, projeção (só no plano) e, em "Outra", o código EPSG ou a definição proj4 */

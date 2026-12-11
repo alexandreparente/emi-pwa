@@ -12,7 +12,7 @@ import { $, ABRE_EDITOR, FORMS, config, edicao, editingId, ehOficial, message, o
  * Listas da janela de Configurações: o que entra em cada lista (itens do aplicativo, com cadeado, e do usuário), a estrela de item
  * padrão e o arranjo (ordem com subir e descer, para todos os itens; olho para ocultar os do aplicativo). Clicar num item o mostra
  * no formulário, inativo (edicao.visualizar*); o lápis abre a edição. O item de lista em si é de js/editores/configuracoes/item-lista.js. As listas comuns saem de `renderComuns`; as que só
- * um aplicativo tem entram por `listasExtras` (dialogo.js, opção `extras`) e usam `renderList`.
+ * um aplicativo tem entram por `listasExtras` (configuracoes-janela.js, opção `extras`) e usam `renderList`.
  */
 
 /** Configuração da estrela de um tipo de lista: `tipo` (chave dos padrões), `multi`, `oficiais` (chaves padrão do aplicativo), `chaves` (dos itens fixos, na ordem) e `chave` (do item do usuário) */
@@ -67,7 +67,7 @@ export function fixosEditaveis(kind, mescla, { rotulo, dica, paraFormulario, id 
     }));
 }
 
-/** O nome da lista (ex.: "Logotipos") é o do contador na descrição das abas (html.js): "Logotipos (0)" */
+/** O nome da lista (ex.: "Logotipos") é o do contador na descrição das abas (configuracoes-abas.js): "Logotipos (0)" */
 const rotuloDe = (countId) => $(countId).textContent.replace(/\s*\(\d+\)$/, '');
 
 /**

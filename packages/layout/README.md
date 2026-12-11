@@ -40,7 +40,7 @@ Publicado, é o mesmo `app.html` no GitHub Pages. Mapas base e servidores STAC p
 | O visual do papel impresso | o tema (`itens/temas/`, variáveis `--rp-*`) ou o editor de temas; `css/report.css` só usa `--rp-*` |
 | Ajuste sobre um componente do DS (`.br-*`) | `css/ds-ajustes.css` (ou o CSS do próprio componente em `componentes/`) |
 | Um componente reutilizável | a pasta dele em `componentes/govbr-ds-mod/` |
-| Um editor | `js/editores/<editor>/editor.css` |
+| Um editor | `js/editores/<editor>/editor-<editor>.css` |
 | A versão do Gov.br DS | conferir os apontamentos de `css/tokens.css` e as classes `.br-*` de `ds-ajustes.css` e `componentes/` |
 
 Regras (o teste `13-tokens` falha se forem quebradas): CSS da interface não usa cor hex nem `rgb()` literal, nem token do DS direto (`--gray-*`, `--spacing-scale-*`…): só `--ui-*`; sem `px` onde há token (`padding`/`margin`/`gap`, `font-size`, `border-radius`); papel (`--rp-*`) e interface (`--ui-*`) não se misturam; seletores `.br-*` só em `componentes/`, `css/ds-ajustes.css` e nos editores. Podem ficar em `px`: bordas de 1 px e tamanhos fixos (ícones, alças, miniaturas). O JS só põe `style` para geometria calculada (posição e tamanho no canvas do editor e no papel, em mm ou px) — aparência (cor, fonte) é sempre classe. Redefinir um token do DS dentro de um contexto (como `.sidebar` faz com `--font-size-scale-up-01`) exige redefinir também o `--ui-*` correspondente, porque `tokens.css` resolve no `:root`. Se um dia houver modo escuro, bastará um segundo conjunto de valores em `tokens.css`.

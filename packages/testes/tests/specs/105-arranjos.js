@@ -41,7 +41,7 @@ module.exports = {
         const item = ler('modulos/editores/configuracoes/item-lista.js');
         afirmar.ok(/oculto/.test(item) && /eye-slash/.test(item) && /chevron-up/.test(item) && /chevron-down/.test(item), 'item de lista sem olho ou setas de ordem');
         const ed = ler('modulos/editores/configuracoes/configuracoes-edicao.js');
-        afirmar.ok(['visualizar(', 'visualizarOficial(', 'visualizarFixo(', 'is-visualizando'].every(t => ed.includes(t)), 'edicao.js sem o modo de visualização');
+        afirmar.ok(['visualizar(', 'visualizarOficial(', 'visualizarFixo(', 'is-visualizando'].every(t => ed.includes(t)), 'configuracoes-edicao.js sem o modo de visualização');
         afirmar.ok(ler('interface/css/settings.css').includes('.settings-panel.is-visualizando'), 'settings.css sem o cinza do modo de visualização');
     },
 };

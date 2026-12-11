@@ -8,7 +8,7 @@ import { lerPlanoDoPdf } from './pdf-leitura.js';
  * página (/BBox) ligada ao terreno por quatro pontos de controle (os cantos do quadro, em latitude e longitude), no sistema
  * UTM SIRGAS 2000 da zona do layout. O mapa principal do modelo é sempre georreferenciado e vem primeiro ("Mapa 1").
  *
- *   planoGeorref(modelo, doc) → plano     na impressão: o que gravar nas marcas de dados (dados.js)
+ *   planoGeorref(modelo, doc) → plano     na impressão: o que gravar nas marcas de dados (geopdf-dados.js)
  *   georreferenciarPdf(PDFLib, bytes)     depois: lê o plano das marcas do PDF impresso, confere a impressão e grava a georreferência
  *
  * O PDF impresso basta: não é preciso o arquivo de definições.

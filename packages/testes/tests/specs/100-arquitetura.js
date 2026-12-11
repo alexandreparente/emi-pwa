@@ -18,7 +18,7 @@ const RAIZ = path.resolve(__dirname, '../..');
 const CAMADAS = ['nucleo', 'catalogos', 'persistencia', 'ui', 'editores', 'inicio', 'main.js'];
 const COMPOSICAO = ['inicio', 'main.js'];
 /** Arquivos pelos quais o resto do app usa os editores (o interior de cada editor é dele) */
-const ENTRADA = /^js\/editores\/(temas\/(editor|previa)|galeria\/galeria|configuracoes\/(janela|montar|item-lista|edicao|apoio)|modelos\/editor|imagens\/dialogo)\.js$/;
+const ENTRADA = /^js\/editores\/(temas\/(editor-temas|previa)|galeria\/galeria|configuracoes\/(janela|montar|item-lista|configuracoes-edicao|apoio)|modelos\/editor-modelos|imagens\/imagens-encontradas-janela)\.js$/;
 /** Dívida conhecida (CLAUDE.md, seção 12): [origem, destino, sinal], prefixos de caminho na árvore montada; o desvio só vale
  *  no app que tem o `sinal` (por padrão, o destino) */
 const DESVIOS = [

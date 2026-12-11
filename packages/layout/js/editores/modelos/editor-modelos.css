@@ -86,7 +86,7 @@
 
 
 /* Tela pequena (abaixo de 992 px): o canvas ocupa a janela e as duas colunas viram painéis por cima dele, com 90% da
-   largura, um aberto por vez (editor.js). Os botões (.painel-alternar, css/sidebar.css) ficam nos cantos de cima do
+   largura, um aberto por vez (editor-modelos.js). Os botões (.painel-alternar, css/sidebar.css) ficam nos cantos de cima do
    canvas: o da esquerda (sanduíche/seta) e o da direita (ferramentas/seta). O painel oculto fica com visibility: hidden
    (fora do Tab). */
 @media (max-width: 991.98px) {

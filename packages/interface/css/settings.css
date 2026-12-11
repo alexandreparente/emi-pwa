@@ -213,7 +213,7 @@
 
 .settings-sub:first-child { margin-top: 0; }
 
-/* Item aberto só para ver (clique na lista; edicao.js marca o painel com is-visualizando e desabilita os campos): os campos
+/* Item aberto só para ver (clique na lista; configuracoes-edicao.js marca o painel com is-visualizando e desabilita os campos): os campos
    ficam em cinza e sem resposta até o lápis liberar a edição. A lista do painel continua ativa. */
 .settings-panel.is-visualizando input:disabled,
 .settings-panel.is-visualizando textarea:disabled {

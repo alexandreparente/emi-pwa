@@ -3,7 +3,7 @@ import { initUserSettings as iniciarJanelaComum } from '#modulos/ui/configuracoe
 
 /**
  * Configurações do EMIPhoto: a janela, as listas e os formulários vêm de js/ui/configuracoes/ (compartilhado); aqui ficam só a ordem das
- * abas e os textos e padrões deste aplicativo. As abas e seus campos estão em ./html.js.
+ * abas e os textos e padrões deste aplicativo. As abas e seus campos estão em ./configuracoes-abas.js.
  */
 export function initUserSettings() {
     iniciarJanelaComum({

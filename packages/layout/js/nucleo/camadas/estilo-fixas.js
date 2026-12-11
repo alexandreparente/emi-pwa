@@ -1,10 +1,10 @@
 import { COR_RE, TRANSP_PADRAO, estiloDe, larguraValida, tamanhoValido, transpValida, padraoValido } from './estilo.js';
 
 /**
- * Camadas FIXAS (Centróide, Vértices e Limites municipais; ver ordem.js) com o MESMO modelo de estilo das camadas de
+ * Camadas FIXAS (Centróide, Vértices e Limites municipais; ver camadas-ordem.js) com o MESMO modelo de estilo das camadas de
  * arquivo (estilo.js): nome, modelo, padrão, cor do traço, largura, cor e transparência do preenchimento e, nos pontos,
  * o tamanho. Limites municipais é de polígono e Centróide e Vértices são de ponto; a janela "Editar camada" é a mesma
- * (card.js), com área, vértices e a contagem de pontos inativos. Puro, sem DOM.
+ * (camadas-cartao.js), com área, vértices e a contagem de pontos inativos. Puro, sem DOM.
  *
  * st.estiloFixas = { '@vertices': { nome, modeloId, padrao, ponto, cor, preenchimento, transparencia, largura, tamanho, legenda }, … }:
  * só as camadas que o usuário mudou; as demais valem o PADRAO_FIXAS (os mesmos valores dos modelos de itens/legendas).

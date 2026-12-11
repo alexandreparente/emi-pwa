@@ -6,7 +6,7 @@ Família de aplicativos: o EMILayout e o EMIPhoto devem manter o mesmo padrão d
 
 ## Como executar
 
-1. Na raiz do monorepo, `node scripts/montar.mjs` e `python3 -m http.server 8000 -d dist`.
+1. Na raiz do monorepo, `npm run servir` (monta e serve `dist/` em http://localhost:8000).
 2. Abrir `http://localhost:8000/emilayout/app.html` no Chrome ou no Edge (o ícone de instalação da barra de endereço o instala como aplicativo).
 
 Publicado, é o mesmo `app.html` no GitHub Pages. Mapas base e servidores STAC precisam permitir acesso entre sites (CORS).

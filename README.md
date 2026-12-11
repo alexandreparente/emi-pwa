@@ -86,7 +86,7 @@ Também é aceito um pacote com uma pasta em volta de `itens_addons` (`EMI-PB/it
 
 ## Desenvolvimento
 
-Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou etapa de build. O ambiente de desenvolvimento requer **Node.js** (versão 18 ou superior), **Python 3** para servir os arquivos e, para os testes de ponta a ponta, **Playwright** com Chromium.
+Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou etapa de build. O ambiente de desenvolvimento requer **Node.js** (versão 18 ou superior) e, para os testes de ponta a ponta, o **Playwright** (`npm install` na raiz) com o **Google Chrome** instalado no sistema (`EMI_NAVEGADOR=chromium` usa o Chromium do Playwright, se baixado com `npx playwright install chromium`).
 
 ### Estrutura
 
@@ -98,7 +98,8 @@ packages/
   map/             EMIMap
   android/         app Android do EMIPhoto e do EMILayout (WebView com o site montado; veja packages/android/README.md)
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
-scripts/           montar.mjs, montar-apk.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
+scripts/           montar.mjs, servir.mjs, testar.mjs, medir-carregamento.mjs, montar-apk.mjs, gerar-modelo-tema.mjs, ordenar-itens.mjs
+docs/              ARQUITETURA.md (regras de código), adr/ (decisões), plano/ (reestruturação em curso), relatorios/
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```
@@ -116,8 +117,11 @@ Na raiz do repositório:
 | Comando | O que faz |
 |---|---|
 | `npm run montar` | Monta `dist/emilayout`, `dist/emiphoto` e `dist/emimap`. Para montar apenas um, use `node scripts/montar.mjs layout`, `photo` ou `map`. |
-| `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000`, com os aplicativos em `/emilayout/app.html`, `/emiphoto/app.html` e `/emimap/app.html`. |
+| `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000` (só nesta máquina, 127.0.0.1, sem cache), com os aplicativos em `/emilayout/app.html`, `/emiphoto/app.html` e `/emimap/app.html`. Se o servidor já estiver rodando, só mostra os endereços. |
+| `npm test` | Monta e executa os testes dos três aplicativos: primeiro os sem navegador, depois os de ponta a ponta. Mostra só as falhas e um resumo por aplicativo. |
+| `npm run test:estatico` | Só os testes sem navegador dos três aplicativos (cerca de 1 s). |
 | `npm run test:layout`, `npm run test:photo` e `npm run test:map` | Monta e executa os testes do respectivo aplicativo. |
+| `npm run medir:carregamento` | Mede o carregamento inicial em celular, com rede limitada (FCP, tempo até o botão do menu, requisições). Não é teste. |
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
 | `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
@@ -137,7 +141,7 @@ Há três categorias de testes:
 - **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ; no EMIMap, perímetro, divisão, união, exportação e regras do GPS.
 - **Ponta a ponta (Playwright):** verificam a abertura da interface, a execução dos fluxos e a ausência de erros no console.
 
-Após alterações em `packages/compartilhado`, execute os testes de todos os aplicativos.
+Após alterações em `packages/compartilhado`, execute os testes de todos os aplicativos (`npm test`). Em `dist/emi<app>/tests`, `node run.js [filtro] [--estatico|--navegador] [--detalhe]` executa parte dos testes de um aplicativo.
 
 ### Arquitetura em poucas linhas
 

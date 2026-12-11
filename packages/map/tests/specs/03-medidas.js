@@ -48,7 +48,16 @@ module.exports = {
         afirmar.igual(sanearMedicao({ buffer: { projecao: 'outra', def: 'xyz' } }).buffer, { projecao: 'aeqd', def: 'xyz' }, 'buffer com definição inválida volta ao padrão');
         const mp = medir(geom, padrao);
         afirmar.ok(mp.areaM2 === m.areaM2 && mp.perimetroM === m.perimetroM, 'o padrão dá as mesmas medidas de antes');
-        afirmar.igual(padrao.descricao, { area: 'plana, SIRGAS 2000 / Brasil Albers (EPSG:10857)', comprimento: 'elipsoidal, SIRGAS 2000 (Geográfico), EPSG:4674' }, 'descrição do padrão, com os nomes oficiais');
+        afirmar.igual(padrao.descricao, { area: 'pelo cálculo planimétrico, SIRGAS 2000 / Brasil Albers (EPSG:10857)', comprimento: 'pelo cálculo geodésico, SIRGAS 2000 (Geográfico), EPSG:4674' }, 'descrição do padrão, com os nomes oficiais');
+        // o Albers não é oferecido no comprimento: a escolha guardada volta ao padrão (geodésico); o sistema geodésico WGS 84
+        // muda o comprimento em menos de 1 mm por km
+        afirmar.igual(sanearMedicao({ comprimento: { metodo: 'plano', projecao: 'albers' } }).comprimento, { ...MEDICAO_PADRAO.comprimento }, 'Albers no comprimento volta ao padrão');
+        afirmar.igual(sanearMedicao({ area: { metodo: 'elipsoidal', sistema: 'wgs84' } }).area.sistema, 'wgs84', 'sistema geodésico WGS 84 guardado');
+        const wgs = medidorDe({ area: MEDICAO_PADRAO.area, comprimento: { ...MEDICAO_PADRAO.comprimento, sistema: 'wgs84' } });
+        const linhaKm = [[-15.8, -47.9], [-15.8, -47.8]];
+        const dW = wgs.comprimento(linhaKm), dS = padrao.comprimento(linhaKm);
+        afirmar.ok(dW !== dS && Math.abs(dW - dS) / (dS / 1000) < 0.001, `WGS 84 × SIRGAS 2000: ${(dW - dS) * 1000} mm em ${(dS / 1000).toFixed(1)} km`);
+        afirmar.igual(wgs.descricao.comprimento, 'pelo cálculo geodésico, WGS 84 (Geográfico), EPSG:4326', 'descrição do WGS 84');
         const com = (area, comprimento = MEDICAO_PADRAO.comprimento) => medidorDe({ area, comprimento });
         const elip = medir(geom, com({ metodo: 'elipsoidal', projecao: 'albers', def: '' }));
         afirmar.perto(elip.areaM2, 10000, 0.01, 'área elipsoidal = a de Albers (que é de área igual)');
@@ -61,7 +70,7 @@ module.exports = {
         afirmar.perto(proj.areaM2, utm.areaM2, 0.001, 'definição proj4 digitada');
         const planoC = medidorDe({ area: MEDICAO_PADRAO.area, comprimento: { metodo: 'plano', projecao: 'albers', def: '' } });
         afirmar.perto(medir(geom, planoC).perimetroM, 400, 1e-6, 'perímetro plano em Albers: exatamente os 400 m do quadrado');
-        afirmar.igual(medidorDe({ area: { metodo: 'plano', projecao: 'outra', def: '31983' }, comprimento: MEDICAO_PADRAO.comprimento }).descricao.area, 'plana, EPSG:31983', 'descrição com EPSG');
+        afirmar.igual(medidorDe({ area: { metodo: 'plano', projecao: 'outra', def: '31983' }, comprimento: MEDICAO_PADRAO.comprimento }).descricao.area, 'pelo cálculo planimétrico, EPSG:31983', 'descrição com EPSG');
         const motivo = (t) => { try { definicaoProjecao(t); return ''; } catch (e) { return e.message; } };
         afirmar.ok(/geográfico/.test(motivo('EPSG:4674')) && /não está entre/.test(motivo('EPSG:9999')) && /código EPSG/.test(motivo('qualquer'))
             && /proj4 não reconheceu/.test(motivo('+proj=naoexiste')) && /metros/.test(motivo('+proj=utm +zone=23 +south +units=ft')), 'definições recusadas, com o motivo');

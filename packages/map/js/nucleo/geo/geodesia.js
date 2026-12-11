@@ -4,23 +4,28 @@
  * antípodas. Usadas no GPS e, no método elipsoidal (o padrão), nos comprimentos e perímetros (nucleo/geo/medicao.js).
  * Coordenadas [lat, lon] em graus. Funções puras.
  *
- *   distanciaM(a, b) → m       comprimentoM(coords) → m       perimetroM(rings) → m       elipsoide() → Geodesic (GRS80)
+ *   distanciaM(a, b, nome?) → m       comprimentoM(coords) → m       perimetroM(rings) → m
+ *   elipsoide(nome = 'grs80') → Geodesic: 'grs80' (SIRGAS 2000) ou 'wgs84' (WGS 84)
  */
-const A = 6378137, F = 1 / 298.257222101;
-let geod = null;
+/** Semieixo maior e achatamento: GRS80 (SIRGAS 2000) e WGS 84 */
+const ELIPSOIDES = { grs80: [6378137, 1 / 298.257222101], wgs84: [6378137, 1 / 298.257223563] };
+const criados = new Map();
 
-/** O elipsoide GRS80 da GeographicLib (criado uma vez) */
-export function elipsoide() {
-    if (geod) return geod;
+/** O elipsoide da GeographicLib (cada um criado uma vez) */
+export function elipsoide(nome = 'grs80') {
+    const chave = ELIPSOIDES[nome] ? nome : 'grs80';
+    if (criados.has(chave)) return criados.get(chave);
     const g = globalThis.geodesic;
     if (!g) throw new Error('Biblioteca geographiclib não carregada');
-    return (geod = new g.Geodesic.Geodesic(A, F));
+    const geod = new g.Geodesic.Geodesic(...ELIPSOIDES[chave]);
+    criados.set(chave, geod);
+    return geod;
 }
 
-/** Distância geodésica (m) entre dois pontos [lat, lon] */
-export function distanciaM([lat1, lon1], [lat2, lon2]) {
+/** Distância geodésica (m) entre dois pontos [lat, lon], no elipsoide `nome` (GRS80 por padrão) */
+export function distanciaM([lat1, lon1], [lat2, lon2], nome) {
     if (lat1 === lat2 && lon1 === lon2) return 0;
-    return elipsoide().Inverse(lat1, lon1, lat2, lon2, globalThis.geodesic.Geodesic.DISTANCE).s12;
+    return elipsoide(nome).Inverse(lat1, lon1, lat2, lon2, globalThis.geodesic.Geodesic.DISTANCE).s12;
 }
 
 /** Comprimento (m) de uma linha [[lat, lon], …] */

@@ -1,5 +1,5 @@
-/* Configurações > Medições (Chromium): a aba vem logo depois de Geral; padrão = área plana em Albers e comprimento
- * elipsoidal (a projeção só aparece no método plano); trocar a área para UTM (EPSG:31983) muda a tabela e a dica do
+/* Configurações > Medições (Chromium): a aba vem logo depois de Geral; padrão = área planimétrica em Albers e comprimento
+ * geodésico (o sistema geodésico só aparece no geodésico; a projeção, só no planimétrico; o Albers só na área); trocar a área para UTM (EPSG:31983) muda a tabela e a dica do
  * cabeçalho; definição inválida mostra o motivo e não grava; a escolha fica guardada ao recarregar; Restaurar padrões
  * volta aos valores de antes. */
 const { afirmar, escolher } = require('../lib');
@@ -26,7 +26,7 @@ module.exports = {
             return { area: tds[i].innerText.trim(), perimetro: tds[j].innerText.trim(), dicaArea: ths[i].title, dicaPerimetro: ths[j].title };
         });
         const antes = await tabela();
-        afirmar.ok(/Albers/.test(antes.dicaArea) && /elipsoidal/.test(antes.dicaPerimetro), 'dicas do padrão: ' + JSON.stringify(antes));
+        afirmar.ok(/Albers/.test(antes.dicaArea) && /geodésico/.test(antes.dicaPerimetro), 'dicas do padrão: ' + JSON.stringify(antes));
 
         const abrirAba = async () => {
             await page.click('#settings-btn');
@@ -38,9 +38,14 @@ module.exports = {
         afirmar.igual(abas.slice(0, 3), ['Geral', 'Medições', 'Rótulos'], 'aba Medições depois de Geral');
         const vis = () => page.evaluate(() => Object.fromEntries(['area', 'comprimento'].flatMap(q => [
             [q + '-metodo', document.getElementById(`med-${q}-metodo`).value], [q + '-projecao', !document.getElementById(`med-${q}-projecao-campo`).hidden],
-            [q + '-def', !document.getElementById(`med-${q}-def-campo`).hidden]])));
-        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false },
-            'padrão: área plana (com a projeção), comprimento elipsoidal (sem projeção)');
+            [q + '-def', !document.getElementById(`med-${q}-def-campo`).hidden], [q + '-sistema', !document.getElementById(`med-${q}-sistema-campo`).hidden]])));
+        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'area-sistema': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false, 'comprimento-sistema': true },
+            'padrão: área planimétrica (com a projeção), comprimento geodésico (com o sistema geodésico, sem projeção)');
+        const opcoes = (id) => page.evaluate((i) => [...document.getElementById(i).options].map(o => o.value + '=' + o.textContent), id);
+        afirmar.igual(await opcoes('med-area-metodo'), ['elipsoidal=Geodésico / elipsoidal', 'plano=Planimétrico'], 'métodos');
+        afirmar.igual(await opcoes('med-comprimento-sistema'), ['sirgas2000=SIRGAS 2000 (Geográfico), EPSG:4674', 'wgs84=WGS 84 (Geográfico), EPSG:4326'], 'sistemas geodésicos');
+        afirmar.igual((await opcoes('med-comprimento-projecao')).map(o => o.split('=')[0]), ['utm', 'outra'], 'comprimento sem o Albers');
+        afirmar.igual((await opcoes('med-area-projecao')).map(o => o.split('=')[0]), ['albers', 'utm', 'outra'], 'área com o Albers');
 
         // outra projeção: inválida mostra o motivo e não grava; EPSG:31983 grava e muda a área
         await escolher(page, 'med-area-projecao', 'outra');
@@ -52,25 +57,26 @@ module.exports = {
         afirmar.igual((await guardada()).projecao, 'albers', 'definição inválida não grava');
         await page.fill('#med-area-def', 'EPSG:31983');
         await page.press('#med-area-def', 'Tab');
-        afirmar.igual(await guardada(), { metodo: 'plano', projecao: 'outra', def: 'EPSG:31983' }, 'EPSG:31983 gravado');
+        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', projecao: 'outra', def: 'EPSG:31983' }, 'EPSG:31983 gravado');
         await page.click('#settings-close');
         await page.waitForTimeout(300);
         const utm = await tabela();
         afirmar.ok(utm.area !== antes.area && /EPSG:31983/.test(utm.dicaArea) && utm.perimetro === antes.perimetro, 'área em UTM na tabela: ' + JSON.stringify([antes, utm]));
 
-        // comprimento plano em Albers: a projeção aparece; o perímetro muda
+        // comprimento planimétrico (UTM): a projeção aparece, o sistema geodésico some; o perímetro muda
         await abrirAba();
         await escolher(page, 'med-comprimento-metodo', 'plano');
-        afirmar.ok((await vis())['comprimento-projecao'], 'projeção do comprimento aparece no método plano');
+        const v = await vis();
+        afirmar.ok(v['comprimento-projecao'] && !v['comprimento-sistema'], 'projeção do comprimento aparece no planimétrico (e o sistema geodésico some)');
         await page.click('#settings-close');
         await page.waitForTimeout(300);
         const plano = await tabela();
-        afirmar.ok(plano.perimetro !== antes.perimetro && /Albers/.test(plano.dicaPerimetro), 'perímetro plano: ' + JSON.stringify(plano));
+        afirmar.ok(plano.perimetro !== antes.perimetro && /UTM/.test(plano.dicaPerimetro), 'perímetro planimétrico: ' + JSON.stringify(plano));
 
         // guardada ao recarregar
         await page.reload();
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
-        afirmar.igual(await guardada(), { metodo: 'plano', projecao: 'outra', def: 'EPSG:31983' }, 'escolha guardada');
+        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', projecao: 'outra', def: 'EPSG:31983' }, 'escolha guardada');
         await abrirAba();
         afirmar.ok(await page.inputValue('#med-area-def') === 'EPSG:31983' && (await vis())['area-def'], 'aba mostra a escolha guardada');
 
@@ -90,7 +96,7 @@ module.exports = {
         // restaurar padrões: volta à tabela de antes
         await page.click('#med-restaurar');
         afirmar.igual((await buffer()).guardada, { projecao: 'aeqd', def: '' }, 'restaurar volta o buffer ao padrão');
-        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false }, 'padrões restaurados na aba');
+        afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'area-sistema': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false, 'comprimento-sistema': true }, 'padrões restaurados na aba');
         await page.click('#settings-close');
         await page.click('.camada-item:nth-child(1) .queue-item-name');
         await page.click('#tabela-abrir');   // depois de recarregar, a tabela começa desligada

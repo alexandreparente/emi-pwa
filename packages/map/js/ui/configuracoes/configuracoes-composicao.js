@@ -15,8 +15,8 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
 /**
  * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Geral (formato das
- * coordenadas e unidades da área e do comprimento), a aba Medições (método e projeção da área e do comprimento, em
- * preferencias.medicao; a projeção só aparece no método plano e a definição só em "Outra", conferida pelo proj4) e as
+ * coordenadas e unidades da área e do comprimento), a aba Medições (método, sistema geodésico e projeção da área e do comprimento, e a projeção do buffer, em
+ * preferencias.medicao; o sistema geodésico só aparece no método geodésico, a projeção só no planimétrico e a definição só em "Outra", conferida pelo proj4) e as
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
  * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
  * excluir um cadastrado pergunta antes) e os endereços cadastrados da aba Rotas (preferencias.enderecos: nome e coordenada,
@@ -75,6 +75,7 @@ function iniciarMedicoes(mudar) {
     function mostrar(qual) {
         const e = state.preferencias.medicao[qual];
         if (el(qual, 'metodo')) { el(qual, 'metodo').value = e.metodo; sincronizarSelect(el(qual, 'metodo')); }
+        if (el(qual, 'sistema')) { el(qual, 'sistema').value = e.sistema; sincronizarSelect(el(qual, 'sistema')); }
         el(qual, 'projecao').value = e.projecao;
         el(qual, 'def').value = e.def;
         sincronizarSelect(el(qual, 'projecao'));
@@ -83,12 +84,13 @@ function iniciarMedicoes(mudar) {
     function visibilidade(qual) {
         const plano = !el(qual, 'metodo') || el(qual, 'metodo').value === 'plano';
         el(qual, 'projecao-campo').hidden = !plano;
+        if (el(qual, 'sistema-campo')) el(qual, 'sistema-campo').hidden = plano;
         el(qual, 'def-campo').hidden = !plano || el(qual, 'projecao').value !== 'outra';
         if (el(qual, 'def-campo').hidden) el(qual, 'msg').textContent = '';
     }
     function gravar(qual) {
         visibilidade(qual);
-        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
+        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value, sistema: el(qual, 'sistema').value } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
         if (e.metodo !== 'elipsoidal' && e.projecao === 'outra') {
             if (!e.def) { el(qual, 'msg').textContent = 'Informe o código EPSG ou a definição proj4.'; return; }
             try { definicaoProjecao(e.def); el(qual, 'msg').textContent = ''; }
@@ -100,7 +102,7 @@ function iniciarMedicoes(mudar) {
     }
     QUAIS.forEach(qual => {
         mostrar(qual);
-        ['metodo', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
+        ['metodo', 'sistema', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
         el(qual, 'def').addEventListener('change', () => gravar(qual));
     });
     byId('med-restaurar').addEventListener('click', () => {

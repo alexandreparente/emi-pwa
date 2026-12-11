@@ -1,9 +1,9 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
-import { METODOS, MEDICAO_PADRAO, PROJECOES, PROJECOES_BUFFER } from '../../nucleo/geo/medicao.js';
+import { METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
- * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|projecao|def|msg>, o buffer sem método)
+ * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -11,11 +11,13 @@ import { METODOS, MEDICAO_PADRAO, PROJECOES, PROJECOES_BUFFER } from '../../nucl
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em configuracoes-composicao.js (preferências) e em ui/complementos-aba.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
-/** Blocos de uma medida da aba Medições: método, projeção (só no plano) e, em "Outra", o código EPSG ou a definição proj4 */
+/** Blocos de uma medida da aba Medições: método, sistema geodésico (só no geodésico), projeção (só no planimétrico; o
+ *  Albers só na área) e, em "Outra", o código EPSG ou a definição proj4 */
 const escolha = (qual, titulo) => [
     { sub: titulo },
     { selecao: { id: `med-${qual}-metodo`, rotulo: 'Método', opcoes: Object.entries(METODOS), padrao: MEDICAO_PADRAO[qual].metodo } },
-    { selecao: { id: `med-${qual}-projecao`, rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES), padrao: MEDICAO_PADRAO[qual].projecao, idCampo: `med-${qual}-projecao-campo` } },
+    { selecao: { id: `med-${qual}-sistema`, rotulo: 'Sistema geodésico', opcoes: Object.entries(SISTEMAS), padrao: MEDICAO_PADRAO[qual].sistema, idCampo: `med-${qual}-sistema-campo` } },
+    { selecao: { id: `med-${qual}-projecao`, rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_DE[qual]), padrao: MEDICAO_PADRAO[qual].projecao, idCampo: `med-${qual}-projecao-campo` } },
     { campo: { id: `med-${qual}-def`, rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: `med-${qual}-def-campo`, oculto: true } },
     { msg: `med-${qual}-msg` },
 ];
@@ -51,7 +53,7 @@ montarConfiguracoes({
         {
             id: 'medicoes', rotulo: 'Medições',
             blocos: [
-                { nota: 'Como o aplicativo calcula a área, os comprimentos (perímetro, comprimento da linha, lados nos rótulos, trilha) e o buffer. <strong>Plano</strong>: as coordenadas vão para a projeção escolhida e a medida é feita no plano. <strong>Elipsoidal</strong>: a medida é feita no elipsoide GRS80 do SIRGAS 2000 (Geográfico), EPSG:4674, sem projeção. Padrão: área plana em SIRGAS 2000 / Brasil Albers (EPSG:10857), comprimentos elipsoidais e buffer em SIRGAS 2000 / Azimutal Equidistante.' },
+                { nota: 'Como o aplicativo calcula a área, os comprimentos (perímetro, comprimento da linha, lados nos rótulos, trilha) e o buffer, sempre em metros (e m²). <strong>Geodésico / elipsoidal</strong>: a medida é feita no elipsoide do sistema geodésico escolhido, sem projeção. <strong>Planimétrico</strong>: as coordenadas vão para a projeção escolhida e a medida é feita no plano; o SIRGAS 2000 / Brasil Albers, de área igual, só serve para área. Padrão: área planimétrica em SIRGAS 2000 / Brasil Albers (EPSG:10857), comprimentos geodésicos em SIRGAS 2000 e buffer em SIRGAS 2000 / Azimutal Equidistante.' },
                 ...escolha('area', 'Área'),
                 ...escolha('comprimento', 'Comprimento e perímetro'),
                 ...escolhaBuffer(),

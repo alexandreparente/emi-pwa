@@ -2,7 +2,7 @@ import { paginarTabelas } from '../layout/blocos-geom.js';
 import { marcasHtml } from '../geopdf/registro.js';
 import { ROTULOS_COLUNAS, TITULO_TABELAS, colunasDaTabela, tituloDaCamada } from '../util/tabela-titulos.js';
 import { esc, n3 } from '../util/texto.js';
-import { formatDms, formatNumberPt } from '../geo/format.js';
+import { formatDms, formatNumberPt } from '#nucleo/geo/format.js';
 import { pageDims, rotuloBloco } from '../layout/model.js';
 import { ehPaginaPropria } from '../blocos/tipos.js';
 import { tituloBloco } from '../blocos/titulo.js';

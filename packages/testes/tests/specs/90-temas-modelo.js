@@ -11,7 +11,7 @@ module.exports = {
     async run() {
         if (!fs.existsSync(path.join(RAIZ, 'js/nucleo/tema/campos-tema.js'))) return;   // aplicativo sem temas (EMIMap)
         const { MODELO } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/tema/campos-tema.js')).href);
-        const { validateThemeCss } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/tema/theme-css.js')).href);
+        const { validateThemeCss } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/tema/theme-css.js')).href);
         const problemas = [];
 
         // 1. cada campo tem nome --rp-*, rótulo e tipo conhecido

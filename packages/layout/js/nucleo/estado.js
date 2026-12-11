@@ -1,4 +1,4 @@
-import { bus } from './util/bus.js';
+import { bus } from '#nucleo/util/bus.js';
 /**
  * Estado do aplicativo e barramento de eventos (mesmo desenho do EMIPhoto: `state`, `bus`, `requestRefresh`).
  *

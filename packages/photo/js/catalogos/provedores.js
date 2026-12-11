@@ -1,9 +1,9 @@
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { arranjar } from '../persistencia/padroes.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { customProvider, parseTileTemplate, providerCredit } from '../nucleo/util/mapa-xyz.js';
-import { lerProvedores } from './ler-provedores.js';
-import { mesclarOficiais, proprios } from '../nucleo/util/substituicoes.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { customProvider, parseTileTemplate, providerCredit } from '#nucleo/util/mapa-xyz.js';
+import { lerProvedores } from '#plataforma/catalogos/ler-provedores.js';
+import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 
 /**
  * Fonte do mapa base: o provedor escolhido em "Mapa base" (lista de itens/provedores/provedores.json)

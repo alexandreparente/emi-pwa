@@ -38,24 +38,26 @@ emi-pwa/                                raiz do repositório (monorepo)
 ├── site/                               página inicial do site (index.html, leva aos três apps)
 ├── dist/                               SAÍDA gerada (emilayout/, emiphoto/, emimap/, site/). Não versiona nem edita
 └── packages/
-    │   Pacotes compartilhados (SHARED KERNEL, divididos por finalidade): o que os três apps usam. Cada arquivo ocupa o
-    │   mesmo caminho em que o app o importa; montar.mjs junta os cinco com o app. Dependências permitidas entre eles:
-    │   nucleo ← plataforma, interface ← modulos (spec testes/estaticos/pacotes.mjs). Por isso nucleo/js/nucleo/ repete o nome.
+    │   Pacotes compartilhados (SHARED KERNEL, divididos por finalidade): o que os três apps usam. Cada um vai para uma
+    │   pasta com o nome dele no app montado (dist/emi<app>/nucleo/...) e é importado como #nucleo/... (import map,
+    │   docs/adr/0013). Dependências permitidas entre eles: nucleo ← plataforma, interface ← modulos
+    │   (spec testes/estaticos/pacotes.mjs).
     ├── nucleo/                         regras sem DOM, sem rede e sem armazenamento
-    │   ├── js/nucleo/                  DOMÍNIO comum: util/ (bus, data, svg, mapa-xyz, portas...), geo/, raster/ (warp, crs, cog), vector/, tema/
+    │   ├── util/ geo/ raster/ vector/ tema/   DOMÍNIO comum: bus, data, svg, mapa-xyz, portas...; warp, crs, cog
     │   └── vendor/                     proj4, jsts, geotiff, pdf-lib
     ├── plataforma/                     APIs do navegador: rede, armazenamento, PWA (importa de nucleo)
-    │   ├── sw.js                       service worker (cache para abrir sem internet), na raiz de cada app
-    │   ├── itens/                      dados únicos: logotipos/, provedores/ (mapa base), equipe/ (cargos), timbres/
-    │   └── js/                         catalogos/ (leitura de itens/), persistencia/ (itens do usuário, padrões, saneadores), ui/pwa.js, ui/version.js
+    │   ├── sw.js                       service worker (cache para abrir sem internet); vai para a raiz de cada app
+    │   ├── itens/                      dados únicos: logotipos/, provedores/ (mapa base), equipe/ (cargos), timbres/; vão para itens/ do app
+    │   └── catalogos/ persistencia/ ui/   leitura de itens/; itens do usuário, padrões, saneadores; pwa.js, version.js
     ├── interface/                      componentes e CSS, sem regra de negócio (importa de nucleo)
     │   ├── componentes/                govbr-ds-mod/ (kit sobre o GovBR-DS: select, combobox, upload, toast, ícones...), dom.js, painel-alternar.js
     │   ├── css/                        tokens, base, sidebar, viewer, settings, gallery, ds-ajustes
     │   ├── vendor/                     govbr-ds, icons
-    │   └── js/ui/                      painel (barra lateral em tela pequena), zoom, menu-tabela
+    │   └── ui/                         painel (barra lateral em tela pequena), zoom, menu-tabela
     ├── modulos/                        telas comuns com regra de uso (importa de nucleo, plataforma e interface)
-    │   └── js/                         equipe/, logotipos/, editores/ (temas, galeria, configuracoes), ui/configuracoes/, ui/help.js, ui/complementos.js
-    ├── testes/                         tests/: run.js (executor), servidor.cjs (servidor único) e specs/ que rodam nos três apps (90+; 100 = arquitetura)
+    │   └── equipe/ logotipos/ editores/ ui/   editores: temas, galeria, configuracoes; ui: configuracoes/, help.js, complementos.js
+    ├── testes/                         tests/: run.js (executor), servidor.cjs (servidor único) e specs/ que rodam nos três apps
+    │                                   (90+; 100 = arquitetura); package.json (o import map para o Node); vão para a raiz do app
     │
     ├── layout/                         EMILayout: cartas imagem (mapas) em PDF
     │   ├── manifest.webmanifest, app.html, assets/icons, LICENSE, README.md
@@ -102,7 +104,7 @@ emi-pwa/                                raiz do repositório (monorepo)
     └── android/                        app Android (WebView com o site montado; ver packages/android/README.md)
 ```
 
-Os apps repetem a mesma divisão em camadas (`nucleo`, `catalogos`, `persistencia`, `ui`/seções, `editores`, `main.js`); a do compartilhado é a mesma, só com o que todos usam. Na montagem, `nucleo/js/nucleo/util/bus.js` e `layout/js/nucleo/geo/...` caem na mesma árvore `dist/emilayout/js/nucleo/`.
+Os apps repetem a mesma divisão em camadas (`nucleo`, `catalogos`, `persistencia`, `ui`/seções, `editores`, `main.js`); a do compartilhado é a mesma, só com o que todos usam. Na montagem, o compartilhado fica em pastas próprias (`dist/emilayout/nucleo/util/bus.js`, importado como `#nucleo/util/bus.js`) e o do app em `js/` (`dist/emilayout/js/nucleo/geo/...`). O spec 100 aplica as mesmas regras às duas árvores.
 
 ## 3. Camadas e regra de dependência
 
@@ -141,7 +143,7 @@ nucleo  ←  catalogos, persistencia  ←  ui e seções (cards)  ←  main
 É o que o usuário guarda?               → persistencia/
 É uma função da barra lateral?          → pasta da seção (uma por seção)
 É uma ferramenta reutilizável sozinha?  → editores/ (recebe tudo por parâmetro)
-Mais de um app precisa do mesmo?        → pacote compartilhado da finalidade (seção 5), no mesmo caminho
+Mais de um app precisa do mesmo?        → pacote compartilhado da finalidade (seção 5), importado por #pacote/
 Só um app precisa?                      → fica no app; vai ao compartilhado quando o segundo precisar
 ```
 
@@ -150,13 +152,13 @@ Só um app precisa?                      → fica no app; vai ao compartilhado q
 1. **Unidade inteira.** Compartilhe o módulo todo, nunca uma parte. Proibido arquivo "meio compartilhado, meio do app".
 2. **Diferença = escolha.** Se os apps fazem a mesma coisa de jeitos diferentes, escolha **uma** versão, a mais limpa e simples, e use em todos.
 3. **Só varia o que é diferente de verdade**, e varia por **opção ou descrição** passada pelo app (fábrica, `opcoes`, `extras`, descrição de abas). Nunca `if (app === ...)`.
-4. **Mesmo caminho.** O compartilhado ocupa o mesmo caminho relativo em que o app o importa; `scripts/montar.mjs` junta o compartilhado e o app em `dist/emi<app>`. Um caminho nos dois lugares é erro.
+4. **Pasta do pacote.** Cada pacote compartilhado vai para `dist/emi<app>/<pacote>/` e é importado como `#<pacote>/...` (import map do `app.html` e `package.json` do app montado, ADR-0013); dentro do mesmo pacote, import relativo. `scripts/montar.mjs` junta os pacotes e o app em `dist/emi<app>`. Um caminho em dois lugares é erro.
 5. **Portas, não caminhos.** O compartilhado nunca importa arquivo do app (`montar.mjs` recusa). O que precisa do app chega por `nucleo/util/portas.js`, preenchido uma vez no `main.js` do app (seção 6). `dist/emi<app>` fica autossuficiente e um app pode sair do monorepo.
 6. Um app nunca importa do outro nem o compartilhado importa por nome de app.
 
 ## 6. Portas (o que cada app entrega ao compartilhado)
 
-Em `main.js`, antes de iniciar qualquer seção, o app chama `registrarPortas({ itensUsuario, padroes, temas, modeloTema, previaTema })` (`nucleo/js/nucleo/util/portas.js`). O registro confere os nomes obrigatórios e falha cedo se faltar algum. As portas são lidas só quando usadas, nunca na importação.
+Em `main.js`, antes de iniciar qualquer seção, o app chama `registrarPortas({ itensUsuario, padroes, temas, modeloTema, previaTema })` (`#nucleo/util/portas.js`). O registro confere os nomes obrigatórios e falha cedo se faltar algum. As portas são lidas só quando usadas, nunca na importação.
 
 | Porta | O app entrega | Usada por |
 |---|---|---|
@@ -176,7 +178,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 - Interface só com `--ui-*` (sem hex, rgb, nem tokens do DS direto). O papel (`report.css`, `--rp-*`) e a interface não se misturam. `.br-*` só em `ds-ajustes*.css`, `componentes/` e `editores/`.
 - Janela de Configurações: HTML **gerado** (`montar.js`), nunca escrito em `app.html`. Ids: `settings-tab-<aba>`, `settings-panel-<aba>`, `settings-<p>-restaurar|cancel|add|msg|count|list`.
 - Item oficial editável: a edição grava uma cópia do usuário com `substitui` (id do oficial) e `base` (impressão), que o substitui na interface; restaurar apaga a cópia. A junção oficial + usuário é sempre `mesclarOficiais`/`listaEfetiva` (`nucleo/util/substituicoes.js`) e a lista usa `fixosEditaveis` (`ui/configuracoes/lista.js`). Vale em STAC, Composições, Legendas, Dados, Fontes, Mapa base, Cargos e Timbres (em Timbres o nome fica fixo); Logotipos, Setas de norte, Temas e Modelos ficam de fora. Clicar num item o mostra no formulário, inativo (`edicao.visualizar*`); o lápis libera a edição. A ordem (subir e descer) e os itens do aplicativo ocultos (olho) ficam no arranjo (`persistencia/criar-arranjos.js`, porta `padroes`), e as listas do aplicativo passam por `arranjar` com as chaves de `entradasEfetivas`.
-  Aba comum aos apps = descrição em `html.js` + formulário em `modulos/js/ui/configuracoes/comuns.js` + lista em `lista.js`. Aba de um app só = descrição em `html.js` e lógica em `ui/configuracoes/app.js` (opção `extras`).
+  Aba comum aos apps = descrição em `html.js` + formulário em `modulos/ui/configuracoes/comuns.js` + lista em `lista.js`. Aba de um app só = descrição em `html.js` e lógica em `ui/configuracoes/app.js` (opção `extras`).
 - Temas: o mecanismo é único e o conteúdo é do app (`--rp-*` diferentes). `campos-tema.js` é a fonte única do editor, do validador e do `_tema.css` gerado.
 
 ## 8. Convenções de código
@@ -186,7 +188,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 - Estado: cada app tem um só objeto, `state`, em `nucleo/estado.js` (com `bus` e `requestRefresh`). Seções, `ui/` e `report/` o importam direto; funções de `nucleo/` e unidades compartilhadas (`initLogo`, `initGallery`) o recebem por parâmetro. Nenhuma seção guarda cópia do estado.
 - Fábrica em vez de cópia: se dois módulos diferem só em parâmetros, vira uma fábrica no compartilhado.
 - Sem retrocompatibilidade: o aplicativo está em desenvolvimento. O formato dos arquivos de definições, de itens do usuário e de modelos muda quando for preciso, e o código não lê formatos antigos nem converte campos. Código novo nasce limpo.
-- Ordem das chaves: temas.json, modelos.json e os modelos seguem uma ordem fixa (`nucleo/layout/ordem.js`, `nucleo/js/nucleo/util/ordem-chaves.js`); o editor de modelos já grava ordenado. Ao editar um arquivo à mão, rode `npm run ordenar`.
+- Ordem das chaves: temas.json, modelos.json e os modelos seguem uma ordem fixa (`nucleo/layout/ordem.js`, `#nucleo/util/ordem-chaves.js`); o editor de modelos já grava ordenado. Ao editar um arquivo à mão, rode `npm run ordenar`.
 - Sem dependências novas sem necessidade (biblioteca consolidada no lugar de cálculo cartográfico próprio é necessidade: seção 3, regra 8); bibliotecas externas ficam em `vendor/`, cada uma numa pasta própria com a licença (ou, para dados, um `LEIAME.md` com a origem), copiada da mesma versão do arquivo (spec `103-licencas`).
 
 ## 9. Testes (pirâmide)

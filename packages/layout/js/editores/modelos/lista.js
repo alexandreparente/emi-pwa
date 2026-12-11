@@ -2,7 +2,7 @@ import { TIPOS } from '../../nucleo/blocos/tipos.js';
 import { rotuloBloco, pageDims } from '../../nucleo/layout/model.js';
 import { PAGINA } from './estado.js';
 import { esc } from '../../nucleo/util/texto.js';
-import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 
 /**
  * Lista de blocos: o primeiro item é a Página (fixo, não se remove). Os blocos aparecem do mais à frente (topo)

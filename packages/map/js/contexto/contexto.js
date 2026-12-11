@@ -2,8 +2,8 @@ import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feic
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { ROTULO_TIPO } from '../nucleo/camadas.js';
 import { coordenadaParaCopiar, textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
-import { criar } from '../../componentes/dom.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { criar } from '#interface/componentes/dom.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
 
 /**

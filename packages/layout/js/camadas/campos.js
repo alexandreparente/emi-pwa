@@ -1,5 +1,5 @@
 import { PADROES } from '../nucleo/camadas/estilo.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { esc } from '../nucleo/util/texto.js';
 
 /**

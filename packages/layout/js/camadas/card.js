@@ -4,10 +4,10 @@ import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/orde
 import { COR_PRINCIPAL } from '../nucleo/camadas/estilo.js';
 import { opcoesPadrao } from './campos.js';
 import { camadaFixa, limparEstilos, tipoFixa, nomeFixa } from '../nucleo/camadas/estilo-fixas.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { esc } from '../nucleo/util/texto.js';
-import { byId as $, fecharPeloFundo } from '../../componentes/dom.js';
+import { byId as $, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

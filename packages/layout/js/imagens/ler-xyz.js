@@ -1,5 +1,5 @@
-import { warpMalha } from '../nucleo/raster/warp.js';
-import { defUtm } from '../nucleo/raster/crs.js';
+import { warpMalha } from '#nucleo/raster/warp.js';
+import { defUtm } from '#nucleo/raster/crs.js';
 import { METADE, TAM, RAIO, resolucao, planejar, contaBlocos, urlDoBloco, retanguloMercator } from '../nucleo/raster/xyz.js';
 
 /**

@@ -1,13 +1,13 @@
-import { readVectorFile } from '../nucleo/vector/readers.js';
+import { readVectorFile } from '#nucleo/vector/readers.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
-import { mesclarOficiais, proprios } from '../nucleo/util/substituicoes.js';
+import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 import { arranjar } from '../persistencia/padroes.js';
 import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
 import { avisosDaCamada, textoInvalidez } from '../nucleo/camadas/avisos.js';
-import { validarFeicoes } from '../nucleo/geo/geometria.js';
+import { validarFeicoes } from '#nucleo/geo/geometria.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';
 import { state } from '../nucleo/estado.js';
 

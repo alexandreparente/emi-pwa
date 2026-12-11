@@ -6,6 +6,9 @@
  *   seções                  (toda pasta de js/ que não é camada: camadas/, fotos/, report/, equipe/...) não importam outra seção:
  *                           o que uma precisa da outra chega pelo bus, pelo estado ou por parâmetro dado pela raiz de composição;
  *   main.js e inicio/       raiz de composição: importam tudo.
+ * Os pacotes compartilhados ficam em pastas próprias no app montado (nucleo/, plataforma/, interface/, modulos/, docs/adr/0013);
+ * as regras valem pelo caminho lógico de cada arquivo (logico(): nucleo/util/x.js conta como js/nucleo/util/x.js,
+ * interface/componentes/ como componentes/), o mesmo de antes da divisão em pacotes.
  * Qualquer violação falha o teste. Os desvios conhecidos (CLAUDE.md, seção 12) ficam em DESVIOS; um desvio que deixou
  * de existir vira aviso, para sair da lista. */
 const fs = require('fs'), path = require('path');
@@ -29,14 +32,22 @@ const NAVEGADOR = /\b(document|window|localStorage|sessionStorage|indexedDB|navi
 function listar(dir) {
     const d = path.join(RAIZ, dir);
     if (!fs.existsSync(d)) return [];
-    return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listar(dir + '/' + e.name) : e.name.endsWith('.js') ? [dir + '/' + e.name] : []);
+    return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.name === 'vendor' ? [] : e.isDirectory() ? listar(dir + '/' + e.name) : e.name.endsWith('.js') ? [dir + '/' + e.name] : []);
+}
+/** Caminho lógico (o de antes dos pacotes) de um arquivo do app montado */
+function logico(rel) {
+    if (rel.startsWith('nucleo/')) return 'js/' + rel;
+    if (rel.startsWith('interface/componentes/')) return rel.slice('interface/'.length);
+    for (const p of ['plataforma/', 'interface/', 'modulos/']) if (rel.startsWith(p)) return 'js/' + rel.slice(p.length);
+    return rel;
 }
 /** Código sem comentários (os comentários citam document., fetch( etc. ao explicar) */
 const semComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
-/** Imports relativos do arquivo, já resolvidos na árvore montada (ex.: js/nucleo/util/bus.js) */
+/** Imports locais do arquivo (relativos e #pacote/), resolvidos na árvore montada (ex.: nucleo/util/bus.js) */
 function importsDe(arq) {
     const texto = semComentarios(fs.readFileSync(path.join(RAIZ, arq), 'utf8'));
-    return [...texto.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)].map(m => path.posix.normalize(path.posix.join(path.posix.dirname(arq), m[1])));
+    return [...texto.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]((?:\.{1,2}|#[a-z]+)\/[^'"]+)['"]/g)]
+        .map(m => m[1].startsWith('#') ? m[1].slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(arq), m[1])));
 }
 /** Pasta de topo dentro de js/ ('main.js' para o próprio main), ou null fora de js/ */
 const topo = (rel) => rel.startsWith('js/') ? rel.split('/')[1] : null;
@@ -46,17 +57,19 @@ module.exports = {
     nome: 'Arquitetura: camadas, seções independentes, editores isolados e núcleo sem navegador',
     async run() {
         const achadas = [], desviosVistos = new Set();
-        const arquivos = [...listar('js'), ...listar('componentes')];
-        for (const arq of arquivos) {
-            const de = topo(arq), comp = arq.startsWith('componentes/');
-            if (de === 'nucleo' && NAVEGADOR.test(semComentarios(fs.readFileSync(path.join(RAIZ, arq), 'utf8'))))
-                achadas.push(`${arq} usa o navegador (DOM, fetch ou armazenamento): leve para catalogos/, persistencia/ ou ui/`);
+        const reais = ['js', 'nucleo', 'plataforma', 'interface', 'modulos'].flatMap(listar);
+        const logicos = reais.map(logico);
+        for (const real of reais) {
+            const arq = logico(real), de = topo(arq), comp = arq.startsWith('componentes/');
+            if (de === 'nucleo' && NAVEGADOR.test(semComentarios(fs.readFileSync(path.join(RAIZ, real), 'utf8'))))
+                achadas.push(`${real} usa o navegador (DOM, fetch ou armazenamento): leve para catalogos/, persistencia/ ou ui/`);
             if (COMPOSICAO.includes(de)) continue;
-            for (const alvo of importsDe(arq)) {
+            for (const alvoReal of importsDe(real)) {
+                const alvo = logico(alvoReal);
                 const para = topo(alvo), alvoComp = alvo.startsWith('componentes/');
                 const falha = (motivo) => {
                     const d = DESVIOS.find(([o, p]) => arq.startsWith(o) && alvo.startsWith(p));
-                    if (d) desviosVistos.add(d); else achadas.push(`${arq} → ${alvo}: ${motivo}`);
+                    if (d) desviosVistos.add(d); else achadas.push(`${real} → ${alvoReal}: ${motivo}`);
                 };
                 if (comp) { if (!alvoComp && para !== 'nucleo') falha('componentes/ só importa de componentes/ e nucleo/'); continue; }
                 if (de === 'nucleo' && para !== 'nucleo') falha('nucleo/ só importa de nucleo/');
@@ -71,7 +84,7 @@ module.exports = {
         }
         afirmar.ok(!achadas.length, `${achadas.length} dependência(s) proibida(s):\n  ` + achadas.join('\n  '));
         // DESVIOS vale para todos os apps: um par cujo sinal existe neste app, mas que ninguém usa, vira aviso
-        const avisos = DESVIOS.filter(d => !desviosVistos.has(d) && fs.existsSync(path.join(RAIZ, d[2] || d[1])))
+        const avisos = DESVIOS.filter(d => !desviosVistos.has(d) && logicos.some(l => l.startsWith(d[2] || d[1])))
             .map(([o, p]) => `desvio "${o} → ${p}" não existe mais: tire-o de DESVIOS e do CLAUDE.md (seção 12)`);
         return { avisos };
     }

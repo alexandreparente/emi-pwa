@@ -1,16 +1,16 @@
-import { iniciarJanela } from '../../editores/configuracoes/janela.js';
-import { byId } from '../../../componentes/dom.js';
+import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
+import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
 import { ROTULOS } from '../../nucleo/rotulos.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
-import { sincronizarSelect } from '../../../componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
-import { perguntar } from '../../../componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { desenharLista } from '../../editores/configuracoes/item-lista.js';
-import { mensagem } from '../../editores/configuracoes/apoio.js';
+import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
+import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
 import { novoEndereco } from '../../nucleo/rota.js';
-import { formatNumberPt } from '../../nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/format.js';
 import { bus, state } from '../../nucleo/estado.js';
 
 /**

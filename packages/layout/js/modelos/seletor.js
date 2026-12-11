@@ -1,13 +1,13 @@
 import { resolveModelo, validateModelo } from '../nucleo/layout/model.js';
 import { computeDocumento } from '../nucleo/layout/compute.js';
 import { buildPages } from '../nucleo/render/page-dom.js';
-import { parseKml } from '../nucleo/vector/readers.js';
+import { parseKml } from '#nucleo/vector/readers.js';
 import { KML_AMOSTRA } from '../ui/amostra.js';
 import { userCatalog, addItem, updateItem } from '../persistencia/itens-usuario.js';
 import { arranjar } from '../persistencia/padroes.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { getJson } from '../catalogos/json.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';
 import { state } from '../nucleo/estado.js';
 

@@ -2,7 +2,7 @@
   "name": "emi-pwa",
   "private": true,
   "type": "module",
-  "description": "EMILayout, EMIPhoto e EMIMap: aplicativos web (PWA) que compartilham componentes (packages/compartilhado).",
+  "description": "EMILayout, EMIPhoto e EMIMap: aplicativos web (PWA) que compartilham componentes (pacotes em packages/).",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "montar": "node scripts/montar.mjs",

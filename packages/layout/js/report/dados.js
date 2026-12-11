@@ -1,13 +1,13 @@
-import { setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
+import { setComboboxOptions } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { semAcento } from '../nucleo/util/texto.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
-import { entradasEfetivas } from '../nucleo/util/substituicoes.js';
+import { entradasEfetivas } from '#nucleo/util/substituicoes.js';
 import { arranjar } from '../persistencia/padroes.js';
 import { acharDado, inserirDado, lerDados, validarDado } from '../nucleo/util/dados.js';
 import { resolverDado } from '../nucleo/util/dados-auto.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

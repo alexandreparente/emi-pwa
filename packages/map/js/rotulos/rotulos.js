@@ -1,7 +1,7 @@
 import { colunaRotulo, textoRotulo } from '../nucleo/camadas.js';
 import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
-import { byId } from '../../componentes/dom.js';
+import { byId } from '#interface/componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
 
 /**

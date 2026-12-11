@@ -6,7 +6,7 @@ const { afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'SVG: formato exigido e conteúdo ativo recusado (logotipos e setas de norte)',
     async run() {
-        const { svgProblem, svgTemConteudoAtivo, SVG_MAX_BYTES } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/util/svg.js')).href);
+        const { svgProblem, svgTemConteudoAtivo, SVG_MAX_BYTES } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/svg.js')).href);
         const ok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
         afirmar.igual(svgProblem(ok), '', 'SVG válido');
         const casos = [

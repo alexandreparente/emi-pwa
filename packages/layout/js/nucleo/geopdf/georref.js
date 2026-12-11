@@ -1,6 +1,6 @@
 import { pageDims, mapaPrincipal } from '../layout/model.js';
 import { tabelaGeometria, paginarTabelas } from '../layout/blocos-geom.js';
-import { fromUtm } from '../geo/utm.js';
+import { fromUtm } from '#nucleo/geo/utm.js';
 import { lerPlanoDoPdf } from './pdf-leitura.js';
 
 /**

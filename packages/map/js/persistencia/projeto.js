@@ -1,4 +1,4 @@
-import { armazenamento } from './armazenamento.js';
+import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
 import { sanearCampos } from '../nucleo/camadas.js';
 
 /**

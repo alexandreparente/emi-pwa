@@ -1,5 +1,5 @@
-import { criar } from '../../componentes/dom.js';
-import { iconeEl } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { criar } from '#interface/componentes/dom.js';
+import { iconeEl } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 
 /**
  * Lista abaixo da barra de pesquisa (#pesquisa-resultados), comum aos dois modos: os resultados de Buscar na camada e as

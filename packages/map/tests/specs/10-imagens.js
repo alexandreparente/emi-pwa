@@ -57,7 +57,7 @@ module.exports = {
         // georreferência do GeoPDF (nucleo/geopdf/georref.js): o canto inferior esquerdo do quadro cai no canto do terreno
         const g = await page.evaluate(async () => {
             const { lerGeoPdf, transformacao } = await import('./js/nucleo/geopdf/georref.js');
-            const { carregarPdfLib } = await import('./js/catalogos/pdf-lib.js');
+            const { carregarPdfLib } = await import('./plataforma/catalogos/pdf-lib.js');
             const bytes = new Uint8Array(await (await fetch('tests/fixtures/geopdf-emilayout.pdf')).arrayBuffer());
             const info = await lerGeoPdf(await carregarPdfLib(), bytes);
             const q = info.quadros[0], t = transformacao(q, proj4, jsts);

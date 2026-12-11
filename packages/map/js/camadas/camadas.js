@@ -1,4 +1,4 @@
-import { readVectorFile } from '../nucleo/vector/readers.js';
+import { readVectorFile } from '#nucleo/vector/readers.js';
 import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas.js';
 import { trechosTrilha } from '../nucleo/exportar.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
@@ -7,10 +7,10 @@ import { gravarCamadas } from '../persistencia/projeto.js';
 import { apagarArquivo, guardarArquivo, lerArquivo } from '../persistencia/arquivos.js';
 import { abrirFonte, criarCamadaImagem, lerQuadrosPdf } from './imagem.js';
 import { marcaCamada } from '../ui/marca-camada.js';
-import { byId, criar, fecharPeloFundo } from '../../componentes/dom.js';
-import { refreshSelect, sincronizarSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { perguntar } from '../../componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
+import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { bus, camadaPorId, medidor, state } from '../nucleo/estado.js';
 
 /**

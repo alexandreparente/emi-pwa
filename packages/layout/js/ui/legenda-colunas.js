@@ -1,5 +1,5 @@
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

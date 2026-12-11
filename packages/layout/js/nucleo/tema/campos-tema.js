@@ -5,8 +5,8 @@
  *
  * Cada variável: { v: nome, rot: descrição, tipo, obrig?, padrao? } (tipos em tema-vars.js).
  */
-import { modeloDeTema } from './tema-vars.js';
-import { FONTES, ALINH, CAIXA, PESOS, ESTILOS } from './tema-listas.js';
+import { modeloDeTema } from '#nucleo/tema/tema-vars.js';
+import { FONTES, ALINH, CAIXA, PESOS, ESTILOS } from '#nucleo/tema/tema-listas.js';
 
 /** Variáveis de uma faixa de texto: tamanho, peso, cor, fundo, contorno e espaço interno */
 const faixa = (p, nome, tam, peso = '400') => [

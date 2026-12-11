@@ -7,8 +7,8 @@
  * Cada variável: { v: nome, rot: descrição, tipo, obrig?, padrao? } (tipos em tema-vars.js). O `padrao` é o que o
  * `report.css` usa quando o tema não define a variável.
  */
-import { modeloDeTema } from './tema-vars.js';
-import { FONTES, ALINH, CAIXA, PESOS, ESTILOS } from './tema-listas.js';
+import { modeloDeTema } from '#nucleo/tema/tema-vars.js';
+import { FONTES, ALINH, CAIXA, PESOS, ESTILOS } from '#nucleo/tema/tema-listas.js';
 
 const cor = (v, rot, padrao, extra = {}) => ({ v, rot, tipo: 'cor', obrig: true, padrao, ...extra });
 

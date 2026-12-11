@@ -1,4 +1,4 @@
-import { lerProvedores } from './ler-provedores.js';
+import { lerProvedores } from '#plataforma/catalogos/ler-provedores.js';
 
 /**
  * Mapas base do EMIMap: a lista de itens/provedores/provedores.json (a mesma dos outros aplicativos, somada aos complementos

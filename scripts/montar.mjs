@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto, emimap): copia os pacotes compartilhados e, por cima,
- * packages/<app>. Sem bundler nem transformação: cada arquivo compartilhado é copiado para a mesma posição em que o
- * código o importa. Um mesmo caminho em dois pacotes (compartilhados ou o app) é erro: nada é sobrescrito.
+ * packages/<app>. Sem bundler nem transformação: cada pacote compartilhado vai para uma pasta com o nome dele
+ * (packages/nucleo/util/bus.js -> dist/emi<app>/nucleo/util/bus.js), que o import map do app.html chama de #nucleo/
+ * (docs/adr/0013); as exceções ficam na raiz do app (destinoNoApp, em scripts/lib/imports.mjs). Um mesmo caminho em
+ * dois pacotes (compartilhados ou o app) é erro: nada é sobrescrito.
  * Pacotes compartilhados: os de COMPARTILHADOS (docs/ARQUITETURA.md). Um app é toda pasta de packages/ com manifest.webmanifest.
  *
  *   node scripts/montar.mjs            monta layout e photo em dist/emi<app> (com os testes, para desenvolver)
@@ -12,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importsRelativos, resolver } from './lib/imports.mjs';
+import { importsLocais, resolver, destinoNoApp } from './lib/imports.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACOTES = path.join(RAIZ, 'packages');
@@ -26,7 +28,7 @@ const COMPARTILHADOS = ['nucleo', 'plataforma', 'interface', 'modulos', 'testes'
 const nomeApp = (app) => 'emi' + app;
 const IGNORAR = /(^|[\\/])(\.DS_Store|node_modules)([\\/]|$)/;
 /** Fora do site publicado: só servem para desenvolver */
-const SO_DESENVOLVIMENTO = /^(tests|docs)([\\/]|$)|^README\.md$/;
+const SO_DESENVOLVIMENTO = /^(tests|docs)([\\/]|$)|^(README\.md|package\.json)$/;
 
 const args = process.argv.slice(2);
 const site = args.includes('--site');
@@ -44,7 +46,8 @@ function listar(dir, base = dir) {
 /** Arquivos de todos os pacotes compartilhados: destino no app -> origem; o mesmo caminho em dois pacotes é erro */
 function arquivosComuns() {
     const comum = new Map(), dono = new Map(), erros = [];
-    for (const pacote of COMPARTILHADOS) for (const [f, origem] of arquivosDe(pacote)) {
+    for (const pacote of COMPARTILHADOS) for (const [g, origem] of arquivosDe(pacote)) {
+        const f = destinoNoApp(pacote, g.split(path.sep).join('/')).split('/').join(path.sep);
         if (comum.has(f)) erros.push(`${f} está em ${dono.get(f)}/ e em ${pacote}/`);
         comum.set(f, origem); dono.set(f, pacote);
     }
@@ -52,13 +55,13 @@ function arquivosComuns() {
     return comum;
 }
 
-/** O compartilhado só importa do compartilhado: o que ele pede a um app chega pelas portas (js/nucleo/util/portas.js) */
+/** O compartilhado só importa do compartilhado: o que ele pede a um app chega pelas portas (nucleo/util/portas.js) */
 function conferirIsolamento(comum) {
     const caminhos = new Set([...comum.keys()].map(f => f.split(path.sep).join('/')));
     const erros = [];
     for (const arq of caminhos) {
-        if (!arq.endsWith('.js') || /^(vendor|tests)\//.test(arq)) continue;
-        for (const esp of importsRelativos(fs.readFileSync(comum.get(arq.split('/').join(path.sep)), 'utf8'))) {
+        if (!arq.endsWith('.js') || /(^|\/)(vendor|tests)\//.test(arq)) continue;
+        for (const esp of importsLocais(fs.readFileSync(comum.get(arq.split('/').join(path.sep)), 'utf8'))) {
             const alvo = resolver(arq, esp);
             if (!caminhos.has(alvo)) erros.push(`${arq} importa ${alvo}, que não existe nos pacotes compartilhados (use uma porta)`);
         }

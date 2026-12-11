@@ -1,5 +1,5 @@
 import { userCatalog, stacToFonte, sanitizeStac, cleanAssinatura, composicaoParaReceita, stacSobreOficial } from '../../persistencia/itens-usuario.js';
-import { entradasEfetivas, mesclarOficiais, proprios } from '../../nucleo/util/substituicoes.js';
+import { entradasEfetivas, mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 import { testarServidor } from '../../nucleo/stac/teste.js';
 import { validarReceita, resumoReceita, permiteDiferenca, nomeDiferenca, rampaDasCores, rampaPadrao } from '../../nucleo/stac/composicoes.js';
 import { esc } from '../../nucleo/util/texto.js';
@@ -9,13 +9,13 @@ import { opcoesPadrao } from '../../camadas/campos.js';
 import { normalizarModelo } from '../../nucleo/camadas/modelo-camada.js';
 import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
 import { NORTES, listaNortes, norteUrl } from '../../catalogos/nortes.js';
-import { refreshSelect, initSelects } from '../../../componentes/govbr-ds-mod/select/select.js';
-import { baixarArquivo } from '../../../componentes/dom.js';
-import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from './base.js';
-import { fixosEditaveis, renderList, svgDe } from './lista.js';
+import { refreshSelect, initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { baixarArquivo } from '#interface/componentes/dom.js';
+import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from '#modulos/ui/configuracoes/base.js';
+import { fixosEditaveis, renderList, svgDe } from '#modulos/ui/configuracoes/lista.js';
 import { arranjar } from '../../persistencia/padroes.js';
-import { criarFormularioSvg } from './form-svg.js';
-import { initUserSettings as iniciarJanelaComum } from './dialogo.js';
+import { criarFormularioSvg } from '#modulos/ui/configuracoes/form-svg.js';
+import { initUserSettings as iniciarJanelaComum } from '#modulos/ui/configuracoes/dialogo.js';
 
 /**
  * Configurações do EMILayout: a janela, as abas comuns e o que é comum aos dois aplicativos vêm de js/ui/configuracoes/ (compartilhado);

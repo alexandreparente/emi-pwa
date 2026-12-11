@@ -1,4 +1,4 @@
-import { customProvider, parseTileTemplate } from './util/mapa-xyz.js';
+import { customProvider, parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
 
 /**
  * Mapas base do EMIMap (regras, sem tela): os do aplicativo (itens/provedores/provedores.json e complementos, já validados

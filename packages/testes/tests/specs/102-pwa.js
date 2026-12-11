@@ -34,8 +34,18 @@ module.exports = {
         const html = ler('app.html');
         afirmar.ok(/<link rel="manifest" href="manifest.webmanifest">/.test(html), 'app.html aponta o manifesto');
         const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
-        afirmar.ok(/script-src 'self'(;|$)/.test(csp) && /object-src 'none'/.test(csp), 'CSP só com scripts do próprio site: ' + csp);
-        afirmar.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html) && !/\son[a-z]+="/.test(html), 'app.html sem script embutido nem on*= (a CSP os bloqueia)');
+        // único script escrito no HTML: o import map (docs/adr/0013), liberado na CSP pelo hash do conteúdo, e nenhum outro
+        const mapas = [...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+        afirmar.igual(mapas.length, 1, 'app.html com um import map');
+        const hash = 'sha256-' + require('crypto').createHash('sha256').update(mapas[0]).digest('base64');
+        afirmar.ok(new RegExp(`script-src 'self' '${hash.replace(/[+/=]/g, '\\$&')}'(;|$)`).test(csp) && /object-src 'none'/.test(csp),
+            `CSP só com scripts do próprio site e o hash do import map (${hash}): ` + csp);
+        const imports = JSON.parse(mapas[0]).imports;
+        afirmar.igual(imports, { '#nucleo/': './nucleo/', '#plataforma/': './plataforma/', '#interface/': './interface/', '#modulos/': './modulos/' }, 'import map: um #pacote/ por pacote compartilhado');
+        afirmar.igual(JSON.parse(ler('package.json')).imports, Object.fromEntries(Object.entries(imports).map(([k, v]) => [k + '*', v + '*'])), 'package.json do app (Node) igual ao import map');
+        afirmar.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), 'import map antes do primeiro módulo');
+        const semMapa = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '');
+        afirmar.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(semMapa) && !/\son[a-z]+="/.test(html), 'app.html sem outro script embutido nem on*= (a CSP os bloqueia)');
 
         for (const f of ['manifest.json', 'background.js', 'rules.json'])
             afirmar.ok(!fs.existsSync(path.join(RAIZ, f)), 'arquivo de extensão: ' + f);

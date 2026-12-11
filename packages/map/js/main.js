@@ -1,14 +1,14 @@
-import { initSelects } from '../componentes/govbr-ds-mod/select/select.js';
-import { iniciarTooltip } from '../componentes/govbr-ds-mod/tooltip/tooltip.js';
-import { iniciarNumero } from '../componentes/govbr-ds-mod/numero/numero.js';
-import { initUploadButtons } from '../componentes/govbr-ds-mod/upload/upload.js';
-import { showToast } from '../componentes/govbr-ds-mod/toast/toast.js';
-import { carregarVersao, showVersion } from './ui/version.js';
-import { initHelp } from './ui/help.js';
-import { iniciarPainel } from './ui/painel.js';
+import { initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iniciarTooltip } from '#interface/componentes/govbr-ds-mod/tooltip/tooltip.js';
+import { iniciarNumero } from '#interface/componentes/govbr-ds-mod/numero/numero.js';
+import { initUploadButtons } from '#interface/componentes/govbr-ds-mod/upload/upload.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { carregarVersao, showVersion } from '#plataforma/ui/version.js';
+import { initHelp } from '#modulos/ui/help.js';
+import { iniciarPainel } from '#interface/ui/painel.js';
 import { iniciarPartes } from './ui/partes.js';
-import { registrarServiceWorker } from './ui/pwa.js';
-import { initComplementos } from './ui/complementos.js';
+import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
+import { initComplementos } from '#modulos/ui/complementos.js';
 import { iniciarFerramentas } from './ui/ferramentas.js';
 import { iniciarConfiguracoes } from './ui/configuracoes/app.js';
 import { carregarProvedores } from './catalogos/provedores.js';
@@ -23,7 +23,7 @@ import { iniciarTrilha } from './gps/trilha.js';
 import { iniciarExportar } from './exportar/exportar.js';
 import { iniciarTabela } from './tabela/tabela.js';
 import { iniciarPesquisa } from './pesquisa/pesquisa.js';
-import { initMenusTabela } from './ui/menu-tabela.js';
+import { initMenusTabela } from '#interface/ui/menu-tabela.js';
 import { bus, state } from './nucleo/estado.js';
 
 /**

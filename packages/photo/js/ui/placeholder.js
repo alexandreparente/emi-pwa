@@ -1,4 +1,4 @@
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 
 /** HTML do estado vazio da pré-visualização (nenhuma foto na fila) */
 export function emptyStateHTML() {

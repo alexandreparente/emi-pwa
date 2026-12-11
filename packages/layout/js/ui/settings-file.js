@@ -1,5 +1,5 @@
 /** Arquivo de definições (.json): grava o necessário para refazer o layout. */
-import { describeLogos } from '../logotipos/logo.js';
+import { describeLogos } from '#modulos/logotipos/logo.js';
 import { describeEscala } from './escala.js';
 import { describeDecoracoes } from './decoracoes.js';
 import { describeLegendaColunas } from './legenda-colunas.js';

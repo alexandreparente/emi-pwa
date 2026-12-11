@@ -1,10 +1,10 @@
 import { addItem, userCatalog } from '../persistencia/itens-usuario.js';
-import { bus } from '../nucleo/util/bus.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { bus } from '#nucleo/util/bus.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { loadThemes, syncUserThemes, temaPadraoOficial } from '../catalogos/temas.js';
 import { padroesDe } from '../persistencia/padroes.js';
-import { validateThemeCss } from '../nucleo/tema/theme-css.js';
+import { validateThemeCss } from '#nucleo/tema/theme-css.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
 import { state } from '../nucleo/estado.js';
 

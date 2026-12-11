@@ -1,8 +1,8 @@
-import { toUtm, utmZone } from '../geo/utm.js';
-import { areaM2 as areaDasFeicoes, pontoSuperficie } from '../geo/geometria.js';
+import { toUtm, utmZone } from '#nucleo/geo/utm.js';
+import { areaM2 as areaDasFeicoes, pontoSuperficie } from '#nucleo/geo/geometria.js';
 import { bboxOf, bboxCenter } from '../geo/polygon.js';
 import { chooseScale, frameBox, intervaloGrade } from '../geo/scale.js';
-import { fromUtm } from '../geo/utm.js';
+import { fromUtm } from '#nucleo/geo/utm.js';
 import { molduras as molduraDe_ } from './blocos-geom.js';
 import { medidaDaCamada } from '../util/dados-auto.js';
 import { estiloDe, idxEstilo, tiposDeFeicoes, tipoDe } from '../camadas/estilo.js';

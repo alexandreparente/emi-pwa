@@ -1,6 +1,6 @@
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { GRADES, MOLDURAS, GRADE_PADRAO, MOLDURA_PADRAO, gradeDe, molduraDe } from '../nucleo/render/moldura.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

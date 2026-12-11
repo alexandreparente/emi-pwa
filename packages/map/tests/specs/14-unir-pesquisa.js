@@ -150,7 +150,7 @@ module.exports = {
                 semZoom: zoom.top > pq.bottom, nome: document.getElementById('pesquisa-nome').textContent };
         });
         afirmar.ok(r.entre && r.semZoom && r.largura > 150 && r.nome === 'Nenhuma camada selecionada', 'tela pequena: pesquisa entre o ☰ e a caixa: ' + JSON.stringify(r));
-        await pg.evaluate(async () => { const { showToast } = await import('./componentes/govbr-ds-mod/toast/toast.js'); showToast('Teste de aviso', 3000); });
+        await pg.evaluate(async () => { const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast('Teste de aviso', 3000); });
         await pg.waitForTimeout(400);
         const t2 = await pg.evaluate(() => { const r = document.getElementById('toast').getBoundingClientRect(), z = document.querySelector('.mapa-flutuante').getBoundingClientRect(), c = document.querySelector('.caixa-ferramentas').getBoundingClientRect();
             return { acimaDoZoom: r.bottom < z.top, foraDaCaixa: r.right < c.left, esquerda: r.left }; });

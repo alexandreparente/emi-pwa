@@ -1,4 +1,4 @@
-import { describeLogos, restoreLogos } from '../logotipos/logo.js';
+import { describeLogos, restoreLogos } from '#modulos/logotipos/logo.js';
 import { onMapChange } from '../mapas/controls.js';
 import { kmlLayers, parseKml, rebuildKml, renderKmlList } from '../mapas/kml.js';
 import { fileKey, fotosForaDe, fotosVisiveis } from '../nucleo/fotos/order.js';
@@ -7,11 +7,11 @@ import { clearAllEdits, descEdits, mapCapEdits, titleEdits } from '../report/edi
 import { renderRespList } from '../report/responsibles.js';
 import { requestRefresh, state } from '../nucleo/estado.js';
 import { mergeItems, userCatalog } from '../persistencia/itens-usuario.js';
-import { isDsControl } from '../../componentes/govbr-ds-mod/select/select.js';
+import { isDsControl } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { syncUserProviders } from '../catalogos/provedores.js';
 import { syncUserThemes } from '../catalogos/temas.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { appVersion } from './version.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { appVersion } from '#plataforma/ui/version.js';
 
 /**
  * Arquivo de definições (.json): grava e restaura as configurações do relatório.

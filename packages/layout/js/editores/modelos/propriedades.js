@@ -3,7 +3,7 @@ import { PAGINAS } from '../../nucleo/blocos/tipos.js';
 import { rotuloBloco, margensDe, gradeDe, pageDims } from '../../nucleo/layout/model.js';
 import { PAGINA } from './estado.js';
 import { esc } from '../../nucleo/util/texto.js';
-import { initSelects } from '../../../componentes/govbr-ds-mod/select/select.js';
+import { initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 
 /**
  * Painel de propriedades: da página (formato, orientação, margens, grade) ou do bloco selecionado

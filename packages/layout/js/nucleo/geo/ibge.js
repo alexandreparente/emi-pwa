@@ -1,4 +1,4 @@
-import { pontoNoAnel } from './geometria.js';
+import { pontoNoAnel } from '#nucleo/geo/geometria.js';
 import { gradeSvg, molduraSvg, larguraMoldura } from '../render/moldura.js';
 import { esc } from '../util/texto.js';
 

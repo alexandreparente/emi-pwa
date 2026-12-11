@@ -7,8 +7,8 @@ module.exports = {
     async run() {
         const { paraGeoJson, paraKml, paraGpx, trechosTrilha } = await modulo('js/nucleo/exportar.js');
         const { aceita, tipoDasFeicoes, nomeUnico, camadaDaTrilha, nomeColuna, valorColuna, sanearCampos, propriedadesDe, colunasDe, camadaDaLeitura } = await modulo('js/nucleo/camadas.js');
-        const { parseGeoJson, parseKml } = await modulo('js/nucleo/vector/readers.js');
-        const { deAlbers, paraAlbers } = await modulo('js/nucleo/geo/geometria.js');
+        const { parseGeoJson, parseKml } = await modulo('nucleo/vector/readers.js');
+        const { deAlbers, paraAlbers } = await modulo('nucleo/geo/geometria.js');
         const [x0, y0] = paraAlbers([-7.1, -34.9]);
         const anel = [[0, 0], [200, 0], [200, 100], [0, 100], [0, 0]].map(([x, y]) => { const [lat, lon] = deAlbers([x0 + x, y0 + y]); return [lon, lat]; });
         const F = (geometry, nome = '', observacao = '') => ({ type: 'Feature', properties: { nome, observacao }, geometry });
@@ -97,7 +97,7 @@ module.exports = {
         lida = camadaDaLeitura(parseKml(kmlDados));
         afirmar.igual([lida.feicoes[0].properties.nome, lida.campos.map(c => c.nome)], ['Barro', ['nm_mun', 'cd_mun']], 'KML com SchemaData, sem <name>');
         // GeoPackage (fixtures/municipios.gpkg, gerado pelo ogr2ogr): as colunas da tabela, sem a geometria e o fid
-        const { gpkgParaGeoJson } = await modulo('js/nucleo/vector/gpkg.js');
+        const { gpkgParaGeoJson } = await modulo('nucleo/vector/gpkg.js');
         const buf = require('fs').readFileSync(require('path').join(__dirname, '..', 'fixtures', 'municipios.gpkg'));
         lida = camadaDaLeitura(parseGeoJson(gpkgParaGeoJson(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length))));
         afirmar.igual([lida.campos, lida.feicoes.map(f => f.properties.nome)],

@@ -7,8 +7,8 @@ import { planoGeorref } from '../nucleo/geopdf/georref.js';
 import { aplicarDados } from '../ui/geopdf.js';
 import { coletar } from '../ui/settings-file.js';
 import { validar } from '../persistencia/definicoes.js';
-import { byId as $, baixarArquivo } from '../../componentes/dom.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $, baixarArquivo } from '#interface/componentes/dom.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { state } from '../nucleo/estado.js';
 
 export function initPagina({ agendar, render, modelos, imagens, carga, definicoes }) {

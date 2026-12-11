@@ -1,6 +1,6 @@
 import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas.js';
 import { pesquisar } from '../nucleo/pesquisa.js';
-import { byId } from '../../componentes/dom.js';
+import { byId } from '#interface/componentes/dom.js';
 import { marcaCamada } from '../ui/marca-camada.js';
 import { criarLista } from './lista.js';
 import { criarMotor } from './redes.js';

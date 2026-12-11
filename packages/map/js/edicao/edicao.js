@@ -8,8 +8,8 @@ import { validarPoligono } from '../nucleo/edicao/validar.js';
 import { aceita, propriedadesDe } from '../nucleo/camadas.js';
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
-import { byId } from '../../componentes/dom.js';
-import { perguntar } from '../../componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { byId } from '#interface/componentes/dom.js';
+import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/estado.js';
 
 /**

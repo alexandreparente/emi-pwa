@@ -10,8 +10,8 @@ const falha = async (p) => { try { await p; } catch (e) { return e.message; } re
 module.exports = {
     nome: 'Itens do usuário: validação por tipo, nome único, limites, mesclar e exportar/importar',
     async run() {
-        const { criarSaneadores } = await imp('js/persistencia/saneadores.js');
-        const { criarItensUsuario } = await imp('js/persistencia/criar-itens-usuario.js');
+        const { criarSaneadores } = await imp('plataforma/persistencia/saneadores.js');
+        const { criarItensUsuario } = await imp('plataforma/persistencia/criar-itens-usuario.js');
         const limites = { items: { themes: 2, logos: 2, people: 2, timbres: 2 }, nameLength: 10, creditLength: 20, roleLength: 30, roleLines: 2, timbreLength: 40, timbreLines: 2, timbreNameLength: 8, svgBytes: 2000 };
         const s = criarSaneadores({ limites, parseTileTemplate: (t) => ({ ok: /^https:\/\//.test(t), template: t }), obrigatorias: ['--rp-a'] });
 
@@ -63,7 +63,7 @@ module.exports = {
         afirmar.igual(v.sanitizeCatalog({ people: [{ id: 'u-zzz999', name: 'Z' }, null, { id: 'u-zzz999', name: 'Dup' }] }).rejected, 2, 'sanitizeCatalog descarta inválidos e repetidos');
 
         // cópia de um item oficial (edição não destrutiva): substitui e base guardados, uma cópia por oficial, alvo fixo
-        const { impressao, mesclarOficiais, proprios, copiaDe, listaEfetiva } = await imp('js/nucleo/util/substituicoes.js');
+        const { impressao, mesclarOficiais, proprios, copiaDe, listaEfetiva } = await imp('nucleo/util/substituicoes.js');
         const oficiais = [{ id: 'chefe', name: 'Chefe', texto: 'a' }, { id: 'analista', name: 'Analista', texto: 'b' }];
         afirmar.igual(impressao({ a: 1, b: [2, { c: 3 }] }), impressao({ b: [2, { c: 3 }], a: 1 }), 'impressão não depende da ordem das chaves');
         afirmar.ok(impressao(oficiais[0]) !== impressao({ ...oficiais[0], texto: 'x' }), 'impressão muda com o conteúdo');

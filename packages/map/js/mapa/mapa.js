@@ -1,4 +1,4 @@
-import { byId } from '../../componentes/dom.js';
+import { byId } from '#interface/componentes/dom.js';
 import { listaMapasBase, mapaBaseEmUso } from '../nucleo/mapas-base.js';
 import { bus, state } from '../nucleo/estado.js';
 

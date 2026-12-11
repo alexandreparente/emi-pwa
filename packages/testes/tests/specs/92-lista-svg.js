@@ -6,7 +6,7 @@ const { afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'Lista de SVG: lista validada e itens da lista existem como arquivo',
     async run() {
-        const { criarListaSvg } = await import(pathToFileURL(path.join(RAIZ, 'js/catalogos/criar-lista-svg.js')).href);
+        const { criarListaSvg } = await import(pathToFileURL(path.join(RAIZ, 'plataforma/catalogos/criar-lista-svg.js')).href);
         const c = criarListaSvg({ pasta: 'x', chave: 'itens', nomes: { item: 'Item', ignorado: 'ignorado', lista: 'itens' } });
         const r = c.parse({ padrao: 'b', itens: [
             { id: 'a', nome: 'A', arquivo: 'a.svg' },
@@ -25,7 +25,7 @@ module.exports = {
         afirmar.igual(c.parse(null).itens.length, 0, 'sem lista');
 
         // listas reais do app: todo item aponta para um .svg que existe e passa nas regras de SVG (menos o limite de tamanho)
-        const { svgProblem } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/util/svg.js')).href);
+        const { svgProblem } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/svg.js')).href);
         const problemas = [];
         for (const pasta of ['logotipos', 'nortes']) {
             const dir = path.join(RAIZ, 'itens', pasta), json = path.join(dir, pasta + '.json');

@@ -1,4 +1,4 @@
-import { bus } from './util/bus.js';
+import { bus } from '#nucleo/util/bus.js';
 /**
  * Estado compartilhado do aplicativo e barramento de eventos.
  *

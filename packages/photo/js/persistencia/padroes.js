@@ -1,5 +1,5 @@
-import { criarPadroes } from './criar-padroes.js';
-import { criarArranjos } from './criar-arranjos.js';
+import { criarPadroes } from '#plataforma/persistencia/criar-padroes.js';
+import { criarArranjos } from '#plataforma/persistencia/criar-arranjos.js';
 
 /**
  * Preferências das listas de Configurações do EMIPhoto: itens padrão (estrela; criar-padroes.js) e a ordem e os itens ocultos de

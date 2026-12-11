@@ -1,23 +1,23 @@
 import { searchItems, listarColecoes, legendaValores, itemComRecurso } from '../nucleo/stac/client.js';
 import { assinarHref } from './assinar.js';
-import { fromUtm } from '../nucleo/geo/utm.js';
-import { defDaImagem } from '../nucleo/raster/crs.js';
+import { fromUtm } from '#nucleo/geo/utm.js';
+import { defDaImagem } from '#nucleo/raster/crs.js';
 import { rotuloBloco, mapaPrincipal } from '../nucleo/layout/model.js';
 import { MAX_IMAGENS, reaplicarReceitas, textoDaLinha, mapaDaImagem, moverBloco, blocosDaLista, vagaDaImagem, vagasDoLayout, estadosDiferenca, avisoForaDaArea, alternarLigacao, limparLigacoes, antesDepois } from '../nucleo/layout/imagens.js';
 import { nomeDiferenca } from '../nucleo/stac/composicoes.js';
 import { stacToFonte, stacSobreOficial, userCatalog, composicaoParaReceita } from '../persistencia/itens-usuario.js';
 import { itemComComposicao } from '../nucleo/stac/composicoes.js';
-import { entradasEfetivas, listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { entradasEfetivas, listaEfetiva } from '#nucleo/util/substituicoes.js';
 import { todosProvedores, XYZ_PADRAO } from '../catalogos/provedores.js';
 import { arranjar, padroesDe } from '../persistencia/padroes.js';
-import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
-import { initCombobox, setComboboxOptions } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
+import { initCombobox, setComboboxOptions } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { esc } from '../nucleo/util/texto.js';
 import { abrirResultados } from '../editores/imagens/dialogo.js';
 import { baixarRecursos } from './baixar.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state, bus } from '../nucleo/estado.js';
 
 /**

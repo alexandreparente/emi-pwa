@@ -1,4 +1,4 @@
-import { armazenamento } from './armazenamento.js';
+import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
 
 /**
  * Arquivos das camadas de imagem (GeoTIFF/COG e GeoPDF) guardados no navegador (IndexedDB), um por camada, fora da lista de

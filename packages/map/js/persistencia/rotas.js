@@ -1,4 +1,4 @@
-import { armazenamento } from './armazenamento.js';
+import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
 
 /**
  * Redes de ruas (arquivos .efrb do roadgraph-router), guardadas no navegador (IndexedDB): a lista

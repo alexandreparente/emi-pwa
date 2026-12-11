@@ -5,8 +5,8 @@ import { lerZip, ehZip } from '../nucleo/fotos/zip.js';
 import { resetInfoPanel, showPhotoInfo } from './info.js';
 import { applySavedOrder, compareFiles, fileKey, reorder, textoDaLinha } from '../nucleo/fotos/order.js';
 import { bus, requestRefresh, state } from '../nucleo/estado.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 const nomeJpeg = (nome) => /\.jpe?g$/i.test(nome);
 const isJpeg = (f) => nomeJpeg(f.name) || f.type === 'image/jpeg';

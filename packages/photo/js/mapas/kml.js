@@ -1,7 +1,7 @@
 import { onMapChange } from './controls.js';
 import { state } from '../nucleo/estado.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { hexToRGBA } from '../nucleo/util/format.js';
 
 /** Lê um KML (Point, LineString, Polygon, MultiGeometry) com os estilos básicos do arquivo */

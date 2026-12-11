@@ -3,8 +3,8 @@ import { restaurarCamada, novoIdArquivo } from '../nucleo/camadas/modelo-camada.
 import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
 import { limparEstilos } from '../nucleo/camadas/estilo-fixas.js';
 import { textoInvalidez } from '../nucleo/camadas/avisos.js';
-import { validarFeicoes } from '../nucleo/geo/geometria.js';
-import { parseVector } from '../nucleo/vector/readers.js';
+import { validarFeicoes } from '#nucleo/geo/geometria.js';
+import { parseVector } from '#nucleo/vector/readers.js';
 import { todosProvedores } from '../catalogos/provedores.js';
 import { MAX_IMAGENS, limparLigacoes } from '../nucleo/layout/imagens.js';
 import { padroesDe } from '../persistencia/padroes.js';
@@ -12,8 +12,8 @@ import { restoreFontes, fontesValidas, renderFontes } from '../report/fontes.js'
 import { restoreResp } from '../report/responsaveis.js';
 import { restoreDados, renderDados } from '../report/dados.js';
 import { semearDadosPadrao } from '../report/dados-lista.js';
-import { defaultTimbreList, timbreOptions } from '../equipe/timbre.js';
-import { restoreLogos } from '../logotipos/logo.js';
+import { defaultTimbreList, timbreOptions } from '#modulos/equipe/timbre.js';
+import { restoreLogos } from '#modulos/logotipos/logo.js';
 import { restoreNorte } from '../norte/norte.js';
 import { restoreEscala } from './escala.js';
 import { restoreDecoracoes } from './decoracoes.js';
@@ -21,10 +21,10 @@ import { restoreLegendaColunas } from './legenda-colunas.js';
 import { restoreTema } from './aparencia.js';
 import { limparTitulosBloco } from '../nucleo/blocos/titulo.js';
 import { fontesEfetivas } from './configuracoes/app.js';
-import { resizeCombobox } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { resizeCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 
 
 /**

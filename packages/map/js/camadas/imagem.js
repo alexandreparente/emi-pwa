@@ -1,8 +1,8 @@
-import { abrirTiff, lerRecorte } from '../nucleo/raster/cog.js';
-import { DEF_GEO, DEF_MERCATOR, defDaImagem } from '../nucleo/raster/crs.js';
-import { warpMalha } from '../nucleo/raster/warp.js';
+import { abrirTiff, lerRecorte } from '#nucleo/raster/cog.js';
+import { DEF_GEO, DEF_MERCATOR, defDaImagem } from '#nucleo/raster/crs.js';
+import { warpMalha } from '#nucleo/raster/warp.js';
 import { lerGeoPdf, transformacao } from '../nucleo/geopdf/georref.js';
-import { carregarPdfLib } from '../catalogos/pdf-lib.js';
+import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
 import { abrirPdf, carregarPdfJs } from '../catalogos/pdfjs.js';
 
 /**

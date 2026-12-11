@@ -1,4 +1,4 @@
-import { byId } from '../../componentes/dom.js';
+import { byId } from '#interface/componentes/dom.js';
 import { bus, definirFerramenta, state } from '../nucleo/estado.js';
 
 /**

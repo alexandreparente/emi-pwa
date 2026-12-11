@@ -1,6 +1,6 @@
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { arranjar, padroesDe } from '../persistencia/padroes.js';
-import { criarTemasOficiais } from './criar-temas-oficiais.js';
+import { criarTemasOficiais } from '#plataforma/catalogos/criar-temas-oficiais.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
 
 /**

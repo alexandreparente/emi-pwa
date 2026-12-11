@@ -1,6 +1,6 @@
 import { carregarPreferencias, salvarPreferencias } from '../persistencia/preferencias.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { requestRefresh } from '../nucleo/estado.js';
 import { rpCompress } from './elementos.js';
 

@@ -1,5 +1,5 @@
 import { filesUpload, folderUpload } from '../ui/elementos.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 
 /**
  * Card 1 no Android. O Android entrega ao navegador as fotos sem a localização (GPS zerado) e com o nome trocado por um

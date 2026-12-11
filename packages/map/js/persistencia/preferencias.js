@@ -1,4 +1,4 @@
-import { criarPreferencias } from './criar-preferencias.js';
+import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
 import { ROTULOS } from '../nucleo/rotulos.js';
 import { sanearMedicao } from '../nucleo/geo/medicao.js';
 import { sanearMapasBase } from '../nucleo/mapas-base.js';

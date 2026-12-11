@@ -1,5 +1,5 @@
 import { officialProviders } from '../../catalogos/provedores.js';
-import { initUserSettings as iniciarJanelaComum } from './dialogo.js';
+import { initUserSettings as iniciarJanelaComum } from '#modulos/ui/configuracoes/dialogo.js';
 
 /**
  * Configurações do EMIPhoto: a janela, as listas e os formulários vêm de js/ui/configuracoes/ (compartilhado); aqui ficam só a ordem das

@@ -1,5 +1,5 @@
-import { formatDms, formatNumberPt } from './format.js';
-import { toUtm } from './utm.js';
+import { formatDms, formatNumberPt } from '#nucleo/geo/format.js';
+import { toUtm } from '#nucleo/geo/utm.js';
 
 /**
  * Textos das medidas e coordenadas mostradas na tela (painel da seleção e rodapé do GPS), no formato escolhido em

@@ -1,5 +1,5 @@
-import { criar } from '../../componentes/dom.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { criar } from '#interface/componentes/dom.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 
 /**
  * Marca de uma camada, antes do nome (na lista de camadas e na barra de pesquisa): um quadrado com a cor da camada

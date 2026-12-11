@@ -1,5 +1,5 @@
-import { parseGeoJson } from '../vector/readers.js';
-import { analisarPoligonos } from './geometria.js';
+import { parseGeoJson } from '#nucleo/vector/readers.js';
+import { analisarPoligonos } from '#nucleo/geo/geometria.js';
 import { medidorDe } from './medicao.js';
 
 /**

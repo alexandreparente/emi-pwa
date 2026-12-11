@@ -10,9 +10,10 @@ Uma decisão por arquivo: contexto, decisão, consequências e condição de rev
 | [ADR-0004](0004-um-tema-visual.md) | Um único tema visual (GovBR-DS) | Aceita |
 | [ADR-0005](0005-sem-divisao-layout-tema.md) | Sem divisão de cada folha de CSS em layout e tema | Aceita |
 | [ADR-0006](0006-compartilhado-sem-versao.md) | Compartilhado sem versão própria | Aceita |
-| [ADR-0007](0007-montagem-por-copia.md) | Montagem por cópia no mesmo caminho relativo | Aceita |
+| [ADR-0007](0007-montagem-por-copia.md) | Montagem por cópia no mesmo caminho relativo | Alterada pelo ADR-0013 |
 | [ADR-0008](0008-sem-agents-md.md) | Sem AGENTS.md | Aceita |
 | [ADR-0009](0009-sem-testes-seletivos.md) | Sem execução seletiva de testes | Aceita |
 | [ADR-0010](0010-medidas-de-carregamento-por-medida.md) | Medidas de carregamento só com número | Aceita |
 | [ADR-0011](0011-padrao-visual-ds.md) | Padrão visual: GovBR-DS com geometria própria | Aceita |
 | [ADR-0012](0012-sem-regressao-visual.md) | Sem regressão visual por captura de tela | Aceita |
+| [ADR-0013](0013-import-maps.md) | Pacotes compartilhados em pastas próprias, importados por import map | Aceita |

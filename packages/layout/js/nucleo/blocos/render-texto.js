@@ -1,7 +1,7 @@
 import { registrarRender } from './registro.js';
 import { blocosDo } from '../layout/model.js';
 import { esc } from '../util/texto.js';
-import { formatarDataHora } from '../util/data.js';
+import { formatarDataHora } from '#nucleo/util/data.js';
 import { TIPOS } from './tipos.js';
 
 const AL = { left: 'left', center: 'center', right: 'right' };

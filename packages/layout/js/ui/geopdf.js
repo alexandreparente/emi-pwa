@@ -1,8 +1,8 @@
 import { georreferenciarPdf } from '../nucleo/geopdf/georref.js';
 import { codificarPlano } from '../nucleo/geopdf/dados.js';
 import { marcasDadosHtml } from '../nucleo/geopdf/registro.js';
-import { carregarPdfLib } from '../catalogos/pdf-lib.js';
-import { byId as $, baixarArquivo, fecharPeloFundo } from '../../componentes/dom.js';
+import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
+import { byId as $, baixarArquivo, fecharPeloFundo } from '#interface/componentes/dom.js';
 
 /**
  * GeoPDF na tela: a gravação do plano de georreferenciamento nas marcas de dados de cada página (antes de imprimir) e o

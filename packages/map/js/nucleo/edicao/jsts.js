@@ -1,4 +1,4 @@
-import { deAlbers, paraAlbers } from '../geo/geometria.js';
+import { deAlbers, paraAlbers } from '#nucleo/geo/geometria.js';
 
 /**
  * Ponte entre geometrias GeoJSON ([lon, lat]) e o JSTS em Albers (metros), para as operações de edição (dividir, unir,

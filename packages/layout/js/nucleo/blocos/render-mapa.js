@@ -2,7 +2,7 @@ import { registrarRender } from './registro.js';
 import { esc } from '../util/texto.js';
 import { mapSvg } from '../render/map-svg.js';
 import { scaleBarSvg, modeloEscala } from '../render/escala-svg.js';
-import { formatNumberPt } from '../geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/format.js';
 import { legendaValores, preencher } from '../stac/client.js';
 import { tituloBloco } from './titulo.js';
 import { ordemDoMapa } from '../layout/model.js';

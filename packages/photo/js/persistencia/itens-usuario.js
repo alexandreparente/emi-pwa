@@ -1,9 +1,9 @@
-import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
+import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
 import { bus } from '../nucleo/estado.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
-import { novoIdUsuario, limparLinhas } from '../nucleo/util/limpar.js';
-import { criarSaneadores } from './saneadores.js';
-import { criarItensUsuario } from './criar-itens-usuario.js';
+import { novoIdUsuario, limparLinhas } from '#nucleo/util/limpar.js';
+import { criarSaneadores } from '#plataforma/persistencia/saneadores.js';
+import { criarItensUsuario } from '#plataforma/persistencia/criar-itens-usuario.js';
 
 /**
  * Itens do usuário do EMIPhoto: temas, logotipos, mapas base, timbres e equipe (responsáveis e cargos) criados na

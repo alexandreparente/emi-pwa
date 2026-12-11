@@ -2,15 +2,15 @@
  * Seções de responsáveis, timbre e dados do relatório: padrões (cargos e timbres), sugestões nos campos,
  * lista de responsáveis e lista de dados. Refaz as sugestões quando o catálogo do usuário muda.
  */
-import { initCombobox } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { bus, state } from '../nucleo/estado.js';
-import { initDatePickers } from '../../componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
-import { loadRoleDefaults, syncTeamLists } from '../equipe/team.js';
-import { loadTimbreDefaults, syncTimbreList } from '../equipe/timbre.js';
+import { initDatePickers } from '#interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
+import { loadRoleDefaults, syncTeamLists } from '#modulos/equipe/team.js';
+import { loadTimbreDefaults, syncTimbreList } from '#modulos/equipe/timbre.js';
 import { initResponsaveis } from '../report/responsaveis.js';
 import { initDados, syncDadosOpcoes } from '../report/dados.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 
 export async function initEquipe(agendar) {
     await loadRoleDefaults(m => showToast(m, 5000));

@@ -3,7 +3,7 @@
  * Ficam no armazenamento do navegador (chave `emilayout.preferencias`; mecanismo em criar-preferencias.js).
  */
 import { sanitizeEscalas } from '../nucleo/geo/scale.js';
-import { criarPreferencias } from './criar-preferencias.js';
+import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
 
 export const REAMOSTRAGEM = ['vizinho', 'bilinear', 'bicubica'];
 export const COMPRESSAO = ['original', 'light', 'medium', 'strong'];

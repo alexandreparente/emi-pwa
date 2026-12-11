@@ -1,5 +1,5 @@
 import { jsts, poligono } from './jsts.js';
-import { deAlbers } from '../geo/geometria.js';
+import { deAlbers } from '#nucleo/geo/geometria.js';
 
 /**
  * Validade dos polígonos e multipolígonos (JSTS IsValidOp, em Albers; no multipolígono, partes que se sobrepõem ou que

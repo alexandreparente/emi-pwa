@@ -1,6 +1,6 @@
 import { reportThemeSelect } from './elementos.js';
 import { requestRefresh, state } from '../nucleo/estado.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /**
  * Ligação do Card 2 (Estilo Visual e Cores): a escolha do tema. As cores, a fonte e os tamanhos de cada tema

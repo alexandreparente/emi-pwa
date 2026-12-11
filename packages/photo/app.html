@@ -14,56 +14,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EMIPhoto</title>
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-0Y46g2z8YupAosDaaWP8gV1ihc4a0nJNJZoHGoh7BEo='; object-src 'none'; base-uri 'self'">
+    <!-- import map: #pacote/ aponta para a pasta do pacote compartilhado (docs/adr/0013); o hash na CSP acima libera só este trecho -->
+    <script type="importmap">{"imports":{"#nucleo/":"./nucleo/","#plataforma/":"./plataforma/","#interface/":"./interface/","#modulos/":"./modulos/"}}</script>
     <meta name="theme-color" content="#1351b4">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
     <link rel="apple-touch-icon" href="assets/icons/icon192.png">
-    <link rel="stylesheet" href="vendor/govbr-ds/core-tokens.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/button.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/input.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/textarea.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/checkbox.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/message.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/radio.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/select.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/item.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/list.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/card.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/tag.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/modal.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/divider.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/flatpickr.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/datetimepicker.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/header.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/footer.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/rawline.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/icone/icone.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/select/select.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/pergunta/pergunta.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/toast/toast.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/carrossel/carrossel.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/numero/numero.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/tooltip/tooltip.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/cor/cor.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/combobox/combobox.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/datetimepicker/datetimepicker.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/lista-itens/lista-itens.css">
-    <link rel="stylesheet" href="componentes/govbr-ds-mod/upload/upload.css">
-    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/core-tokens.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/button.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/input.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/textarea.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/checkbox.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/message.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/radio.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/select.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/item.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/list.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/card.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/tag.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/modal.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/divider.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/flatpickr.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/datetimepicker.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/header.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/footer.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/rawline.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/select/select.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/pergunta/pergunta.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/toast/toast.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/carrossel/carrossel.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/numero/numero.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/tooltip/tooltip.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/cor/cor.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/combobox/combobox.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="interface/componentes/govbr-ds-mod/upload/upload.css">
+    <link rel="stylesheet" href="interface/css/tokens.css">
     <link rel="stylesheet" href="css/tokens-app.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/sidebar.css">
-    <link rel="stylesheet" href="css/viewer.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/step.min.css">
-    <link rel="stylesheet" href="vendor/govbr-ds/components/carousel.min.css">
-    <link rel="stylesheet" href="css/gallery.css">
-    <link rel="stylesheet" href="css/settings.css">
-    <link rel="stylesheet" href="css/ds-ajustes.css">
+    <link rel="stylesheet" href="interface/css/base.css">
+    <link rel="stylesheet" href="interface/css/sidebar.css">
+    <link rel="stylesheet" href="interface/css/viewer.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/step.min.css">
+    <link rel="stylesheet" href="interface/vendor/govbr-ds/components/carousel.min.css">
+    <link rel="stylesheet" href="interface/css/gallery.css">
+    <link rel="stylesheet" href="interface/css/settings.css">
+    <link rel="stylesheet" href="interface/css/ds-ajustes.css">
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/ds-ajustes-app.css">
     <link rel="stylesheet" href="css/report.css">
-    <link rel="stylesheet" href="js/editores/temas/editor.css">
+    <link rel="stylesheet" href="modulos/editores/temas/editor.css">
 </head>
 <body>
 <!-- ==========================================================================
@@ -745,7 +747,7 @@
     <!-- Biblioteca EXIF (script clássico: expõe o objeto global EXIF) e aplicação (módulos ES) -->
     <script defer src="vendor/exif-js/exif.js"></script>
     <!-- GovBR-DS 3.7.0 (JS dos componentes: expõe o objeto global "core"; o app instancia os br-select em js/ui/br-select.js) -->
-    <script defer src="vendor/govbr-ds/core.min.js"></script>
+    <script defer src="interface/vendor/govbr-ds/core.min.js"></script>
     <script type="module" src="js/ui/configuracoes/html.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>

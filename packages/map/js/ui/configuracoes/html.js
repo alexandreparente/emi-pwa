@@ -1,4 +1,4 @@
-import { montarConfiguracoes } from '../../editores/configuracoes/montar.js';
+import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { METODOS, MEDICAO_PADRAO, PROJECOES } from '../../nucleo/geo/medicao.js';
 
 /**

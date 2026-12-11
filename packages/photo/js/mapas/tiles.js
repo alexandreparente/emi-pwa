@@ -2,7 +2,7 @@ import { mapEnabled } from './controls.js';
 import { mapWorldPx } from '../nucleo/geo/geo.js';
 import { providerOf, sourceOrder, sourceSig } from '../catalogos/provedores.js';
 import { state } from '../nucleo/estado.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /** Blocos (tiles) já carregados, por URL */
 /** Aviso de falha de rede já exibido? */

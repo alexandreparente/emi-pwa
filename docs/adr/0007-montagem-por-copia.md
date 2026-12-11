@@ -17,3 +17,5 @@ O `montar.mjs` copia o compartilhado e o app para `dist/emi<app>`, no mesmo cami
 ## Condição de revisão
 
 Adoção de import maps (decisão em aberto 10 do plano).
+
+*Alterada pelo [ADR-0013](0013-import-maps.md): cada pacote compartilhado vai para uma pasta com o nome dele, importada por import map; a montagem continua sendo só cópia.*

@@ -7,7 +7,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrir(ctx, {});
         const r = await page.evaluate(async () => {
-            const { LOGOS, logoUrl } = await import('/js/catalogos/logotipos.js');
+            const { LOGOS, logoUrl } = await import('/plataforma/catalogos/logotipos.js');
             const { NORTES, norteUrl } = await import('/js/catalogos/nortes.js');
             const checar = async (lista, url) => Promise.all(lista.map(async x => { const r = await fetch(url(x)); const t = r.ok ? await r.text() : ''; return { id: x.id, ok: r.ok && t.includes('<svg') }; }));
             return { logos: await checar(LOGOS, logoUrl), nortes: await checar(NORTES, norteUrl) };

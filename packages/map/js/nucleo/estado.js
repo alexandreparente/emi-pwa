@@ -1,4 +1,4 @@
-import { bus } from './util/bus.js';
+import { bus } from '#nucleo/util/bus.js';
 import { rotulosPadrao } from './rotulos.js';
 import { medidorDe } from './geo/medicao.js';
 

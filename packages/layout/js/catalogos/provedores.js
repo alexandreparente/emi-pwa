@@ -1,6 +1,6 @@
 import { userCatalog } from '../persistencia/itens-usuario.js';
-import { lerProvedores } from './ler-provedores.js';
-import { listaEfetiva } from '../nucleo/util/substituicoes.js';
+import { lerProvedores } from '#plataforma/catalogos/ler-provedores.js';
+import { listaEfetiva } from '#nucleo/util/substituicoes.js';
 
 /**
  * Mapas base XYZ, lidos de itens/provedores/provedores.json (lista única, do compartilhado; formato e como

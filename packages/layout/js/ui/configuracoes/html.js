@@ -1,4 +1,4 @@
-import { montarConfiguracoes, fimCadastro, fimArquivos } from '../../editores/configuracoes/montar.js';
+import { montarConfiguracoes, fimCadastro, fimArquivos } from '#modulos/editores/configuracoes/montar.js';
 
 /**
  * Abas da janela de Configurações do EMILayout: o que cada uma tem (textos, campos e botões). O HTML sai de

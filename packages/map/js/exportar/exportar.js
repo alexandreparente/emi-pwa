@@ -1,6 +1,6 @@
 import { trechosTrilha, paraGeoJson, paraGpx, paraKml } from '../nucleo/exportar.js';
 import { camadaDaTrilha } from '../nucleo/camadas.js';
-import { baixarArquivo, byId } from '../../componentes/dom.js';
+import { baixarArquivo, byId } from '#interface/componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
 
 /**

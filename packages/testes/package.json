@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Vai para a raiz de cada app montado (dist/emi<app>/package.json) só para o Node: os specs que importam módulos do app resolvem #pacote/ como o import map do app.html. Não vai ao site publicado.",
+  "type": "module",
+  "imports": {
+    "#nucleo/*": "./nucleo/*",
+    "#plataforma/*": "./plataforma/*",
+    "#interface/*": "./interface/*",
+    "#modulos/*": "./modulos/*"
+  }
+}

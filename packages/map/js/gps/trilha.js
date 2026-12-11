@@ -3,7 +3,7 @@ import { trechosTrilha } from '../nucleo/exportar.js';
 import { COR_TRILHA } from '../nucleo/camadas.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { gravarTrilha } from '../persistencia/projeto.js';
-import { byId } from '../../componentes/dom.js';
+import { byId } from '#interface/componentes/dom.js';
 import { bus, medidor, state } from '../nucleo/estado.js';
 
 /**

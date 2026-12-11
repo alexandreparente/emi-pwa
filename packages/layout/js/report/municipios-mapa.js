@@ -1,4 +1,4 @@
-import { fromUtm, toUtm } from '../nucleo/geo/utm.js';
+import { fromUtm, toUtm } from '#nucleo/geo/utm.js';
 import { obterMalha } from './malha-ibge.js';
 import { state } from '../nucleo/estado.js';
 

@@ -15,7 +15,7 @@
  *   </div>
  */
 
-import { parseDate, formatDate } from '../../../js/nucleo/util/data.js';
+import { parseDate, formatDate } from '#nucleo/util/data.js';
 
 /** Instância do DS de cada campo (para atualizar o calendário quando o valor muda por código) */
 const pickers = new WeakMap();

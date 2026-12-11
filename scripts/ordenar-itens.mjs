@@ -2,7 +2,7 @@
 /**
  * Põe as chaves dos arquivos JSON de configuração na ordem padrão e regrava os que mudaram:
  * modelos de layout (itens/modelos/*.json), índice de modelos (modelos.json) e índices de temas (temas.json).
- * A ordem está em packages/nucleo/js/nucleo/util/ordem-chaves.js e packages/layout/js/nucleo/layout/ordem.js.
+ * A ordem está em packages/nucleo/util/ordem-chaves.js e packages/layout/js/nucleo/layout/ordem.js.
  *
  * Uso: node scripts/ordenar-itens.mjs   (ou npm run ordenar)
  * Os specs (`ordem-chaves` e `ordem-modelos`) falham se algum arquivo estiver fora da ordem.
@@ -14,9 +14,9 @@ import { execFileSync } from 'node:child_process';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 execFileSync('node', [path.join(RAIZ, 'scripts/montar.mjs')], { stdio: 'ignore' });   // o código de ordem do layout importa o compartilhado pelo caminho de dist/
-const dist = (...p) => pathToFileURL(path.join(RAIZ, 'dist/emilayout/js', ...p)).href;
+const dist = (...p) => pathToFileURL(path.join(RAIZ, 'dist/emilayout', ...p)).href;
 const { ordenarIndice } = await import(dist('nucleo/util/ordem-chaves.js'));
-const { ordenarModelo } = await import(dist('nucleo/layout/ordem.js'));
+const { ordenarModelo } = await import(dist('js/nucleo/layout/ordem.js'));
 
 const alterados = [];
 function regravar(arq, ordenar) {

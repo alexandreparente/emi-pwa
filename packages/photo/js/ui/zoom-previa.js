@@ -1,4 +1,4 @@
-import { createZoom } from './zoom.js';
+import { createZoom } from '#interface/ui/zoom.js';
 import { rpPages, rpView } from './elementos.js';
 import { state } from '../nucleo/estado.js';
 

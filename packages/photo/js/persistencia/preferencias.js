@@ -2,7 +2,7 @@
  * Preferências do EMIPhoto (Configurações > Geral): compressão das imagens do relatório.
  * Ficam no armazenamento do navegador (chave `emiphoto.preferencias`; mecanismo em criar-preferencias.js).
  */
-import { criarPreferencias } from './criar-preferencias.js';
+import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
 
 export const COMPRESSAO = ['original', 'light', 'medium', 'strong'];
 export const PADRAO = { compressao: 'medium' };

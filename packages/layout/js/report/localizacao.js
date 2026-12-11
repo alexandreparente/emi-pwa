@@ -1,4 +1,4 @@
-import { fromUtm } from '../nucleo/geo/utm.js';
+import { fromUtm } from '#nucleo/geo/utm.js';
 import { localizar, localizacaoSvg } from '../nucleo/geo/ibge.js';
 import { obterMalha } from './malha-ibge.js';
 import { blocosDo } from '../nucleo/layout/model.js';

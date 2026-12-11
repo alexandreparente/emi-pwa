@@ -2,7 +2,7 @@ import { altitudeSourceSelect, dateTimeFormatSelect, droneModelInput, fileNameFo
 import { clearAllEdits } from './editable.js';
 import { scheduleReport } from './render.js';
 import { bus, requestRefresh } from '../nucleo/estado.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /**
  * Liga ao redesenho do relatório os controles do card "Configurações da página", do timbre, do título,

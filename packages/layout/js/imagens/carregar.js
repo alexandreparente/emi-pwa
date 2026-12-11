@@ -1,12 +1,12 @@
-import { lerRecorte, lerBanda } from '../nucleo/raster/cog.js';
+import { lerRecorte, lerBanda } from '#nucleo/raster/cog.js';
 import { combinarRgb, combinarIndice, combinarDiferenca } from '../nucleo/raster/composicao.js';
 import { bandasDaReceita } from '../nucleo/stac/composicoes.js';
 import { lerXyz } from './ler-xyz.js';
 import { assinarHref } from './assinar.js';
-import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
+import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
 import { imagensDoLayout, imagemDoMapa, antesDepois } from '../nucleo/layout/imagens.js';
 import { lugarDoQuadro, iniciarLeitura, concluirLeitura, falharLeitura } from '../nucleo/layout/leitura-imagem.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state, bus } from '../nucleo/estado.js';
 
 /**

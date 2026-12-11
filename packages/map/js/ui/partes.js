@@ -1,6 +1,6 @@
-import { iconeEl } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { byId, criar } from '../../componentes/dom.js';
-import { TELA_PEQUENA } from '../../componentes/painel-alternar.js';
+import { iconeEl } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { byId, criar } from '#interface/componentes/dom.js';
+import { TELA_PEQUENA } from '#interface/componentes/painel-alternar.js';
 
 /**
  * Barra lateral do EMIMap em tela pequena, em três abas. Fechada, só o botão sanduíche (ui/painel.js, comum aos apps)

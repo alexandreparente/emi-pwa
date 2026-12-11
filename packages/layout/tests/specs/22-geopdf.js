@@ -11,7 +11,7 @@ const modulo = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 /** pdf-lib do vendor (UMD): executada como script, como no navegador, deixa PDFLib no objeto global */
 const PDFLib = (() => {
     const alvo = {};
-    new Function('self', fs.readFileSync(path.join(RAIZ, 'vendor/pdf-lib/pdf-lib.min.js'), 'utf8')).call(alvo, alvo);
+    new Function('self', fs.readFileSync(path.join(RAIZ, 'nucleo/vendor/pdf-lib/pdf-lib.min.js'), 'utf8')).call(alvo, alvo);
     return alvo.PDFLib;
 })();
 const PT = 72 / 25.4;
@@ -50,7 +50,7 @@ module.exports = {
         const dados = await modulo('js/nucleo/geopdf/dados.js');
         const registro = await modulo('js/nucleo/geopdf/registro.js');
         const { georreferenciarPdf } = await modulo('js/nucleo/geopdf/georref.js');
-        const { fromUtm } = await modulo('js/nucleo/geo/utm.js');
+        const { fromUtm } = await modulo('nucleo/geo/utm.js');
         const mods = { dados, registro };
 
         // 1) codificação: ida e volta sem perda (retângulo em 0,01 mm, quadro em cm)

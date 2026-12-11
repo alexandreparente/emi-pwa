@@ -1,7 +1,7 @@
-import { byId } from '../../componentes/dom.js';
-import { desenharLista } from '../editores/configuracoes/item-lista.js';
-import { mensagem } from '../editores/configuracoes/apoio.js';
-import { formatNumberPt } from '../nucleo/geo/format.js';
+import { byId } from '#interface/componentes/dom.js';
+import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
+import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
+import { formatNumberPt } from '#nucleo/geo/format.js';
 import { coberturaDe, nomePerfil } from '../nucleo/rota.js';
 import { apagarRede, guardarRede, lerRede, listarRedes } from '../persistencia/rotas.js';
 

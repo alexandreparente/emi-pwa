@@ -1,4 +1,4 @@
-import { somarJson } from './js/nucleo/util/somar-json.js';
+import { somarJson } from './nucleo/util/somar-json.js';
 
 /**
  * Service worker do aplicativo (EMILayout ou EMIPhoto: fica na raiz de cada um e vale só para ele; registrado como módulo).

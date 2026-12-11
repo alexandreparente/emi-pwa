@@ -1,11 +1,11 @@
 import { carregarPreferencias, salvarPreferencias } from '../persistencia/preferencias.js';
 import { carregarEscalasPadrao } from '../catalogos/escalas-numericas.js';
 import { sanitizeEscalas } from '../nucleo/geo/scale.js';
-import { refreshSelect } from '../../componentes/govbr-ds-mod/select/select.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { itemLista } from '../editores/configuracoes/item-lista.js';
-import { formatNumberPt } from '../nucleo/geo/format.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { itemLista } from '#modulos/editores/configuracoes/item-lista.js';
+import { formatNumberPt } from '#nucleo/geo/format.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

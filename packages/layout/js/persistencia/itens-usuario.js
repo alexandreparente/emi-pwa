@@ -1,16 +1,16 @@
 import { parseStacRoot } from '../nucleo/util/tiles.js';
 import { ATIVOS_PADRAO } from '../nucleo/stac/client.js';
 import { validarReceita } from '../nucleo/stac/composicoes.js';
-import { parseTileTemplate } from '../nucleo/util/mapa-xyz.js';
-import { bus } from '../nucleo/util/bus.js';
+import { parseTileTemplate } from '#nucleo/util/mapa-xyz.js';
+import { bus } from '#nucleo/util/bus.js';
 import { normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { BLOCOS_DADOS } from '../nucleo/util/dados.js';
 import { validateModelo } from '../nucleo/layout/model.js';
 import { ordenarModelo } from '../nucleo/layout/ordem.js';
 import { MODELO } from '../nucleo/tema/campos-tema.js';
-import { limpar, limparLinhas, idUsuarioValido, novoIdUsuario } from '../nucleo/util/limpar.js';
-import { criarSaneadores } from './saneadores.js';
-import { criarItensUsuario } from './criar-itens-usuario.js';
+import { limpar, limparLinhas, idUsuarioValido, novoIdUsuario } from '#nucleo/util/limpar.js';
+import { criarSaneadores } from '#plataforma/persistencia/saneadores.js';
+import { criarItensUsuario } from '#plataforma/persistencia/criar-itens-usuario.js';
 
 /**
  * Itens do usuário do EMILayout, criados em Configurações. O mecanismo (armazenamento do navegador,

@@ -6,9 +6,9 @@ import { criarCanvas } from './canvas.js';
 import { validateModelo, rotuloBloco } from '../../nucleo/layout/model.js';
 import { gradeDe } from '../../nucleo/layout/model.js';
 import { esc } from '../../nucleo/util/texto.js';
-import { initSelects, refreshSelect } from '../../../componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '../../../componentes/govbr-ds-mod/icone/icone.js';
-import { criarAlternador, TELA_PEQUENA } from '../../../componentes/painel-alternar.js';
+import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { criarAlternador, TELA_PEQUENA } from '#interface/componentes/painel-alternar.js';
 
 /**
  * Editor de layout por blocos: janela aberta a partir de Configurações › Modelos.

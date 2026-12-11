@@ -1,5 +1,5 @@
-import { ALBERS_DEF, analisarPoligonos } from './geometria.js';
-import { DEF_GEO, defEpsg } from '../raster/crs.js';
+import { ALBERS_DEF, analisarPoligonos } from '#nucleo/geo/geometria.js';
+import { DEF_GEO, defEpsg } from '#nucleo/raster/crs.js';
 import { distanciaM, elipsoide, fechar } from './geodesia.js';
 
 /**

@@ -1,4 +1,4 @@
-import { byId, criar } from '../../componentes/dom.js';
+import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '../nucleo/geo/textos.js';
 import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota.js';
 import { bus, definirFerramenta, state } from '../nucleo/estado.js';

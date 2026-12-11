@@ -1,8 +1,8 @@
 import { colunasDe, valorColuna } from '../nucleo/camadas.js';
 import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
-import { byId, criar } from '../../componentes/dom.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
+import { byId, criar } from '#interface/componentes/dom.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { bus, camadaVetorial, medidor, state } from '../nucleo/estado.js';
 
 /**

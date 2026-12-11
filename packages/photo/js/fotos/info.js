@@ -1,7 +1,7 @@
 import { droneModelInput, telemetryGrid, telemetryToggle, exifAltDisplay, exifAltHeadingDisplay, exifCameraDisplay, exifDateDisplay, exifGimbalPitchDisplay, exifGpsDisplay, exifHeadingSourceDisplay, exifRelAltDisplay } from '../ui/elementos.js';
 import { extractCleanDroneModel, isNadir, lerMetadados } from '../nucleo/fotos/exif-reader.js';
 import { requestRefresh, state } from '../nucleo/estado.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { formatDateTime, getCardinal } from '../nucleo/util/format.js';
 
 /** Reseta o quadro de resumo (card 1) */

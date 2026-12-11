@@ -4,7 +4,7 @@
  * Dentro de um bloco, `props` segue a ordem do esquema do tipo (nucleo/blocos/tipos.js).
  * Chaves fora da lista ficam no fim, em ordem alfabética. Função pura: não altera o que recebe.
  */
-import { ordenarChaves } from '../util/ordem-chaves.js';
+import { ordenarChaves } from '#nucleo/util/ordem-chaves.js';
 import { TIPOS } from '../blocos/tipos.js';
 
 export const ORDEM_MODELO = ['id', 'nome', 'descricao', 'versao', 'abstrato', 'extends', 'pagina', 'textos', 'margemEnquadramento',

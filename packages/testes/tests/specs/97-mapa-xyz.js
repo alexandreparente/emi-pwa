@@ -6,7 +6,7 @@ const { afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'Mapa base XYZ: validação do endereço e lista de provedores',
     async run() {
-        const { parseTileTemplate, customProvider, providerCredit, parseProviderList } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/util/mapa-xyz.js')).href);
+        const { parseTileTemplate, customProvider, providerCredit, parseProviderList } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/mapa-xyz.js')).href);
         const ok = parseTileTemplate('https://tile.exemplo.com/{z}/{x}/{y}.png');
         afirmar.igual([ok.ok, ok.host], [true, 'tile.exemplo.com'], 'endereço simples');
         const s = parseTileTemplate('https://{s}.exemplo.com/{z}/{x}/{y}.png');

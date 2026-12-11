@@ -1,9 +1,9 @@
-import { resizeCombobox } from '../../componentes/govbr-ds-mod/combobox/combobox.js';
+import { resizeCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { cleanRole } from '../persistencia/itens-usuario.js';
-import { setDateField } from '../../componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
-import { iconeHtml } from '../../componentes/govbr-ds-mod/icone/icone.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { setDateField } from '#interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.js';
+import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 
 /**

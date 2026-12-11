@@ -1,7 +1,7 @@
 import { listaNortes, findNorte, norteUrl } from '../catalogos/nortes.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
-import { isSvgText, svgFromDataUrl, svgIntrinsicSize, svgTemConteudoAtivo, svgToDataUrl } from '../nucleo/util/svg.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
+import { isSvgText, svgFromDataUrl, svgIntrinsicSize, svgTemConteudoAtivo, svgToDataUrl } from '#nucleo/util/svg.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { padroesDe } from '../persistencia/padroes.js';
 import { state } from '../nucleo/estado.js';

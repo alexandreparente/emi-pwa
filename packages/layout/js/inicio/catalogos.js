@@ -8,11 +8,11 @@ import { getJson } from '../catalogos/json.js';
 import { esc } from '../nucleo/util/texto.js';
 import { parseDadosList } from '../nucleo/util/dados.js';
 import { resolverRampas } from '../nucleo/stac/composicoes.js';
-import { byId as $ } from '../../componentes/dom.js';
+import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
-import { showToast } from '../../componentes/govbr-ds-mod/toast/toast.js';
+import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { loadUserCatalog } from '../persistencia/itens-usuario.js';
-import { loadLogoCatalog } from '../catalogos/logotipos.js';
+import { loadLogoCatalog } from '#plataforma/catalogos/logotipos.js';
 import { loadNorteCatalog } from '../catalogos/nortes.js';
 import { loadEscalaCatalog, ESCALAS, DEFAULT_ESCALA_ID } from '../catalogos/escalas-graficas.js';
 

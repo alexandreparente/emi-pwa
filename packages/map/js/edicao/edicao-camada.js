@@ -36,7 +36,7 @@ import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor
  * mudança é um passo de desfazer). Ao sair da seleção, as partes voltam a formar a geometria múltipla (aviso se o JSTS a
  * achar inválida; o Salvar confere de novo). Excluir vértice também vale nas múltiplas, em qualquer parte.
  * Escuta: 'pedir-edicao' (id), 'encerrar-edicao' (sem perguntar), 'ferramenta', 'criar-feicao' (feição GeoJSON),
- * 'atributos' (id, { coluna: valor }), 'excluir-vertice' (id, ponto da tela), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
+ * 'atributos' (id, { coluna: valor }), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
  * tabela), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
  * também em state.pendente) e 'feicao-atual' ({ camada, chave: id do desenho }, ao selecionar no mapa).
  * Recebe: o mapa Leaflet e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
@@ -786,7 +786,6 @@ export function iniciarEdicao(mapa, notify) {
         if (novo && eraSelecionada) selecionar(novo);
         return novo || null;
     }
-    bus.on('excluir-vertice', (id, ponto) => apagarVertice(feicao(id), ponto, 'Nenhum vértice perto. Abra o menu sobre o vértice que deve sair.'));
 
     function excluir(id) {
         if (!feicao(id)) return;

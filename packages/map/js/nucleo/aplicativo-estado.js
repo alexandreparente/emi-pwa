@@ -6,7 +6,7 @@ import { medidorDe } from './geo/medicao.js';
  * Estado do EMIMap e barramento de eventos (CLAUDE.md, seção 8): um só objeto, importado pelas seções; o que muda se
  * anuncia pelo `bus`. Eventos principais: 'camadas' (a lista ou uma camada mudou), 'pedir-edicao' (id), 'edicao' (id ou
  * null), 'rascunho' (feições da camada em edição), 'ferramenta' (nome), 'selecionada' (id), 'salvar-camada',
- * 'criar-feicao', 'atributos', 'excluir-vertice', 'excluir-feicao', 'criar-centroide', 'gps', 'trilha', 'trilha-visivel',
+ * 'criar-feicao', 'atributos', 'excluir-feicao', 'criar-centroide', 'gps', 'trilha', 'trilha-visivel',
  * 'limpar-trilha', 'preferencias', 'ajustar', 'minha-posicao', 'pendente', 'salvar-edicao', 'feicao-atual',
  * 'campos-camada' (id, campos), 'enquadrar-feicao' (feição), 'pedir-buffer' (camada, feição), 'criar-camada' ({ nome, tipo, campos, feicao }: a rota que vira camada), 'abrir-configuracoes' (aba).
  */

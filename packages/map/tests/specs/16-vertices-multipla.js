@@ -3,7 +3,7 @@
  * volta); tocar no ponto do meio de um lado (ou arrastá-lo) insere um vértice; tocar fora recompõe o multipolígono; a parte arrastada
  * sobre a outra deixa o multipolígono inválido (aviso). Excluir vértice marca os vértices das duas partes, apaga o tocado
  * só na parte dele e recusa deixar uma parte com menos de 3 vértices. Numa multilinha, Excluir vértice recusa deixar uma
- * parte com menos de 2 vértices; o menu de contexto também exclui vértice da feição múltipla. */
+ * parte com menos de 2 vértices e apaga o vértice do meio. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -106,7 +106,7 @@ module.exports = {
         afirmar.igual((await geom()).coordinates.map(p => p[0].length), [4, 5], 'Desfazer volta o vértice');
         await page.click('#ferr-salvar'); await page.waitForTimeout(300);
 
-        // multilinha: Excluir vértice (menu de contexto e ferramenta), recusa parte com menos de 2 vértices
+        // multilinha: Excluir vértice (ferramenta), recusa parte com menos de 2 vértices
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
@@ -125,14 +125,9 @@ module.exports = {
         afirmar.igual(vl.length, 5, 'os vértices das duas linhas marcados');
         await tocar(vl[3]);
         afirmar.ok(/Cada parte da multilinha precisa de pelo menos 2 vértices/.test(await toast()), 'aviso dos 2 vértices: ' + await toast());
-        await page.click('#ferr-selecionar');
-        await page.waitForTimeout(200);
-        await page.mouse.click(vl[1][0], vl[1][1], { button: 'right' });
-        await page.waitForTimeout(200);
-        await page.click('.menu-contexto >> text=Excluir vértice');
-        await page.waitForTimeout(300);
+        await tocar(vl[1]);
         g = await geom();
-        afirmar.igual([g.type, g.coordinates.map(l => l.length)], ['MultiLineString', [2, 2]], 'o menu de contexto exclui o vértice do meio da primeira linha');
+        afirmar.igual([g.type, g.coordinates.map(l => l.length)], ['MultiLineString', [2, 2]], 'a ferramenta exclui o vértice do meio da primeira linha');
         afirmar.semErros(erros);
         await page.close();
     }

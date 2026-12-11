@@ -77,13 +77,15 @@ module.exports = {
 
         // menu de contexto na camada em edição e Propriedades com o nome editável
         const itens = await menu(cx - 100, cy);
-        afirmar.igual(itens, ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar buffer', 'Criar camada da seleção', 'Excluir vértice', 'Excluir feição'], 'menu da feição em edição');
+        afirmar.igual(itens, ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar buffer', 'Criar camada da seleção', 'Excluir feição'], 'menu da feição em edição');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
         const props = await page.evaluate(() => document.querySelector('.propriedades-dialog').innerText);
         afirmar.ok(/Camada\s+Lotes/.test(props) && /Área\s+\d/.test(props) && /Perímetro/.test(props) && /Centroide/.test(props) && !/Propriet/.test(props), 'propriedades: ' + props.replace(/\s+/g, ' '));
-        await page.fill('#propriedades-nome', 'Lote 1');
-        await page.click('#propriedades-aplicar');
+        afirmar.ok(!(await page.$('.propriedades-dialog input, .propriedades-dialog textarea')), 'propriedades sem os campos nome e observação');
+        await page.click('.propriedades-dialog .br-button.primary');
+        // o nome, pelo mesmo evento da tabela de atributos
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { nome: 'Lote 1' }); });
 
         // rótulos: nome e medidas da camada em edição; padrão do polígono: só a área; Configurações > Rótulos acrescenta
         // perímetro, lados e nº dos vértices
@@ -181,7 +183,7 @@ module.exports = {
         afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Criar centroide', 'Criar buffer'], 'menu da feição de outra camada');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
-        afirmar.ok(await page.isDisabled('#propriedades-nome') && (await page.inputValue('#propriedades-nome')) === 'Fazenda A', 'nome só de leitura fora da edição');
+        afirmar.ok(!(await page.$('.propriedades-dialog input')), 'propriedades sem campos fora da edição');
         await page.click('.propriedades-dialog .br-button.primary');
         await menu(...alvo);
         await itemMenu('Criar centroide');

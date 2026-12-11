@@ -29,3 +29,4 @@ responsável; no V7, entra na lista do spec 110 com o número daqui.
 | E4 | C3 | `--ui-fonte-mono`: telemetria e código hex (photo), teclas da Ajuda, endereços (layout) | alinhar dígitos e caracteres | 11/12/2026 |
 | E5 | C7 | `select.css`, `padding-right: calc(64px + ...)` | largura da prévia da rampa de cores, não é espaçamento | 11/12/2026 |
 | E6 | C4 | `--ui-fonte-*`: 10, 12, 13, 16 e 18 px | a escala do DS não ficou bem na interface densa | 11/12/2026 |
+| E7 | C6 | `--ui-espaco-1`, `-3` e `-5`: 2, 6 e 10 px, fora da escala do DS (4, 8, 12...) | densidade da interface; mantidos pela responsável | 11/12/2026 |

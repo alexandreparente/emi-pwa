@@ -59,11 +59,11 @@
     --ui-sucesso-borda: var(--green-cool-30);
 
     /* Espaço (escala de 2 px; 4, 8, 12, 16, 24 e 32 vêm do DS) */
-    --ui-espaco-1: 2px;
+    --ui-espaco-1: 2px;                         /* fora da escala do DS: exceção E7 (docs/INTERFACE.md) */
     --ui-espaco-2: var(--spacing-scale-half);   /* 4 */
-    --ui-espaco-3: 6px;
+    --ui-espaco-3: 6px;                         /* E7 */
     --ui-espaco-4: var(--spacing-scale-base);   /* 8 */
-    --ui-espaco-5: 10px;
+    --ui-espaco-5: 10px;                        /* E7 */
     --ui-espaco-6: var(--spacing-scale-baseh);  /* 12 */
     --ui-espaco-7: var(--spacing-scale-2x);     /* 16 */
     --ui-espaco-8: var(--spacing-scale-3x);     /* 24 */

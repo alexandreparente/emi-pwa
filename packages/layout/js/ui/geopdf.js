@@ -1,6 +1,6 @@
 import { georreferenciarPdf } from '../nucleo/geopdf/georref.js';
-import { codificarPlano } from '../nucleo/geopdf/dados.js';
-import { marcasDadosHtml } from '../nucleo/geopdf/registro.js';
+import { codificarPlano } from '../nucleo/geopdf/geopdf-dados.js';
+import { marcasDadosHtml } from '../nucleo/geopdf/geopdf-marcas.js';
 import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
 import { byId as $, baixarArquivo, fecharPeloFundo } from '#interface/componentes/dom.js';
 

@@ -119,7 +119,7 @@
 
 .bl.dados h4:not(:first-child) { margin-top: 1.5mm; }
 
-/* marcas de registro do GeoPDF (js/nucleo/geopdf/registro.js; o código é gravado por js/ui/geopdf.js): pontos de 0,8 mm, pretos com transparência quase total (invisíveis sobre qualquer fundo), nos cantos e nos meios das bordas, mais a fileira do código */
+/* marcas de registro do GeoPDF (js/nucleo/geopdf/geopdf-marcas.js; o código é gravado por js/ui/geopdf.js): pontos de 0,8 mm, pretos com transparência quase total (invisíveis sobre qualquer fundo), nos cantos e nos meios das bordas, mais a fileira do código */
 .rpage .reg { position: absolute; width: .8mm; height: .8mm; background: rgba(0, 0, 0, .0078); }
 .rpage .reg2 { background: rgba(0, 0, 0, .0118); }
 

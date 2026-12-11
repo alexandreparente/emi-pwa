@@ -1,6 +1,6 @@
-import { criarEstado } from './estado.js';
+import { criarEstado } from './editor-modelos-estado.js';
 import { montarBiblioteca, ligarDicas } from './biblioteca.js';
-import { montarLista } from './lista.js';
+import { montarLista } from './blocos-lista.js';
 import { montarPropriedades } from './propriedades.js';
 import { criarCanvas } from './canvas.js';
 import { validateModelo, rotuloBloco } from '../../nucleo/layout/model.js';

@@ -4,7 +4,7 @@ import { obterMalha } from './malha-ibge.js';
 import { blocosDo } from '../nucleo/layout/model.js';
 import { gradeDe, molduraDe } from '../nucleo/render/moldura.js';
 import { areaLocalizacao, TITULO_BLOCO_H } from '../nucleo/layout/blocos-geom.js';
-import { renderDados } from './dados.js';
+import { renderDados } from './dados-cartao.js';
 import { state } from '../nucleo/estado.js';
 
 /** Localização: mapa de localização do município e item automático "Município" (malha IBGE offline, carregada só quando o modelo precisa) */

@@ -15,7 +15,7 @@ module.exports = {
     async run() {
         const { validateModelo, mapasEmOrdem, criarBloco } = await importar('js/nucleo/layout/model.js');
         const { imagemDoMapa, mapaDaImagem, imagensDoLayout, moverImagem } = await importar('js/nucleo/layout/imagens.js');
-        const { criarEstado } = await importar('js/editores/modelos/estado.js');
+        const { criarEstado } = await importar('js/editores/modelos/editor-modelos-estado.js');
 
         // modelos do catálogo: ordem completa
         const dir = path.join(RAIZ, 'itens/modelos');

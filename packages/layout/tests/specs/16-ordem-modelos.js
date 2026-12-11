@@ -2,12 +2,12 @@ const fs = require('fs'), path = require('path');
 const { pathToFileURL } = require('url');
 const { afirmar, RAIZ } = require('../lib');
 
-/* Ordem das chaves dos modelos de layout (nucleo/layout/ordem.js): os arquivos de itens/modelos/ estão na ordem padrão,
+/* Ordem das chaves dos modelos de layout (nucleo/layout/modelo-chaves-ordem.js): os arquivos de itens/modelos/ estão na ordem padrão,
  * e o modelo do usuário é salvo na mesma ordem. Para reordenar os arquivos: `npm run ordenar`. */
 module.exports = {
     nome: 'Ordem das chaves: modelos oficiais e índice de modelos na ordem padrão',
     async run() {
-        const { ordenarModelo } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/layout/ordem.js')).href);
+        const { ordenarModelo } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/layout/modelo-chaves-ordem.js')).href);
         const { ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/ordem-chaves.js')).href);
         const dir = path.join(RAIZ, 'itens/modelos');
         const fora = [];

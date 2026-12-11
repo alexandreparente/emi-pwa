@@ -1,5 +1,5 @@
 import { alvosDe, mover, redimensionar } from './grade.js';
-import { PAGINA } from './estado.js';
+import { PAGINA } from './editor-modelos-estado.js';
 import { rotuloBloco, margensDe, gradeDe } from '../../nucleo/layout/model.js';
 import { marcarEstouros } from '../../nucleo/render/estouro.js';
 import { esc } from '../../nucleo/util/texto.js';

@@ -149,7 +149,7 @@ module.exports = {
         afirmar.ok(L.moverBloco(subiu, 0, -1) === subiu && L.moverBloco(subiu, 2, 1) === subiu, 'nas pontas, nada muda');
         const doisPares = L.alternarLigacao(L.alternarLigacao([A, B, D, E], 0), 2);
         afirmar.igual(L.moverBloco(doisPares, 2, -1).map(im => im.item.id), ['2026-11-01', '2026-12-01', '2026-07-07', '2026-09-13'], 'um par passa por cima do outro, inteiro');
-        const card = fs.readFileSync(path.join(RAIZ, 'js/imagens/card.js'), 'utf8'), cssImg = fs.readFileSync(path.join(RAIZ, 'css/imagens.css'), 'utf8');
+        const card = fs.readFileSync(path.join(RAIZ, 'js/imagens/imagens-cartao.js'), 'utf8'), cssImg = fs.readFileSync(path.join(RAIZ, 'css/imagens.css'), 'utf8');
         afirmar.ok(/moverBloco\(state\.imagens/.test(card) && !/moverImagem\(state\.imagens/.test(card), 'as setas do card movem o bloco');
         afirmar.ok(/is-par-baixo/.test(card) && /presa\s*\n?\s*\?/.test(card), 'a linha de baixo do par fica sem comandos');
         afirmar.ok(/#img-lista \.queue-item\.is-ligada \{ background: var\(--ui-selecao\); \}/.test(cssImg), 'par ligado com fundo azul-claro');
@@ -206,7 +206,7 @@ module.exports = {
         // composições do aplicativo se editam sem destruir o original: a versão do usuário as substitui, com o mesmo id
         afirmar.ok(/fixosEditaveis\('composicoes', mesclarOficiais\(hooks\.composicoes\(\), c\.composicoes/.test(app) && /items: proprios\(c\.composicoes\)/.test(app), 'lista de Composições: oficiais editáveis e só as próprias como itens do usuário');
         afirmar.ok(/composicoes: \(id\) => hooks\.composicoes\(\)\.some/.test(app), 'composições do aplicativo registradas como oficiais (edição aberta não se perde)');
-        const cartao = fs.readFileSync(path.join(RAIZ, 'js/imagens/card.js'), 'utf8');
+        const cartao = fs.readFileSync(path.join(RAIZ, 'js/imagens/imagens-cartao.js'), 'utf8');
         afirmar.ok(/listaEfetiva\(state\.composicoesOficiais/.test(cartao), 'janela de imagens usa a lista efetiva (versão do usuário no lugar da oficial)');
         const { nome: _n, ...ndviOficial } = oficiais.find(r => r.id === 'ndvi');
         const versao = composicaoParaReceita({ ...sanitizeComposicao({ ...ndviOficial, id: 'u-abc123', name: 'NDVI', min: 0 }), substitui: 'ndvi', base: 'x' });
@@ -215,7 +215,7 @@ module.exports = {
         const sel = fs.readFileSync(path.join(RAIZ, 'interface/componentes/govbr-ds-mod/select/select.js'), 'utf8');
         afirmar.ok(/dataset\.rampa/.test(sel) && /data-rampa/.test(app), 'select mostra a faixa da rampa (data-rampa)');
         // janela de resultados: recursos e composições em seções recolhíveis (Accordion do DS), composições fechadas
-        const dlg = fs.readFileSync(path.join(RAIZ, 'js/editores/imagens/dialogo.js'), 'utf8');
+        const dlg = fs.readFileSync(path.join(RAIZ, 'js/editores/imagens/imagens-encontradas-janela.js'), 'utf8');
         afirmar.ok(/acordeaoHtml/.test(dlg) && /'im-sec-imagens': true, 'im-sec-composicoes': false, 'im-sec-indices': false, 'im-sec-outros': false, 'im-sec-detalhes': false/.test(dlg), 'áreas Imagens (aberta), Composições, Índices, Recursos e Detalhes (fechadas)');
         const ordem = ['im-sec-imagens', 'im-sec-composicoes', 'im-sec-indices', 'im-sec-outros', 'im-sec-detalhes'].map(id => dlg.indexOf(`{ id: '${id}'`));
         afirmar.ok(ordem.every((p, k) => p > 0 && (k === 0 || p > ordem[k - 1])), 'áreas nesta ordem: Imagens, Composições, Índices, Recursos, Detalhes (no fim)');

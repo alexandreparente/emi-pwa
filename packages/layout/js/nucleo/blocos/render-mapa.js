@@ -1,4 +1,4 @@
-import { registrarRender } from './registro.js';
+import { registrarRender } from './blocos-registro.js';
 import { esc } from '../util/texto.js';
 import { mapSvg } from '../render/map-svg.js';
 import { scaleBarSvg, modeloEscala } from '../render/escala-svg.js';
@@ -8,7 +8,7 @@ import { tituloBloco } from './titulo.js';
 import { ordemDoMapa } from '../layout/model.js';
 import { vagaDoMapa, itemDoPar } from '../layout/imagens.js';
 import { TIPOS } from './tipos.js';
-import { municipiosDoMapa } from '../camadas/ordem.js';
+import { municipiosDoMapa } from '../camadas/camadas-ordem.js';
 
 const linhas = (t) => String(t || '').split('\n').map(esc).join('<br>');
 

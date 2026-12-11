@@ -2,7 +2,7 @@ import { readVectorFile } from '#nucleo/vector/readers.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 import { arranjar } from '../persistencia/padroes.js';
-import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
+import { reconciliar, ordenarArquivos } from '../nucleo/camadas/camadas-ordem.js';
 import { avisosDaCamada, textoInvalidez } from '../nucleo/camadas/avisos.js';
 import { validarFeicoes } from '#nucleo/geo/geometria.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';

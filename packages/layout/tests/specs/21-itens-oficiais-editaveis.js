@@ -17,10 +17,10 @@ module.exports = {
         ['stacs', 'legendas', 'dados', 'composicoes', 'fontes'].forEach(k => afirmar.ok(new RegExp(`${k}: \\(id\\) =>`).test(app), `${k} registrado como oficial`));
         afirmar.ok(!/nomeFixo: 'settings-dado-nome'/.test(app) && /nomeFixo: 'settings-timbre-name'/.test(ler('modulos/ui/configuracoes/comuns.js')), 'dados: o nome se edita (a chave é o rótulo original); timbres: o nome não muda na versão do usuário');
         // listas do aplicativo: sempre pela junção de substituicoes.js (listaEfetiva, ou entradasEfetivas quando seguem o arranjo de Configurações)
-        [['js/imagens/card.js', /listaEfetiva\(state\.fonteStacOficiais/], ['js/imagens/card.js', /listaEfetiva\(state\.composicoesOficiais/], ['js/camadas/carga.js', /mesclarOficiais\(state\.legendasOficiais/],
-         ['js/report/dados.js', /entradasEfetivas\(state\.dadosOficiais/], ['js/catalogos/provedores.js', /listaEfetiva\(XYZ_OFICIAIS/], ['modulos/equipe/team.js', /entradasEfetivas\(defaultRoles/], ['modulos/equipe/timbre.js', /entradasEfetivas\(defaultTimbres/]]
+        [['js/imagens/imagens-cartao.js', /listaEfetiva\(state\.fonteStacOficiais/], ['js/imagens/imagens-cartao.js', /listaEfetiva\(state\.composicoesOficiais/], ['js/camadas/carga.js', /mesclarOficiais\(state\.legendasOficiais/],
+         ['js/report/dados-cartao.js', /entradasEfetivas\(state\.dadosOficiais/], ['js/catalogos/provedores.js', /listaEfetiva\(XYZ_OFICIAIS/], ['modulos/equipe/team.js', /entradasEfetivas\(defaultRoles/], ['modulos/equipe/timbre.js', /entradasEfetivas\(defaultTimbres/]]
             .forEach(([arq, re]) => afirmar.ok(re.test(ler(arq)), `${arq}: junção pela lista efetiva`));
-        afirmar.ok(!/\[\.\.\.state\.(fonteStacOficiais|composicoesOficiais|dadosOficiais|legendasOficiais), \.\.\.userCatalog/.test(ler('js/imagens/card.js') + ler('js/report/dados.js') + ler('js/camadas/carga.js')), 'nenhuma junção por concatenação');
+        afirmar.ok(!/\[\.\.\.state\.(fonteStacOficiais|composicoesOficiais|dadosOficiais|legendasOficiais), \.\.\.userCatalog/.test(ler('js/imagens/imagens-cartao.js') + ler('js/report/dados-cartao.js') + ler('js/camadas/carga.js')), 'nenhuma junção por concatenação');
 
         // fonte STAC: a versão do usuário mantém o id, a descrição e os campos da do aplicativo
         const { stacSobreOficial } = await importar('js/persistencia/itens-usuario.js');

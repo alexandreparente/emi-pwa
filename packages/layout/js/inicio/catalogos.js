@@ -6,7 +6,7 @@
 import { loadCatalogoModelos } from '../nucleo/layout/model.js';
 import { getJson } from '../catalogos/json.js';
 import { esc } from '../nucleo/util/texto.js';
-import { parseDadosList } from '../nucleo/util/dados.js';
+import { parseDadosList } from '../nucleo/util/dados-blocos.js';
 import { resolverRampas } from '../nucleo/stac/composicoes.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';

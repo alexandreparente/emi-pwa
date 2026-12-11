@@ -1,12 +1,12 @@
-import { registrarRender } from './registro.js';
+import { registrarRender } from './blocos-registro.js';
 import { esc } from '../util/texto.js';
 import { simboloSvg } from '../camadas/estilo.js';
-import { simboloFixo, municipiosDoMapa } from '../camadas/ordem.js';
+import { simboloFixo, municipiosDoMapa } from '../camadas/camadas-ordem.js';
 import { nomeFixa, legendaFixa } from '../camadas/estilo-fixas.js';
 import { formatarData } from '#nucleo/util/data.js';
 import { parseDate } from '#nucleo/util/data.js';
 import { TIPOS } from './tipos.js';
-import { dadosDoBloco, BLOCOS_DADOS } from '../util/dados.js';
+import { dadosDoBloco, BLOCOS_DADOS } from '../util/dados-blocos.js';
 import { resolverDado } from '../util/dados-auto.js';
 import { tituloBloco } from './titulo.js';
 import { imagensDoLayout } from '../layout/imagens.js';

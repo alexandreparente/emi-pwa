@@ -1,4 +1,4 @@
-import { registrarRender } from './registro.js';
+import { registrarRender } from './blocos-registro.js';
 import { blocosDo } from '../layout/model.js';
 import { esc } from '../util/texto.js';
 import { formatarDataHora } from '#nucleo/util/data.js';

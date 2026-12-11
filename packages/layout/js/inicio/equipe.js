@@ -9,7 +9,7 @@ import { initDatePickers } from '#interface/componentes/govbr-ds-mod/datetimepic
 import { loadRoleDefaults, syncTeamLists } from '#modulos/equipe/team.js';
 import { loadTimbreDefaults, syncTimbreList } from '#modulos/equipe/timbre.js';
 import { initResponsaveis } from '../report/responsaveis.js';
-import { initDados, syncDadosOpcoes } from '../report/dados.js';
+import { initDados, syncDadosOpcoes } from '../report/dados-cartao.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 
 export async function initEquipe(agendar) {

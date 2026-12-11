@@ -1,6 +1,6 @@
 import { state } from '../nucleo/estado.js';
 import { restaurarCamada, novoIdArquivo } from '../nucleo/camadas/modelo-camada.js';
-import { reconciliar, ordenarArquivos } from '../nucleo/camadas/ordem.js';
+import { reconciliar, ordenarArquivos } from '../nucleo/camadas/camadas-ordem.js';
 import { limparEstilos } from '../nucleo/camadas/estilo-fixas.js';
 import { textoInvalidez } from '../nucleo/camadas/avisos.js';
 import { validarFeicoes } from '#nucleo/geo/geometria.js';
@@ -10,7 +10,7 @@ import { MAX_IMAGENS, limparLigacoes } from '../nucleo/layout/imagens.js';
 import { padroesDe } from '../persistencia/padroes.js';
 import { restoreFontes, fontesValidas, renderFontes } from '../report/fontes.js';
 import { restoreResp } from '../report/responsaveis.js';
-import { restoreDados, renderDados } from '../report/dados.js';
+import { restoreDados, renderDados } from '../report/dados-cartao.js';
 import { semearDadosPadrao } from '../report/dados-lista.js';
 import { defaultTimbreList, timbreOptions } from '#modulos/equipe/timbre.js';
 import { restoreLogos } from '#modulos/logotipos/logo.js';
@@ -39,7 +39,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         [['cabecalho-paginas', state.cabecalho]].forEach(([id, v]) => { $(id).value = v; refreshSelect($(id)); });
     }
 
-    /** Aplica um arquivo de definições já validado (persistencia/definicoes.js) */
+    /** Aplica um arquivo de definições já validado (persistencia/definicoes-arquivo.js) */
     function aplicar(j) {
         state.titulo = j.titulo || '';
         state.timbre = j.timbre || ''; state.cabecalho = j.cabecalho === 'todas' ? 'todas' : 'primeira';

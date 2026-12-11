@@ -10,7 +10,7 @@ import { TELA_PEQUENA } from '#interface/componentes/painel-alternar.js';
 
 /**
  * Editor independente (editores/): só importa de nucleo/ e componentes/; o que é do aplicativo (lista do card, mapa de
- * destino, receitas, download) chega por parâmetro, de imagens/card.js.
+ * destino, receitas, download) chega por parâmetro, de imagens/imagens-cartao.js.
  * Janela de resultado da busca STAC, com áreas de tamanho fixo que estão sempre lá (vazias até haver o que mostrar):
  * a caixa da miniatura (cinza), o painel de dados e recursos (em branco), a linha da legenda do enquadramento e o carrossel.
  * Sem resultado, o carrossel mostra uma só miniatura com "nenhuma imagem encontrada".

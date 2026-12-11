@@ -1,7 +1,7 @@
 import { TIPOS } from '../../nucleo/blocos/tipos.js';
 import { PAGINAS } from '../../nucleo/blocos/tipos.js';
 import { rotuloBloco, margensDe, gradeDe, pageDims } from '../../nucleo/layout/model.js';
-import { PAGINA } from './estado.js';
+import { PAGINA } from './editor-modelos-estado.js';
 import { esc } from '../../nucleo/util/texto.js';
 import { initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 

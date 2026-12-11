@@ -6,11 +6,11 @@ import { initLegendaColunas } from '../ui/legenda-colunas.js';
 import { initLogo } from '#modulos/logotipos/logo.js';
 import { initEscala } from '../ui/escala.js';
 import { initNorte } from '../norte/norte.js';
-import { initNorteGallery } from '../norte/gallery.js';
+import { initNorteGallery } from '../norte/norte-galeria.js';
 import { initGeral } from '../ui/geral.js';
 import { initTemas } from '../ui/aparencia.js';
 import { initGallery } from '#modulos/logotipos/logotipos-galeria.js';
-import { atualizarEscala } from '../ui/estado.js';
+import { atualizarEscala } from '../ui/tela-estado.js';
 import { state } from '../nucleo/estado.js';
 
 export async function initPapel(agendar) {

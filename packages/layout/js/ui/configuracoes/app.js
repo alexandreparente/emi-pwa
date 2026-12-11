@@ -5,7 +5,7 @@ import { validarReceita, resumoReceita, permiteDiferenca, nomeDiferenca, rampaDa
 import { esc } from '../../nucleo/util/texto.js';
 import { parseStacRoot } from '../../nucleo/util/tiles.js';
 import { COR_PRINCIPAL, PADROES, TIPOS_GEOM, TRANSP_PADRAO, LARGURA_PRINCIPAL, transpValida, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO, preenche, corNova, simboloSvg, estiloDe } from '../../nucleo/camadas/estilo.js';
-import { opcoesPadrao } from '../../camadas/campos.js';
+import { opcoesPadrao } from '../../camadas/padrao-geometria-seletor.js';
 import { normalizarModelo } from '../../nucleo/camadas/modelo-camada.js';
 import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
 import { NORTES, listaNortes, norteUrl } from '../../catalogos/nortes.js';

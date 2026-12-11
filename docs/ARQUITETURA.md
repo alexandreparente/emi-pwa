@@ -188,7 +188,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 - Estado: cada app tem um só objeto, `state`, em `nucleo/estado.js` (com `bus` e `requestRefresh`). Seções, `ui/` e `report/` o importam direto; funções de `nucleo/` e unidades compartilhadas (`initLogo`, `initGallery`) o recebem por parâmetro. Nenhuma seção guarda cópia do estado.
 - Fábrica em vez de cópia: se dois módulos diferem só em parâmetros, vira uma fábrica no compartilhado.
 - Sem retrocompatibilidade: o aplicativo está em desenvolvimento. O formato dos arquivos de definições, de itens do usuário e de modelos muda quando for preciso, e o código não lê formatos antigos nem converte campos. Código novo nasce limpo.
-- Ordem das chaves: temas.json, modelos.json e os modelos seguem uma ordem fixa (`nucleo/layout/ordem.js`, `#nucleo/util/ordem-chaves.js`); o editor de modelos já grava ordenado. Ao editar um arquivo à mão, rode `npm run ordenar`.
+- Ordem das chaves: temas.json, modelos.json e os modelos seguem uma ordem fixa (`nucleo/layout/modelo-chaves-ordem.js`, `#nucleo/util/ordem-chaves.js`); o editor de modelos já grava ordenado. Ao editar um arquivo à mão, rode `npm run ordenar`.
 - Sem dependências novas sem necessidade (biblioteca consolidada no lugar de cálculo cartográfico próprio é necessidade: seção 3, regra 8); bibliotecas externas ficam em `vendor/`, cada uma numa pasta própria com a licença (ou, para dados, um `LEIAME.md` com a origem), copiada da mesma versão do arquivo (spec `103-licencas`).
 
 ## 9. Testes (pirâmide)

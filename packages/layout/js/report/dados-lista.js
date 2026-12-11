@@ -1,5 +1,5 @@
 import { padroesDe } from '../persistencia/padroes.js';
-import { catalogoDados } from './dados.js';
+import { catalogoDados } from './dados-cartao.js';
 import { semAcento } from '../nucleo/util/texto.js';
 import { state } from '../nucleo/estado.js';
 

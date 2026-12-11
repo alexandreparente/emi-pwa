@@ -47,8 +47,8 @@ async function pdfImpresso({ registro }, plano, paginas, { escala = 1 } = {}) {
 module.exports = {
     nome: 'GeoPDF: plano gravado nas marcas de dados e georreferenciamento só com o PDF',
     async run() {
-        const dados = await modulo('js/nucleo/geopdf/dados.js');
-        const registro = await modulo('js/nucleo/geopdf/registro.js');
+        const dados = await modulo('js/nucleo/geopdf/geopdf-dados.js');
+        const registro = await modulo('js/nucleo/geopdf/geopdf-marcas.js');
         const { georreferenciarPdf } = await modulo('js/nucleo/geopdf/georref.js');
         const { fromUtm } = await modulo('nucleo/geo/utm.js');
         const mods = { dados, registro };

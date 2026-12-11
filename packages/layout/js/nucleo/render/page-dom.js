@@ -1,12 +1,12 @@
 import { paginarTabelas } from '../layout/blocos-geom.js';
-import { marcasHtml } from '../geopdf/registro.js';
+import { marcasHtml } from '../geopdf/geopdf-marcas.js';
 import { ROTULOS_COLUNAS, TITULO_TABELAS, colunasDaTabela, tituloDaCamada } from '../util/tabela-titulos.js';
 import { esc, n3 } from '../util/texto.js';
 import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { pageDims, rotuloBloco } from '../layout/model.js';
 import { ehPaginaPropria } from '../blocos/tipos.js';
 import { tituloBloco } from '../blocos/titulo.js';
-import { renderBloco } from '../blocos/registro.js';
+import { renderBloco } from '../blocos/blocos-registro.js';
 import '../blocos/render-mapa.js';
 import '../blocos/render-texto.js';
 import '../blocos/render-dados.js';

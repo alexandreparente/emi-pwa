@@ -6,7 +6,7 @@ import { fromUtm } from '#nucleo/geo/utm.js';
 import { molduras as molduraDe_ } from './blocos-geom.js';
 import { medidaDaCamada } from '../util/dados-auto.js';
 import { estiloDe, idxEstilo, tiposDeFeicoes, tipoDe } from '../camadas/estilo.js';
-import { reconciliar } from '../camadas/ordem.js';
+import { reconciliar } from '../camadas/camadas-ordem.js';
 
 const MIN_VAO_PONTOS = 1000;   // m
 
@@ -21,7 +21,7 @@ const MIN_VAO_PONTOS = 1000;   // m
  *   camadas na ordem da lista (st.arquivos); as feições são as normalizadas de vector/readers.js
  * @param {object} p.modelo modelo resolvido
  * @param {number[]} p.escalas denominadores permitidos para a escala automática (Configurações > Geral)
- * @param {string[]} [p.ordem] ordem das camadas, de cima para baixo (st.ordem; inclui as camadas fixas, ver camadas/ordem.js)
+ * @param {string[]} [p.ordem] ordem das camadas, de cima para baixo (st.ordem; inclui as camadas fixas, ver camadas/camadas-ordem.js)
  * @param {number} [p.escala] denominador escolhido pelo usuário (0/ausente = automática)
  * @returns {object|null} null se não há camada principal com feições
  */

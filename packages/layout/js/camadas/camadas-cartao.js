@@ -1,8 +1,8 @@
 import { tiposDeFeicoes, tipoDe, estiloDe, idxEstilo, simboloSvg, preenche, transpValida, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO } from '../nucleo/camadas/estilo.js';
 import { aplicarModelo, compativel, MAX_NOME } from '../nucleo/camadas/modelo-camada.js';
-import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/ordem.js';
+import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/camadas-ordem.js';
 import { COR_PRINCIPAL } from '../nucleo/camadas/estilo.js';
-import { opcoesPadrao } from './campos.js';
+import { opcoesPadrao } from './padrao-geometria-seletor.js';
 import { camadaFixa, limparEstilos, tipoFixa, nomeFixa } from '../nucleo/camadas/estilo-fixas.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';

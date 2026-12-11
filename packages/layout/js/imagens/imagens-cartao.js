@@ -15,7 +15,7 @@ import { initCombobox, setComboboxOptions } from '#interface/componentes/govbr-d
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { esc } from '../nucleo/util/texto.js';
-import { abrirResultados } from '../editores/imagens/dialogo.js';
+import { abrirResultados } from '../editores/imagens/imagens-encontradas-janela.js';
 import { baixarRecursos } from './baixar.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { state, bus } from '../nucleo/estado.js';

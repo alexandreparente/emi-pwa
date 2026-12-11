@@ -1,5 +1,5 @@
-import { ALFA_MARCA, marcasEsperadas, posicaoDado } from './registro.js';
-import { decodificarPlano } from './dados.js';
+import { ALFA_MARCA, marcasEsperadas, posicaoDado } from './geopdf-marcas.js';
+import { decodificarPlano } from './geopdf-dados.js';
 
 /**
  * Leitura do PDF impresso pelo Chrome: acha as marcas de cada página no conteúdo (retângulos preenchidos com a

@@ -2,7 +2,7 @@ import { esc, n3 } from '../util/texto.js';
 import { gridTicks } from '../geo/scale.js';
 import { estiloSvg, pontoSvg } from '../camadas/estilo.js';
 import { gradeSvg, molduraSvg, folgaRotulos } from './moldura.js';
-import { reconciliar } from '../camadas/ordem.js';
+import { reconciliar } from '../camadas/camadas-ordem.js';
 import { estiloFixaDe } from '../camadas/estilo-fixas.js';
 
 /**

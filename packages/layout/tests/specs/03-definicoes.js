@@ -8,7 +8,7 @@ module.exports = {
         await esperarRender(page, 600);
         const r = await page.evaluate(async () => {
             const { coletar } = await import('/js/ui/settings-file.js');
-            const { validar } = await import('/js/persistencia/definicoes.js');
+            const { validar } = await import('/js/persistencia/definicoes-arquivo.js');
             const j = coletar();
             const volta = validar(JSON.stringify(j));
             let erro = null; try { validar('{"app":"outro"}'); } catch (e) { erro = e.message; }

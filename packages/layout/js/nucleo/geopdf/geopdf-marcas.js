@@ -3,7 +3,7 @@
  * posições conhecidas de cada página.
  *  - Registro: quatro nos cantos e quatro no meio das bordas. Ao georreferenciar, confirmam que a impressão foi a 100% e
  *    sem margens, e dão a medida (escala e deslocamento) para achar as outras marcas.
- *  - Dados: uma grade no alto da página que grava, bit a bit, o que o GeoPDF precisa (nucleo/geopdf/dados.js): o PDF
+ *  - Dados: uma grade no alto da página que grava, bit a bit, o que o GeoPDF precisa (nucleo/geopdf/geopdf-dados.js): o PDF
  *    impresso carrega tudo, e o georreferenciamento não pede outro arquivo. Conjunto 1 = bit 0, conjunto 2 = bit 1.
  * As marcas têm transparência quase total e não dependem da cor da página.
  */

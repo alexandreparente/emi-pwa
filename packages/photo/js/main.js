@@ -1,7 +1,7 @@
 import { initUploadButtons } from '#interface/componentes/govbr-ds-mod/upload/upload.js';
 import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { loadLogoCatalog } from '#plataforma/catalogos/logotipos.js';
-import { initGallery } from '#modulos/logotipos/gallery.js';
+import { initGallery } from '#modulos/logotipos/logotipos-galeria.js';
 import { initLogo } from '#modulos/logotipos/logo.js';
 import { initMapControls } from './mapas/controls.js';
 import { loadProviders, syncUserProviders } from './catalogos/provedores.js';
@@ -35,7 +35,7 @@ import { initGeral } from './ui/geral.js';
 import { carregarVersao, showVersion } from '#plataforma/ui/version.js';
 import { registrarPortas } from '#nucleo/util/portas.js';
 import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
-import { initComplementos } from '#modulos/ui/complementos.js';
+import { initComplementos } from '#modulos/ui/complementos-aba.js';
 import * as itensUsuario from './persistencia/itens-usuario.js';
 import * as padroes from './persistencia/padroes.js';
 import * as temas from './catalogos/temas.js';

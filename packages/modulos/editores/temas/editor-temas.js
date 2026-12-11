@@ -3,8 +3,8 @@ import { idDoNome, lerTemaCss } from '#nucleo/tema/tema-vars.js';
 import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { faixaRolavel } from '#interface/componentes/faixa-abas.js';
-import { htmlDialogo } from './dialogo.js';
-import { TIPOS } from './campos.js';
+import { htmlDialogo } from './editor-temas-marcacao.js';
+import { TIPOS } from './editor-temas-campos.js';
 
 /**
  * Editor de temas: uma janela com o nome, as abas de variáveis --rp-* (cada uma com descrição e um campo do tipo certo:

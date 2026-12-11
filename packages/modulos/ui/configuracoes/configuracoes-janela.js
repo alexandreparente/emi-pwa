@@ -1,10 +1,10 @@
-import { initEditorTemas } from '../../editores/temas/editor.js';
+import { initEditorTemas } from '../../editores/temas/editor-temas.js';
 import { iniciarJanela } from '../../editores/configuracoes/janela.js';
 import { bus } from '#nucleo/util/bus.js';
 import { addItem, isPersistent, modeloTema, officialThemes, previaTema, updateItem, userCatalog } from '#nucleo/util/portas.js';
 import { $, ABRE_EDITOR, FORMS, KINDS, config, edicao, editingId, hooks, message, registrar, stopEditing, ui } from './base.js';
 import { iniciarComuns, registrarComuns } from './comuns.js';
-import { renderComuns, restaurarOficial } from './lista.js';
+import { renderComuns, restaurarOficial } from './configuracoes-lista.js';
 
 /**
  * Janela de Configurações (<dialog>, como a Ajuda e a Galeria), comum aos dois aplicativos: o usuário guarda temas, logotipos,

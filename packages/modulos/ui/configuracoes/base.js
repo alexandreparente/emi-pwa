@@ -1,5 +1,5 @@
 import { addItem, officialThemes, tiposDeItem, updateItem, userCatalog } from '#nucleo/util/portas.js';
-import { criarEdicao } from '../../editores/configuracoes/edicao.js';
+import { criarEdicao } from '../../editores/configuracoes/configuracoes-edicao.js';
 export { mensagem as message, lerEscolhido as readChosen, umaLinha as oneLine } from '../../editores/configuracoes/apoio.js';
 export { byId as $ } from '#interface/componentes/dom.js';
 
@@ -29,7 +29,7 @@ const especiais = {
     themes: { mensagem: (t) => 'Tema "' + t.name + '" selecionado: use Exportar para gravar o arquivo CSS.', abrir: (t) => hooks.editorTemas.abrir(t) },
 };
 
-/** Estado de edição (qual item de cada lista está aberto): ver editores/configuracoes/edicao.js */
+/** Estado de edição (qual item de cada lista está aberto): ver editores/configuracoes/configuracoes-edicao.js */
 export const edicao = criarEdicao({
     formularios: FORMS,
     listar: (kind) => userCatalog()[kind],

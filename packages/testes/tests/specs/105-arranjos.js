@@ -4,7 +4,7 @@ const { afirmar, RAIZ } = require('../lib');
 
 /* Arranjo das listas de Configurações (persistencia/criar-arranjos.js): ordem com subir e descer e itens do aplicativo ocultos
  * (olho). As listas do aplicativo usam as mesmas chaves (nucleo/util/substituicoes.js, entradasEfetivas) e passam pelo arranjo.
- * Clicar num item da lista o mostra inativo (editores/configuracoes/edicao.js, visualizar*). Roda no Node. */
+ * Clicar num item da lista o mostra inativo (editores/configuracoes/configuracoes-edicao.js, visualizar*). Roda no Node. */
 const imp = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 
@@ -34,13 +34,13 @@ module.exports = {
 
         // listas de Configurações com arranjo e as listas do aplicativo que o seguem (o EMIMap não tem essas listas)
         if (!fs.existsSync(path.join(RAIZ, 'js/catalogos/temas.js'))) return;
-        const lista = ler('modulos/ui/configuracoes/lista.js');
+        const lista = ler('modulos/ui/configuracoes/configuracoes-lista.js');
         ['logos', 'themes', 'providers', 'roles', 'timbres'].forEach(t => afirmar.ok(lista.includes(`arranjo: { tipo: '${t}'`), 'Configurações > ' + t + ' sem arranjo'));
-        [['modulos/logotipos/gallery.js', "arranjar('logos'"], ['modulos/equipe/team.js', "arranjar('roles'"], ['modulos/equipe/timbre.js', "arranjar('timbres'"],
+        [['modulos/logotipos/logotipos-galeria.js', "arranjar('logos'"], ['modulos/equipe/team.js', "arranjar('roles'"], ['modulos/equipe/timbre.js', "arranjar('timbres'"],
          ['js/catalogos/temas.js', "arranjar('themes'"]].forEach(([arq, txt]) => afirmar.ok(ler(arq).includes(txt), arq + ' não segue o arranjo'));
         const item = ler('modulos/editores/configuracoes/item-lista.js');
         afirmar.ok(/oculto/.test(item) && /eye-slash/.test(item) && /chevron-up/.test(item) && /chevron-down/.test(item), 'item de lista sem olho ou setas de ordem');
-        const ed = ler('modulos/editores/configuracoes/edicao.js');
+        const ed = ler('modulos/editores/configuracoes/configuracoes-edicao.js');
         afirmar.ok(['visualizar(', 'visualizarOficial(', 'visualizarFixo(', 'is-visualizando'].every(t => ed.includes(t)), 'edicao.js sem o modo de visualização');
         afirmar.ok(ler('interface/css/settings.css').includes('.settings-panel.is-visualizando'), 'settings.css sem o cinza do modo de visualização');
     },

@@ -8,7 +8,7 @@ import { initHelp } from '#modulos/ui/help.js';
 import { iniciarPainel } from '#interface/ui/painel.js';
 import { iniciarPartes } from './ui/partes.js';
 import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
-import { initComplementos } from '#modulos/ui/complementos.js';
+import { initComplementos } from '#modulos/ui/complementos-aba.js';
 import { iniciarFerramentas } from './ui/ferramentas.js';
 import { iniciarConfiguracoes } from './ui/configuracoes/app.js';
 import { carregarProvedores } from './catalogos/provedores.js';

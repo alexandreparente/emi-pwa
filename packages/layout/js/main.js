@@ -39,7 +39,7 @@ import { carregarCatalogos } from './inicio/catalogos.js';
 import { initPagina } from './inicio/pagina.js';
 import { registrarPortas } from '#nucleo/util/portas.js';
 import { registrarServiceWorker } from '#plataforma/ui/pwa.js';
-import { initComplementos } from '#modulos/ui/complementos.js';
+import { initComplementos } from '#modulos/ui/complementos-aba.js';
 import * as itensUsuario from './persistencia/itens-usuario.js';
 import * as padroes from './persistencia/padroes.js';
 import * as temas from './catalogos/temas.js';

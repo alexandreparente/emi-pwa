@@ -12,10 +12,10 @@ import { NORTES, listaNortes, norteUrl } from '../../catalogos/nortes.js';
 import { refreshSelect, initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { baixarArquivo } from '#interface/componentes/dom.js';
 import { $, editingId, editingItem, finish, message, oficialAberto, persist, readChosen } from '#modulos/ui/configuracoes/base.js';
-import { fixosEditaveis, renderList, svgDe } from '#modulos/ui/configuracoes/lista.js';
+import { fixosEditaveis, renderList, svgDe } from '#modulos/ui/configuracoes/configuracoes-lista.js';
 import { arranjar } from '../../persistencia/padroes.js';
 import { criarFormularioSvg } from '#modulos/ui/configuracoes/form-svg.js';
-import { initUserSettings as iniciarJanelaComum } from '#modulos/ui/configuracoes/dialogo.js';
+import { initUserSettings as iniciarJanelaComum } from '#modulos/ui/configuracoes/configuracoes-janela.js';
 
 /**
  * Configurações do EMILayout: a janela, as abas comuns e o que é comum aos dois aplicativos vêm de js/ui/configuracoes/ (compartilhado);

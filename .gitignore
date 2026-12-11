@@ -2,7 +2,6 @@
 /node_modules/
 /.idea/
 /CLAUDE.md
-/AGENTS.md
 /complementos/
 # app Android (packages/android): saída do Gradle, configuração local e chaves
 /packages/android/.gradle/

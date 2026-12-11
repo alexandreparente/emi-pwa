@@ -4,7 +4,7 @@
  * Ficam de fora: tokens.css e tokens-app.css (onde os valores moram), o papel impresso (report.css, --rp-*), definição
  * de variável local (--x: ...) e o que está dentro de var(), url() e calc() com token. Sempre permitidos: 0, 1px de
  * filete e 50%.
- * EXCECOES: literais conhecidos, cada um com o item do plano que decide o destino dele (F2b: C5, C7, C10, C17) ou o
+ * EXCECOES: literais conhecidos, cada um com o item do plano que decide o destino dele (F2b) ou o
  * motivo de ficar. Catraca: a lista só diminui; uma exceção que não aparece mais (num arquivo que existe neste app)
  * vira aviso, para sair da lista. */
 const fs = require('fs'), path = require('path');
@@ -19,8 +19,6 @@ const EXCECOES = [
     ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'padding', '29px', 'geometria do componente: espaço da seta (E8)'],
     ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'geometria do componente: lista encostada no campo (E8)'],
     ['interface/componentes/govbr-ds-mod/select/select.css', 'padding', '64px', 'largura da prévia da rampa de cores, não é espaçamento'],
-    ['css/camadas.css', 'border-radius', '2px', 'C10', 'emilayout'],
-    ['css/app.css', 'border-radius', '2px', 'C10', 'emimap'],
     ['interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
     ['css/app.css', 'opacity', '0.5', 'camada oculta no mapa: não é estado do DS', 'emimap'],
 ];

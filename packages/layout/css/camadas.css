@@ -46,7 +46,7 @@
 #report-pages[hidden] { display: none; }
 
 /* textos do layout editáveis ao clicar (ui/edicao-layout.js); só na tela, nunca na impressão */
-.rpage .ed-clique { cursor: text; border-radius: 2px; }
+.rpage .ed-clique { cursor: text; border-radius: var(--ui-raio-sm); }
 .rpage .ed-clique[contenteditable] { outline: none; box-shadow: inset 0 0 0 .5mm var(--ui-foco-edicao); }   /* o mesmo destaque dos textos editáveis do relatório do EMIPhoto */
 @media print { .rpage .ed-clique[contenteditable] { box-shadow: none; } }
 .camada-transp-campo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-espaco-2); }

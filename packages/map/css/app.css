@@ -304,7 +304,7 @@
     min-width: 96px;
     padding: var(--ui-espaco-1) var(--ui-espaco-2);
     border: 1px solid var(--ui-borda);
-    border-radius: 2px;
+    border-radius: var(--ui-raio-sm);
     font: inherit;
     background: var(--ui-superficie);
 }

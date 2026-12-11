@@ -165,7 +165,6 @@
 
 /* Menu "mais opções" (3 pontinhos) no cabeçalho das listas, no modelo do br-table do GovBR-DS (js/ui/menu-tabela.js) */
 .queue-header-bar .tabela-menu { display: inline-flex; justify-content: flex-end; width: auto; flex: none; }
-.queue-header-bar .br-button.circle.small { width: 28px; height: 28px; min-width: 28px; padding: 0; }
 .queue-header-bar { min-height: 36px; }
 .queue-header-bar > span { white-space: nowrap; }
 .tabela-menu-lista { position: fixed; z-index: 1200; min-width: 168px; width: max-content; background: var(--ui-superficie); border: 1px solid var(--ui-borda); box-shadow: var(--ui-sombra-md); padding: var(--ui-espaco-2) 0; }

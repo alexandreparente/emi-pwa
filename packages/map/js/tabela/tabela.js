@@ -48,11 +48,9 @@ export function iniciarTabela(notify) {
 
     let id = null;                 // camada da tabela (null: tabela fechada)
     let pagina = 0;
-    let marcadas = new Set();      // chaves marcadas para excluir
     let vistas = new Map();        // chave → { tr, assinatura }, das linhas da página
     let ordem = [];                // chaves da página, na ordem em que estão montadas
     let assinaturaColunas = '';
-    let caixaTodas = null;
     const medidas = new Map();     // chave → { geo (coordenadas em texto), m (medir) }
 
     const camada = () => (id ? camadaPorId(id) : null);
@@ -88,23 +86,6 @@ export function iniciarTabela(notify) {
         return e;
     }
 
-    /** Caixa de marcar do GovBR-DS (br-checkbox small, sem texto visível): devolve { bloco, caixa } */
-    let nCaixas = 0;
-    function caixaMarcar(rotulo, marcada, fn) {
-        const bloco = criar('div', 'br-checkbox small tabela-marcar-bloco');
-        const caixa = criar('input', 'tabela-marcar');
-        caixa.type = 'checkbox';
-        caixa.id = 'tabela-marcar-' + (++nCaixas);
-        caixa.checked = marcada;
-        caixa.setAttribute('aria-label', rotulo);
-        const rot = criar('label');
-        rot.htmlFor = caixa.id;
-        bloco.append(caixa, rot);
-        bloco.addEventListener('click', (e) => e.stopPropagation());
-        caixa.addEventListener('change', () => fn(caixa.checked));
-        return { bloco, caixa };
-    }
-
     /** Célula editável: o valor entra ao sair dela (change); número inválido avisa e volta ao anterior */
     function celulaCampo(chave, col, valor) {
         const td = criar('td', 'col-campo');
@@ -130,11 +111,7 @@ export function iniciarTabela(notify) {
         const editando = emEdicao(c);
         const tr = criar('tr', 'tabela-linha' + (atual(chave) ? ' is-atual' : ''));
         tr.dataset.chave = String(chave);
-        const tdMarcar = criar('td', 'col-marcar');
-        const { bloco, caixa } = caixaMarcar(`Marcar a linha ${numero}`, marcadas.has(chave), (sim) => { if (sim) marcadas.add(chave); else marcadas.delete(chave); botoes(); });
-        caixa.disabled = !editando;
-        tdMarcar.append(bloco);
-        tr.append(tdMarcar, criar('td', 'col-numero', String(numero)));
+        tr.append(criar('td', 'col-numero', String(numero)));
         const p = feicao.properties || {};
         cols.forEach(col => tr.append(editando ? celulaCampo(chave, col, p[col.nome]) : criar('td', 'col-campo', texto(col, p[col.nome]))));
         if (calc.length) {
@@ -146,16 +123,8 @@ export function iniciarTabela(notify) {
     }
 
     function montarCabecalho(cols, calc) {
-        const todas = caixaMarcar('Marcar as linhas da página', false, (sim) => {
-            ordem.forEach(k => { if (sim) marcadas.add(k); else marcadas.delete(k); });
-            vistas.forEach(({ tr }, k) => { tr.querySelector('.tabela-marcar').checked = marcadas.has(k); });
-            botoes();
-        });
         const cab = criar('tr');
-        const thMarcar = th('', 'col-marcar');
-        caixaTodas = todas.caixa;
-        thMarcar.append(todas.bloco);
-        cab.append(thMarcar, th('Nº', 'col-numero'), ...cols.map(x => th(x.rotulo, 'col-campo', x.tipo === 'numero' ? 'Número' : 'Texto')),
+        cab.append(th('Nº', 'col-numero'), ...cols.map(x => th(x.rotulo, 'col-campo', x.tipo === 'numero' ? 'Número' : 'Texto')),
             ...calc.map(x => th(x.rotulo, 'col-calculada', `Calculada, só leitura: ${x.rotulo.toLowerCase()} ${x.dica}`)));
         cabecalho.replaceChildren(cab);
     }
@@ -200,7 +169,7 @@ export function iniciarTabela(notify) {
             if (!trs.length) {
                 const tr = criar('tr', 'tabela-vazia');
                 const td = criar('td', null, editando ? 'Nenhuma feição. Desenhe uma no mapa com a caixa de ferramentas.' : 'Nenhuma feição.');
-                td.colSpan = 2 + cols.length + calc.length;
+                td.colSpan = 1 + cols.length + calc.length;
                 tr.append(td);
                 trs.push(tr);
             }
@@ -210,7 +179,6 @@ export function iniciarTabela(notify) {
         ordem = fatia.map(l => l.chave);
         // medidas de feições que saíram da camada não servem mais
         if (medidas.size > ls.length + POR_PAGINA) { const ok = new Set(ls.map(l => l.chave)); [...medidas.keys()].forEach(k => { if (!ok.has(k)) medidas.delete(k); }); }
-        if (marcadas.size) { const ok = new Set(ls.map(l => l.chave)); marcadas = new Set([...marcadas].filter(k => ok.has(k))); }
 
         const num = (n) => n.toLocaleString('pt-BR');
         textoPagina.textContent = ls.length ? `${num(inicio + 1)}–${num(inicio + fatia.length)} de ${num(ls.length)}` : '0 linhas';
@@ -257,10 +225,6 @@ export function iniciarTabela(notify) {
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bColuna.disabled = !editando;
         bEnquadrar.disabled = chaveAtual(c) === null;
-        if (caixaTodas) {
-            caixaTodas.disabled = !editando || !ordem.length;
-            caixaTodas.checked = ordem.length > 0 && ordem.every(k => marcadas.has(k));
-        }
     }
 
     /** Abre a tabela da camada (vetorial) dada */
@@ -279,11 +243,9 @@ export function iniciarTabela(notify) {
     function fechar() {
         id = null;
         pagina = 0;
-        marcadas = new Set();
         vistas = new Map();
         ordem = [];
         assinaturaColunas = '';
-        caixaTodas = null;
         medidas.clear();
         cabecalho.replaceChildren();
         corpo.replaceChildren();
@@ -360,7 +322,7 @@ export function iniciarTabela(notify) {
     // com a tabela fechada, nada disto monta ou calcula
     const seAberta = () => { if (id) atualizar(); else botoes(); };
     ['camadas', 'rascunho', 'preferencias'].forEach(ev => bus.on(ev, seAberta));
-    bus.on('edicao', () => { if (id) { medidas.clear(); marcadas = new Set(); atualizar(); } else botoes(); });
+    bus.on('edicao', () => { if (id) { medidas.clear(); atualizar(); } else botoes(); });
     bus.on('selecionada', sincronizar);
     bus.on('pendente', () => { if (id) botoes(); });
     bus.on('feicao-atual', marcarAtual);

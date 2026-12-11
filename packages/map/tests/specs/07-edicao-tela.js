@@ -284,7 +284,7 @@ module.exports = {
         const salvos = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'Lotes A'); return { campos: c.campos, valores: c.feicoes.map(f => f.properties.matricula ?? '') }; });
         afirmar.igual(salvos, { campos: [{ nome: 'matricula', tipo: 'numero' }], valores: [12.5, ''] }, 'coluna e valor salvos na camada');
         afirmar.ok(await page.isDisabled('#tabela-salvar'), 'Salvar inativo depois de salvar');
-        afirmar.ok(await page.evaluate(() => !!document.querySelector('#tabela-corpo .tabela-linha:nth-child(2) .br-checkbox.small > input.tabela-marcar + label')), 'caixa de marcar do DS (br-checkbox)');
+        afirmar.ok(!(await page.$('#tabela .col-marcar, #tabela .tabela-marcar')), 'sem a coluna de marcar linhas');
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava

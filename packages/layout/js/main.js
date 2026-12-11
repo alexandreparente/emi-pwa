@@ -119,7 +119,7 @@ async function init() {
     imagens.aplicarColecaoPadrao(false);
     imagens.carregarColecoes();
 
-    editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000, 'aviso') });
+    editor = initEditor({ ...modelos.opcoesEditor(), aviso: (m) => showToast(m, 4000, 'aviso'), erro: (m) => showToast(m, 4000, 'erro') });
     initPagina({ agendar, render, modelos, imagens, carga, definicoes });
     zoom.init(); initHelp(); initMenusTabela();
     initEdicaoNoLayout({ raiz: $('report-pages'), aoMudar: agendar });

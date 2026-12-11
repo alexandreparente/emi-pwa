@@ -40,6 +40,8 @@ export function initCarga({ agendar, camadas, dados }) {
         const p = principalDe();
         if (p && !p.features.length) msgs.push(criarMensagem(`A camada principal ("${p.nome}") não tem feições, e o layout é enquadrado por ela. Exclua-a.`, 'aviso', 'aviso'));
         $('avisos-vetor').replaceChildren(...msgs);
+        // erro de leitura: a lista pode estar fora da vista (arquivo solto na janela, barra rolada): leva o aviso até a vista
+        if (erros.length) $('avisos-vetor').firstElementChild.scrollIntoView({ block: 'nearest' });
     }
 
     /** Garante uma única principal (a primeira inserida, se nenhuma estiver marcada) */

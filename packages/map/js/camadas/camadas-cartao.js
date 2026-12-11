@@ -10,6 +10,7 @@ import { marcaCamada } from '../ui/marca-camada.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
@@ -411,8 +412,8 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     ['cor', 'espessura', 'traco', 'transparencia', 'raio'].forEach(k => campo(k).addEventListener(k === 'traco' ? 'change' : 'input', () => { if (editada) previa(); }));
     campo('salvar').addEventListener('click', () => {
         const nome = campo('nome').value.trim();
-        if (!nome) { campo('erro').textContent = 'Dê um nome à camada.'; campo('erro').hidden = false; return; }
-        if (nome !== editada.nome && state.camadas.some(x => x !== editada && x.nome === nome)) { campo('erro').textContent = 'Já existe uma camada com esse nome.'; campo('erro').hidden = false; return; }
+        if (!nome) { definirFeedback(campo('erro'), 'Dê um nome à camada.'); return; }
+        if (nome !== editada.nome && state.camadas.some(x => x !== editada && x.nome === nome)) { definirFeedback(campo('erro'), 'Já existe uma camada com esse nome.'); return; }
         if (ehImagem(editada)) {
             Object.assign(editada, { nome, transparencia: estiloDe(lerCampos()).transparencia });
             if (editada.imagem.formato === 'pdf') editada.imagem = { ...editada.imagem, recorte: campo('recorte').value === 'mapa' ? 'mapa' : 'folha' };

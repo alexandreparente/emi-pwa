@@ -63,7 +63,7 @@ export function criarEdicao({ formularios, listar, redesenhar, gravar, ehFixo = 
         vendo[tipo] = true;
         marcar();
         formularios[tipo].fill(item);
-        mensagem(formularios[tipo].msg, texto);
+        mensagem(formularios[tipo].msg, texto, 'info');
         redesenhar();
     }
     const vendoMesmo = (tipo, chave) => id[tipo] === chave && vendo[tipo];
@@ -71,7 +71,7 @@ export function criarEdicao({ formularios, listar, redesenhar, gravar, ehFixo = 
     function editarAberto(tipo, texto) {
         delete vendo[tipo];
         liberar(tipo);
-        mensagem(formularios[tipo].msg, texto);
+        mensagem(formularios[tipo].msg, texto, 'info');
         redesenhar();
     }
 
@@ -124,7 +124,7 @@ export function criarEdicao({ formularios, listar, redesenhar, gravar, ehFixo = 
             sair(tipo);
             id[tipo] = itemId;
             form.fill(it);
-            mensagem(form.msg, especial ? especial.mensagem(it) : textoEdicao(form, it));
+            mensagem(form.msg, especial ? especial.mensagem(it) : textoEdicao(form, it), 'info');
             redesenhar();
             if (especial) especial.abrir(it);
         },
@@ -141,7 +141,7 @@ export function criarEdicao({ formularios, listar, redesenhar, gravar, ehFixo = 
             id[tipo] = idOficial;
             oficial[tipo] = { id: idOficial, base };
             form.fill(item);
-            mensagem(form.msg, textoEdicaoOficial(form, item));
+            mensagem(form.msg, textoEdicaoOficial(form, item), 'info');
             redesenhar();
         },
 

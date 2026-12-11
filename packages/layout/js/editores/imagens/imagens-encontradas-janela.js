@@ -250,12 +250,12 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
     };
     $('im-baixar').onclick = () => {
         const it = itens[sel]; if (!it || baixando) return;
-        const status = (t) => definirFeedback($('im-status'), t, 'info');
+        const status = (t, tipo = 'info') => definirFeedback($('im-status'), t, tipo);
         baixando = true; botoes();
         // chamada direto do clique: o diálogo Salvar só abre durante o gesto do usuário
         aoBaixar(it, escolhidos(it), status)
             .then(r => { if (!r) status('Download cancelado.'); })
-            .catch(e => status('Falha no download: ' + (e.message || e)))
+            .catch(e => status('Falha no download: ' + (e.message || e), 'erro'))
             .finally(() => { baixando = false; botoes(); });
     };
     // expandir (botão da miniatura grande) e fechar a expandida; Esc fecha só a expandida

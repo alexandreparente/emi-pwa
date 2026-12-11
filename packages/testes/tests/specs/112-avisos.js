@@ -4,7 +4,7 @@ const { abrir, afirmar } = require('../lib');
  * danger) com o ícone de cada uma e o texto no .message-body; o erro é anunciado na hora (role="alert") e fica até ser
  * fechado pelo X, o único ponto do aviso que recebe cliques; os demais (role="status") somem sozinhos. */
 module.exports = {
-    nome: 'Avisos: variantes do DS, erro com role="alert" fica até o X; os demais somem sozinhos',
+    nome: 'Avisos: variantes do DS, erro com role="alert" fica até o X (também numa janela aberta); os demais somem sozinhos',
     async run(ctx) {
         const { page, erros } = await abrir(ctx, { largura: 1440, altura: 900 });
         const mostrar = (texto, ms, tipo) => page.evaluate(async ([t, m, k]) => {
@@ -35,6 +35,15 @@ module.exports = {
         await page.waitForTimeout(100);
         e = await estado();
         afirmar.ok(!e.visivel && e.cliqueX === 'none', 'o X fecha o erro (e, fora da tela, não recebe cliques)');
+
+        // com a janela de Configurações (modal) aberta, o resto da página fica inerte: o erro vai para dentro dela e o X fecha
+        await page.click('#settings-btn');
+        await page.waitForSelector('dialog[open]');
+        await mostrar('Erro na janela', 400, 'erro');
+        afirmar.ok(await page.evaluate(() => !!document.getElementById('toast').closest('dialog[open]')), 'erro com a janela aberta: dentro dela');
+        await page.click('#toast .toast-fechar', { timeout: 3000 });
+        await page.waitForTimeout(100);
+        afirmar.ok(!(await estado()).visivel, 'o X fecha o erro com a janela aberta');
         await page.close();
         afirmar.semErros(erros);
     }

@@ -1,13 +1,6 @@
-let timer = 0;
+import { TIPOS } from '../mensagem/mensagem.js';
 
-/* tipo → variante do br-message (GovBR-DS) e ícone. O conjunto de ícones do projeto (vendor/icons) não tem o
-   circle-xmark do DS: o erro usa o triangle-exclamation, como antes */
-const TIPOS = {
-    info: { classe: 'info', icone: 'circle-info' },
-    sucesso: { classe: 'success', icone: 'circle-check' },
-    aviso: { classe: 'warning', icone: 'triangle-exclamation' },
-    erro: { classe: 'danger', icone: 'triangle-exclamation' },
-};
+let timer = 0;
 
 function fechar() {
     const el = document.getElementById('toast');
@@ -24,11 +17,21 @@ function fechar() {
  * tokens --ui-toast-* (css/tokens.css; cada app pode mudá-los em tokens-app.css). Devolve: nada.
  */
 export function showToast(msg, ms = 2800, tipo = 'info') {
-    const el = document.getElementById('toast');
+    let el = document.getElementById('toast');
     const t = TIPOS[tipo] || TIPOS.info, erro = tipo === 'erro';
-    // o papel muda antes do texto, para o leitor de tela anunciar o novo conteúdo com a urgência certa
-    el.setAttribute('role', erro ? 'alert' : 'status');
-    el.setAttribute('aria-live', erro ? 'assertive' : 'polite');
+    // o leitor de tela não relê a mudança de papel de uma região que já existe: quando o papel muda, entra um elemento
+    // novo, já com o papel certo (o X é criado de novo abaixo)
+    const papel = erro ? 'alert' : 'status';
+    if (el.getAttribute('role') !== papel) {
+        const novo = el.cloneNode(true);
+        novo.querySelector('.toast-fechar')?.remove();
+        novo.setAttribute('role', papel); novo.setAttribute('aria-live', erro ? 'assertive' : 'polite');
+        el.replaceWith(novo); el = novo;
+    }
+    // com uma janela (dialog modal) aberta, o resto da página fica inerte: o aviso vai para dentro dela, para ser lido e
+    // para o X responder; sem janela, volta ao body
+    const pai = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+    if (el.parentNode !== pai) pai.append(el);
     Object.values(TIPOS).forEach(v => el.classList.toggle(v.classe, v === t));
     const icone = el.querySelector('.icon .icone');
     if (icone) icone.className = 'icone icone-' + t.icone;

@@ -31,7 +31,7 @@ function selecaoFixa(kind, chave) {
 export function marcarItem(kind, id) {
     editingId[kind] = id;
     const nome = FORMS[kind].label;
-    message(FORMS[kind].msg, nome[0].toUpperCase() + nome.slice(1) + ' selecionado: use Exportar ' + nome + ' para gravar o arquivo' + (kind === 'themes' ? ' CSS' : '') + '. O lápis abre o editor' + (ehOficial(kind, id) ? ' (itens do aplicativo não podem ser editados).' : '.'));
+    message(FORMS[kind].msg, nome[0].toUpperCase() + nome.slice(1) + ' selecionado: use Exportar ' + nome + ' para gravar o arquivo' + (kind === 'themes' ? ' CSS' : '') + '. O lápis abre o editor' + (ehOficial(kind, id) ? ' (itens do aplicativo não podem ser editados).' : '.'), 'info');
     ui.renderAll();
 }
 

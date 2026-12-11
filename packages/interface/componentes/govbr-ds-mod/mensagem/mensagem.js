@@ -41,12 +41,12 @@ export function criarMensagem(conteudo, tipo = 'info', classes = '') {
  */
 export function definirFeedback(el, conteudo, tipo = 'erro') {
     const vazio = conteudo == null || conteudo === '' || (Array.isArray(conteudo) && !conteudo.length);
+    if (vazio) { el.replaceChildren(); el.hidden = true; return; }   // só esconde: o tipo e o papel ficam os da próxima mensagem
     const t = TIPOS[tipo] || TIPOS.erro;
     el.classList.remove('report-info', 'is-error', ...CLASSES);
     el.classList.add('feedback', t.classe);
     if (tipo === 'erro') el.setAttribute('role', 'alert');
     else if (el.getAttribute('role') === 'alert') el.setAttribute('role', 'status');
-    if (vazio) { el.replaceChildren(); el.hidden = true; return; }
     const txt = document.createElement('span');
     txt.append(...[].concat(conteudo));
     el.replaceChildren(icone(t.icone), txt);

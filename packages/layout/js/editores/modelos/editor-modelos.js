@@ -26,6 +26,7 @@ import { criarAlternador, TELA_PEQUENA } from '#interface/componentes/painel-alt
  * @param {() => {id:string, nome:string}[]} o.bases modelos que o modelo novo pode usar como ponto de partida
  * @param {(id:string) => Promise<object>} o.base devolve uma cópia do modelo `id` (ou a página em branco, se vazio)
  * @param {(msg:string) => void} o.aviso
+ * @param {(msg:string) => void} o.erro     falha (importar, partir de um modelo): aviso vermelho que fica até ser fechado
  */
 export function initEditor(o) {
     const dlg = document.createElement('dialog');
@@ -106,7 +107,7 @@ export function initEditor(o) {
             const prob = validateModelo(m).filter(x => !/^nome do modelo/.test(x));
             if (prob.length) throw new Error(prob.slice(0, 3).join('; '));
             estado.substituir(m); canvas.ajustar();
-        } catch (e) { o.aviso('Não foi possível partir deste modelo: ' + e.message); }
+        } catch (e) { o.erro('Não foi possível partir deste modelo: ' + e.message); }
     });
     $('ed-nome').addEventListener('input', () => { estado.nome($('ed-nome').value, 'nome'); atualizar(); });
     $('ed-pags').addEventListener('click', (ev) => {
@@ -175,7 +176,7 @@ export function initEditor(o) {
             const prob = validateModelo(m);
             if (prob.length) throw new Error('Modelo inválido: ' + prob.slice(0, 3).join('; '));
             estado.substituir(m); $('ed-nome').value = m.nome;
-        } catch (e) { o.aviso('Não foi possível importar: ' + e.message); }
+        } catch (e) { o.erro('Não foi possível importar: ' + e.message); }
     });
     const fechar = () => { if (estado && estado.modificado(original) && !confirm('Há alterações não salvas. Fechar o editor mesmo assim?')) return; dlg.close(); };
     $('ed-close').addEventListener('click', fechar);

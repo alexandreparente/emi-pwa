@@ -78,13 +78,24 @@
     z-index: 10;
 }
 
-/* Interface densa: textos dos componentes na base do DS (14px) em vez de 16,8px.
-   A escala de texto da barra lateral está em sidebar.css. */
+/* Interface densa: textos dos componentes no nosso tamanho base (--ui-fonte-base) em vez de 16,8px, na barra lateral,
+   no rodapé, no cabeçalho e nas janelas (dialog: Configurações, Ajuda e as demais). A escala de texto da barra lateral
+   está em sidebar.css. */
 .sidebar,
 .app-footer,
-.br-header.compact {
+.br-header.compact,
+dialog {
     --font-size-scale-up-01: var(--ui-fonte-base);   /* o DS (componentes) */
     --ui-fonte-maior: var(--ui-fonte-base);          /* a interface (tokens.css resolve no :root, por isso repete aqui) */
+}
+
+/* nas janelas, o texto solto (rótulos) no tamanho base, como na barra lateral, e o título da janela em --ui-fonte-lg */
+dialog {
+    font-size: var(--ui-fonte-base);
+}
+
+dialog .br-modal-header .modal-title {
+    font-size: var(--ui-fonte-lg);
 }
 
 /* Campos do DS ocupam a largura do cartão (o br-select vem com largura máxima de 400px) */

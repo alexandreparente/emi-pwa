@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto, emimap): copia packages/compartilhado e, por cima, packages/<app>.
- * Sem bundler nem transformação: a parte compartilhada é copiada para a mesma posição em que o código a importa.
- * Um arquivo existir nos dois lugares é erro: o compartilhado não pode ser sobrescrito por um app.
- * Um app é toda pasta de packages/ (menos compartilhado) com manifest.webmanifest.
+/* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto, emimap): copia os pacotes compartilhados e, por cima,
+ * packages/<app>. Sem bundler nem transformação: cada arquivo compartilhado é copiado para a mesma posição em que o
+ * código o importa. Um mesmo caminho em dois pacotes (compartilhados ou o app) é erro: nada é sobrescrito.
+ * Pacotes compartilhados: os de COMPARTILHADOS (docs/ARQUITETURA.md). Um app é toda pasta de packages/ com manifest.webmanifest.
  *
  *   node scripts/montar.mjs            monta layout e photo em dist/emi<app> (com os testes, para desenvolver)
  *   node scripts/montar.mjs layout     monta só o layout
@@ -12,12 +12,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { importsRelativos, resolver } from './lib/imports.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACOTES = path.join(RAIZ, 'packages');
 const DIST = path.join(RAIZ, 'dist');
 const SITE = path.join(DIST, 'site');
-const COMPARTILHADO = 'compartilhado';
+/** Pacotes comuns aos apps, por finalidade (docs/plano/F1.md); `testes` é o executor e os specs comuns. Os que ainda
+ *  não existem são ignorados (a F1 os cria um por commit) */
+const COMPARTILHADOS = ['compartilhado', 'nucleo', 'plataforma', 'interface', 'modulos', 'testes']
+    .filter(n => fs.existsSync(path.join(PACOTES, n)));
 /** Nome do app montado: o do pacote com o prefixo emi (layout -> emilayout), na pasta em dist/ e no endereço do site */
 const nomeApp = (app) => 'emi' + app;
 const IGNORAR = /(^|[\\/])(\.DS_Store|node_modules)([\\/]|$)/;
@@ -27,7 +31,7 @@ const SO_DESENVOLVIMENTO = /^(tests|docs)([\\/]|$)|^README\.md$/;
 const args = process.argv.slice(2);
 const site = args.includes('--site');
 const apps = args.filter(a => !a.startsWith('--'));
-const todos = fs.readdirSync(PACOTES).filter(n => n !== COMPARTILHADO && fs.existsSync(path.join(PACOTES, n, 'manifest.webmanifest')));
+const todos = fs.readdirSync(PACOTES).filter(n => fs.existsSync(path.join(PACOTES, n, 'manifest.webmanifest')));
 for (const a of apps) if (!todos.includes(a)) { console.error(`app desconhecido: ${a} (opções: ${todos.join(', ')})`); process.exit(1); }
 
 function listar(dir, base = dir) {
@@ -37,16 +41,26 @@ function listar(dir, base = dir) {
     });
 }
 
-/** O compartilhado só pode importar do próprio compartilhado: o que ele pede a um app chega pelas portas (js/nucleo/util/portas.js) */
-function conferirIsolamento() {
-    const comum = new Set(listar(path.join(PACOTES, COMPARTILHADO)).map(f => f.split(path.sep).join('/')));
+/** Arquivos de todos os pacotes compartilhados: destino no app -> origem; o mesmo caminho em dois pacotes é erro */
+function arquivosComuns() {
+    const comum = new Map(), dono = new Map(), erros = [];
+    for (const pacote of COMPARTILHADOS) for (const [f, origem] of arquivosDe(pacote)) {
+        if (comum.has(f)) erros.push(`${f} está em ${dono.get(f)}/ e em ${pacote}/`);
+        comum.set(f, origem); dono.set(f, pacote);
+    }
+    if (erros.length) throw new Error('Caminho repetido entre pacotes compartilhados:\n  ' + erros.join('\n  '));
+    return comum;
+}
+
+/** O compartilhado só importa do compartilhado: o que ele pede a um app chega pelas portas (js/nucleo/util/portas.js) */
+function conferirIsolamento(comum) {
+    const caminhos = new Set([...comum.keys()].map(f => f.split(path.sep).join('/')));
     const erros = [];
-    for (const arq of comum) {
+    for (const arq of caminhos) {
         if (!arq.endsWith('.js') || /^(vendor|tests)\//.test(arq)) continue;
-        const texto = fs.readFileSync(path.join(PACOTES, COMPARTILHADO, arq), 'utf8');
-        for (const m of texto.matchAll(/(?:import|export)[^'"`;]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g)) {
-            const alvo = path.posix.normalize(path.posix.join(path.posix.dirname(arq), m[1] || m[2]));
-            if (!comum.has(alvo)) erros.push(`${arq} importa ${alvo}, que não existe em ${COMPARTILHADO}/ (use uma porta)`);
+        for (const esp of importsRelativos(fs.readFileSync(comum.get(arq.split('/').join(path.sep)), 'utf8'))) {
+            const alvo = resolver(arq, esp);
+            if (!caminhos.has(alvo)) erros.push(`${arq} importa ${alvo}, que não existe nos pacotes compartilhados (use uma porta)`);
         }
     }
     if (erros.length) throw new Error('O compartilhado depende de arquivos de app:\n  ' + erros.join('\n  '));
@@ -69,10 +83,10 @@ function copiar(arquivos, saida) {
 }
 
 /** Monta o app em dist/emi<app>; com --site, também em dist/site/emi<app>, sem os arquivos de desenvolvimento */
-function montar(app) {
-    const comum = arquivosDe(COMPARTILHADO), proprio = arquivosDe(app);
+function montar(app, comum) {
+    const proprio = arquivosDe(app);
     const colisoes = [...proprio.keys()].filter(f => comum.has(f));
-    if (colisoes.length) throw new Error(`${app}: arquivos que também existem em ${COMPARTILHADO}/ (apague um dos dois):\n  ${colisoes.join('\n  ')}`);
+    if (colisoes.length) throw new Error(`${app}: arquivos que também existem nos pacotes compartilhados (apague um dos dois):\n  ${colisoes.join('\n  ')}`);
     const tudo = new Map([...comum, ...proprio]);
     const saida = path.join(DIST, nomeApp(app));
     copiar(tudo, saida);
@@ -83,10 +97,11 @@ function montar(app) {
     }
 }
 
-conferirIsolamento();
+const comum = arquivosComuns();
+conferirIsolamento(comum);
 if (site) {
     fs.rmSync(SITE, { recursive: true, force: true });
     copiar(arquivosDe('../site'), SITE);
 }
-for (const app of apps.length ? apps : todos) montar(app);
+for (const app of apps.length ? apps : todos) montar(app, comum);
 if (site) console.log(`site: ${path.relative(RAIZ, SITE)} (página inicial + ${(apps.length ? apps : todos).map(nomeApp).join(', ')})`);

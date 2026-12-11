@@ -31,6 +31,10 @@ Fora da lista, pedidos da responsável durante a fase:
 - Janelas na interface densa: componentes do DS, rótulos e subtítulos com 13 px como na barra lateral; título da janela
   com 16 px.
 
+- Editor de modelos (pedido na revisão do relatório): as linhas das listas de páginas e de blocos recebem o Tab; Enter
+  ou Espaço seleciona, a selecionada tem `aria-current` e o foco volta à linha depois que a lista é refeita. O spec 11
+  do EMILayout confere (Tab, Enter na página, Espaço no item Página).
+
 Tokens novos em `tokens.css`: `--ui-hover`, `--ui-pressionado`, `--ui-ligado`, `--ui-selecionado`, `--ui-desabilitado`,
 `--ui-hover-sobre-escuro`, `--ui-pressionado-sobre-escuro`, `--ui-espaco-recuo`, `--ui-espaco-amplo`,
 `--ui-raio-pilula`, `--ui-flutuante-protecao`, `--ui-flutuante-pressionado`. Saíram `--ui-flutuante-borda`,

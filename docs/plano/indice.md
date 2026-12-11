@@ -67,8 +67,8 @@ Cada fase termina com relatório (skill `relatorio-de-fase`, em `docs/relatorios
 | Fase | Arquivo | Resumo | Situação |
 | --- | --- | --- | --- |
 | F0 | [F0.md](F0.md) | Higiene, verificações (V2, V3, V5), `servir.mjs`, medida M, menu no FCP (D1, D2, D3, D6, D8a); medida intermediária do service worker (D7) | Aprovada em 11/12/2026 ([relatório](../relatorios/F0.md)) |
-| F1 | [F1.md](F1.md) | Dividir o compartilhado em 4 pacotes sem mexer em imports (gate: V1) | Concluída, aguardando aprovação ([relatório](../relatorios/F1.md)) |
-| F1b | [F1b.md](F1b.md) | Nomes únicos e que dizem o que o arquivo é (gate: V4, V6, V2) | — |
+| F1 | [F1.md](F1.md) | Dividir o compartilhado em 4 pacotes sem mexer em imports (gate: V1) | Aprovada em 11/12/2026 ([relatório](../relatorios/F1.md)) |
+| F1b | [F1b.md](F1b.md) | Nomes únicos e que dizem o que o arquivo é (gate: V4, V6, V2) | Concluída, aguardando aprovação ([relatório](../relatorios/F1b.md)) |
 | F2 | [F2.md](F2.md) | Tema visual centralizado em tokens (gate: V7, V2) | — |
 | F2b | [F2b.md](F2b.md) | Conformidade com o GovBR-DS, item a item (C1–C17) | — |
 | F2c | [F2c.md](F2c.md) | Mensagens e dicas: mudança de comportamento (C11, C13, C18) | — |

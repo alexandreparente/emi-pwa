@@ -1,4 +1,4 @@
-# F1b: import maps e mapa de renomeação (para aprovação)
+# F1b: import maps e mapa de renomeação
 
 *11/12/2026 · **aprovado e aplicado** (relatório: `docs/relatorios/F1b.md`) · decisões: import maps sim (decisão 10), tradução só quando o arquivo for mexido (decisão 3,
 em `docs/TODO.md`), sufixo de papel com hífen (decisão 12).*

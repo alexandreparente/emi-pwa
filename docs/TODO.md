@@ -2,7 +2,7 @@
 
 Itens decididos para depois. Ao fazer um, apague a linha e cite o commit no relatório da fase.
 
-- **Traduzir para o português os nomes de arquivo em inglês** (cerca de 32, ex.: `gallery.js`, `team.js`, `format.js`,
+- **Traduzir para o português os nomes de arquivo em inglês** (cerca de 28 depois da F1b, ex.: `team.js`, `readers.js`,
   `version.js`, `settings-file.js`), cada um **quando o arquivo for mexido** por outro motivo, seguindo a regra de nomes
   da F1b (assunto e papel, minúsculas, hífen: `docs/plano/F1b.md`). Decidido em 11/12/2026 (decisão em aberto 3 do plano).
 - **D7: service worker com limite de 2,5 s na rede**, depois da F1, junto com uma trava que só usa o cache quando a versão

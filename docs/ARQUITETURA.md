@@ -55,7 +55,7 @@ emi-pwa/                                raiz do repositório (monorepo)
     │   ├── vendor/                     govbr-ds, icons
     │   └── ui/                         painel (barra lateral em tela pequena), zoom, menu-tabela
     ├── modulos/                        telas comuns com regra de uso (importa de nucleo, plataforma e interface)
-    │   └── equipe/ logotipos/ editores/ ui/   editores: temas, galeria, configuracoes; ui: configuracoes/, help.js, complementos.js
+    │   └── equipe/ logotipos/ editores/ ui/   editores: temas, galeria, configuracoes; ui: configuracoes/, help.js, complementos-aba.js
     ├── testes/                         tests/: run.js (executor), servidor.cjs (servidor único) e specs/ que rodam nos três apps
     │                                   (90+; 100 = arquitetura); package.json (o import map para o Node); vão para a raiz do app
     │
@@ -72,7 +72,7 @@ emi-pwa/                                raiz do repositório (monorepo)
     │   │   ├── inicio/                 partes da raiz de composição (catálogos, equipe, papel, página), chamadas pelo main.js
     │   │   ├── camadas/, imagens/, modelos/, norte/, notas/   SEÇÕES da barra lateral (uma pasta por seção)
     │   │   ├── report/                 dados, fontes, localização, malha IBGE, responsáveis
-    │   │   ├── ui/                     ligação com a tela (geopdf: diálogo do GeoPDF); ui/configuracoes/ (html.js e app.js: abas só do layout)
+    │   │   ├── ui/                     ligação com a tela (geopdf: diálogo do GeoPDF); ui/configuracoes/ (configuracoes-abas.js e configuracoes-composicao.js: abas só do layout)
     │   │   └── editores/               modelos/ (editor de modelos de layout), imagens/ (janela Imagens encontradas) e temas/previa.js
     │   └── tests/                      specs/, fixtures/, lib.js
     │
@@ -82,12 +82,12 @@ emi-pwa/                                raiz do repositório (monorepo)
     │   ├── itens/temas/                temas oficiais do photo
     │   ├── js/
     │   │   ├── main.js                 RAIZ DE COMPOSIÇÃO
-    │   │   ├── nucleo/                 DOMÍNIO: geo, fotos (EXIF, ordem), relatorio, tema, util, estado.js
+    │   │   ├── nucleo/                 DOMÍNIO: geo, fotos (EXIF, ordem), relatorio, tema, util, aplicativo-estado.js
     │   │   ├── catalogos/              provedores, temas
     │   │   ├── persistencia/           itens-usuario, padroes
     │   │   ├── fotos/, mapas/          SEÇÕES da barra lateral
     │   │   ├── report/                 montagem do relatório (páginas, descrição, responsáveis...)
-    │   │   ├── ui/                     ligação com a tela; ui/configuracoes/ (html.js e app.js: abas do photo)
+    │   │   ├── ui/                     ligação com a tela; ui/configuracoes/ (configuracoes-abas.js e configuracoes-composicao.js: abas do photo)
     │   │   └── editores/temas/         previa.js
     │   └── tests/                      specs/, lib.js
     ├── map/                            EMIMap: edição de camadas vetoriais sobre mapa base (Leaflet + Terra Draw), sem portas
@@ -98,7 +98,7 @@ emi-pwa/                                raiz do repositório (monorepo)
     │   │   ├── main.js                 RAIZ DE COMPOSIÇÃO
     │   │   ├── nucleo/, catalogos/, persistencia/
     │   │   ├── camadas/, edicao/, contexto/, rotulos/, gps/, tabela/, pesquisa/, exportar/, mapa/   SEÇÕES
-    │   │   └── ui/                     ligação com a tela; ui/configuracoes/ (html.js e app.js)
+    │   │   └── ui/                     ligação com a tela; ui/configuracoes/ (configuracoes-abas.js e configuracoes-composicao.js)
     │   └── tests/                      specs/, fixtures/, lib.js
     │
     └── android/                        app Android (WebView com o site montado; ver packages/android/README.md)
@@ -178,7 +178,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 - Interface só com `--ui-*` (sem hex, rgb, nem tokens do DS direto). O papel (`report.css`, `--rp-*`) e a interface não se misturam. `.br-*` só em `ds-ajustes*.css`, `componentes/` e `editores/`.
 - Janela de Configurações: HTML **gerado** (`montar.js`), nunca escrito em `app.html`. Ids: `settings-tab-<aba>`, `settings-panel-<aba>`, `settings-<p>-restaurar|cancel|add|msg|count|list`.
 - Item oficial editável: a edição grava uma cópia do usuário com `substitui` (id do oficial) e `base` (impressão), que o substitui na interface; restaurar apaga a cópia. A junção oficial + usuário é sempre `mesclarOficiais`/`listaEfetiva` (`nucleo/util/substituicoes.js`) e a lista usa `fixosEditaveis` (`ui/configuracoes/configuracoes-lista.js`). Vale em STAC, Composições, Legendas, Dados, Fontes, Mapa base, Cargos e Timbres (em Timbres o nome fica fixo); Logotipos, Setas de norte, Temas e Modelos ficam de fora. Clicar num item o mostra no formulário, inativo (`edicao.visualizar*`); o lápis libera a edição. A ordem (subir e descer) e os itens do aplicativo ocultos (olho) ficam no arranjo (`persistencia/criar-arranjos.js`, porta `padroes`), e as listas do aplicativo passam por `arranjar` com as chaves de `entradasEfetivas`.
-  Aba comum aos apps = descrição em `html.js` + formulário em `modulos/ui/configuracoes/comuns.js` + lista em `lista.js`. Aba de um app só = descrição em `html.js` e lógica em `ui/configuracoes/configuracoes-composicao.js` (opção `extras`).
+  Aba comum aos apps = descrição em `configuracoes-abas.js` + formulário em `modulos/ui/configuracoes/comuns.js` + lista em `configuracoes-lista.js`. Aba de um app só = descrição em `configuracoes-abas.js` e lógica em `ui/configuracoes/configuracoes-composicao.js` (opção `extras`).
 - Temas: o mecanismo é único e o conteúdo é do app (`--rp-*` diferentes). `campos-tema.js` é a fonte única do editor, do validador e do `_tema.css` gerado.
 
 ## 8. Convenções de código
@@ -212,7 +212,7 @@ Não são portas de código, e sim arquivos que o app fornece: `js/ui/configurac
 ## 11. Checklists
 
 - **Funcionalidade nova numa seção:** regra em `nucleo/` (com spec) → dado em `itens/` → adaptador → tela na pasta da seção → ligação no `main.js`.
-- **Aba de Configurações nova:** item em `html.js`; se mais de um app usa, formulário em `comuns.js` e lista em `lista.js`; senão, em `app.js`.
+- **Aba de Configurações nova:** item em `configuracoes-abas.js`; se mais de um app usa, formulário em `comuns.js` e lista em `configuracoes-lista.js`; senão, em `configuracoes-composicao.js`.
 - **Variável de tema nova:** `campos-tema.js` → uso no `report.css` → `npm run modelo-tema:<app>` → testes.
 - **Passar algo ao compartilhado:** conferir que mais de um app usa; escolher uma versão; apagar as cópias; parâmetros para o que difere; rodar os três.
 - **Novo app:** pasta em `packages/` com `manifest.webmanifest`; chamar `registrarPortas` no `main.js` (seção 6); `montar.mjs` o descobre sozinho.

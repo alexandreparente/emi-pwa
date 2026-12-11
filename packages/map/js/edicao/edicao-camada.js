@@ -5,7 +5,7 @@ import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { criarHistorico } from '../nucleo/edicao/historico.js';
 import { arredondarGeometria } from '../nucleo/edicao/arredondar.js';
 import { validarPoligono } from '../nucleo/edicao/validar.js';
-import { aceita, propriedadesDe } from '../nucleo/camadas.js';
+import { aceita, propriedadesDe } from '../nucleo/camadas-regras.js';
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';

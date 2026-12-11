@@ -1,6 +1,6 @@
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
-import { ROTULO_TIPO } from '../nucleo/camadas.js';
+import { ROTULO_TIPO } from '../nucleo/camadas-regras.js';
 import { coordenadaParaCopiar, textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
 import { criar } from '#interface/componentes/dom.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';

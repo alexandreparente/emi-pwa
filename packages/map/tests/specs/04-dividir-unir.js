@@ -130,7 +130,7 @@ module.exports = {
         afirmar.perto(medir(ml).comprimentoM, medir(l1).comprimentoM + medir(l3).comprimentoM, 0.01, 'comprimento da multilinha (soma das partes)');
 
         // camada lida de arquivo: as partes de um MultiPolygon (mesmo attrs) voltam a ser uma feição; o multiponto não
-        const { camadaDaLeitura, aceita } = await modulo('js/nucleo/camadas.js');
+        const { camadaDaLeitura, aceita } = await modulo('js/nucleo/camadas-regras.js');
         const { parseGeoJson } = await modulo('nucleo/vector/readers.js');
         const lidas = parseGeoJson({ type: 'FeatureCollection', features: [
             { type: 'Feature', properties: { name: 'M' }, geometry: multi },

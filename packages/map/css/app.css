@@ -934,7 +934,7 @@
     }
 }
 
-/* ROTA SEM INTERNET (js/pesquisa/rota.js), dentro da barra de pesquisa: os perfis (botões de alternância), o aviso e o
+/* ROTA SEM INTERNET (js/pesquisa/rota-modo.js), dentro da barra de pesquisa: os perfis (botões de alternância), o aviso e o
    resultado (distância, tempo e Criar camada), abaixo do Destino. No mapa: as marcas A (origem, verde) e B (destino,
    vermelha) e o cursor em cruz enquanto se marca um ponto. Ícones próprios em assets/icons/rota/ */
 .rota-detalhe {

@@ -1,4 +1,4 @@
-/* Barra de pesquisa com seletor de modo e rota sem internet: regras (nucleo/rota.js) e, no Chromium, Configurações > Rotas
+/* Barra de pesquisa com seletor de modo e rota sem internet: regras (nucleo/rota-regras.js) e, no Chromium, Configurações > Rotas
  * (rede de Mônaco, tests/fixtures/monaco.efrb: dados © colaboradores do OpenStreetMap, ODbL; compilada pelo
  * roadgraph-router 0.3.0, MIT, test-fixtures/historical do repositório dele; endereços cadastrados, um deles na posição do
  * GPS), o seletor 🔍▾ (menu, Buscar inativo sem camada), Traçar rota com Origem no GPS e Destino num endereço, perfil,
@@ -10,7 +10,7 @@ const { afirmar, modulo, RAIZ } = require('../lib');
 const A = { lat: 43.7384, lng: 7.4246 }, B = { lat: 43.7325, lng: 7.4189 };   // o exemplo do roadgraph-router: 1210 m de carro
 
 async function regras() {
-    const r = await modulo('js/nucleo/rota.js');
+    const r = await modulo('js/nucleo/rota-regras.js');
     afirmar.igual([r.textoDistancia(850.4), r.textoDistancia(12430), r.textoDistancia(152000)], ['850 m', '12,4 km', '152 km'], 'distância');
     afirmar.igual([r.textoDuracao(20), r.textoDuracao(1110), r.textoDuracao(3900)], ['1 min', '19 min', '1 h 05 min'], 'tempo');
     afirmar.igual(r.perfisDasRedes([{ id: 'v', perfis: ['car', 'truck'] }, { id: 'p', perfis: ['bicycle', 'pedestrian', 'car'] }]).map(o => `${o.nome}:${o.rede}`),

@@ -1,10 +1,10 @@
 import { medir } from './geo/feicoes.js';
-import { geometriaExportada, ROTULO_TIPO } from './camadas.js';
+import { geometriaExportada, ROTULO_TIPO } from './camadas-regras.js';
 
 /**
  * Exportação do EMIMap, em WGS84: uma camada em GeoJSON ou KML (com nome, observação, as colunas criadas na tabela e as medidas; numa camada de um tipo
  * só, as geometrias saem como MultiPolygon, MultiLineString ou MultiPoint) e a trilha do GPS em GPX.
- * Funções puras: devolvem o texto do arquivo. Camada: nucleo/camadas.js; trilha = [{ lat, lon, alt, precisao, t, inicio? }].
+ * Funções puras: devolvem o texto do arquivo. Camada: nucleo/camadas-regras.js; trilha = [{ lat, lon, alt, precisao, t, inicio? }].
  */
 
 const arred = (v, d) => Math.round(v * 10 ** d) / 10 ** d;

@@ -1,4 +1,4 @@
-import { colunaRotulo, textoRotulo } from '../nucleo/camadas.js';
+import { colunaRotulo, textoRotulo } from '../nucleo/camadas-regras.js';
 import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';

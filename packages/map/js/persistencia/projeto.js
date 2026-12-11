@@ -1,5 +1,5 @@
 import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
-import { sanearCampos } from '../nucleo/camadas.js';
+import { sanearCampos } from '../nucleo/camadas-regras.js';
 
 /**
  * Trabalho de campo guardado no navegador (IndexedDB, persistencia/armazenamento.js): as camadas (criadas e carregadas de

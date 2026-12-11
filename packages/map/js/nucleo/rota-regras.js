@@ -1,5 +1,5 @@
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
-import { normalizar } from './pesquisa.js';
+import { normalizar } from './pesquisa-regras.js';
 
 /**
  * Rotas sem internet (regras, sem tela): nomes dos perfis do motor (roadgraph-router), textos de distância e tempo,
@@ -94,7 +94,7 @@ export function mensagemSemRede(redes, perfil, de, para) {
     return MENSAGENS.ROUTE_OUTSIDE_COVERAGE;
 }
 
-/** Colunas da camada criada com a rota (nucleo/camadas.js: campos) */
+/** Colunas da camada criada com a rota (nucleo/camadas-regras.js: campos) */
 export const CAMPOS_ROTA = [{ nome: 'distancia_m', tipo: 'numero' }, { nome: 'tempo_min', tipo: 'numero' }];
 
 export function feicaoDaRota(rota, perfil) {

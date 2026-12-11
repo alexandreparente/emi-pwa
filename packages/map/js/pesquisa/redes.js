@@ -2,7 +2,7 @@ import { byId } from '#interface/componentes/dom.js';
 import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
-import { coberturaDe, nomePerfil } from '../nucleo/rota.js';
+import { coberturaDe, nomePerfil } from '../nucleo/rota-regras.js';
 import { apagarRede, guardarRede, lerRede, listarRedes } from '../persistencia/rotas.js';
 
 /**

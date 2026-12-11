@@ -1,25 +1,25 @@
 import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '../nucleo/geo/textos.js';
-import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota.js';
+import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota-regras.js';
 import { bus, definirFerramenta, state } from '../nucleo/estado.js';
 
 /**
- * Modo Traçar rota da barra de pesquisa (pesquisa/pesquisa.js liga e desliga): a barra cresce para duas linhas,
+ * Modo Traçar rota da barra de pesquisa (pesquisa/pesquisa-barra.js liga e desliga): a barra cresce para duas linhas,
  *   [↱▾] [Origem ] [⇅] [×]
  *        [Destino] [↵]
  * e, abaixo, os perfis das redes de ruas (A pé, Carro...), o aviso do momento e o resultado (distância, tempo, Criar camada).
  *  - Origem começa em "Meu local" (a posição do GPS, lida na hora de calcular; sem leitura boa, liga o GPS e espera), e o
- *    foco vai ao Destino. Ao tocar num campo, a lista mostra as opções dele (nucleo/rota.js: sugestoesDeRota): na Origem,
+ *    foco vai ao Destino. Ao tocar num campo, a lista mostra as opções dele (nucleo/rota-regras.js: sugestoesDeRota): na Origem,
  *    Meu local, os endereços cadastrados (Configurações > Rotas) e Marcar no mapa; no Destino, os endereços e Marcar no
  *    mapa. Digitar filtra os endereços pelo nome; sem endereços, a lista oferece cadastrar.
  *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a Pan, para as de desenho não pegarem o toque).
  *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale o primeiro endereço da lista.
  *    Calcula no motor (pesquisa/redes.js) nas redes que têm o perfil escolhido e cobrem a origem e o destino
- *    (nucleo/rota.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via
+ *    (nucleo/rota-regras.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via
  *    mais próxima.
  *  - ⇅ troca Origem e Destino (e recalcula, se já havia rota); trocar o perfil recalcula.
  *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada').
- * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/lista.js) }.
+ * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/pesquisa-resultados.js) }.
  * Devolve: { abrir(textoDestino), fechar(), escolher(item), teclado(evento, campo) → true se tratou }.
  */
 const COR_ROTA = '#1351b4';

@@ -1,7 +1,7 @@
 import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
-import { ROTULOS } from '../../nucleo/rotulos.js';
+import { ROTULOS } from '../../nucleo/rotulos-opcoes.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
@@ -9,7 +9,7 @@ import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta
 import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
-import { novoEndereco } from '../../nucleo/rota.js';
+import { novoEndereco } from '../../nucleo/rota-regras.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { bus, state } from '../../nucleo/estado.js';
 
@@ -155,7 +155,7 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
 }
 
 /** Aba Rotas, Endereços cadastrados: nome e coordenada ("lat, lon", graus decimais); Usar minha posição preenche a coordenada
- * com a última leitura boa do GPS; Adicionar confere (nucleo/rota.js: novoEndereco) e grava; a lixeira da lista tira */
+ * com a última leitura boa do GPS; Adicionar confere (nucleo/rota-regras.js: novoEndereco) e grava; a lixeira da lista tira */
 function iniciarEnderecos(mudar) {
     const msg = (texto, erro) => mensagem('rotas-enderecos-msg', texto, erro);
     const nome = byId('rotas-endereco-nome'), coord = byId('rotas-endereco-coord');

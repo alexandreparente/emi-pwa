@@ -1,10 +1,10 @@
-import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas.js';
-import { pesquisar } from '../nucleo/pesquisa.js';
+import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas-regras.js';
+import { pesquisar } from '../nucleo/pesquisa-regras.js';
 import { byId } from '#interface/componentes/dom.js';
 import { marcaCamada } from '../ui/marca-camada.js';
-import { criarLista } from './lista.js';
+import { criarLista } from './pesquisa-resultados.js';
 import { criarMotor } from './redes.js';
-import { criarModoRota } from './rota.js';
+import { criarModoRota } from './rota-modo.js';
 import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/estado.js';
 
 /**
@@ -13,11 +13,11 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/estado.js';
  *  - inicio: [🔍▾] [nome da camada selecionada] (com a marca dela: ui/marca-camada.js). O seletor 🔍▾ abre o menu dos
  *    modos (Buscar na camada, o padrão; Traçar rota). Tocar no nome entra em Buscar na camada.
  *  - busca: [🔍▾] [campo "Pesquisar em <camada>"] [↵] [×]. A pesquisa vale só na camada selecionada, em todas as colunas
- *    (nucleo/pesquisa.js; na camada em edição, como está no desenho); os resultados aparecem ao digitar, na lista abaixo da
- *    barra (pesquisa/lista.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
+ *    (nucleo/pesquisa-regras.js; na camada em edição, como está no desenho); os resultados aparecem ao digitar, na lista abaixo da
+ *    barra (pesquisa/pesquisa-resultados.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
  *    Escolher um resultado seleciona a feição (state.feicaoAtual, bus 'feicao-atual'), centra o mapa nela e liga o
  *    Identificar feição. × limpa o texto; vazio, volta ao início, como Esc.
- *  - rota: [↱▾] Origem e Destino (pesquisa/rota.js); × volta ao início. Trocar de Buscar para Traçar rota leva o texto
+ *  - rota: [↱▾] Origem e Destino (pesquisa/rota-modo.js); × volta ao início. Trocar de Buscar para Traçar rota leva o texto
  *    digitado para o Destino, com a Origem em Meu local.
  * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
  * da imagem ou da trilha); Traçar rota vale sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.

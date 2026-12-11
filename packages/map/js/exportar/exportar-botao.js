@@ -1,11 +1,11 @@
-import { trechosTrilha, paraGeoJson, paraGpx, paraKml } from '../nucleo/exportar.js';
-import { camadaDaTrilha } from '../nucleo/camadas.js';
+import { trechosTrilha, paraGeoJson, paraGpx, paraKml } from '../nucleo/exportar-regras.js';
+import { camadaDaTrilha } from '../nucleo/camadas-regras.js';
 import { baixarArquivo, byId } from '#interface/componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/estado.js';
 
 /**
  * Botão Exportar do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON
- * ou KML (nucleo/exportar.js, com as colunas criadas na tabela; numa camada de um tipo só, as geometrias saem como
+ * ou KML (nucleo/exportar-regras.js, com as colunas criadas na tabela; numa camada de um tipo só, as geometrias saem como
  * MultiPolygon, MultiLineString ou MultiPoint) e a trilha do GPS em GPX (e, com a trilha selecionada, também em GeoJSON e
  * KML). O nome do arquivo leva o nome da camada e a data. Da camada em edição sai o que foi salvo. Os itens sem o que
  * exportar ficam inativos, e a dica de cada um diz o que sai. Recebe: notify. Devolve: nada.

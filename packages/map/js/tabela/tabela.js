@@ -1,4 +1,4 @@
-import { ROTULO_TIPO, TIPOS, colunasDe, nomeColuna, valorColuna } from '../nucleo/camadas.js';
+import { ROTULO_TIPO, TIPOS, colunasDe, nomeColuna, valorColuna } from '../nucleo/camadas-regras.js';
 import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';

@@ -1,6 +1,6 @@
 import { readVectorFile } from '#nucleo/vector/readers.js';
-import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas.js';
-import { trechosTrilha } from '../nucleo/exportar.js';
+import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
+import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { gravarCamadas } from '../persistencia/projeto.js';

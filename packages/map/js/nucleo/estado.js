@@ -1,5 +1,5 @@
 import { bus } from '#nucleo/util/bus.js';
-import { rotulosPadrao } from './rotulos.js';
+import { rotulosPadrao } from './rotulos-opcoes.js';
 import { medidorDe } from './geo/medicao.js';
 
 /**
@@ -11,7 +11,7 @@ import { medidorDe } from './geo/medicao.js';
  * 'campos-camada' (id, campos), 'mostrar-feicao' (feição), 'criar-camada' ({ nome, tipo, campos, feicao }: a rota que vira camada), 'abrir-configuracoes' (aba).
  */
 export const state = {
-    /** Camadas, na ordem da lista (a de cima fica por cima no mapa): ver nucleo/camadas.js */
+    /** Camadas, na ordem da lista (a de cima fica por cima no mapa): ver nucleo/camadas-regras.js */
     camadas: [],
     /** Camada selecionada na lista (id, ou 'trilha'), usada na exportação */
     selecionada: null,

@@ -5,8 +5,8 @@ const { afirmar, modulo } = require('../lib');
 module.exports = {
     nome: 'Exportação: camada em GeoJSON e KML (multi), com nome, observação, área e perímetro; trilha em GPX com trechos',
     async run() {
-        const { paraGeoJson, paraKml, paraGpx, trechosTrilha } = await modulo('js/nucleo/exportar.js');
-        const { aceita, tipoDasFeicoes, nomeUnico, camadaDaTrilha, nomeColuna, valorColuna, sanearCampos, propriedadesDe, colunasDe, camadaDaLeitura } = await modulo('js/nucleo/camadas.js');
+        const { paraGeoJson, paraKml, paraGpx, trechosTrilha } = await modulo('js/nucleo/exportar-regras.js');
+        const { aceita, tipoDasFeicoes, nomeUnico, camadaDaTrilha, nomeColuna, valorColuna, sanearCampos, propriedadesDe, colunasDe, camadaDaLeitura } = await modulo('js/nucleo/camadas-regras.js');
         const { parseGeoJson, parseKml } = await modulo('nucleo/vector/readers.js');
         const { deAlbers, paraAlbers } = await modulo('nucleo/geo/geometria.js');
         const [x0, y0] = paraAlbers([-7.1, -34.9]);

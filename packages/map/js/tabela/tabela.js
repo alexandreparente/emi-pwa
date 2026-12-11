@@ -3,7 +3,6 @@ import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
-import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 import { iniciarIdentificar } from './identificar.js';
 
@@ -23,7 +22,7 @@ import { iniciarIdentificar } from './identificar.js';
  * Botões (formato da caixa de ferramentas):
  *  - Editar: liga e desliga a edição da camada (a mesma do Editar da caixa). Em edição, nome, observação e colunas criadas
  *    viram campos; o valor entra ao sair da célula (bus 'atributos').
- *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir: as linhas marcadas (ou a escolhida), depois de confirmar.
+ *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir feição fica na caixa de ferramentas.
  *  - Enquadrar feição: enquadra no mapa a feição escolhida (bus 'enquadrar-feicao'); inativo sem feição escolhida.
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
  * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca, sem mover);
@@ -42,7 +41,7 @@ export function iniciarTabela(notify) {
     const identificar = iniciarIdentificar(notify);
     let modo = null;               // 'tabela' | 'identificar' | null (os dois desligados)
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
-    const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar'), bExcluir = byId('tabela-excluir');
+    const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar');
     const bEnquadrar = byId('tabela-enquadrar'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
     const dica = byId('tabela-dica');
     const bAnterior = byId('tabela-anterior'), bProxima = byId('tabela-proxima'), textoPagina = byId('tabela-pagina');
@@ -256,7 +255,6 @@ export function iniciarTabela(notify) {
         bEditar.title = editando ? `Terminar a edição de "${c.nome}"` : `Editar "${c.nome}" (o mesmo botão Editar da caixa de ferramentas)`;
         bSalvar.disabled = !editando || !state.pendente;
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
-        bExcluir.disabled = !editando || !(marcadas.size || chaveAtual(c) !== null);
         bColuna.disabled = !editando;
         bEnquadrar.disabled = chaveAtual(c) === null;
         if (caixaTodas) {
@@ -331,21 +329,6 @@ export function iniciarTabela(notify) {
     bProxima.addEventListener('click', () => { pagina++; atualizar(); });
     bEditar.addEventListener('click', () => { if (camada()) bus.emit('pedir-edicao', id); });
     bSalvar.addEventListener('click', () => bus.emit('salvar-edicao'));
-    bExcluir.addEventListener('click', async () => {
-        const c = camada();
-        if (!emEdicao(c)) return;
-        const chaves = marcadas.size ? [...marcadas] : chaveAtual(c) !== null ? [chaveAtual(c)] : [];
-        if (!chaves.length) return;
-        const n = chaves.length;
-        const r = await perguntar({
-            titulo: 'Excluir feições', texto: `Excluir ${n === 1 ? 'a feição escolhida' : `as ${n} feições marcadas`} da camada "${c.nome}"? Dá para desfazer até salvar.`,
-            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Excluir', primario: true }],
-        });
-        if (r !== 'sim' || !emEdicao(c)) return;
-        marcadas = new Set();
-        chaves.forEach(k => bus.emit('excluir-feicao', k));
-        notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`} (falta Salvar).`, 'sucesso');
-    });
     bEnquadrar.addEventListener('click', () => {
         const c = camada(), k = c ? chaveAtual(c) : null;
         const l = k === null ? null : linhas(c).find(x => x.chave === k);

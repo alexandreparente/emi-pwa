@@ -224,13 +224,13 @@ module.exports = {
         afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
         await page.click('.camada-item[data-camada]:nth-child(3) .queue-item-name');
 
-        // tabela de atributos da camada selecionada: linhas, medidas, escolher e enquadrar a feição, editar, criar coluna, salvar e excluir
+        // tabela de atributos da camada selecionada: linhas, medidas, escolher e enquadrar a feição, editar, criar coluna e salvar
         const tabela = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { titulo: document.getElementById('tabela-titulo').innerText, aberta: !document.getElementById('tabela').hidden, linhas: document.querySelectorAll('#tabela-corpo .tabela-linha').length,
                 colunas: [...document.querySelectorAll('#tabela-cabecalho th')].map(t => t.innerText.trim()).filter(Boolean),
                 campos: document.querySelectorAll('#tabela-corpo .tabela-campo').length, atual: state.feicaoAtual && state.feicaoAtual.chave,
-                inativos: ['enquadrar', 'editar', 'salvar', 'excluir', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
+                inativos: ['enquadrar', 'editar', 'salvar', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
         });
         let tab = await tabela();
         afirmar.ok(!tab.aberta && tab.linhas === 0, 'fechada, a tabela não é montada');
@@ -238,8 +238,8 @@ module.exports = {
         tab = await tabela();
         afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.isVisible('#tabela-abrir') && await page.evaluate(() => document.getElementById('tabela-abrir').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
         afirmar.igual(tab.colunas, ['Nº', 'Nome', 'Observação', 'Área', 'Perímetro'], 'colunas da tabela');
-        afirmar.igual(tab.inativos, ['enquadrar', 'salvar', 'excluir', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
-        afirmar.ok(!(await page.$('#tabela-criar-linha')), 'sem o botão Criar linha');
+        afirmar.igual(tab.inativos, ['enquadrar', 'salvar', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
+        afirmar.ok(!(await page.$('#tabela-criar-linha')) && !(await page.$('#tabela-excluir')), 'sem os botões Criar linha e Excluir');
         afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         afirmar.igual((await tabela()).atual, 0, 'linha escolhida = feição atual');
@@ -254,7 +254,7 @@ module.exports = {
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         await page.waitForTimeout(300);
         afirmar.igual(await destaque(), longe, 'tocar na linha não move o mapa');
-        afirmar.igual((await tabela()).inativos, ['salvar', 'excluir', 'criar-coluna'], 'com a feição escolhida, Enquadrar ativo');
+        afirmar.igual((await tabela()).inativos, ['salvar', 'criar-coluna'], 'com a feição escolhida, Enquadrar ativo');
         await page.click('#tabela-enquadrar');
         await page.waitForTimeout(600);
         const perto = await destaque();
@@ -285,14 +285,6 @@ module.exports = {
         afirmar.igual(salvos, { campos: [{ nome: 'matricula', tipo: 'numero' }], valores: [12.5, ''] }, 'coluna e valor salvos na camada');
         afirmar.ok(await page.isDisabled('#tabela-salvar'), 'Salvar inativo depois de salvar');
         afirmar.ok(await page.evaluate(() => !!document.querySelector('#tabela-corpo .tabela-linha:nth-child(2) .br-checkbox.small > input.tabela-marcar + label')), 'caixa de marcar do DS (br-checkbox)');
-        await page.click('#tabela-corpo .tabela-linha:nth-child(2) .tabela-marcar-bloco label');
-        await page.click('#tabela-excluir');
-        await page.waitForSelector('.pergunta-dialog[open]');
-        await page.click('.pergunta-dialog[open] .br-button.primary');
-        await page.waitForTimeout(200);
-        afirmar.igual((await tabela()).linhas, 1, 'linha marcada excluída');
-        await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
-        afirmar.igual((await tabela()).linhas, 2, 'desfazer devolve a linha');
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava

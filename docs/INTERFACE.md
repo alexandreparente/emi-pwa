@@ -8,7 +8,7 @@ O spec 110 (V7) recusa valor literal de tema fora dos tokens; o spec 98, cor lit
 ## Componentes do DS em uso
 
 CSS do DS carregado pelos `app.html` (`interface/vendor/govbr-ds/components/`): accordion, button, card, carousel,
-checkbox, datetimepicker, divider, flatpickr, footer, header, input, item, list, message, modal, radio, select, step,
+checkbox, datetimepicker, divider, flatpickr, footer, header, input, item, list, message, modal, radio, select, step, switch,
 table, tag, textarea. Componentes do kit (`interface/componentes/govbr-ds-mod/`) sobre o DS: select, combobox,
 datetimepicker, acordeão, carrossel, lista de itens, pergunta, toast, upload, tooltip; sem equivalente no DS: cor e
 número (E3).

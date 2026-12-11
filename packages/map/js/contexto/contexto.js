@@ -91,8 +91,8 @@ export function iniciarContexto(mapa, notify) {
             itens.push({ rotulo: 'Propriedades', icone: 'circle-info', fn: () => propriedades(achada) });
             const [lat, lon] = m.tipo === 'ponto' ? m.ponto : [e.latlng.lat, e.latlng.lng];
             itens.push({ rotulo: m.tipo === 'ponto' ? 'Copiar coordenada do ponto' : 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(lat, lon) });
-            if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'map-pin', fn: () => bus.emit('pedir-centroides', achada.camada) });
-            itens.push({ rotulo: 'Criar buffer', icone: 'circle-dot', fn: () => bus.emit('pedir-buffer', achada.camada) });
+            if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'circle-dot', fn: () => bus.emit('pedir-centroides', achada.camada) });
+            itens.push({ rotulo: 'Criar buffer', icone: 'bacon', fn: () => bus.emit('pedir-buffer', achada.camada) });
             if (editavel) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
             if (editavel) itens.push({ rotulo: 'Excluir feição', icone: 'trash-can', perigo: true, fn: () => bus.emit('excluir-feicao', f.id) });
         } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(e.latlng.lat, e.latlng.lng) });

@@ -465,6 +465,11 @@ svg.icone {
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/circle-dot.svg");
 }
 
+.icone-bacon {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/bacon.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/bacon.svg");
+}
+
 .icone-magnifying-glass {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/magnifying-glass.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/magnifying-glass.svg");

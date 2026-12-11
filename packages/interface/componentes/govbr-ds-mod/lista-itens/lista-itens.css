@@ -79,6 +79,8 @@
     --interactive: var(--interactive-dark);
     --interactive-rgb: var(--interactive-dark-rgb);
     --hover: var(--hover-dark);
+    --ui-hover: var(--ui-hover-sobre-escuro);
+    --ui-pressionado: var(--ui-pressionado-sobre-escuro);
     font-weight: var(--ui-peso-semi);
 }
 

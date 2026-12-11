@@ -19,8 +19,9 @@
 .im-th img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--ui-borda-suave); display: block; }
 .im-th .im-sem { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--ui-borda-suave); color: var(--ui-texto-fraco); }
 .im-th.im-th-vazio { cursor: default; }
+.im-th.sel .im-sem { background: var(--ui-hover-sobre-escuro); }
 .im-th.im-th-vazio .im-sem { text-align: center; padding: var(--ui-espaco-3); }
-.im-th.sel { border-color: var(--ui-selecionado); background: var(--ui-selecionado); color: var(--ui-texto-sobre-escuro); --ui-texto: var(--ui-texto-sobre-escuro); --ui-texto-escuro: var(--ui-texto-sobre-escuro); --ui-texto-secundario: var(--ui-texto-sobre-escuro); --ui-texto-fraco: var(--ui-texto-sobre-escuro); --ui-primaria: var(--ui-texto-sobre-escuro); --color: var(--color-dark); --color-rgb: var(--color-dark-rgb); --interactive: var(--interactive-dark); --interactive-rgb: var(--interactive-dark-rgb); --hover: var(--hover-dark); }
+.im-th.sel { border-color: var(--ui-selecionado); background: var(--ui-selecionado); color: var(--ui-texto-sobre-escuro); --ui-texto: var(--ui-texto-sobre-escuro); --ui-texto-escuro: var(--ui-texto-sobre-escuro); --ui-texto-secundario: var(--ui-texto-sobre-escuro); --ui-texto-fraco: var(--ui-texto-sobre-escuro); --ui-primaria: var(--ui-texto-sobre-escuro); --color: var(--color-dark); --color-rgb: var(--color-dark-rgb); --interactive: var(--interactive-dark); --interactive-rgb: var(--interactive-dark-rgb); --hover: var(--hover-dark); --ui-hover: var(--ui-hover-sobre-escuro); --ui-pressionado: var(--ui-pressionado-sobre-escuro); }
 .im-pag { min-height: 1.5em; margin: 0; text-align: center; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
 /* Rodapé: a mensagem (status) fica numa linha própria acima dos botões, que não se apertam em tela pequena */
 .im-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-espaco-4); }

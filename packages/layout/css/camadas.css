@@ -7,8 +7,9 @@
 .camadas-tabela tbody td { padding: var(--ui-espaco-4) var(--ui-espaco-6); border-bottom: 1px solid var(--ui-borda); vertical-align: middle; }
 .camadas-tabela th.col-acoes, .camadas-tabela td.col-acoes { width: 196px; padding-left: var(--ui-espaco-2); padding-right: var(--ui-espaco-4); text-align: right; }
 .camada-linha { cursor: pointer; }
-.camada-linha:hover td { background: var(--ui-hover); }
-.camada-linha.is-selected td { background: var(--ui-selecao-clara); }
+@media (hover: hover) { .camada-linha:hover td { background: var(--ui-hover); } }
+/* linha selecionada: o selecionado do DS (fundo --selected, texto claro) */
+.camada-linha.is-selected td { background: var(--ui-selecionado); color: var(--ui-texto-sobre-escuro); --ui-texto: var(--ui-texto-sobre-escuro); --ui-texto-secundario: var(--ui-texto-sobre-escuro); --ui-primaria: var(--ui-texto-sobre-escuro); --interactive: var(--interactive-dark); --ui-hover: var(--ui-hover-sobre-escuro); }
 .camada-linha.is-principal td.col-camada { box-shadow: inset 3px 0 0 var(--ui-aviso-borda); }
 .camada-vazia td { color: var(--ui-texto-secundario); text-align: center; padding: var(--ui-espaco-7); }
 

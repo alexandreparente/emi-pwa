@@ -86,8 +86,10 @@
     transition: background 0.15s;
 }
 
-.ferramenta:hover {
-    background: var(--ui-hover);
+@media (hover: hover) {
+    .ferramenta:hover {
+        background: var(--ui-hover);
+    }
 }
 
 .ferramenta.ativa,
@@ -284,12 +286,16 @@
     cursor: pointer;
 }
 
-.tabela-linha:hover td {
-    background: var(--ui-hover);
+@media (hover: hover) {
+    .tabela-linha:hover td {
+        background: var(--ui-hover);
+    }
 }
 
+/* linha atual: o selecionado do DS (fundo --selected, texto claro) */
 .tabela-linha.is-atual td {
-    background: var(--ui-selecao-clara);
+    background: var(--ui-selecionado);
+    color: var(--ui-texto-sobre-escuro);
 }
 
 .tabela-vazia td {
@@ -470,6 +476,8 @@
     --interactive: var(--interactive-dark);
     --interactive-rgb: var(--interactive-dark-rgb);
     --hover: var(--hover-dark);
+    --ui-hover: var(--ui-hover-sobre-escuro);
+    --ui-pressionado: var(--ui-pressionado-sobre-escuro);
 }
 
 .pesquisa-menu-item:disabled {
@@ -478,12 +486,12 @@
 }
 
 .pesquisa-menu-item:not(:disabled):focus-visible {
-    background: var(--ui-hover);
+    background-image: linear-gradient(var(--ui-hover), var(--ui-hover));
 }
 
 @media (hover: hover) {
     .pesquisa-menu-item:not(:disabled):hover {
-        background: var(--ui-hover);
+        background-image: linear-gradient(var(--ui-hover), var(--ui-hover));
     }
 }
 

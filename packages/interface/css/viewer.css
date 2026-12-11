@@ -114,8 +114,9 @@
 }
 
 /* área de proteção do botão solto sobre o mapa ou a pré-visualização */
+/* especificidade de uma classe: vence o fundo transparente de cima e perde para o ligado, logo abaixo */
 .botao-flutuante,
-.viewport-toolbar:not(.barra-flutuante) > .toolbar-btn {
+:where(.viewport-toolbar:not(.barra-flutuante)) > .toolbar-btn {
     background-color: var(--ui-flutuante-protecao);
     box-shadow: var(--ui-barra-sombra);
 }

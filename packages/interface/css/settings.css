@@ -98,6 +98,10 @@
     font-size: var(--ui-fonte-xs);
 }
 
+.settings-panel .queue-item.active .queue-item-editado:not(.is-desatualizado) {
+    background: var(--ui-hover-sobre-escuro);
+}
+
 .settings-panel .queue-item-editado.is-desatualizado {
     background: var(--ui-aviso-claro);
     color: var(--ui-aviso-escuro);

@@ -50,7 +50,7 @@
     --ui-perigo-texto: var(--red-vivid-70);
     --ui-perigo-claro: var(--red-vivid-5);
     --ui-perigo-borda: var(--red-vivid-20);
-    --ui-aviso: var(--yellow-vivid-30);
+    --ui-aviso: var(--warning);
     --ui-aviso-escuro: var(--orange-vivid-50);
     --ui-aviso-claro: var(--yellow-vivid-5);
     --ui-aviso-borda: var(--yellow-vivid-20);

@@ -205,7 +205,8 @@
 <button aria-label="Unir feições" class="botao-ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir a feição selecionada a outra da camada: depois, toque na outra. Vizinhas viram uma feição; separadas, um multipolígono ou uma multilinha (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
 <button aria-label="Separar parte" class="botao-ferramenta" data-ferramenta="separar" id="ferr-separar" title="Separar: toque numa parte da feição múltipla selecionada; ela vira uma feição com os mesmos atributos (ativo com um multipolígono, uma multilinha ou um multiponto selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-ungroup"></span></button>
 <button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice: toque nos vértices que devem sair do polígono ou da linha selecionados, simples ou múltiplos (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
-<button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer: escolha uma feição (Selecionar ou uma linha da tabela) para criar a área em volta dela" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
+<button aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide: selecione na lista uma camada de polígonos" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
+<button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer: selecione na lista uma camada vetorial com feições" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
 <button aria-label="Excluir" class="botao-ferramenta" id="ferr-excluir" title="Excluir a feição selecionada (Delete)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar a camada em edição (Ctrl+S)" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
@@ -318,17 +319,18 @@
 <li><strong>Separar</strong> <span aria-hidden="true" class="icone icone-object-ungroup"></span> fica inativo até uma feição múltipla (multipolígono, multilinha ou multiponto) ser selecionada. Toque em Separar e depois numa das partes (em vermelho): ela vira uma feição à parte, com os mesmos atributos, e a original fica com as outras partes (se sobrar uma, volta a ser uma feição simples). Enquanto a original tiver duas ou mais partes, a ferramenta continua nela: toque em outra parte para separá-la também. Desfazer junta de novo.</li>
 <li><strong>Feições múltiplas</strong> (multipolígono e multilinha, vindas de Unir ou de um arquivo): aparecem no desenho em laranja, se selecionam com <strong>Selecionar</strong>, se unem a outras, se dividem, se separam, se excluem e têm os atributos editados. Selecionada, todas as partes ficam em vermelho; toque numa parte para ver os vértices dela e mover ou inserir vértices como na feição simples (cada mudança se desfaz com Desfazer). Ao sair da seleção, as partes voltam a formar a feição múltipla; se o multipolígono ficou inválido (partes sobrepostas, bordas cruzadas), sai um aviso, e o Salvar confere de novo.</li>
 <li><strong>Excluir vértice</strong> <span aria-hidden="true" class="icone icone-delete-vertex"></span>: selecione um polígono ou uma linha (simples ou múltiplos) e toque em Excluir vértice; os vértices ficam marcados (na feição múltipla, os de todas as partes), e cada toque sobre um deles o apaga (as medidas são recalculadas). O polígono (cada parte, no multipolígono) precisa manter 3 vértices e a linha (cada parte, na multilinha), 2; um vértice cuja saída deixaria o polígono inválido (bordas cruzadas) é mantido, com um aviso. Desfazer volta o vértice. Para terminar, escolha outra ferramenta.</li>
-<li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: escolha uma feição de qualquer camada vetorial (com <strong>Selecionar</strong> ou numa linha da tabela), toque em Buffer e informe a distância em metros. A área em volta dela entra como polígono na camada "Buffers", com o nome da feição e a distância. Não precisa estar editando. Também está no menu de contexto da feição. A projeção do cálculo está em Configurações &gt; Medições.</li>
+<li><strong>Centroide</strong> <span aria-hidden="true" class="icone icone-map-pin"></span>: selecione na lista uma camada de polígonos e toque em Centroide. O centroide de cada polígono entra numa camada nova de pontos, "nome da camada (centroide)", com os atributos da feição. Não precisa estar editando. Também está no menu de contexto (Criar centroide), para a camada da feição tocada.</li>
+<li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: selecione na lista uma camada vetorial, toque em Buffer e informe a distância em metros. O buffer de cada feição entra numa camada nova de polígonos, "nome da camada (buffer)", com os atributos da feição e a distância (coluna distancia_m). Não precisa estar editando. Também está no menu de contexto (Criar buffer), para a camada da feição tocada. A projeção do cálculo está em Configurações &gt; Medições.</li>
 <li><strong>Excluir</strong> apaga a feição selecionada. <strong>Desfazer</strong> e <strong>Refazer</strong> (Ctrl+Z e Ctrl+Y) valem para tudo o que foi feito desde que a edição começou.</li>
 </ul>
 </section>
 <section>
-<h3>Menu de contexto: propriedades, coordenada e centroide</h3>
+<h3>Menu de contexto: propriedades, coordenada, centroide e buffer</h3>
 <ul>
 <li>Clique com o <strong>botão direito</strong> numa feição ou, na tela de toque, <strong>toque e mantenha o dedo</strong> sobre ela.</li>
 <li><strong>Propriedades:</strong> a camada, o tipo, a <strong>área</strong>, o <strong>perímetro</strong> ou o comprimento (pelo método de Configurações &gt; Medições, mostrado na linha <strong>Medição</strong>) e o <strong>centroide</strong>. O nome e a observação se mudam na tabela de atributos.</li>
 <li><strong>Copiar coordenada:</strong> a do ponto, ou a do lugar tocado.</li>
-<li><strong>Criar centroide</strong> (polígono): marca o centroide na camada "Centroides" (criada na primeira vez) ou, se uma camada de pontos está em edição, nela.</li>
+<li><strong>Criar centroide</strong> (polígono) e <strong>Criar buffer</strong>: de todas as feições da camada tocada, numa camada nova ("nome da camada (centroide)" ou "nome da camada (buffer)"), como os botões da caixa de ferramentas.</li>
 <li><strong>Como o centroide é calculado:</strong> o EMIMap usa o <strong>ponto na superfície</strong> do polígono (a função <em>interiorPoint</em> do JSTS, a mesma do QGIS e do GEOS), e não o centro de massa. O centro de massa de um polígono em forma de L, de C ou com furo pode cair fora dele; o ponto na superfície fica sempre dentro do polígono, perto do meio da sua parte mais larga. É o mesmo centroide do EMILayout.</li>
 <li>Na camada em edição, o menu tem ainda <strong>Criar camada da seleção</strong> (copia a feição, como está no desenho, para uma camada nova do mesmo tipo, sem mudar a original) e <strong>Excluir feição</strong>. Para excluir um vértice, use <strong>Excluir vértice</strong> na caixa de ferramentas.</li>
 </ul>
@@ -480,7 +482,7 @@
 <label for="buffer-distancia">Distância (m)</label>
 <input id="buffer-distancia" min="0.01" step="any" type="number" value="10"/>
 </div>
-<p class="report-info">O buffer é a área até essa distância em volta da feição escolhida. Ele entra como polígono na camada "Buffers".</p>
+<p class="report-info">O buffer é a área até essa distância em volta de cada feição da camada. Eles entram numa camada nova de polígonos, "nome da camada (buffer)".</p>
 <p class="feedback danger" hidden="" id="buffer-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">

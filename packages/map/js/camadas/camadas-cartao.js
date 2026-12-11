@@ -31,12 +31,11 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com o Pan, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
  *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
- * Escuta: 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-centroide' ([lon, lat]), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
+ * Escuta: 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
 const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const CENTROIDES = 'Centroides';
 const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
 const COR_ATUAL = '#e52207';
 const ehImagem = (c) => c.tipo === 'imagem';
@@ -534,14 +533,11 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         } else adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
         notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`, 'sucesso');
     });
-    bus.on('criar-centroide', ([lon, lat]) => {
-        const ponto = { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { nome: '', observacao: 'Centroide' } };
-        const editada = camadaPorId(state.editando);
-        if (editada && editada.tipo === 'ponto') { bus.emit('criar-feicao', ponto); notify(`Ponto criado na camada "${editada.nome}" (em edição).`, 'sucesso'); return; }
-        const c = state.camadas.find(x => x.nome === CENTROIDES && x.tipo === 'ponto');
-        if (c) { c.feicoes = [...c.feicoes, ponto]; c.visivel = true; mudou(); }
-        else adicionar({ id: novoId(), nome: CENTROIDES, tipo: 'ponto', origem: 'criada', visivel: true, cor: proximaCor(), feicoes: [ponto] }, false);
-        notify(`Ponto criado na camada "${CENTROIDES}".`, 'sucesso');
+    /** Camada feita de outra (centroides, buffer): "<origem> (<sufixo>)", nova a cada vez */
+    bus.on('criar-camada-derivada', ({ origem, sufixo, tipo, campos = [], feicoes }) => {
+        const nome = nomeUnico(`${origem.nome} (${sufixo})`, state.camadas);
+        adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: sanearCampos(campos), feicoes }, false);
+        notify(`Camada "${nome}" criada com ${feicoes.length} ${feicoes.length === 1 ? 'feição' : 'feições'}.`, 'sucesso');
     });
 
     state.camadas.forEach(desenhar);

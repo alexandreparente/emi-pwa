@@ -1,6 +1,6 @@
 /* Edição na tela (Chromium): cria a camada "Lotes" (Adicionar camada), desenha um quadrado, divide com o mouse (aviso com a área das partes),
- * une de volta, desfaz e refaz; menu de contexto (botão direito) com Propriedades (área, nome editável); sair da edição
- * pergunta se deve salvar; camada KML: propriedades só de leitura, centroide numa camada de pontos; excluir
+ * une de volta, desfaz e refaz; menu de contexto (botão direito) com Propriedades (área; só leitura); sair da edição
+ * pergunta se deve salvar; camada KML: propriedades só de leitura, centroides da camada em "fazenda (centroide)"; excluir
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -188,7 +188,7 @@ module.exports = {
         await menu(...alvo);
         await itemMenu('Criar centroide');
         await page.waitForTimeout(300);
-        afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'centroide numa camada de pontos');
+        afirmar.igual((await estado()).camadas, ['fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'centroide em "fazenda (centroide)", camada de pontos');
 
         // editar a camada KML (selecionar na lista e Editar), excluir a feição pelo menu e descartar
         await page.click('.camada-item[data-camada]:nth-child(2) .queue-item-name');
@@ -223,7 +223,7 @@ module.exports = {
         await page.reload();
         await page.waitForSelector('.leaflet-container');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length >= 3);
-        afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
+        afirmar.igual((await estado()).camadas, ['fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
         await page.click('.camada-item[data-camada]:nth-child(3) .queue-item-name');
 
         // tabela de atributos da camada selecionada: linhas, medidas, escolher e enquadrar a feição, editar, criar coluna e salvar
@@ -335,7 +335,7 @@ module.exports = {
         await menu(...alvoLote);
         await itemMenu('Criar camada da seleção');
         await page.waitForTimeout(300);
-        afirmar.igual((await estado()).camadas, ['Lotes A (seleção):poligono:1', 'Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camada criada da seleção');
+        afirmar.igual((await estado()).camadas, ['Lotes A (seleção):poligono:1', 'fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camada criada da seleção');
         afirmar.igual((await estado()).editando, 'Lotes A', 'a edição continua na camada original');
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));

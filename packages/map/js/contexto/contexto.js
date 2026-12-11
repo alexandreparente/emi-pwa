@@ -12,7 +12,8 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *  - Propriedades: janela com a camada, o tipo, as medidas (área em Albers e perímetro geodésico; comprimento; coordenada) e
  *    o centroide (ponto na superfície); só leitura (nome e observação se mudam na tabela de atributos).
  *  - Copiar coordenada: a do ponto (feição ponto) ou a do lugar tocado.
- *  - Criar centroide (polígono; o ponto na superfície): bus 'criar-centroide'. Criar buffer: bus 'pedir-buffer'.
+ *  - Criar centroide (polígono) e Criar buffer: de todas as feições da camada tocada, numa camada nova (bus
+ *    'pedir-centroides', 'pedir-buffer').
  *  - Na camada em edição: Criar camada da seleção (bus 'criar-camada-da-feicao') e Excluir feição (bus 'excluir-feicao').
  *    Excluir vértice fica na caixa de ferramentas.
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
@@ -90,8 +91,8 @@ export function iniciarContexto(mapa, notify) {
             itens.push({ rotulo: 'Propriedades', icone: 'circle-info', fn: () => propriedades(achada) });
             const [lat, lon] = m.tipo === 'ponto' ? m.ponto : [e.latlng.lat, e.latlng.lng];
             itens.push({ rotulo: m.tipo === 'ponto' ? 'Copiar coordenada do ponto' : 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(lat, lon) });
-            if (m.tipo === 'poligono' && m.ponto) itens.push({ rotulo: 'Criar centroide', icone: 'map-pin', fn: () => bus.emit('criar-centroide', [m.ponto[1], m.ponto[0]]) });
-            itens.push({ rotulo: 'Criar buffer', icone: 'circle-dot', fn: () => bus.emit('pedir-buffer', achada.camada, f) });
+            if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'map-pin', fn: () => bus.emit('pedir-centroides', achada.camada) });
+            itens.push({ rotulo: 'Criar buffer', icone: 'circle-dot', fn: () => bus.emit('pedir-buffer', achada.camada) });
             if (editavel) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
             if (editavel) itens.push({ rotulo: 'Excluir feição', icone: 'trash-can', perigo: true, fn: () => bus.emit('excluir-feicao', f.id) });
         } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(e.latlng.lat, e.latlng.lng) });

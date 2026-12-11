@@ -1,27 +1,36 @@
-/* Buffer (Chromium): o botão da caixa de ferramentas fica inativo sem feição escolhida; com a linha escolhida na tabela,
- * fora da edição, a janela pede a distância, recusa zero e põe o buffer na camada "Buffers" (criada na primeira vez); o
- * item Criar buffer do menu de contexto põe o segundo na mesma camada; a tabela não tem o botão. */
+/* Buffer e Centroide (Chromium): os botões da caixa de ferramentas ficam inativos sem camada selecionada; com a camada
+ * selecionada na lista, fora da edição, Buffer pede a distância, recusa zero e põe o buffer de cada feição numa camada
+ * nova "lote (buffer)", com os atributos e a distância; Centroide põe o ponto na superfície de cada polígono, dentro
+ * dele, em "lote (centroide)"; os itens do menu de contexto fazem o mesmo com a camada da feição tocada, numa camada nova a
+ * cada vez; a tabela não tem o botão Buffer. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
-const quadrado = { name: 'lote.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection',
-    features: [{ type: 'Feature', properties: { name: 'Lote 1' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] })) };
+const quad = (x, y) => [[[x, y], [x + 0.01, y], [x + 0.01, y + 0.01], [x, y + 0.01], [x, y]]];
+const lote = { name: 'lote.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [
+    { type: 'Feature', properties: { name: 'Lote 1' }, geometry: { type: 'Polygon', coordinates: quad(-47.9, -15.8) } },
+    { type: 'Feature', properties: { name: 'Lote 2' }, geometry: { type: 'Polygon', coordinates: quad(-47.88, -15.8) } }] })) };
 
 module.exports = {
-    nome: 'Buffer na tela: botão da caixa de ferramentas (inativo sem feição), janela da distância, recusa zero, camada "Buffers"; menu de contexto',
+    nome: 'Buffer e Centroide na tela: botões da caixa (inativos sem camada), de todas as feições da camada, em "camada (buffer)" e "camada (centroide)"; menu de contexto',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
-        await page.setInputFiles('#camadas-arquivo', quadrado);
+        await page.setInputFiles('#camadas-arquivo', lote);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
+        const camadas = () => page.evaluate(async () => {
+            const { state } = await import('./js/nucleo/aplicativo-estado.js');
+            return state.camadas.map(c => ({ nome: c.nome, tipo: c.tipo, n: c.feicoes.length, props: c.feicoes.map(f => f.properties), geoms: c.feicoes.map(f => f.geometry) }));
+        });
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.selecionada = null; bus.emit('selecionada', null); });
+        afirmar.ok(await page.isDisabled('#ferr-buffer') && await page.isDisabled('#ferr-centroide'), 'sem camada selecionada, Buffer e Centroide inativos');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
         await page.click('.camada-item:has-text("lote") [title="Enquadrar a camada"]');
         await page.waitForTimeout(500);
+        afirmar.ok(!(await page.isDisabled('#ferr-buffer')) && !(await page.isDisabled('#ferr-centroide')), 'com a camada selecionada (fora da edição), Buffer e Centroide ativos');
         await page.click('#tabela-abrir');
         await page.waitForSelector('#tabela-corpo .tabela-linha');
-        afirmar.ok(await page.isDisabled('#ferr-buffer') && !(await page.$('#tabela-buffer')), 'sem feição escolhida, Buffer inativo (e fora da tabela)');
-        await page.click('#tabela-corpo .tabela-linha .col-numero');
-        afirmar.ok(!(await page.isDisabled('#ferr-buffer')), 'com a linha escolhida (fora da edição), Buffer ativo');
-        const r = await page.evaluate(() => document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect().toJSON());
+        afirmar.ok(!(await page.$('#tabela-buffer')), 'a tabela não tem o botão Buffer');
+        await page.click('#tabela-abrir');
 
         await page.click('#ferr-buffer');
         await page.waitForSelector('#buffer-dialog[open]');
@@ -31,25 +40,34 @@ module.exports = {
         await page.fill('#buffer-distancia', '50');
         await page.click('#buffer-ok');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
-        const camadas = () => page.evaluate(async () => {
-            const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            return state.camadas.map(c => ({ nome: c.nome, tipo: c.tipo, n: c.feicoes.length, props: c.feicoes.map(f => f.properties) }));
-        });
         let cs = await camadas();
-        const b = cs.find(c => c.nome === 'Buffers');
-        afirmar.ok(b && b.tipo === 'poligono' && b.n === 1 && b.props[0].distancia_m === 50 && b.props[0].nome === 'Buffer de 50 m: Lote 1', 'camada Buffers com o buffer: ' + JSON.stringify(b));
+        const b = cs.find(c => c.nome === 'lote (buffer)');
+        afirmar.ok(b && b.tipo === 'poligono' && b.n === 2 && b.props.every(p => p.distancia_m === 50) && b.props.map(p => p.nome).join() === 'Lote 1,Lote 2',
+            'camada "lote (buffer)" com o buffer de cada feição: ' + JSON.stringify(b && b.props));
         afirmar.ok(!(await page.evaluate(() => document.getElementById('buffer-dialog').open)), 'a janela fecha');
 
-        // menu de contexto da feição: o segundo buffer vai para a mesma camada
-        await page.mouse.click(r.x + r.width * 0.1, r.y + r.height * 0.1, { button: 'right' });
+        await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")) .queue-item-name');
+        await page.click('#ferr-centroide');
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
+        cs = await camadas();
+        const c = cs.find(x => x.nome === 'lote (centroide)');
+        const dentro = c && c.geoms.every((g, i) => { const [x, y] = g.coordinates, x0 = i === 0 ? -47.9 : -47.88; return x > x0 && x < x0 + 0.01 && y > -15.8 && y < -15.79; });
+        afirmar.ok(c && c.tipo === 'ponto' && c.n === 2 && dentro && c.props.map(p => p.nome).join() === 'Lote 1,Lote 2', 'camada "lote (centroide)" com um ponto dentro de cada polígono: ' + JSON.stringify(c));
+
+        // menu de contexto: a camada da feição tocada, numa camada nova
+        for (const n of ['(buffer)', '(centroide)']) await page.click(`.camada-item:has-text("${n}") .queue-item-move[aria-label="Ocultar"]`);
+        await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar a camada"]');
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].map(p => p.getBoundingClientRect().toJSON()).find(x => x.width > 0));
+        await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2, { button: 'right' });
         await page.click('.menu-contexto .br-item:has-text("Criar buffer")');
         await page.waitForSelector('#buffer-dialog[open]');
         await page.fill('#buffer-distancia', '12.5');
         await page.press('#buffer-distancia', 'Enter');
-        await page.waitForTimeout(300);
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 4);
         cs = await camadas();
-        const bs = cs.find(c => c.nome === 'Buffers');
-        afirmar.ok(cs.length === 2 && bs.n === 2 && /^Buffer de 12,5 m: /.test(bs.props[1].nome) && bs.props[1].distancia_m === 12.5, 'segundo buffer (menu de contexto) na mesma camada: ' + JSON.stringify(bs.props[1]));
+        const b2 = cs.find(x => x.nome === 'lote (buffer) (2)');
+        afirmar.ok(b2 && b2.n === 2 && b2.props.every(p => p.distancia_m === 12.5), 'segundo buffer (menu de contexto) numa camada nova: ' + JSON.stringify(cs.map(x => x.nome)));
         await page.close();
         afirmar.semErros(erros);
     }

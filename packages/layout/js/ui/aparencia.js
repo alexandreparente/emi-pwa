@@ -20,7 +20,7 @@ export async function initTemas(agendar) {
         state.tema = sel.value;
         agendar();
         const opt = sel.selectedOptions[0];
-        showToast('Tema "' + (opt ? opt.textContent : sel.value) + '" selecionado.', 2800, 'sucesso');
+        showToast('Tema "' + (opt ? opt.textContent : sel.value) + '" selecionado.', 'sucesso');
     });
     await loadThemes();
     syncUserThemes();
@@ -45,7 +45,7 @@ export async function restoreTema(j) {
         const tested = validateThemeCss(u.css, MODELO.obrigatorias);
         if (tested.ok && tested.id === u.id) {
             try { await addItem('themes', { id: u.id, name: String(u.name || u.id), css: u.css }); syncUserThemes(); }
-            catch (err) { showToast('Não foi possível recriar o tema "' + u.name + '": ' + err.message, 5000, 'erro'); }
+            catch (err) { showToast('Não foi possível recriar o tema "' + u.name + '": ' + err.message, 'erro'); }
         }
     }
     const id = j && j.tema;

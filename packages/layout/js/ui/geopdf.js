@@ -23,7 +23,13 @@ export function aplicarDados(plano, raiz = $('report-pages')) {
 export function initGeoPdf() {
     const dlg = $('geopdf-dialog');
     let pdf = null;
-    const msg = (itens, tipo) => { $('geopdf-msg').replaceChildren(...itens.map(t => criarMensagem(t, tipo))); };   // br-message do DS: 'info', 'sucesso' ou 'erro'
+    // br-message do DS: 'info', 'sucesso' ou 'erro'; o erro fica até o X, os demais somem em 3 s (como os outros avisos)
+    let apagar = 0;
+    const msg = (itens, tipo) => {
+        clearTimeout(apagar);
+        $('geopdf-msg').replaceChildren(...itens.map(t => criarMensagem(t, tipo)));
+        if (tipo !== 'erro') apagar = setTimeout(() => $('geopdf-msg').replaceChildren(), 3000);
+    };
     $('geopdf-abrir').addEventListener('click', () => { msg([]); dlg.showModal(); });
     $('geopdf-close').addEventListener('click', () => dlg.close());
     fecharPeloFundo(dlg);

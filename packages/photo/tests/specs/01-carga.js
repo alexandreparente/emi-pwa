@@ -13,7 +13,7 @@ module.exports = {
         afirmar.ok(n[1] > 0 && n[1] >= n[0] - 2, `br-select criados (${n[1]} para ${n[0]} selects)`);
 
         // toast: o componente compartilhado mostra a mensagem
-        await page.evaluate(async () => { const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast('teste', 5000); });
+        await page.evaluate(async () => { const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast('teste'); });
         afirmar.ok(await page.evaluate(() => document.getElementById('toast').classList.contains('show')), 'toast visível');
         afirmar.igual(await page.textContent('#toast .message-body'), 'teste', 'texto do toast');
 

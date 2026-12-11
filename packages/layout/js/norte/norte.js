@@ -78,7 +78,7 @@ export async function restoreNorte(obj) {
     try {
         if (d && d.mode === 'custom' && typeof d.src === 'string' && /^data:image\/svg\+xml/.test(d.src)) state.norte = customEntry(d.src, d.name);
         else state.norte = await galleryEntry(d && d.mode === 'gallery' && d.id ? d.id : norteInicial());
-    } catch (err) { showToast('Seta de norte ignorada: ' + err.message, 4000, 'aviso'); }
+    } catch (err) { showToast('Seta de norte ignorada: ' + err.message, 'aviso'); }
     updateNorteUI();
 }
 
@@ -91,9 +91,9 @@ export function initNorte(change) {
         e.target.value = '';
         if (!file) return;
         try { await selectNorteFile(file); }
-        catch (err) { showToast('Não foi possível usar a seta: ' + err.message, 5000, 'erro'); }
+        catch (err) { showToast('Não foi possível usar a seta: ' + err.message, 'erro'); }
     });
     updateNorteUI();
     return galleryEntry(norteInicial()).then(entry => { state.norte = entry; commit(); })
-        .catch(() => showToast('Não foi possível carregar a seta de norte padrão.', 2800, 'erro'));
+        .catch(() => showToast('Não foi possível carregar a seta de norte padrão.', 'erro'));
 }

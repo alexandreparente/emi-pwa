@@ -103,7 +103,7 @@ export function initKml() {
                 const kmlText = await file.text();
                 kmlLayers.push({ file: file.name, text: kmlText, data: parseKml(kmlText, file.name) });
             } catch (err) {
-                showToast('Não foi possível ler ' + file.name + ': ' + err.message, 5000, 'erro');
+                showToast('Não foi possível ler ' + file.name + ': ' + err.message, 'erro');
             }
         }
         e.target.value = '';

@@ -55,8 +55,8 @@ export function renderFontes() {
 
 function adicionar() {
     const el = $('fonte-texto'), f = limparFonte(el.value);
-    if (!f) { showToast('Informe a fonte dos dados cartográficos.', 2800, 'aviso'); el.focus(); return; }
-    if (state.fontesLista.some(x => chave(x) === chave(f))) { showToast('Essa fonte já está na lista.', 2800, 'aviso'); el.value = ''; return; }
+    if (!f) { showToast('Informe a fonte dos dados cartográficos.', 'aviso'); el.focus(); return; }
+    if (state.fontesLista.some(x => chave(x) === chave(f))) { showToast('Essa fonte já está na lista.', 'aviso'); el.value = ''; return; }
     state.fontesLista.push(f); el.value = ''; el.focus();
     renderFontes(); change();
 }

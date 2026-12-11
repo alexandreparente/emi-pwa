@@ -17,6 +17,6 @@ export function initAppearance() {
         // ao restaurar um arquivo de definições o aviso seria só ruído
         if (state.settingsLoading) return;
         const opt = reportThemeSelect.selectedOptions[0];
-        showToast('Tema "' + (opt ? opt.textContent : reportThemeSelect.value) + '" selecionado.', 2800, 'sucesso');
+        showToast('Tema "' + (opt ? opt.textContent : reportThemeSelect.value) + '" selecionado.', 'sucesso');
     });
 }

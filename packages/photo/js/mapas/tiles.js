@@ -109,6 +109,6 @@ export async function ensureMapFor(exif) {
     try {
         const m = await buildMapCanvas([[exif.latitude, exif.longitude]], 512, 512, Number(document.getElementById('map-zoom-photo').value));
         if (m.ok) mapCanvasCache.set(key, m);
-        else if (!mapWarned) { mapWarned = true; showToast('Não foi possível carregar o mapa. Verifique a internet e o mapa base escolhido (o servidor precisa permitir acesso entre sites, CORS).', 6000, 'erro'); }
+        else if (!mapWarned) { mapWarned = true; showToast('Não foi possível carregar o mapa. Verifique a internet e o mapa base escolhido (o servidor precisa permitir acesso entre sites, CORS).', 'erro'); }
     } catch (err) { console.warn('Mapa indisponível', err); }
 }

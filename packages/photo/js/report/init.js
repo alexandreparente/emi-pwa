@@ -43,10 +43,10 @@ export function initReport() {
     document.getElementById('report-reset-desc').addEventListener('click', () => {
         clearAllEdits();
         requestRefresh();
-        showToast('Descrições restauradas.', 2800, 'sucesso');
+        showToast('Descrições restauradas.', 'sucesso');
     });
     rpPrint.addEventListener('click', () => {
-        showToast('Na janela de impressão, escolha "Salvar como PDF" (A4, sem margens).', 4500);
+        showToast('Na janela de impressão, escolha "Salvar como PDF" (A4, sem margens).');
         setTimeout(() => window.print(), 400);
     });
 }

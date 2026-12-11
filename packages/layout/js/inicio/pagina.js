@@ -45,7 +45,7 @@ export function initPagina({ agendar, render, modelos, imagens, carga, definicoe
     $('salvar').addEventListener('click', () => baixarArquivo('layout-definicoes.json', JSON.stringify(coletar(), null, 1), 'application/json'));
     $('carregar').addEventListener('click', () => $('arq-def').click());
     $('arq-def').addEventListener('change', async (e) => {
-        try { definicoes.aplicar(validar(await e.target.files[0].text())); } catch (err) { showToast(err.message, 5000, 'erro'); }
+        try { definicoes.aplicar(validar(await e.target.files[0].text())); } catch (err) { showToast(err.message, 'erro'); }
         e.target.value = '';
     });
 

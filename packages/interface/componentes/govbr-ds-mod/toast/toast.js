@@ -1,6 +1,8 @@
 import { TIPOS } from '../mensagem/mensagem.js';
 
 let timer = 0;
+/** Tempo na tela dos avisos que não são erro (decisão da responsável, 11/12/2026): o mesmo para todos */
+export const DURACAO = 3000;
 
 function fechar() {
     const el = document.getElementById('toast');
@@ -10,13 +12,13 @@ function fechar() {
 
 /**
  * Notificação (br-message flutuante do GovBR-DS; F2c C13).
- * Recebe: o texto, o tempo na tela (ms) e o tipo: 'info' (padrão, azul), 'sucesso' (verde: confirmação), 'aviso'
+ * Recebe: o texto e o tipo: 'info' (padrão, azul), 'sucesso' (verde: confirmação), 'aviso'
  * (amarelo: cautela) ou 'erro' (vermelho). O erro fica na tela até ser fechado (botão X) ou trocado por outra
- * notificação, e é anunciado na hora pelo leitor de tela (role="alert"); os demais somem sozinhos (role="status").
+ * notificação, e é anunciado na hora pelo leitor de tela (role="alert"); os demais somem sozinhos em DURACAO (role="status").
  * Só o X recebe cliques: o que está embaixo continua respondendo. A posição, a largura e o tamanho do texto vêm dos
  * tokens --ui-toast-* (css/tokens.css; cada app pode mudá-los em tokens-app.css). Devolve: nada.
  */
-export function showToast(msg, ms = 2800, tipo = 'info') {
+export function showToast(msg, tipo = 'info') {
     let el = document.getElementById('toast');
     const t = TIPOS[tipo] || TIPOS.info, erro = tipo === 'erro';
     // o leitor de tela não relê a mudança de papel de uma região que já existe: quando o papel muda, entra um elemento
@@ -47,5 +49,5 @@ export function showToast(msg, ms = 2800, tipo = 'info') {
     x.hidden = !erro;
     el.classList.add('show');
     clearTimeout(timer);
-    if (!erro) timer = setTimeout(() => el.classList.remove('show'), ms);
+    if (!erro) timer = setTimeout(() => el.classList.remove('show'), DURACAO);
 }

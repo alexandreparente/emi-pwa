@@ -171,3 +171,17 @@ dialog .br-modal-header .modal-title {
 .br-message:not(.toast) .icon + .content {
     padding-left: 0;
 }
+
+/* o X das mensagens de erro (mensagem.js): no fim da linha; no feedback (fundo forte), na cor do texto */
+.br-message .mensagem-fechar {
+    align-self: center;
+    flex: none;
+    margin-left: auto;
+    margin-right: var(--ui-espaco-3);
+}
+
+.feedback .mensagem-fechar {
+    flex: none;
+    margin-left: auto;
+    color: inherit;
+}

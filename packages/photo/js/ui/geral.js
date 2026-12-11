@@ -15,13 +15,13 @@ let dicas = false;
 export const dicasLigadas = () => dicas;
 
 export async function initGeral() {
-    const p = await carregarPreferencias(m => showToast(m, 5000, 'erro'));
+    const p = await carregarPreferencias(m => showToast(m, 'erro'));
     const caixa = document.getElementById('pref-dicas');
     rpCompress.value = p.compressao; refreshSelect(rpCompress);
     dicas = p.dicas; caixa.checked = dicas;
     const guardar = async () => {
         try { await salvarPreferencias({ compressao: rpCompress.value, dicas }); }
-        catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000, 'erro'); }
+        catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 'erro'); }
     };
     rpCompress.addEventListener('change', () => { requestRefresh(); guardar(); });
     caixa.addEventListener('change', () => { dicas = caixa.checked; guardar(); });

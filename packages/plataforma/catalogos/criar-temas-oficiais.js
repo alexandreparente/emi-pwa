@@ -58,7 +58,7 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 cfg = await r.json();
             } catch (err) {
-                showToast('Não foi possível carregar a lista de temas (' + err.message + '). Só os temas de Configurações estarão disponíveis.', 6000, 'erro');
+                showToast('Não foi possível carregar a lista de temas (' + err.message + '). Só os temas de Configurações estarão disponíveis.', 'erro');
                 return;
             }
             const carregando = [];
@@ -104,8 +104,8 @@ export function criarTemasOficiais({ select, obrigatorias, doUsuario, inicial = 
             const doUsuarioOk = [];
             doUsuario().forEach(t => {
                 const teste = validateThemeCss(t.css, obrigatorias);
-                if (!teste.ok || teste.id !== t.id) { showToast('Tema "' + t.name + '" ignorado: o CSS salvo não passou no teste.', 6000, 'aviso'); return; }
-                if (tem(el, t.id)) { showToast('Tema "' + t.name + '" ignorado: já existe um tema com o identificador "' + t.id + '".', 6000, 'aviso'); return; }
+                if (!teste.ok || teste.id !== t.id) { showToast('Tema "' + t.name + '" ignorado: o CSS salvo não passou no teste.', 'aviso'); return; }
+                if (tem(el, t.id)) { showToast('Tema "' + t.name + '" ignorado: já existe um tema com o identificador "' + t.id + '".', 'aviso'); return; }
                 const style = document.createElement('style');
                 style.dataset.userTheme = t.id;
                 style.textContent = t.css;

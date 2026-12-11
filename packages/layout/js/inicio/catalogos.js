@@ -28,15 +28,15 @@ export async function carregarCatalogos() {
         const s = await getJson('itens/stac/')('fontes.json');
         state.fonteStacOficiais = s.fontes; state.stac.fonteId = s.padrao; state.fonteStacPadrao = s.padrao;
     } catch (e) { $('stac-info').textContent = 'Catálogo STAC indisponível: ' + e.message; }
-    try { state.rampasCores = (await getJson('itens/rampas/')('rampas.json')).rampas || []; } catch (e) { showToast('Rampas de cores indisponíveis: ' + e.message, 5000, 'erro'); }
-    try { const c = await getJson('itens/stac/')('composicoes.json'); state.composicoesOficiais = resolverRampas(c.composicoes, state.rampasCores); state.bandasEquivalentes = c.equivalencias || {}; } catch (e) { showToast('Composições padrão indisponíveis: ' + e.message, 5000, 'erro'); }
-    await loadUserCatalog(m => showToast(m, 5000, 'erro'));
-    await loadLogoCatalog(m => showToast(m, 5000, 'erro'));
-    await loadNorteCatalog(m => showToast(m, 5000, 'erro'));
-    await loadEscalaCatalog(m => showToast(m, 5000, 'erro'));
+    try { state.rampasCores = (await getJson('itens/rampas/')('rampas.json')).rampas || []; } catch (e) { showToast('Rampas de cores indisponíveis: ' + e.message, 'erro'); }
+    try { const c = await getJson('itens/stac/')('composicoes.json'); state.composicoesOficiais = resolverRampas(c.composicoes, state.rampasCores); state.bandasEquivalentes = c.equivalencias || {}; } catch (e) { showToast('Composições padrão indisponíveis: ' + e.message, 'erro'); }
+    await loadUserCatalog(m => showToast(m, 'erro'));
+    await loadLogoCatalog(m => showToast(m, 'erro'));
+    await loadNorteCatalog(m => showToast(m, 'erro'));
+    await loadEscalaCatalog(m => showToast(m, 'erro'));
     state.escalasGraficas = { lista: ESCALAS, padrao: DEFAULT_ESCALA_ID };   // o núcleo (render-mapa) desenha a barra pelo estado
-    try { state.legendasOficiais = (await getJson('itens/legendas/')('legendas.json')).legendas || []; } catch (e) { showToast('Legendas padrão indisponíveis: ' + e.message, 5000, 'erro'); }
-    try { const f = await getJson('itens/fontes/')('fontes.json'); state.fontesOficiais = f.fontes || []; state.fontesPadrao = f.padrao || []; } catch (e) { showToast('Fontes padrão indisponíveis: ' + e.message, 5000, 'erro'); }
-    try { state.dadosOficiais = parseDadosList(await getJson('itens/dados/')('dados.json')); } catch (e) { showToast('Dados padrão indisponíveis: ' + e.message, 5000, 'erro'); }
+    try { state.legendasOficiais = (await getJson('itens/legendas/')('legendas.json')).legendas || []; } catch (e) { showToast('Legendas padrão indisponíveis: ' + e.message, 'erro'); }
+    try { const f = await getJson('itens/fontes/')('fontes.json'); state.fontesOficiais = f.fontes || []; state.fontesPadrao = f.padrao || []; } catch (e) { showToast('Fontes padrão indisponíveis: ' + e.message, 'erro'); }
+    try { state.dadosOficiais = parseDadosList(await getJson('itens/dados/')('dados.json')); } catch (e) { showToast('Dados padrão indisponíveis: ' + e.message, 'erro'); }
     return cat;
 }

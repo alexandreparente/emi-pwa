@@ -23,7 +23,7 @@ export async function initGeral(onChange) {
 
     const guardar = async () => {
         try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, dicas: state.dicas, escalas: proprias }); }
-        catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000, 'erro'); }
+        catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 'erro'); }
     };
     const msg = (t, erro) => definirFeedback($('settings-escala-msg'), t || '', erro ? 'erro' : 'sucesso');
 
@@ -53,7 +53,7 @@ export async function initGeral(onChange) {
     $('settings-escala-add').addEventListener('click', adicionar);
     $('settings-escala-nova').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); adicionar(); } });
 
-    const p = await carregarPreferencias(m => showToast(m, 5000, 'erro'));
+    const p = await carregarPreferencias(m => showToast(m, 'erro'));
     state.reamostragem = p.reamostragem; state.compressao = p.compressao; state.dicas = p.dicas; proprias = p.escalas;
     $('pref-dicas').checked = state.dicas;
     $('pref-reamostragem').value = state.reamostragem; refreshSelect($('pref-reamostragem'));

@@ -19,8 +19,8 @@ const PACOTES = path.join(RAIZ, 'packages');
 const DIST = path.join(RAIZ, 'dist');
 const SITE = path.join(DIST, 'site');
 /** Pacotes comuns aos apps, por finalidade (docs/plano/F1.md); `testes` é o executor e os specs comuns. Os que ainda
- *  não existem são ignorados (a F1 os cria um por commit) */
-const COMPARTILHADOS = ['compartilhado', 'nucleo', 'plataforma', 'interface', 'modulos', 'testes']
+ *  não existem são ignorados */
+const COMPARTILHADOS = ['nucleo', 'plataforma', 'interface', 'modulos', 'testes']
     .filter(n => fs.existsSync(path.join(PACOTES, n)));
 /** Nome do app montado: o do pacote com o prefixo emi (layout -> emilayout), na pasta em dist/ e no endereço do site */
 const nomeApp = (app) => 'emi' + app;

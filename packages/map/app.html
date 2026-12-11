@@ -127,11 +127,12 @@
 <section aria-labelledby="tabela-titulo" class="tabela" hidden="" id="tabela">
 <h3 class="tabela-titulo" id="tabela-titulo">Tabela</h3>
 <div aria-label="Ações da tabela" class="tabela-botoes" role="toolbar">
+<button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar no mapa a feição escolhida na tabela" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
+<span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Editar" aria-pressed="false" class="ferramenta" id="tabela-editar" title="Ligar ou desligar a edição da camada da tabela (a mesma do botão Editar da caixa de ferramentas)" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 <button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar as mudanças da camada em edição" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <button aria-label="Excluir" class="ferramenta" id="tabela-excluir" title="Excluir as linhas marcadas (ou a escolhida)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Criar linha" class="ferramenta" id="tabela-criar-linha" title="Criar linha: desenhe a feição nova no mapa" type="button"><span aria-hidden="true" class="icone icone-table-list"></span></button>
 <button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna (texto ou número) em todas as feições" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
 </div>
 <div class="tabela-atributos" id="tabela-quadro">
@@ -372,10 +373,9 @@
 <li><strong>Identificar feição</strong> mostra os campos da feição escolhida com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> (ou na tabela), como o Identificar feições do QGIS: uma linha por campo, o nome à esquerda e o valor à direita (Nome, Observação e as colunas), e as medidas, só para ler. O botão <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga a edição da camada (se ainda não está em edição) e abre os valores para digitar; ele vira <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span>, que grava na feição e salva a camada. Se a edição foi ligada por ele, ela termina ao salvar; se a camada já estava em edição, continua.</li>
 
 <li>Uma linha por feição: nº, nome, observação, as colunas (as do arquivo carregado e as criadas) e, só para ler, as medidas (área e perímetro do polígono, comprimento da linha, nas unidades das Configurações). Camadas grandes aparecem em páginas de 100 linhas (setas abaixo da tabela).</li>
-<li>Toque numa linha para achar a feição: ela fica destacada no mapa (selecionada, na camada em edição) e o mapa a enquadra se estiver fora da tela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>
+<li>Toque numa linha para escolher a feição: ela fica destacada no mapa (selecionada, na camada em edição). <strong>Enquadrar feição</strong> <span aria-hidden="true" class="icone icone-expand"></span> leva o mapa até ela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>
 <li>Os botões da tabela seguem os da caixa de ferramentas. <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga e desliga a edição da camada (o mesmo botão Editar da caixa de ferramentas). Em edição, as células de nome, observação e colunas criadas viram campos: digite e saia da célula (ou tecle Enter). <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> grava, como o Salvar da caixa de ferramentas.</li>
 <li><strong>Excluir</strong> <span aria-hidden="true" class="icone icone-trash-can"></span> apaga as linhas marcadas na primeira coluna (ou, sem marca, a escolhida), depois de confirmar. Dá para desfazer até salvar.</li>
-<li><strong>Criar linha</strong> <span aria-hidden="true" class="icone icone-table-list"></span>: toda linha é uma feição, então o botão liga a ferramenta de desenho do tipo da camada; a feição desenhada entra como linha nova, com os atributos vazios.</li>
 <li><strong>Criar coluna</strong> <span aria-hidden="true" class="icone icone-table-columns"></span>: dê o nome e o tipo (texto ou número). A coluna entra vazia em todas as feições, fica na camada na hora (mesmo sem Salvar) e vai para a exportação.</li>
 </ul>
 </section>

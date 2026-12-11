@@ -32,7 +32,7 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    camadas, e todas com o Pan, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
  *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
  * Escuta: 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-centroide' ([lon, lat]), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
- * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'mostrar-feicao' (feição: enquadra se estiver fora da tela).
+ * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
 const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -507,9 +507,9 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         c.campos = sanearCampos(campos);
         mudou();
     });
-    bus.on('mostrar-feicao', (f) => {
+    bus.on('enquadrar-feicao', (f) => {
         const b = L.geoJSON(f).getBounds();
-        if (b.isValid() && !mapa.getBounds().contains(b)) mapa.fitBounds(b, { padding: [48, 48], maxZoom: Math.max(mapa.getZoom(), 16) });
+        if (b.isValid()) mapa.fitBounds(b, { padding: [48, 48], maxZoom: 18 });
     });
     bus.on('trilha', () => {
         if (temTrilha() !== !!detalheTrilha) mostrarLista();

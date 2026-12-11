@@ -224,13 +224,13 @@ module.exports = {
         afirmar.igual((await estado()).camadas, ['Centroides:ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
         await page.click('.camada-item[data-camada]:nth-child(3) .queue-item-name');
 
-        // tabela de atributos da camada selecionada: linhas, medidas, escolher a feição, editar, criar coluna, salvar, excluir e criar linha
+        // tabela de atributos da camada selecionada: linhas, medidas, escolher e enquadrar a feição, editar, criar coluna, salvar e excluir
         const tabela = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return { titulo: document.getElementById('tabela-titulo').innerText, aberta: !document.getElementById('tabela').hidden, linhas: document.querySelectorAll('#tabela-corpo .tabela-linha').length,
                 colunas: [...document.querySelectorAll('#tabela-cabecalho th')].map(t => t.innerText.trim()).filter(Boolean),
                 campos: document.querySelectorAll('#tabela-corpo .tabela-campo').length, atual: state.feicaoAtual && state.feicaoAtual.chave,
-                inativos: ['editar', 'salvar', 'excluir', 'criar-linha', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
+                inativos: ['enquadrar', 'editar', 'salvar', 'excluir', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
         });
         let tab = await tabela();
         afirmar.ok(!tab.aberta && tab.linhas === 0, 'fechada, a tabela não é montada');
@@ -238,11 +238,27 @@ module.exports = {
         tab = await tabela();
         afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.isVisible('#tabela-abrir') && await page.evaluate(() => document.getElementById('tabela-abrir').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
         afirmar.igual(tab.colunas, ['Nº', 'Nome', 'Observação', 'Área', 'Perímetro'], 'colunas da tabela');
-        afirmar.igual(tab.inativos, ['salvar', 'excluir', 'criar-linha', 'criar-coluna'], 'fora da edição, só Editar ativo');
+        afirmar.igual(tab.inativos, ['enquadrar', 'salvar', 'excluir', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
+        afirmar.ok(!(await page.$('#tabela-criar-linha')), 'sem o botão Criar linha');
         afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         afirmar.igual((await tabela()).atual, 0, 'linha escolhida = feição atual');
         afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].some(p => p.getAttribute('stroke') === '#e52207')), 'feição atual destacada no mapa');
+        // Enquadrar feição: tocar na linha não move o mapa; o botão (ativo com a feição escolhida) a enquadra
+        // (a feição destacada é o caminho vermelho; o tamanho dele na tela mostra o enquadramento)
+        const destaque = () => page.evaluate(() => { const p = [...document.querySelectorAll('[class*="leaflet-camada-"] path')].find(x => x.getAttribute('stroke') === '#e52207');
+            const r = p.getBoundingClientRect(); return Math.round(Math.max(r.width, r.height)); });
+        await page.focus('#mapa');
+        for (let i = 0; i < 4; i++) { await page.keyboard.press('Minus'); await page.waitForTimeout(350); }
+        const longe = await destaque();
+        await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
+        await page.waitForTimeout(300);
+        afirmar.igual(await destaque(), longe, 'tocar na linha não move o mapa');
+        afirmar.igual((await tabela()).inativos, ['salvar', 'excluir', 'criar-coluna'], 'com a feição escolhida, Enquadrar ativo');
+        await page.click('#tabela-enquadrar');
+        await page.waitForTimeout(600);
+        const perto = await destaque();
+        afirmar.ok(perto > longe * 4, `Enquadrar feição leva o mapa até ela (${longe} → ${perto} px)`);
         await page.click('#tabela-editar');
         await page.waitForSelector('.camada-em-edicao');
         tab = await tabela();
@@ -277,8 +293,6 @@ module.exports = {
         afirmar.igual((await tabela()).linhas, 1, 'linha marcada excluída');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
         afirmar.igual((await tabela()).linhas, 2, 'desfazer devolve a linha');
-        await page.click('#tabela-criar-linha');
-        afirmar.igual((await estado()).ferramenta, 'poligono', 'Criar linha liga o desenho do polígono');
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava

@@ -1,10 +1,10 @@
-import { ROTULO_TIPO, TIPOS, colunasDe, nomeColuna, valorColuna } from '../nucleo/camadas-regras.js';
+import { ROTULO_TIPO, colunasDe, nomeColuna, valorColuna } from '../nucleo/camadas-regras.js';
 import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
+import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 import { iniciarIdentificar } from './identificar.js';
 
 /**
@@ -24,9 +24,9 @@ import { iniciarIdentificar } from './identificar.js';
  *  - Editar: liga e desliga a edição da camada (a mesma do Editar da caixa). Em edição, nome, observação e colunas criadas
  *    viram campos; o valor entra ao sair da célula (bus 'atributos').
  *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir: as linhas marcadas (ou a escolhida), depois de confirmar.
- *  - Criar linha: toda linha é uma feição com geometria, então liga a ferramenta de desenho do tipo da camada.
+ *  - Enquadrar feição: enquadra no mapa a feição escolhida (bus 'enquadrar-feicao'); inativo sem feição escolhida.
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
- * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca e enquadra, 'mostrar-feicao');
+ * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca, sem mover);
  * escolher no mapa marca a linha e vai à página dela.
  * Recebe: notify(texto, tipo) (tipo 'dica': orientação, que pode estar desligada). Devolve: nada.
  */
@@ -43,7 +43,7 @@ export function iniciarTabela(notify) {
     let modo = null;               // 'tabela' | 'identificar' | null (os dois desligados)
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
     const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar'), bExcluir = byId('tabela-excluir');
-    const bLinha = byId('tabela-criar-linha'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
+    const bEnquadrar = byId('tabela-enquadrar'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
     const dica = byId('tabela-dica');
     const bAnterior = byId('tabela-anterior'), bProxima = byId('tabela-proxima'), textoPagina = byId('tabela-pagina');
 
@@ -142,7 +142,7 @@ export function iniciarTabela(notify) {
             const m = medidasDe(chave, feicao, geo);
             calc.forEach(x => tr.append(criar('td', 'col-calculada', x.valor(m))));
         }
-        tr.addEventListener('click', () => escolher(chave, feicao));
+        tr.addEventListener('click', () => escolher(chave));
         return tr;
     }
 
@@ -200,7 +200,7 @@ export function iniciarTabela(notify) {
             const trs = [...novas.values()].map(v => v.tr);
             if (!trs.length) {
                 const tr = criar('tr', 'tabela-vazia');
-                const td = criar('td', null, editando ? 'Nenhuma feição. Toque em Criar linha para desenhar uma.' : 'Nenhuma feição.');
+                const td = criar('td', null, editando ? 'Nenhuma feição. Desenhe uma no mapa com a caixa de ferramentas.' : 'Nenhuma feição.');
                 td.colSpan = 2 + cols.length + calc.length;
                 tr.append(td);
                 trs.push(tr);
@@ -257,7 +257,8 @@ export function iniciarTabela(notify) {
         bSalvar.disabled = !editando || !state.pendente;
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bExcluir.disabled = !editando || !(marcadas.size || chaveAtual(c) !== null);
-        bLinha.disabled = bColuna.disabled = !editando;
+        bColuna.disabled = !editando;
+        bEnquadrar.disabled = chaveAtual(c) === null;
         if (caixaTodas) {
             caixaTodas.disabled = !editando || !ordem.length;
             caixaTodas.checked = ordem.length > 0 && ordem.every(k => marcadas.has(k));
@@ -292,10 +293,9 @@ export function iniciarTabela(notify) {
         botoes();
     }
 
-    function escolher(chave, feicao) {
+    function escolher(chave) {
         state.feicaoAtual = { camada: id, chave };
         bus.emit('feicao-atual', state.feicaoAtual);
-        bus.emit('mostrar-feicao', feicao);
     }
 
     /** Feição escolhida (no mapa ou na tabela): vai à página dela, se preciso, e marca a linha */
@@ -346,12 +346,10 @@ export function iniciarTabela(notify) {
         chaves.forEach(k => bus.emit('excluir-feicao', k));
         notify(`${n === 1 ? 'Feição excluída' : `${n} feições excluídas`} (falta Salvar).`, 'sucesso');
     });
-    bLinha.addEventListener('click', () => {
-        const c = camada();
-        if (!emEdicao(c)) return;
-        if (!TIPOS[c.tipo]) { notify('Camada mista: escolha Polígono, Linha ou Ponto na caixa de ferramentas e desenhe a feição no mapa.', 'aviso'); return; }
-        definirFerramenta(c.tipo);
-        notify(`Desenhe ${{ poligono: 'o polígono', linha: 'a linha', ponto: 'o ponto' }[c.tipo]} no mapa.`, 'dica');
+    bEnquadrar.addEventListener('click', () => {
+        const c = camada(), k = c ? chaveAtual(c) : null;
+        const l = k === null ? null : linhas(c).find(x => x.chave === k);
+        if (l) bus.emit('enquadrar-feicao', l.feicao);
     });
 
     // --- janela Criar coluna

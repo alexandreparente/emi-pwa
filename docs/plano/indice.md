@@ -71,7 +71,7 @@ Cada fase termina com relatório (skill `relatorio-de-fase`, em `docs/relatorios
 | F1b | [F1b.md](F1b.md) | Nomes únicos e que dizem o que o arquivo é (gate: V4, V6, V2) | Aprovada em 11/12/2026 ([relatório](../relatorios/F1b.md)) |
 | F2 | [F2.md](F2.md) | Tema visual centralizado em tokens (gate: V7, V2) | Aprovada em 11/12/2026 ([relatório](../relatorios/F2.md)) |
 | F2b | [F2b.md](F2b.md) | Conformidade com o GovBR-DS, item a item (C1–C17) | Aprovada em 11/12/2026 ([relatório](../relatorios/F2b.md)) |
-| F2c | [F2c.md](F2c.md) | Mensagens e dicas: mudança de comportamento (C11, C13, C18) | — |
+| F2c | [F2c.md](F2c.md) | Mensagens e dicas: mudança de comportamento (C11, C13, C18) | Concluída, aguardando aprovação ([relatório](../relatorios/F2c.md)) |
 | F3 | [F3.md](F3.md) | Robustez do JS do DS e medidas condicionais (D4, D5, D7, D8b, D9), só se a medida M pedir | — |
 | F4 | [F4.md](F4.md) | Documentação final | — |
 

@@ -22,8 +22,9 @@
     font-family: inherit;
 }
 
-/* Ícone SVG ao lado do texto do botão */
-.br-button > svg {
+/* Ícone SVG ao lado do texto do botão. O SVG com .icone já tem o espaço pelo gap do botão (icone.css): margem nele
+   dobrava o espaço e, no botão redondo da tela pequena (texto escondido), tirava o ícone do centro */
+.br-button > svg:not(.icone) {
     flex: none;
     margin-right: var(--ui-espaco-4);
 }

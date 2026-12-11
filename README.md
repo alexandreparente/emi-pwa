@@ -92,7 +92,11 @@ Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou 
 
 ```text
 packages/
-  compartilhado/   código, CSS, componentes e itens comuns aos apps
+  nucleo/          regras e cálculos comuns, sem tela, rede nem armazenamento (e proj4, jsts, geotiff, pdf-lib)
+  plataforma/      leitura de itens/, dados do usuário, service worker
+  interface/       componentes sobre o GovBR-DS, CSS e ícones
+  modulos/         telas comuns: Configurações, editores, equipe, logotipos, ajuda
+  testes/          executor, servidor e testes comuns aos apps
   layout/          EMILayout
   photo/           EMIPhoto
   map/             EMIMap
@@ -106,7 +110,7 @@ dist/              saída gerada (não versionada)
 
 Cada aplicativo contém `app.html`, `manifest.webmanifest` (nome, ícones e versão), `js/`, `css/`, `itens/` (modelos, temas, escalas e listas), `vendor/` (bibliotecas de terceiros) e `tests/`.
 
-O código compartilhado é copiado para o mesmo caminho relativo utilizado pelos aplicativos. O script `scripts/montar.mjs` combina `packages/compartilhado` e, em seguida, `packages/<app>` em `dist/emi<app>`, sem transformar os arquivos. A existência de um mesmo arquivo nos dois diretórios é considerada um erro. Geometria (`nucleo/geo/geometria.js`, `utm.js`, `format.js`), leitores de KML, KMZ, GeoJSON e GPKG (`nucleo/vector/`), JSTS e proj4 estão no compartilhado, usados pelo EMILayout e pelo EMIMap.
+O código compartilhado é copiado para o mesmo caminho relativo utilizado pelos aplicativos. O script `scripts/montar.mjs` combina os pacotes compartilhados (`nucleo`, `plataforma`, `interface`, `modulos`, `testes`) e, em seguida, `packages/<app>` em `dist/emi<app>`. Os arquivos não são transformados, e um mesmo caminho em dois pacotes é considerado um erro. O teste `testes/estaticos/pacotes.mjs` confere quem pode importar de quem: `nucleo` não importa de outro pacote; `plataforma` e `interface`, só de `nucleo`; `modulos`, dos três. Geometria (`nucleo/geo/geometria.js`, `utm.js`, `format.js`), leitores de KML, KMZ, GeoJSON e GPKG (`nucleo/vector/`), JSTS e proj4 estão no compartilhado, usados pelo EMILayout e pelo EMIMap.
 
 **Abra sempre os arquivos em `dist/`, nunca diretamente em `packages/`.**
 
@@ -133,7 +137,7 @@ Execute novamente a montagem após qualquer alteração em `packages/`.
 
 ### Testes
 
-Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, em `compartilhado/tests/specs/` (a partir do número 90), são executados em todos os aplicativos; os que dependem de algo que um aplicativo não tem (temas, logotipos, abas de Configurações) não se aplicam a ele.
+Os testes ficam em `tests/specs/` de cada aplicativo. Os testes compartilhados, em `testes/tests/specs/` (a partir do número 90), são executados em todos os aplicativos; os que dependem de algo que um aplicativo não tem (temas, logotipos, abas de Configurações) não se aplicam a ele.
 
 Há três categorias de testes:
 
@@ -141,7 +145,7 @@ Há três categorias de testes:
 - **Funcionais (sem navegador):** verificam geometria, GeoPDF, temas, SVG, itens do usuário e mapas XYZ; no EMIMap, perímetro, divisão, união, exportação e regras do GPS.
 - **Ponta a ponta (Playwright):** verificam a abertura da interface, a execução dos fluxos e a ausência de erros no console.
 
-Após alterações em `packages/compartilhado`, execute os testes de todos os aplicativos (`npm test`). Em `dist/emi<app>/tests`, `node run.js [filtro] [--estatico|--navegador] [--detalhe]` executa parte dos testes de um aplicativo.
+Após alterações nos pacotes compartilhados, execute os testes de todos os aplicativos (`npm test`). Em `dist/emi<app>/tests`, `node run.js [filtro] [--estatico|--navegador] [--detalhe]` executa parte dos testes de um aplicativo.
 
 ### Arquitetura em poucas linhas
 

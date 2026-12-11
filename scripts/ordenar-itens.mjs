@@ -2,7 +2,7 @@
 /**
  * Põe as chaves dos arquivos JSON de configuração na ordem padrão e regrava os que mudaram:
  * modelos de layout (itens/modelos/*.json), índice de modelos (modelos.json) e índices de temas (temas.json).
- * A ordem está em packages/compartilhado/js/nucleo/util/ordem-chaves.js e packages/layout/js/nucleo/layout/ordem.js.
+ * A ordem está em packages/nucleo/js/nucleo/util/ordem-chaves.js e packages/layout/js/nucleo/layout/ordem.js.
  *
  * Uso: node scripts/ordenar-itens.mjs   (ou npm run ordenar)
  * Os specs (`ordem-chaves` e `ordem-modelos`) falham se algum arquivo estiver fora da ordem.

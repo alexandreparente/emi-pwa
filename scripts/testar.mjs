@@ -5,7 +5,8 @@
  *   node scripts/testar.mjs --estatico      só os estáticos, em Node, sem navegador (npm run test:estatico; usado pelo hook)
  *   node scripts/testar.mjs --navegador     só os de navegador
  *   node scripts/testar.mjs map layout      só esses apps
- * Os specs estáticos leem a árvore montada de cada app (CSS, imports, itens): por isso rodam uma vez por app.
+ * Os specs estáticos leem a árvore montada de cada app (CSS, imports, itens): por isso rodam uma vez por app. Antes deles,
+ * os specs estáticos do repositório (testes/estaticos/*.mjs, ex.: dependências entre pacotes), que leem packages/.
  * Imprime só falhas, avisos e uma linha de resumo por app; sai com 1 se algum spec falhar. */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,6 +28,12 @@ const montagem = rodar(process.execPath, [path.join(RAIZ, 'scripts/montar.mjs'),
 if (montagem.status !== 0) process.exit(montagem.status || 1);
 
 let falhou = false;
+if (modos.includes('--estatico')) {
+    const dir = path.join(RAIZ, 'testes', 'estaticos');
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => n.endsWith('.mjs')).sort() : []) {
+        if (rodar(process.execPath, [path.join(dir, f)], RAIZ, false).status !== 0) falhou = true;
+    }
+}
 for (const modo of modos) {
     for (const app of escolhidos) {
         const r = rodar(process.execPath, ['run.js', modo, ...repassar], path.join(RAIZ, 'dist', 'emi' + app, 'tests'), false);

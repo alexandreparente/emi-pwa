@@ -132,7 +132,7 @@ body {
 
 .help-body section + section {
             margin-top: var(--ui-espaco-7);
-            padding-top: 14px;
+            padding-top: var(--ui-espaco-6);
             border-top: 1px solid var(--ui-borda);
         }
 
@@ -149,13 +149,13 @@ body {
         }
 
 .help-body li + li {
-            margin-top: 3px;
+            margin-top: var(--ui-espaco-2);
         }
 
 .help-body kbd {
             font-family: var(--ui-fonte-mono);
             font-size: var(--ui-fonte-mini);
-            padding: 1px 5px;
+            padding: 1px var(--ui-espaco-3);
             border: 1px solid var(--ui-borda);
             border-bottom-width: 2px;
             border-radius: var(--ui-raio-sm);

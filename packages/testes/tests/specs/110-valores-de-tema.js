@@ -16,18 +16,11 @@ const FORA = /(^|\/)(tokens|tokens-app|report)\.css$/;
 /** [arquivo no app montado, propriedade, valor literal, item do plano ou motivo, app (só nos arquivos do app)] */
 const APP = path.basename(RAIZ);
 const EXCECOES = [
-    ['interface/css/base.css', 'padding', '5px', 'C7'],
-    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'padding', '29px', 'C7'],
-    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'C7'],
+    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'padding', '29px', 'geometria do componente: espaço da seta (E8)'],
+    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'geometria do componente: lista encostada no campo (E8)'],
     ['interface/componentes/govbr-ds-mod/select/select.css', 'padding', '64px', 'largura da prévia da rampa de cores, não é espaçamento'],
-    ['interface/css/base.css', 'padding', '14px', 'C7'],
-    ['interface/css/base.css', 'margin', '3px', 'C7'],
-    ['css/camadas.css', 'margin', '3px', 'C7', 'emilayout'],
-    ['modulos/editores/temas/editor-temas.css', 'padding', '5px', 'C7'],
     ['css/camadas.css', 'border-radius', '2px', 'C10', 'emilayout'],
     ['css/app.css', 'border-radius', '2px', 'C10', 'emimap'],
-    ['css/imagens.css', 'gap', '14px', 'C7', 'emilayout'],
-    ['js/editores/modelos/editor-modelos.css', 'padding', '3px', 'C7', 'emilayout'],
     ['interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
     ['css/app.css', 'opacity', '0.5', 'camada oculta no mapa: não é estado do DS', 'emimap'],
 ];

@@ -13,7 +13,7 @@
 .tema-corpo .settings-tabs { flex: none; flex-wrap: wrap; }
 .tema-linhas { flex: 1; min-height: 0; overflow-y: auto; padding-right: var(--ui-espaco-3); }
 .tema-painel { display: flex; flex-direction: column; }
-.tema-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-espaco-6); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--ui-borda-suave); }
+.tema-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-espaco-6); align-items: center; padding: var(--ui-espaco-3) 0; border-bottom: 1px solid var(--ui-borda-suave); }
 .tema-rot { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .tema-desc { font-size: var(--sidebar-text-sm); line-height: 1.2; }
 .tema-var { font-size: var(--ui-fonte-mini); color: var(--ui-texto-secundario); overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 .imagens-dialog { width: min(860px, calc(100vw - 32px)); padding: 0; }
 .im-body { position: relative; display: flex; flex-direction: column; gap: var(--ui-espaco-5); }
 /* Áreas de tamanho fixo: a janela não muda de tamanho ao selecionar, ao trocar de item nem sem resultado */
-.im-visor { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: 320px; gap: 14px; }
+.im-visor { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: 320px; gap: var(--ui-espaco-6); }
 /* Visor + legenda. Em tela grande a imagem expandida ocupa o corpo da janela, entre os divisores do cabeçalho e do rodapé
    (visor, legenda e carrossel; o .im-ex ancora no .im-body); em tela pequena, só a área das áreas recolhíveis (o
    .im-topo vira a âncora, no @media do fim do arquivo) */

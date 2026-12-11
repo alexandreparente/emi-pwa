@@ -106,7 +106,7 @@
 }
 
 /* Tela pequena: a janela tem o tamanho dado em base.css (entre o cabeçalho e o rodapé) e o br-modal a preenche;
-   só o corpo rola. Os botões do cabeçalho e do rodapé, só com ícone, ficam quadrados. */
+   só o corpo rola. Os botões do cabeçalho e do rodapé, só com ícone, viram o botão circular do DS (br-button circle). */
 @media (max-width: 991.98px) {
     dialog[open] > .br-modal {
         flex: 1;
@@ -130,9 +130,11 @@
     }
 
     .header-actions .br-button.small,
-    .footer-acoes .br-button.small:not(.circle) {
-        padding: 0 var(--ui-espaco-4);
-        min-width: var(--ui-espaco-9);
+    .footer-acoes .br-button.small {
+        width: var(--button-size);
+        min-width: 0;
+        padding: 0;
+        border-radius: 50%;
         justify-content: center;
     }
 }

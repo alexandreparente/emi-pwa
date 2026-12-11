@@ -67,8 +67,7 @@ export function initCarga({ agendar, camadas, dados }) {
                 if (c.principal && c.tabelaVertices) dados.inserirArea(c);   // a principal (a primeira inserida) já nasce com a área calculada
                 n++;
             } catch (e) {
-                erros.push(`Não foi possível ler ${f.name}: ${e.message}`);
-                showToast(`Não foi possível ler ${f.name}: ${e.message}`, 5000, 'erro');
+                erros.push(`Não foi possível ler ${f.name}: ${e.message}`);   // só na barra lateral, junto da lista (avisarPrincipal), sem repetir no aviso flutuante
             }
         }
         if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`, 2800, 'sucesso');

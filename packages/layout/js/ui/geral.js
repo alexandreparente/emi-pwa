@@ -2,6 +2,7 @@ import { carregarPreferencias, salvarPreferencias } from '../persistencia/prefer
 import { carregarEscalasPadrao } from '../catalogos/escalas-numericas.js';
 import { sanitizeEscalas } from '../nucleo/geo/scale.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { itemLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
@@ -24,7 +25,7 @@ export async function initGeral(onChange) {
         try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, dicas: state.dicas, escalas: proprias }); }
         catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 5000, 'erro'); }
     };
-    const msg = (t, erro) => { const p = $('settings-escala-msg'); p.textContent = t || ''; p.classList.toggle('is-error', !!erro); };
+    const msg = (t, erro) => definirFeedback($('settings-escala-msg'), t || '', erro ? 'erro' : 'sucesso');
 
     function atualizar() {
         proprias = sanitizeEscalas(proprias).filter(e => !oficiais.includes(e));

@@ -4,6 +4,7 @@ import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/cama
 import { COR_PRINCIPAL } from '../nucleo/camadas/estilo.js';
 import { opcoesPadrao } from './padrao-geometria-seletor.js';
 import { camadaFixa, limparEstilos, tipoFixa, nomeFixa } from '../nucleo/camadas/estilo-fixas.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { esc } from '../nucleo/util/texto.js';
@@ -217,7 +218,7 @@ export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover,
 
     function salvar() {
         const nome = rasc.nome.replace(/\s+/g, ' ').trim().slice(0, MAX_NOME);
-        if (!nome) { const e = $('camada-erro'); e.textContent = 'Informe o nome da camada: ele aparece na legenda do layout.'; e.hidden = false; $('camada-nome').focus(); return; }
+        if (!nome) { definirFeedback($('camada-erro'), 'Informe o nome da camada: ele aparece na legenda do layout.'); $('camada-nome').focus(); return; }
         if (alvo.fixa) {
             state.estiloFixas = limparEstilos({ ...state.estiloFixas, [alvo.id]: { ...rasc, nome } });
             dlg.close(); alvo = null; rasc = null;

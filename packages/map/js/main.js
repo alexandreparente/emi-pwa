@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iniciarTooltip } from '#interface/componentes/govbr-ds-mod/tooltip/tooltip.js';
 import { iniciarNumero } from '#interface/componentes/govbr-ds-mod/numero/numero.js';
@@ -75,9 +76,6 @@ async function iniciar() {
 
 // Falha na carga: o aviso aparece no lugar do mapa, em vez de uma tela em branco
 iniciar().catch(e => {
-    const aviso = document.createElement('p');
-    aviso.className = 'aviso erro';
-    aviso.textContent = 'Falha ao iniciar: ' + e.message;
-    document.getElementById('mapa').replaceChildren(aviso);
+    document.getElementById('mapa').replaceChildren(criarMensagem('Falha ao iniciar: ' + e.message, 'erro', 'aviso erro'));
     console.error(e);
 });

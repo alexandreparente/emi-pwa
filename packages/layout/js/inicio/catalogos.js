@@ -3,9 +3,9 @@
  * logotipos, setas de norte, escalas gráficas, legendas, fontes e dados padrão.
  * Recebe o estado e devolve o catálogo de modelos (`{ modelos, avisos, padrao }`).
  */
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { loadCatalogoModelos } from '../nucleo/layout/model.js';
 import { getJson } from '../catalogos/json.js';
-import { esc } from '../nucleo/util/texto.js';
 import { parseDadosList } from '../nucleo/util/dados-blocos.js';
 import { resolverRampas } from '../nucleo/stac/composicoes.js';
 import { byId as $ } from '#interface/componentes/dom.js';
@@ -23,7 +23,7 @@ export async function carregarCatalogos() {
     const { version } = await getJson('')('manifest.webmanifest');
     document.querySelectorAll('[data-versao]').forEach(e => { e.textContent = version; });
     document.title = `EMILayout - Versão ${version}`;
-    $('avisos-catalogo').innerHTML = cat.avisos.map(a => `<p class="aviso erro">${esc(a)}</p>`).join('');
+    $('avisos-catalogo').replaceChildren(...cat.avisos.map(a => criarMensagem(a, 'erro', 'aviso erro')));
     try {
         const s = await getJson('itens/stac/')('fontes.json');
         state.fonteStacOficiais = s.fontes; state.stac.fonteId = s.padrao; state.fonteStacPadrao = s.padrao;

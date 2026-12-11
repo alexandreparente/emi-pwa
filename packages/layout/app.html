@@ -130,7 +130,7 @@
 <label for="legenda-colunas">Nº de colunas da legenda</label>
 <select data-br-select="" id="legenda-colunas"></select>
 <p class="report-info" id="legenda-colunas-modelo"></p>
-<p class="aviso" id="legenda-colunas-aviso" hidden>A legenda não cabe no bloco com este número de colunas. Mude o número de colunas ou aumente o bloco no editor do modelo.</p>
+<div class="br-message warning aviso" hidden id="legenda-colunas-aviso" role="status"><div class="icon"><span aria-hidden="true" class="icone icone-triangle-exclamation"></span></div><div class="content"><span class="message-body">A legenda não cabe no bloco com este número de colunas. Mude o número de colunas ou aumente o bloco no editor do modelo.</span></div></div>
 </div>
 <div id="avisos-vetor"></div>
 <button class="br-button link-btn" id="carregar" title="Carregar um arquivo de definições (.json) salvo antes" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Carregar definições salvas</button>
@@ -333,7 +333,7 @@
 </div>
 <div class="br-list" id="dado-valor-list"></div>
 </div>
-<p class="report-info is-error" hidden="" id="dado-erro" role="alert"></p>
+<p class="feedback danger" hidden="" id="dado-erro" role="alert"></p>
 <button class="br-button secondary small" id="dado-add" type="button">Adicionar</button>
 <div class="queue-container">
 <div class="queue-header-bar">
@@ -678,7 +678,7 @@
 <div class="br-checkbox small"><input id="camada-vertices" type="checkbox"/><label for="camada-vertices" id="camada-vertices-rotulo">Gerar a tabela de vértices</label></div>
 </div>
 <div class="camada-previa" id="camada-previa" aria-label="Prévia da legenda"></div>
-<p class="aviso erro" hidden="" id="camada-erro" role="alert"></p>
+<p class="feedback danger" hidden="" id="camada-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">
 <button class="br-button secondary small" id="camada-cancelar" type="button">Cancelar</button>

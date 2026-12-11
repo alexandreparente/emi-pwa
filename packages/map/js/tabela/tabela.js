@@ -2,6 +2,7 @@ import { ROTULO_TIPO, TIPOS, colunasDe, nomeColuna, valorColuna } from '../nucle
 import { medir } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
 import { iniciarIdentificar } from './identificar.js';
@@ -371,7 +372,7 @@ export function iniciarTabela(notify) {
             dlg.close();
             bus.emit('campos-camada', c.id, [...(c.campos || []), { nome: n, tipo: tipo.value }]);
             notify(`Coluna "${n}" criada na camada "${c.nome}".`, 'sucesso');
-        } catch (e) { erro.textContent = e.message; erro.hidden = false; }
+        } catch (e) { definirFeedback(erro, e.message); }
     });
     nome.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); byId('coluna-ok').click(); } });
 

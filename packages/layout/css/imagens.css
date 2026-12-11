@@ -38,8 +38,7 @@
 /* Janela STAC: miniatura já adicionada e mensagem do último Adicionar (a janela fica aberta para adicionar outras) */
 .im-th.add { position: relative; }
 .im-th.add::after { content: "adicionada"; position: absolute; top: var(--ui-espaco-2); left: var(--ui-espaco-2); padding: 0 var(--ui-espaco-2); border-radius: var(--ui-raio-sm); background: var(--ui-sucesso-claro); border: 1px solid var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); font-size: var(--ui-fonte-xs); line-height: 1.4; }
-.im-status { flex: 0 0 100%; margin: 0; font-size: var(--ui-fonte-sm); color: var(--ui-texto-escuro); }
-.im-status:empty { display: none; }
+.im-status { flex: 0 0 100%; margin: 0; font-size: var(--ui-fonte-sm); }
 
 /* Lista de imagens do card: a imagem além do número de mapas fica guardada, fora do layout */
 #img-lista .queue-item.is-fora .queue-item-name { color: var(--ui-texto-fraco); font-style: italic; }

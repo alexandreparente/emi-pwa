@@ -2,6 +2,7 @@ import { lerComplementos } from '#nucleo/util/complementos-pacote.js';
 import { instalarComplementos, listarComplementos, removerComplemento } from '#plataforma/persistencia/complementos-instalados.js';
 import { itemLista } from '../editores/configuracoes/item-lista.js';
 import { byId as $ } from '#interface/componentes/dom.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 
 /**
@@ -13,9 +14,7 @@ import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta
  * Recebe: nada. Devolve: nada.
  */
 function mensagem(texto, erro) {
-    const p = $('pref-complementos-msg');
-    p.textContent = texto;
-    p.classList.toggle('is-error', !!erro);
+    definirFeedback($('pref-complementos-msg'), texto, erro === true ? 'erro' : erro || 'sucesso');
 }
 
 const contagem = (n) => n + (n === 1 ? ' arquivo' : ' arquivos');
@@ -60,7 +59,7 @@ async function instalar(input) {
     const arquivo = input.files[0];
     input.value = '';
     if (!arquivo) return;
-    mensagem('Lendo ' + arquivo.name + '…');
+    mensagem('Lendo ' + arquivo.name + '…', 'info');
     try {
         const { complementos, ignorados } = await lerComplementos(await arquivo.arrayBuffer());
         await instalarComplementos(complementos);

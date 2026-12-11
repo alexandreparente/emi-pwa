@@ -1,3 +1,4 @@
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { esc } from '../../nucleo/util/texto.js';
 import { legendaValores, ehGeoTiff, tipoRecurso, recursosVisiveis } from '../../nucleo/stac/client.js';
 import { receitasDisponiveis, resumoReceita, permiteDiferenca, nomeDiferenca } from '../../nucleo/stac/composicoes.js';
@@ -241,7 +242,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
     $('im-add').onclick = () => {
         const it = itens[sel]; if (!it) return;
         const recursos = paraAdicionar(it), comps = compsParaAdicionar(it);
-        $('im-status').textContent = aoAdicionar(it, recursos, comps);
+        definirFeedback($('im-status'), aoAdicionar(it, recursos, comps), 'info');
         // as marcas do que entrou são limpas (os recursos só para download continuam marcados)
         const m = marcadosDe(it);
         [...recursos.map(r => r.chave), ...comps.map(compChave)].forEach(k => m.delete(k));
@@ -249,7 +250,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
     };
     $('im-baixar').onclick = () => {
         const it = itens[sel]; if (!it || baixando) return;
-        const status = (t) => { $('im-status').textContent = t; };
+        const status = (t) => definirFeedback($('im-status'), t, 'info');
         baixando = true; botoes();
         // chamada direto do clique: o diálogo Salvar só abre durante o gesto do usuário
         aoBaixar(it, escolhidos(it), status)
@@ -269,7 +270,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
     tela.addEventListener('change', aoTrocarTela); observador.observe($('im-ex-img'));
     limpar = () => { tela.removeEventListener('change', aoTrocarTela); observador.disconnect(); limpar = null; aoCancelar = null; };
     d.addEventListener('close', () => { if (limpar) limpar(); }, { once: true });
-    $('im-status').textContent = '';
+    definirFeedback($('im-status'), '');
     expandir(false);
     montarMiniaturas();
     atualizar();

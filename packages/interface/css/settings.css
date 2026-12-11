@@ -50,7 +50,8 @@
     gap: var(--ui-espaco-4);
 }
 
-.settings-panel .report-info {
+.settings-panel .report-info,
+.settings-panel .feedback {
     margin: 0;
     white-space: pre-line;
 }

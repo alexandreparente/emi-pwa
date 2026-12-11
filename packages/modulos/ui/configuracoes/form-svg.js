@@ -34,7 +34,7 @@ export function criarFormularioSvg({ kind, p, textos }) {
             message(id('msg'), 'Não foi possível usar o arquivo: ' + problema, true);
         } else {
             pendente = chosen;
-            message(id('msg'), textos.carregado + '. Clique em ' + (editingId[kind] ? 'Atualizar para gravar a alteração.' : 'Adicionar para incluir na lista.'));
+            message(id('msg'), textos.carregado + '. Clique em ' + (editingId[kind] ? 'Atualizar para gravar a alteração.' : 'Adicionar para incluir na lista.'), 'info');
         }
         mostrar();
     }

@@ -181,7 +181,7 @@
 </div>
 <div class="rota-detalhe" hidden="" id="rota-detalhe">
 <div aria-label="Perfil da rota" class="rota-perfis" id="rota-perfis" role="group"></div>
-<p aria-live="polite" class="rota-status" hidden="" id="rota-status"></p>
+<div class="br-message info rota-status" hidden="" id="rota-status" role="status"></div>
 <div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span><button class="rota-botao" id="rota-camada" title="Guardar a rota na camada de linhas Rotas (exporta como as outras)" type="button">Criar camada</button></div>
 </div>
 <div aria-label="Modo da barra" class="pesquisa-menu" hidden="" id="pesquisa-menu" role="menu">
@@ -460,7 +460,7 @@
 </select>
 </div>
 <p class="report-info">O nome fica sem acento, em minúsculas e com "_" no lugar do espaço. A coluna entra vazia em todas as feições da camada e vai para a exportação.</p>
-<p class="aviso erro" hidden="" id="coluna-erro" role="alert"></p>
+<p class="feedback danger" hidden="" id="coluna-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">
 <button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
@@ -528,7 +528,7 @@
 <option value="mapa">Só o mapa</option>
 </select>
 </div>
-<p class="aviso erro" hidden="" id="camada-erro" role="alert"></p>
+<p class="feedback danger" hidden="" id="camada-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">
 <button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>

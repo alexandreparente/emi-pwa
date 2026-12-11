@@ -91,7 +91,7 @@ export function criarMotor(mapa, notify) {
     async function carregar(arquivos) {
         for (const arquivo of arquivos) {
             if (!/\.efrb$/i.test(arquivo.name)) { msg(`"${arquivo.name}" não é uma rede de ruas (.efrb).`, true); continue; }
-            msg(`Abrindo "${arquivo.name}"…`);
+            msg(`Abrindo "${arquivo.name}"…`, 'info');
             let entrada;
             try { entrada = await guardarRede(arquivo); }
             catch (e) { msg('Não foi possível guardar a rede: ' + e.message, true); continue; }

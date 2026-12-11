@@ -1,10 +1,11 @@
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
+
 /** Funções pequenas da janela de Configurações: sem estado e sem dependência dos outros módulos dela. */
 
-/** Mostra uma mensagem de resultado (ou de erro) abaixo de um formulário */
+/** Mostra uma mensagem de resultado abaixo de um formulário, no feedback do GovBR-DS (texto vazio esconde). O terceiro
+ *  parâmetro é true para erro, nada para sucesso, ou o tipo ('info', 'sucesso', 'aviso' ou 'erro') */
 export function mensagem(id, texto, erro) {
-    const p = document.getElementById(id);
-    p.textContent = texto;
-    p.classList.toggle('is-error', !!erro);
+    definirFeedback(document.getElementById(id), texto, erro === true ? 'erro' : erro || 'sucesso');
 }
 
 /** Lê o arquivo de texto escolhido em um <input type=file>; devolve null se nenhum foi escolhido */

@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { readVectorFile } from '#nucleo/vector/readers.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
@@ -8,7 +9,6 @@ import { validarFeicoes } from '#nucleo/geo/geometria.js';
 import { userCatalog } from '../persistencia/itens-usuario.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { esc } from '../nucleo/util/texto.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
@@ -29,15 +29,17 @@ export function initCarga({ agendar, camadas, dados }) {
 
     /** Aviso quando a camada principal (a primeira) não tem polígonos: sem eles não há layout */
     function avisarPrincipal(erros = []) {
-        const msgs = erros.map(e => `<p class="aviso erro">${esc(e)}</p>`);
+        // br-message do DS: erro em vermelho, atenção em amarelo (marcas .aviso e .erro para os testes)
+        const msgs = erros.map(e => criarMensagem(e, 'erro', 'aviso erro'));
+        const nome = (c) => { const s = document.createElement('strong'); s.textContent = c.nome; return s; };
         // dados da camada a conferir: mais de uma feição, sobreposição, polígonos minúsculos, pontos em comum (nucleo/camadas/avisos.js)
         state.arquivos.forEach(c => {
-            try { avisosDaCamada(c).forEach(m => msgs.push(`<p class="aviso"><strong>${esc(c.nome)}</strong>: ${esc(m)}</p>`)); }
-            catch (e) { msgs.push(`<p class="aviso"><strong>${esc(c.nome)}</strong>: não foi possível verificar a geometria (${esc(e.message)}).</p>`); }
+            try { avisosDaCamada(c).forEach(m => msgs.push(criarMensagem([nome(c), ': ' + m], 'aviso', 'aviso'))); }
+            catch (e) { msgs.push(criarMensagem([nome(c), `: não foi possível verificar a geometria (${e.message}).`], 'aviso', 'aviso')); }
         });
         const p = principalDe();
-        if (p && !p.features.length) msgs.push(`<p class="aviso">A camada principal ("${esc(p.nome)}") não tem feições, e o layout é enquadrado por ela. Exclua-a.</p>`);
-        $('avisos-vetor').innerHTML = msgs.join('');
+        if (p && !p.features.length) msgs.push(criarMensagem(`A camada principal ("${p.nome}") não tem feições, e o layout é enquadrado por ela. Exclua-a.`, 'aviso', 'aviso'));
+        $('avisos-vetor').replaceChildren(...msgs);
     }
 
     /** Garante uma única principal (a primeira inserida, se nenhuma estiver marcada) */

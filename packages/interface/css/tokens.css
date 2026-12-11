@@ -122,6 +122,7 @@
     --ui-toast-largura: min(520px, calc(100vw - 32px));
     --ui-toast-fonte: var(--ui-fonte-base);
     --ui-toast-padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);
+    --ui-mensagem-padding: var(--ui-espaco-5) var(--ui-espaco-7) var(--ui-espaco-5) var(--ui-espaco-4);   /* br-message fixo (E11): o do toast, denso */
 }
 
 /* Botão de ferramenta (.botao-ferramenta, viewer.css): o botão do GovBR-DS sem superfície (fundo com opacidade 0%, sem

@@ -6,6 +6,7 @@ import { arranjar } from '../persistencia/padroes.js';
 import { acharDado, inserirDado, lerDados, validarDado } from '../nucleo/util/dados-blocos.js';
 import { resolverDado } from '../nucleo/util/dados-auto.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/aplicativo-estado.js';
@@ -94,7 +95,7 @@ export function renderDados() {
 /** Mensagem de erro do campo Valor (vazia esconde) */
 function erro(texto) {
     const p = $('dado-erro');
-    p.textContent = texto; p.hidden = !texto;
+    definirFeedback(p, texto);
     $('dado-valor').setAttribute('aria-invalid', String(!!texto));
     $('dado-valor').closest('.br-input').classList.toggle('danger', !!texto);
 }

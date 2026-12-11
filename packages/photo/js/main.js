@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { initUploadButtons } from '#interface/componentes/govbr-ds-mod/upload/upload.js';
 import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { loadLogoCatalog } from '#plataforma/catalogos/logotipos.js';
@@ -98,9 +99,6 @@ async function iniciar() {
 
 // Falha na carga (itens/, armazenamento do navegador...): o aviso aparece no lugar das páginas, em vez de uma tela em branco
 iniciar().catch(e => {
-    const aviso = document.createElement('p');
-    aviso.className = 'aviso erro';
-    aviso.textContent = 'Falha ao iniciar: ' + e.message;
-    document.getElementById('report-pages').replaceChildren(aviso);
+    document.getElementById('report-pages').replaceChildren(criarMensagem('Falha ao iniciar: ' + e.message, 'erro', 'aviso erro'));
     console.error(e);
 });

@@ -32,7 +32,7 @@ export function initEditor(o) {
     dlg.className = 'help-dialog editor-dialog'; dlg.id = 'editor-layout'; dlg.setAttribute('aria-labelledby', 'ed-title');
     dlg.innerHTML = `<div class="br-modal auto"><div class="br-modal-header"><h2 class="modal-title" id="ed-title">Editor de layout</h2>
 <button aria-label="Fechar editor" class="br-button close circle" id="ed-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
-<div class="ed-barra-msg" id="ed-barra-msg" role="status" aria-live="polite" hidden><span class="icone ed-msg-ic" aria-hidden="true"></span><span class="ed-msg-txt" id="ed-msg-txt"></span><button type="button" class="ed-msg-x" id="ed-msg-x" aria-label="Fechar mensagem"><span class="icone icone-close" aria-hidden="true"></span></button></div>
+<div class="br-message success ed-barra-msg" id="ed-barra-msg" role="status" hidden><div class="icon"><span class="icone ed-msg-ic icone-circle-check" aria-hidden="true"></span></div><div class="content"><span class="message-body" id="ed-msg-txt"></span></div><div class="close"><button type="button" class="br-button circle small" id="ed-msg-x" aria-label="Fechar mensagem"><span class="icone icone-xmark" aria-hidden="true"></span></button></div></div>
 <div class="br-modal-body ed-body">
 <aside class="ed-esq" id="ed-esq"><section class="ed-cfg"><h3>Configurações</h3>
 <div class="br-input small ed-nome"><label for="ed-nome">Nome do modelo</label><input id="ed-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Embargo A4 paisagem"></div>
@@ -146,10 +146,11 @@ export function initEditor(o) {
         estado.geometria(b.id, { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }, 'seta');
     });
 
-    /** Barra de mensagem no topo do editor (estilo QGIS): sucesso (verde) ou erro (vermelho), some sozinha */
+    /** Barra de mensagem no topo do editor (br-message do DS): sucesso (verde) ou erro (vermelho, anunciado na hora), some sozinha */
     let tBarra = 0;
     const barra = (txt, tipo = 'ok') => {
-        const b = $('ed-barra-msg'); b.className = 'ed-barra-msg ed-msg-' + tipo; b.hidden = false;
+        const b = $('ed-barra-msg'); b.className = 'br-message ed-barra-msg ' + (tipo === 'ok' ? 'success' : 'danger'); b.hidden = false;
+        b.setAttribute('role', tipo === 'ok' ? 'status' : 'alert');
         b.querySelector('.ed-msg-ic').className = 'icone ed-msg-ic icone-' + (tipo === 'ok' ? 'circle-check' : 'triangle-exclamation');
         $('ed-msg-txt').textContent = txt;
         clearTimeout(tBarra); tBarra = setTimeout(() => { b.hidden = true; }, tipo === 'ok' ? 4000 : 8000);

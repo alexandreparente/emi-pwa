@@ -149,3 +149,24 @@ dialog .br-modal-header .modal-title {
         justify-content: center;
     }
 }
+
+/* Mensagens fixas na tela (F2c C18, componentes/govbr-ds-mod/mensagem/mensagem.js): br-message em bloco e feedback em
+   linha, do DS. O ícone é o nosso (.icone, máscara SVG), não o da Font Awesome: o espaço depois dele é o do DS (4 px). O
+   br-message sem margem embaixo quando é o último (a lista de avisos não deixa um vão no fim do card) */
+.feedback .icone {
+    flex: none;
+    margin-right: var(--ui-espaco-2);
+}
+
+.br-message:last-child {
+    margin-bottom: 0;
+}
+
+/* interface densa (E11): o espaço interno do texto é o do aviso flutuante, não os 24 px do DS */
+.br-message:not(.toast) .content {
+    padding: var(--ui-mensagem-padding);
+}
+
+.br-message:not(.toast) .icon + .content {
+    padding-left: 0;
+}

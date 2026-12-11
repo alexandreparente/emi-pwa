@@ -2,6 +2,7 @@ import { georreferenciarPdf } from '../nucleo/geopdf/georref.js';
 import { codificarPlano } from '../nucleo/geopdf/geopdf-dados.js';
 import { marcasDadosHtml } from '../nucleo/geopdf/geopdf-marcas.js';
 import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { byId as $, baixarArquivo, fecharPeloFundo } from '#interface/componentes/dom.js';
 
 /**
@@ -22,22 +23,22 @@ export function aplicarDados(plano, raiz = $('report-pages')) {
 export function initGeoPdf() {
     const dlg = $('geopdf-dialog');
     let pdf = null;
-    const msg = (itens, tipo) => { $('geopdf-msg').innerHTML = itens.map(() => `<p class="${tipo}"></p>`).join(''); [...$('geopdf-msg').children].forEach((p, i) => { p.textContent = itens[i]; }); };
-    $('geopdf-abrir').addEventListener('click', () => { msg([], 'ok'); dlg.showModal(); });
+    const msg = (itens, tipo) => { $('geopdf-msg').replaceChildren(...itens.map(t => criarMensagem(t, tipo))); };   // br-message do DS: 'info', 'sucesso' ou 'erro'
+    $('geopdf-abrir').addEventListener('click', () => { msg([]); dlg.showModal(); });
     $('geopdf-close').addEventListener('click', () => dlg.close());
     fecharPeloFundo(dlg);
     $('geopdf-pdf').addEventListener('change', (e) => {
         pdf = e.target.files[0] || null; e.target.value = '';
-        $('geopdf-pdf-nome').textContent = pdf ? pdf.name : 'Nenhum arquivo'; msg([], 'ok');
+        $('geopdf-pdf-nome').textContent = pdf ? pdf.name : 'Nenhum arquivo'; msg([]);
         $('geopdf-run').disabled = !pdf;
     });
     $('geopdf-run').addEventListener('click', async () => {
-        $('geopdf-run').disabled = true; msg(['Verificando o PDF…'], 'ok');
+        $('geopdf-run').disabled = true; msg(['Verificando o PDF…'], 'info');
         try {
             const r = await georreferenciarPdf(await carregarPdfLib(), new Uint8Array(await pdf.arrayBuffer()));
             if (!r.ok) { msg(r.mensagens, 'erro'); return; }
             baixarArquivo(pdf.name.replace(/\.pdf$/i, '') + '-geopdf.pdf', r.bytes, 'application/pdf');
-            msg([`GeoPDF gerado com ${r.mapas} mapa(s) georreferenciado(s).`], 'ok');
+            msg([`GeoPDF gerado com ${r.mapas} mapa(s) georreferenciado(s).`], 'sucesso');
         } catch (err) { msg(['Não foi possível georreferenciar: ' + err.message], 'erro'); }
         finally { $('geopdf-run').disabled = !pdf; }
     });

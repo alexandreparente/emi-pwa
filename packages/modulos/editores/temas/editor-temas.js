@@ -1,6 +1,7 @@
 import { validateThemeCss } from '#nucleo/tema/theme-css.js';
 import { idDoNome, lerTemaCss } from '#nucleo/tema/tema-vars.js';
 import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { faixaRolavel } from '#interface/componentes/faixa-abas.js';
 import { htmlDialogo } from './editor-temas-marcacao.js';
@@ -117,7 +118,7 @@ export function initEditorTemas(o) {
         if (dlg.open) faixa.revelar(dlg.querySelector(`#tema-abas [data-aba="${id}"]`));
     }
 
-    function msg(t, erro) { const p = $('tema-msg'); p.textContent = t; p.classList.toggle('is-error', !!erro); }
+    function msg(t, erro) { definirFeedback($('tema-msg'), t, erro ? 'erro' : 'sucesso'); }
 
     function opcoesBase() {
         const s = $('tema-base');

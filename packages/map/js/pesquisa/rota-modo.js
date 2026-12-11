@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '../nucleo/geo/textos.js';
 import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota-regras.js';
@@ -44,16 +45,20 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
     const qualDe = (el) => (el === inOrigem ? 'origem' : 'destino');
 
     // --- textos e botões
+    // br-message do DS (azul; vermelho e anunciado na hora quando é erro), com o botão da ação, se houver, no texto
     function mostrarStatus(texto, { erro = false, acao = null } = {}) {
-        status.replaceChildren(texto || '');
+        const conteudo = [texto || ''];
         if (acao) {
             const b = criar('button', 'rota-botao', acao.rotulo);
             b.type = 'button';
             b.addEventListener('click', acao.fn);
-            status.append(' ', b);
+            conteudo.push(' ', b);
         }
+        const m = criarMensagem(conteudo, erro ? 'erro' : 'info');
+        status.className = m.className + ' rota-status';
+        status.setAttribute('role', m.getAttribute('role'));
+        status.replaceChildren(...m.childNodes);
         status.hidden = !texto;
-        status.classList.toggle('rota-status-erro', !!erro);
     }
 
     function atualizar() {

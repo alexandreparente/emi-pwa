@@ -3,6 +3,7 @@ import { entradasEfetivas, mesclarOficiais, proprios } from '#nucleo/util/substi
 import { testarServidor } from '../../nucleo/stac/teste.js';
 import { validarReceita, resumoReceita, permiteDiferenca, nomeDiferenca, rampaDasCores, rampaPadrao } from '../../nucleo/stac/composicoes.js';
 import { esc } from '../../nucleo/util/texto.js';
+import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { parseStacRoot } from '../../nucleo/util/tiles.js';
 import { COR_PRINCIPAL, PADROES, TIPOS_GEOM, TRANSP_PADRAO, LARGURA_PRINCIPAL, transpValida, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO, preenche, corNova, simboloSvg, estiloDe } from '../../nucleo/camadas/estilo.js';
 import { opcoesPadrao } from '../../camadas/padrao-geometria-seletor.js';
@@ -68,7 +69,7 @@ async function testStac() {
     const parsed = validarStac(false);
     if (!parsed) return;
     const botao = $('settings-stac-test'), msg = $('settings-stac-msg');
-    botao.disabled = true; message('settings-stac-msg', 'Testando ' + parsed.host + '…');
+    botao.disabled = true; message('settings-stac-msg', 'Testando ' + parsed.host + '…', 'info');
     try {
         const s = sanitizeStac({ ...lerStac(), id: 'u-teste', name: 'teste', url: parsed.url });
         const r = await testarServidor(stacToFonte(s));
@@ -76,9 +77,12 @@ async function testStac() {
         if (r.sugestao.assinatura) $('settings-stac-assinatura').value = r.sugestao.assinatura;
         // cada etapa com o ícone do resultado (SVG, não caractere): circle-check, triangle-exclamation ou xmark
         const etapa = (e) => { const i = iconeEl(e.ok ? 'circle-check' : e.aviso ? 'triangle-exclamation' : 'xmark'); i.classList.add('teste-etapa-' + (e.ok ? 'ok' : e.aviso ? 'aviso' : 'erro')); return [i, ' ' + e.texto]; };
-        const linhas = [...r.etapas.map(etapa), [r.ok ? 'O servidor funciona com o EMILayout.' : 'O servidor ainda não funciona com o EMILayout: veja a etapa marcada em vermelho.']];
+        // o resumo, no fim, no feedback do DS (verde ou vermelho); as etapas acima, em texto com o ícone de cada uma
+        const resumo = document.createElement('span');
+        definirFeedback(resumo, r.ok ? 'O servidor funciona com o EMILayout.' : 'O servidor ainda não funciona com o EMILayout: veja a etapa marcada em vermelho.', r.ok ? 'sucesso' : 'erro');
+        const linhas = [...r.etapas.map(etapa), [resumo]];
+        msg.classList.remove('feedback', 'info', 'success', 'warning', 'danger'); msg.classList.add('report-info'); msg.hidden = false;
         msg.replaceChildren(...linhas.flatMap((l, i) => i ? [document.createElement('br'), ...l] : l));
-        msg.classList.toggle('is-error', !r.ok);
     } catch (err) { message('settings-stac-msg', 'Não foi possível testar: ' + (err.message || err), true); }
     botao.disabled = false;
 }

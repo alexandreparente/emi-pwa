@@ -24,10 +24,7 @@ body.arrastando-arquivo .sidebar .dropzone-grid .drop-btn { outline: 2px dashed 
 #geopdf-dialog { width: min(560px, 94vw); }
 .geopdf-passos { margin: 0; padding-left: var(--ui-espaco-recuo); font-size: var(--ui-fonte-base); line-height: 1.5; }
 .geopdf-acoes { display: flex; justify-content: flex-end; }
-.geopdf-msg { font-size: var(--ui-fonte-base); line-height: 1.45; }
-.geopdf-msg p { margin: 0 0 var(--ui-espaco-3); padding: var(--ui-espaco-4) var(--ui-espaco-6); border-left: 4px solid; }
-.geopdf-msg .ok { background: var(--ui-sucesso-claro); border-color: var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); }
-.geopdf-msg .erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); color: var(--ui-perigo-escuro); }
+.geopdf-msg { display: flex; flex-direction: column; gap: var(--ui-espaco-3); }
 
 /* Configurações > Serviços STAC > Testar: ícone do resultado de cada etapa */
 .teste-etapa-ok { color: var(--ui-sucesso-escuro); }

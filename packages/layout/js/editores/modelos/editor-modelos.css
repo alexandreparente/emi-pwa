@@ -70,13 +70,8 @@
 .ed-dica[hidden] { display: none; }
 
 /* Barra de mensagem no topo do editor (estilo QGIS) */
-.ed-barra-msg { display: flex; align-items: center; gap: var(--ui-espaco-5); padding: var(--ui-espaco-4) var(--ui-espaco-7); font-size: var(--ui-fonte-base); border-bottom: 1px solid; }
-.ed-barra-msg[hidden] { display: none; }
-.ed-barra-msg.ed-msg-ok { background: var(--ui-sucesso-claro); border-color: var(--ui-sucesso-borda); color: var(--ui-sucesso-escuro); }
-.ed-barra-msg.ed-msg-erro { background: var(--ui-perigo-claro); border-color: var(--ui-perigo-borda); color: var(--ui-perigo-texto); }
-.ed-msg-ic { font-size: var(--ui-fonte-xl); flex: none; }
-.ed-msg-txt { flex: 1; }
-.ed-msg-x { display: inline-flex; align-items: center; border: 0; background: transparent; font-size: var(--ui-fonte-lg); line-height: 1; cursor: pointer; color: inherit; padding: 0 var(--ui-espaco-2); }
+.ed-barra-msg.br-message { margin: 0; }
+.ed-barra-msg .close { align-self: center; margin-top: 0; }
 
 /* O contorno tracejado do foco não pode ser cortado pelos contêineres com overflow: folga interna compensada por margem negativa */
 .ed-esq, .ed-lateral, .ed-prop { padding: var(--ui-espaco-4); margin: calc(-1 * var(--ui-espaco-4)); }

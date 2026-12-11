@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { pageDims } from './nucleo/layout/model.js';
 import { iniciarNumero } from '#interface/componentes/govbr-ds-mod/numero/numero.js';
 import { iniciarTooltip } from '#interface/componentes/govbr-ds-mod/tooltip/tooltip.js';
@@ -23,7 +24,6 @@ import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { state, bus } from './nucleo/aplicativo-estado.js';
 import { renderDados } from './report/dados-cartao.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { esc } from './nucleo/util/texto.js';
 import { initModelos } from './modelos/seletor.js';
 import { initCarga } from './camadas/carga.js';
 import { initDefinicoes } from './ui/definicoes-tela.js';
@@ -132,4 +132,4 @@ async function init() {
     window.__emilayout = { st: state, render, carregarArquivos: carga.carregarArquivos, aplicarModelo: modelos.aplicar, camadas };   // gancho de teste: tests/ lê e comanda o estado por aqui (documentado no README)
 }
 
-init().catch(e => { document.getElementById('report-pages').innerHTML = `<p class="aviso erro">Falha ao iniciar: ${esc(e.message)}</p>`; });
+init().catch(e => { document.getElementById('report-pages').replaceChildren(criarMensagem('Falha ao iniciar: ' + e.message, 'erro', 'aviso erro')); });

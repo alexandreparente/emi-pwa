@@ -1,9 +1,9 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { marcarEstouros } from '../nucleo/render/estouro.js';
 import { rotuloBloco } from '../nucleo/layout/model.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '#interface/componentes/dom.js';
-import { esc } from '../nucleo/util/texto.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { atualizarLegendaColunas } from './legenda-colunas.js';
 
@@ -20,8 +20,10 @@ export function avisarEstouro() {
     // centroide perto da divisa do município (a malha do IBGE é simplificada): o aviso fica aqui, não mais sob o mapa de localização
     const perto = (state.modelo.blocos || []).filter(b => b.tipo === 'localizacao' && (b.props || {}).enquadramento !== 'estado')
         .map(b => (state.localizacoes || {})[b.id]).find(L => L && L.svg && L.distDivisaM < DIST_DIVISA_AVISO);
-    const avisoDivisa = perto ? `<p class="aviso">Atenção: o centroide está a ${Math.round(perto.distDivisaM)} m da divisa municipal (malha simplificada); confira o município.</p>` : '';
-    if (el) el.innerHTML = avisoDivisa + (nomes.length ? `<p class="aviso">O conteúdo não cabe nos blocos: ${nomes.map(esc).join(', ')}. Aumente o bloco no editor do modelo ou reduza o conteúdo.</p>` : '');
+    const avisos = [];
+    if (perto) avisos.push(criarMensagem(`Atenção: o centroide está a ${Math.round(perto.distDivisaM)} m da divisa municipal (malha simplificada); confira o município.`, 'aviso', 'aviso'));
+    if (nomes.length) avisos.push(criarMensagem(`O conteúdo não cabe nos blocos: ${nomes.join(', ')}. Aumente o bloco no editor do modelo ou reduza o conteúdo.`, 'aviso', 'aviso'));
+    if (el) el.replaceChildren(...avisos);
 }
 
 export function atualizarEscala() {

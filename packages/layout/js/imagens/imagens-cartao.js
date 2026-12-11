@@ -1,3 +1,4 @@
+import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { searchItems, listarColecoes, legendaValores, itemComRecurso } from '../nucleo/stac/client.js';
 import { assinarHref } from './assinar.js';
 import { fromUtm } from '#nucleo/geo/utm.js';
@@ -67,7 +68,7 @@ export function initImagens({ agendar, aviso }) {
         $('img-limpar').disabled = !total;
         lista.innerHTML = total ? '' : '<div class="queue-empty-msg">Nenhuma imagem adicionada.</div>';
         const fora = avisoForaDaArea(state.modelo, state.imagens, rotuloBloco);   // imagem que não cobre a área do seu mapa
-        $('avisos-imagens').innerHTML = fora ? `<p class="aviso">${esc(fora)}</p>` : '';
+        $('avisos-imagens').replaceChildren(...(fora ? [criarMensagem(fora, 'aviso', 'aviso')] : []));
         const est = estadosDiferenca(state.imagens), blocos = blocosDaLista(state.imagens);
         state.imagens.forEach((im, i) => {
             // par ligado: as duas linhas em destaque; a de cima move o par, a de baixo fica sem comandos até desligar

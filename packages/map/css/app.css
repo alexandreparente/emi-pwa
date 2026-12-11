@@ -20,7 +20,6 @@
 
 .mapa .aviso {
     margin: var(--ui-espaco-8);
-    color: var(--ui-perigo-escuro);
 }
 
 /* CAIXA DE FERRAMENTAS: uma coluna de botões (.botao-ferramenta, viewer.css: o desenho dos botões da caixa de
@@ -1021,11 +1020,6 @@
 
 .rota-status {
     margin: 0;
-    color: var(--ui-texto-secundario);
-}
-
-.rota-status-erro {
-    color: var(--ui-perigo-texto);
 }
 
 .rota-resultado {

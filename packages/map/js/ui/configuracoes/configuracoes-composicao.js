@@ -122,7 +122,7 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
         const ativo = mapaBaseEmUso(lista, state.preferencias.mapaBase, defaultId);
         const item = (p) => ({
             texto: p.name, dica: `${p.name}\n${p.template}${p.creditText ? '\n' + p.creditText : ''}`,
-            selecao: { selecionado: ativo && p.id === ativo.id, aoSelecionar: () => { usar(p.id); msg(`Em uso: ${p.name}.`); } },
+            selecao: { selecionado: ativo && p.id === ativo.id, aoSelecionar: () => { usar(p.id); msg(`Em uso: ${p.name}.`, 'info'); } },
             icone: ativo && p.id === ativo.id ? iconeHtml('check') : undefined,
             ...(p.usuario ? { tituloRemover: 'Excluir ' + p.name, aoRemover: () => excluir(p) } : {}),
         });
@@ -174,7 +174,7 @@ function iniciarEnderecos(mudar) {
     byId('rotas-endereco-gps').addEventListener('click', () => {
         if (!state.gps) { msg('Ligue o GPS (rodapé) e espere a posição, com precisão de até 15 m.', true); return; }
         coord.value = `${formatNumberPt(state.gps.lat, 6)}, ${formatNumberPt(state.gps.lon, 6)}`;
-        msg('Coordenada da posição do GPS. Dê um nome e toque em Adicionar.');
+        msg('Coordenada da posição do GPS. Dê um nome e toque em Adicionar.', 'info');
     });
     byId('rotas-endereco-add').addEventListener('click', () => {
         let novo;

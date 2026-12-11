@@ -1,6 +1,6 @@
-import { zipEntries, zipRead } from '../util/zip.js';
+import { zipEntries, zipRead } from '../util/zip-leitor.js';
 
-/** KMZ (KML compactado): o leitor ZIP genérico está em nucleo/util/zip.js */
+/** KMZ (KML compactado): o leitor ZIP genérico está em nucleo/util/zip-leitor.js */
 
 /** Texto do KML dentro de um KMZ: doc.kml ou o primeiro .kml */
 export async function kmlFromKmz(buf) {

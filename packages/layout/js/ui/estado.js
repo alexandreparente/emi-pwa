@@ -1,6 +1,6 @@
 import { marcarEstouros } from '../nucleo/render/estouro.js';
 import { rotuloBloco } from '../nucleo/layout/model.js';
-import { formatNumberPt } from '#nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { esc } from '../nucleo/util/texto.js';

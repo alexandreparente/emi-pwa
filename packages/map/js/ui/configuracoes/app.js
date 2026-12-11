@@ -10,7 +10,7 @@ import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
 import { novoEndereco } from '../../nucleo/rota.js';
-import { formatNumberPt } from '#nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { bus, state } from '../../nucleo/estado.js';
 
 /**

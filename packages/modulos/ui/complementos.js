@@ -1,4 +1,4 @@
-import { lerComplementos } from '#nucleo/util/complementos.js';
+import { lerComplementos } from '#nucleo/util/complementos-pacote.js';
 import { instalarComplementos, listarComplementos, removerComplemento } from '#plataforma/persistencia/complementos.js';
 import { itemLista } from '../editores/configuracoes/item-lista.js';
 import { byId as $ } from '#interface/componentes/dom.js';
@@ -6,7 +6,7 @@ import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta
 
 /**
  * Configurações > Geral > Complementos, comum aos dois aplicativos: instala um pacote .zip com itens_addons/<nome>/ (lido por
- * nucleo/util/complementos.js, gravado por persistencia/complementos.js) e lista os instalados, um por pasta, cada um com a
+ * nucleo/util/complementos-pacote.js, gravado por persistencia/complementos.js) e lista os instalados, um por pasta, cada um com a
  * lixeira (apaga a pasta). Os catálogos são lidos ao abrir o aplicativo: depois de instalar ou remover, uma pergunta oferece
  * atualizar agora (recarrega a página) ou depois (a janela de Configurações continua aberta).
  * Ids (descrição das abas, html.js): pref-complementos (arquivo), pref-complementos-msg, pref-complementos-count, pref-complementos-list.

@@ -1,4 +1,4 @@
-import { formatNumberPt } from '#nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { normalizar } from './pesquisa.js';
 
 /**

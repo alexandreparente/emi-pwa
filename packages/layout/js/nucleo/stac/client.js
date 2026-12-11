@@ -1,4 +1,4 @@
-import { formatDataExtenso } from '#nucleo/geo/format.js';
+import { formatDataExtenso } from '#nucleo/geo/coordenadas-formato.js';
 
 /**
  * Cliente STAC mínimo (STAC API: POST /search e GET /collections). Busca e descreve itens; a leitura dos pixels (COG) fica

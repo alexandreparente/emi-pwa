@@ -1,5 +1,5 @@
 import { areaM2 } from '#nucleo/geo/geometria.js';
-import { formatDms, formatNumberPt } from '#nucleo/geo/format.js';
+import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 
 /**
  * Itens da lista Dados que são calculados a partir dos dados vetoriais (card 7):

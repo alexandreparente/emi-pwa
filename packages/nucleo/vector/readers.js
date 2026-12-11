@@ -1,5 +1,5 @@
 import { child, descendants, parseXml, textOf } from './xml.js';
-import { kmlFromKmz } from './zip.js';
+import { kmlFromKmz } from './kmz-leitor.js';
 import { gpkgParaGeoJson } from './gpkg.js';
 
 /**

@@ -1,5 +1,5 @@
 import { mapasEmOrdem } from './model.js';
-import { formatDataNumerica } from '#nucleo/geo/format.js';
+import { formatDataNumerica } from '#nucleo/geo/coordenadas-formato.js';
 import { bandasUsadas } from '../stac/client.js';
 import { permiteDiferenca, nomeDiferenca, validarReceita, bandasDaReceita } from '../stac/composicoes.js';
 

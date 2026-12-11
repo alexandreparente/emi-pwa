@@ -1,4 +1,4 @@
-import { zipEntries, zipRead } from './zip.js';
+import { zipEntries, zipRead } from './zip-leitor.js';
 import { svgProblem } from './svg.js';
 
 /**

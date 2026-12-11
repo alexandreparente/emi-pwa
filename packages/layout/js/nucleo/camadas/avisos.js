@@ -1,4 +1,4 @@
-import { formatNumberPt } from '#nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 
 /**
  * Aviso sobre os dados de uma camada: tem mais de uma feição. Nada além disso é verificado (sobreposição, polígonos

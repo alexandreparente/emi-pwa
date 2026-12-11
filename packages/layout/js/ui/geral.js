@@ -4,7 +4,7 @@ import { sanitizeEscalas } from '../nucleo/geo/scale.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 import { itemLista } from '#modulos/editores/configuracoes/item-lista.js';
-import { formatNumberPt } from '#nucleo/geo/format.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { byId as $ } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/estado.js';
 

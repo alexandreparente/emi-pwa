@@ -3,7 +3,7 @@ const { pathToFileURL } = require('url');
 const { afirmar, RAIZ } = require('../lib');
 
 /* Complementos (Configurações > Geral): o pacote .zip tem itens_addons/<nome>/, uma pasta por complemento, na estrutura de itens/.
- * nucleo/util/complementos.js lê (só .json válido, .svg seguro e .css dentro de uma pasta de catálogo, sem `..`); o sw.js soma as
+ * nucleo/util/complementos-pacote.js lê (só .json válido, .svg seguro e .css dentro de uma pasta de catálogo, sem `..`); o sw.js soma as
  * listas aos itens do aplicativo com nucleo/util/somar-json.js (nada é substituído) e lê o mesmo cache que persistencia/complementos.js grava. Roda no Node. */
 const imp = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
 
@@ -30,7 +30,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle
 module.exports = {
     nome: 'Complementos: itens_addons/<nome>/ no .zip, só catálogos válidos, listas somadas às do aplicativo',
     async run() {
-        const { lerComplementos, caminhoComplemento } = await imp('nucleo/util/complementos.js');
+        const { lerComplementos, caminhoComplemento } = await imp('nucleo/util/complementos-pacote.js');
         const r = await lerComplementos(zip({
             'itens_addons/EMI-PB/logotipos/logotipos.json': '{"logotipos":[{"id":"a","nome":"A","arquivo":"a.svg"}]}',
             'itens_addons/EMI-PB/logotipos/a.svg': SVG,

@@ -1,5 +1,5 @@
 /**
- * Complementos instalados (Configurações > Geral): os arquivos de cada complemento (nucleo/util/complementos.js) ficam no Cache
+ * Complementos instalados (Configurações > Geral): os arquivos de cada complemento (nucleo/util/complementos-pacote.js) ficam no Cache
  * Storage do navegador, no endereço que teriam em itens_addons/<nome>/ deste aplicativo. O service worker (sw.js) soma o que
  * eles trazem aos itens/ do aplicativo; os catálogos não sabem de onde vêm. Instalar um complemento que já existe substitui
  * a pasta dele; remover apaga a pasta. Cada aplicativo tem os seus.

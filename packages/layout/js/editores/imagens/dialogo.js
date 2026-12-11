@@ -2,7 +2,7 @@ import { esc } from '../../nucleo/util/texto.js';
 import { legendaValores, ehGeoTiff, tipoRecurso, recursosVisiveis } from '../../nucleo/stac/client.js';
 import { receitasDisponiveis, resumoReceita, permiteDiferenca, nomeDiferenca } from '../../nucleo/stac/composicoes.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
-import { formatDataExtenso, formatDataNumerica } from '#nucleo/geo/format.js';
+import { formatDataExtenso, formatDataNumerica } from '#nucleo/geo/coordenadas-formato.js';
 import { fecharPeloFundo } from '#interface/componentes/dom.js';
 import { montarCarrossel } from '#interface/componentes/govbr-ds-mod/carrossel/carrossel.js';
 import { acordeaoHtml, ligarAcordeao } from '#interface/componentes/govbr-ds-mod/acordeao/acordeao.js';

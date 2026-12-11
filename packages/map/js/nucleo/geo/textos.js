@@ -1,4 +1,4 @@
-import { formatDms, formatNumberPt } from '#nucleo/geo/format.js';
+import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { toUtm } from '#nucleo/geo/utm.js';
 
 /**

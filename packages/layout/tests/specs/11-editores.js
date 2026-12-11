@@ -32,6 +32,18 @@ module.exports = {
         await page.evaluate(() => { const s = document.getElementById('pg-ori'); s.value = 'paisagem'; s.dispatchEvent(new Event('change', { bubbles: true })); });
         await page.waitForTimeout(300);
         afirmar.ok(await page.evaluate(() => /297×210/.test(document.getElementById('ed-lista').textContent)), 'a orientação paisagem (br-select) deve atualizar a página do modelo');
+        // teclado: as linhas das listas de páginas e de blocos recebem o Tab; Enter ou Espaço seleciona e o foco fica na linha
+        await page.fill('#ed-pag-nome', 'Anexo'); await page.click('#ed-pag-add'); await page.waitForTimeout(200);
+        const tecla = (sel, k) => page.evaluate(([q, key]) => { const e = document.querySelector(q); e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); }, [sel, k]);
+        const pags = () => page.evaluate(() => [...document.querySelectorAll('#ed-pags tr[data-id]')].map(t => ({ tab: t.tabIndex, atual: t.getAttribute('aria-current') === 'true', foco: document.activeElement === t })));
+        let ps = await pags();
+        afirmar.ok(ps.length >= 2 && ps.every(p => p.tab === 0), 'linhas da lista de páginas recebem o Tab: ' + JSON.stringify(ps));
+        const naoAtual = ps.findIndex(p => !p.atual);
+        await tecla(`#ed-pags tr[data-id]:nth-child(${naoAtual + 1})`, 'Enter'); await page.waitForTimeout(200);
+        ps = await pags();
+        afirmar.ok(ps[naoAtual].atual && ps[naoAtual].foco, 'Enter na linha da página: ela vira a atual e o foco fica nela: ' + JSON.stringify(ps));
+        await tecla('#ed-lista .ed-li.pagina', ' '); await page.waitForTimeout(200);
+        afirmar.ok(await page.evaluate(() => { const li = document.querySelector('#ed-lista .ed-li.pagina'); return li.tabIndex === 0 && li.getAttribute('aria-current') === 'true' && document.activeElement === li; }), 'Espaço no item Página da lista de blocos: selecionado e com o foco');
         await page.keyboard.press('Escape'); await page.waitForTimeout(300);
         // ---- editor de temas: criar, aparecer no seletor de temas, editar
         await page.click('#settings-tab-themes');

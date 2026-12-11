@@ -69,7 +69,9 @@ export function initEditor(o) {
         montarLista($('ed-lista'), estado);
         if (!depoisForm) montarPropriedades($('ed-props'), estado, o.aviso);
         const v = estado.paginasVista();
-        $('ed-pags').innerHTML = v.map(p => `<tr class="camada-linha${p.id === estado.vista ? ' is-selected' : ''}" data-id="${esc(p.id)}" title="${p.tabela ? 'Página das tabelas (criada pelo bloco Tabela de dados)' : ''}"><td class="col-camada">${esc(p.nome)}</td><td class="col-acoes">${p.fixa || p.tabela ? '' : `<button class="br-button circle small camada-btn is-excluir" data-acao="del-pag" type="button" aria-label="Excluir ${esc(p.nome)}" title="Excluir a página e os blocos dela">${iconeHtml('trash-can')}</button>`}</td></tr>`).join('');
+        const ativo = document.activeElement, focoPag = $('ed-pags').contains(ativo) && ativo.matches('tr[data-id]') ? ativo.dataset.id : null;
+        $('ed-pags').innerHTML = v.map(p => `<tr class="camada-linha${p.id === estado.vista ? ' is-selected' : ''}" data-id="${esc(p.id)}" tabindex="0"${p.id === estado.vista ? ' aria-current="true"' : ''} title="${p.tabela ? 'Página das tabelas (criada pelo bloco Tabela de dados)' : ''}"><td class="col-camada">${esc(p.nome)}</td><td class="col-acoes">${p.fixa || p.tabela ? '' : `<button class="br-button circle small camada-btn is-excluir" data-acao="del-pag" type="button" aria-label="Excluir ${esc(p.nome)}" title="Excluir a página e os blocos dela">${iconeHtml('trash-can')}</button>`}</td></tr>`).join('');
+        if (focoPag) [...$('ed-pags').querySelectorAll('tr[data-id]')].find(tr => tr.dataset.id === focoPag)?.focus();
         canvas.render();
         mostrarZoom();
         const p = estado.hist.pode();
@@ -110,6 +112,12 @@ export function initEditor(o) {
     $('ed-pags').addEventListener('click', (ev) => {
         const tr = ev.target.closest('tr[data-id]'); if (!tr) return;
         if (ev.target.closest('[data-acao="del-pag"]')) estado.removerPagina(tr.dataset.id); else estado.irParaVista(tr.dataset.id);
+    });
+    // teclado: Enter ou Espaço na linha (não no botão de excluir) mostra a página
+    $('ed-pags').addEventListener('keydown', (ev) => {
+        const tr = ev.target.closest('tr[data-id]');
+        if (!tr || ev.target !== tr || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+        ev.preventDefault(); estado.irParaVista(tr.dataset.id);
     });
     const inserirPagina = () => { if (estado.adicionarPagina($('ed-pag-nome').value)) $('ed-pag-nome').value = ''; else o.aviso('Limite de páginas atingido.'); };
     $('ed-pag-add').addEventListener('click', inserirPagina);

@@ -1,5 +1,4 @@
 import { parseGeoJson } from '#nucleo/vector/readers.js';
-import { analisarPoligonos } from '#nucleo/geo/geometria.js';
 import { medidorDe } from './medicao.js';
 
 /**
@@ -42,12 +41,12 @@ export function paraGeometria(f) {
 /**
  * Medidas de uma geometria GeoJSON, com o medidor de geo/medicao.js (sem ele, o padrão).
  * @returns {{ tipo: 'poligono'|'linha'|'ponto', areaM2?: number, perimetroM?: number, comprimentoM?: number, ponto: number[]|null }}
- *   ponto: [lat, lon] (no polígono, o ponto na superfície; na linha, null)
+ *   ponto: [lat, lon] (no polígono, o da função de centroide das Medições: ponto na superfície ou centroide; na linha, null)
  */
 export function medir(geometry, medidor = medidorDe(null)) {
     const fs = daGeometria(geometry);
     const k = fs[0].kind;
     if (k === 'point') return { tipo: 'ponto', ponto: fs[0].c };
     if (k === 'line') return { tipo: 'linha', comprimentoM: fs.reduce((s, f) => s + medidor.comprimento(f.coords), 0), ponto: null };
-    return { tipo: 'poligono', areaM2: medidor.area(fs), perimetroM: fs.reduce((s, f) => s + medidor.perimetro(f.rings), 0), ponto: analisarPoligonos(fs).pontoSuperficie };
+    return { tipo: 'poligono', areaM2: medidor.area(fs), perimetroM: fs.reduce((s, f) => s + medidor.perimetro(f.rings), 0), ponto: medidor.ponto(fs) };
 }

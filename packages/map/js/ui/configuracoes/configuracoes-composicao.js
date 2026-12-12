@@ -100,14 +100,23 @@ function iniciarMedicoes(mudar) {
         if (JSON.stringify(atual[qual]) === JSON.stringify(e)) return;
         mudar({ ...state.preferencias, medicao: { ...atual, [qual]: e } });
     }
+    // centroide: só a função (ponto na superfície ou centroide)
+    const funcao = byId('med-centroide-funcao');
+    const mostrarCentroide = () => { funcao.value = state.preferencias.medicao.centroide.funcao; sincronizarSelect(funcao); };
+    funcao.addEventListener('change', () => {
+        const atual = state.preferencias.medicao;
+        if (atual.centroide.funcao !== funcao.value) mudar({ ...state.preferencias, medicao: { ...atual, centroide: { funcao: funcao.value } } });
+    });
+    mostrarCentroide();
     QUAIS.forEach(qual => {
         mostrar(qual);
         ['metodo', 'sistema', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
         el(qual, 'def').addEventListener('change', () => gravar(qual));
     });
     byId('med-restaurar').addEventListener('click', () => {
-        mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { ...MEDICAO_PADRAO.buffer } } });
+        mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { ...MEDICAO_PADRAO.buffer }, centroide: { ...MEDICAO_PADRAO.centroide } } });
         QUAIS.forEach(mostrar);
+        mostrarCentroide();
     });
 }
 

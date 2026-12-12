@@ -45,22 +45,26 @@ function poligonoJsts(feicao) {
 const cache = new WeakMap();
 
 /**
- * Área e ponto na superfície dos polígonos de uma lista de feições (em cache pela própria lista, que não muda depois de lida).
+ * Área, ponto na superfície e centroide dos polígonos de uma lista de feições (em cache pela própria lista, que não muda
+ * depois de lida). O ponto na superfície (getInteriorPoint) fica sempre dentro do polígono; o centroide (getCentroid, o centro
+ * de massa da área em Albers) pode cair fora, num polígono côncavo ou com furo.
  * @param {{kind:string, rings?:number[][][]}[]} todas feições da camada
- * @returns {{areaM2:number, pontoSuperficie:number[]|null}} pontoSuperficie: [lat, lon]
+ * @returns {{areaM2:number, pontoSuperficie:number[]|null, centroide:number[]|null}} pontos: [lat, lon]
  */
 export function analisarPoligonos(todas) {
     if (cache.has(todas)) return cache.get(todas);
     const { jsts } = libs();
     const polis = todas.filter(f => f.kind === 'poly').map(poligonoJsts).filter(Boolean);
     const areaM2 = polis.reduce((s, p) => s + p.getArea(), 0);
-    let pontoSuperficie = null;
+    let pontoSuperficie = null, centroide = null;
     try {
         const alvo = new jsts.geom.GeometryFactory().createMultiPolygon(polis);
         const c = alvo.isEmpty() ? null : alvo.getInteriorPoint().getCoordinate();
         pontoSuperficie = c ? deAlbers([c.x, c.y]) : null;
-    } catch { pontoSuperficie = null; }
-    const r = { areaM2, pontoSuperficie };
+        const m = alvo.isEmpty() ? null : alvo.getCentroid().getCoordinate();
+        centroide = m ? deAlbers([m.x, m.y]) : null;
+    } catch { pontoSuperficie = null; centroide = null; }
+    const r = { areaM2, pontoSuperficie, centroide };
     cache.set(todas, r);
     return r;
 }

@@ -16,13 +16,15 @@ import { distanciaM, elipsoide, fechar } from './geodesia.js';
  * Buffer (nucleo/edicao/buffer.js): sempre plano, numa projeção em metros: { projecao: 'aeqd' | 'utm' | 'outra', def }; a
  *   azimutal equidistante centrada na feição (padrão), a UTM SIRGAS 2000 do fuso da feição ou outra projeção em metros.
  * Nomes na tela: os oficiais (EPSG), como SIRGAS 2000 / Brasil Albers (EPSG:10857), a mesma definição de ALBERS_DEF.
- * O ponto na superfície (centroide) é sempre o do JSTS em Albers (geo/geometria.js).
+ * Centroide do polígono: { funcao: 'superficie' | 'centroide' }: o ponto na superfície (padrão, sempre dentro do polígono)
+ *   ou o centroide (centro de massa, que pode cair fora), os dois do JSTS em Albers (geo/geometria.js); vale para o botão
+ *   Centroide, as Propriedades e os rótulos.
  * Bibliotecas lidas de globalThis: proj4, jsts, geodesic. Funções puras.
  *
- *   MEDICAO_PADRAO, METODOS, SISTEMAS, PROJECOES, PROJECOES_DE (as de cada medida), PROJECOES_BUFFER
- *   sanearMedicao(raw) → { area, comprimento, buffer }  definicaoProjecao(texto) → def proj4 (lança Error com o motivo)
+ *   MEDICAO_PADRAO, METODOS, SISTEMAS, PROJECOES, PROJECOES_DE (as de cada medida), PROJECOES_BUFFER, FUNCOES_CENTROIDE
+ *   sanearMedicao(raw) → { area, comprimento, buffer, centroide }  definicaoProjecao(texto) → def proj4 (lança Error com o motivo)
  *   defBuffer(escolha, [lat, lon] do centro da feição) → def proj4 da projeção do buffer
- *   medidorDe(medicao) → { area(feicoes), comprimento(coords), perimetro(rings), distancia(a, b), descricao: { area, comprimento } }
+ *   medidorDe(medicao) → { area(feicoes), comprimento(coords), perimetro(rings), distancia(a, b), ponto(feicoes), descricao: { area, comprimento } }
  * Coordenadas [lat, lon]; feições no formato dos leitores ({ kind: 'poly', rings }).
  */
 export const METODOS = { elipsoidal: 'Geodésico / elipsoidal', plano: 'Planimétrico' };
@@ -35,10 +37,12 @@ export const PROJECOES_DE = {
     comprimento: { utm: PROJECOES.utm, outra: PROJECOES.outra },
 };
 export const PROJECOES_BUFFER = { aeqd: 'SIRGAS 2000 / Azimutal Equidistante (centro na feição)', utm: 'SIRGAS 2000 / UTM (fuso da feição)', outra: 'Outra (código EPSG ou definição proj4)' };
+export const FUNCOES_CENTROIDE = { superficie: 'Ponto na superfície', centroide: 'Centroide' };
 export const MEDICAO_PADRAO = Object.freeze({
     area: Object.freeze({ metodo: 'plano', sistema: 'sirgas2000', projecao: 'albers', def: '' }),
     comprimento: Object.freeze({ metodo: 'elipsoidal', sistema: 'sirgas2000', projecao: 'utm', def: '' }),
     buffer: Object.freeze({ projecao: 'aeqd', def: '' }),
+    centroide: Object.freeze({ funcao: 'superficie' }),
 });
 
 function libs() {
@@ -94,7 +98,8 @@ function sanearBuffer(raw) {
 
 export function sanearMedicao(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    return { area: sanearEscolha(r.area, 'area'), comprimento: sanearEscolha(r.comprimento, 'comprimento'), buffer: sanearBuffer(r.buffer) };
+    const funcao = r.centroide && FUNCOES_CENTROIDE[r.centroide.funcao] ? r.centroide.funcao : MEDICAO_PADRAO.centroide.funcao;
+    return { area: sanearEscolha(r.area, 'area'), comprimento: sanearEscolha(r.comprimento, 'comprimento'), buffer: sanearBuffer(r.buffer), centroide: { funcao } };
 }
 
 /** Projeção do buffer para uma feição de centro [lat, lon]: azimutal equidistante centrada nele (GRS80, o elipsoide do
@@ -173,6 +178,8 @@ function criarMedidor(medicao) {
         /** Perímetro (m): soma dos anéis (externo e furos), cada um fechado */
         perimetro: (rings) => rings.reduce((s, r) => s + (r.length < 2 ? 0 : comprimento(fechar(r))), 0),
         distancia: (a, b) => comprimento([a, b]),
+        /** Ponto [lat, lon] dos polígonos de uma lista de feições: o da função de centroide escolhida, ou null */
+        ponto: (feicoes) => analisarPoligonos(feicoes)[(medicao.centroide || MEDICAO_PADRAO.centroide).funcao === 'centroide' ? 'centroide' : 'pontoSuperficie'],
         descricao: { area: descrever(ea), comprimento: descrever(ec) },
     };
 }

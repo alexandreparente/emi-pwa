@@ -7,7 +7,7 @@ import { feicoesDaCamada, ligarBotao } from './buffer-ferramenta.js';
 /**
  * Centroides de uma camada de polígonos: o botão Centroide da caixa de ferramentas (a camada selecionada na lista) e o
  * item do menu de contexto (a camada da feição tocada) pedem (bus 'pedir-centroides', camada). Cada polígono dá o seu
- * ponto na superfície (interiorPoint do JSTS, o mesmo do QGIS e do EMILayout), numa camada nova de pontos,
+ * ponto pela função escolhida em Configurações > Medições (ponto na superfície ou centroide, do JSTS), numa camada nova de pontos,
  * "<camada> (centroide)" (bus 'criar-camada-derivada'), com os atributos da feição.
  * Devolve: nada.
  */

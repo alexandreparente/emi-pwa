@@ -44,7 +44,18 @@ module.exports = {
         // métodos de medição
         const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('js/nucleo/geo/medicao.js');
         const padrao = medidorDe(sanearMedicao({}));
-        afirmar.igual(sanearMedicao({}), { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { projecao: 'aeqd', def: '' } }, 'padrão: área plana em Albers, comprimento elipsoidal, buffer na azimutal equidistante');
+        afirmar.igual(sanearMedicao({}), { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { projecao: 'aeqd', def: '' }, centroide: { funcao: 'superficie' } }, 'padrão: área plana em Albers, comprimento elipsoidal, buffer na azimutal equidistante, ponto na superfície');
+        afirmar.igual(sanearMedicao({ centroide: { funcao: 'x' } }).centroide, { funcao: 'superficie' }, 'função de centroide desconhecida volta ao padrão');
+        // polígono em U (100 m × 100 m, vão de 60 m × 80 m): o centroide cai no vão, o ponto na superfície fica dentro
+        const u = [[x0, y0], [x0 + 100, y0], [x0 + 100, y0 + 100], [x0 + 80, y0 + 100], [x0 + 80, y0 + 20], [x0 + 20, y0 + 20], [x0 + 20, y0 + 100], [x0, y0 + 100]].map(deAlbers);
+        const geomU = { type: 'Polygon', coordinates: [[...u, u[0]].map(([lat, lon]) => [lon, lat])] };
+        const noVao = ([lat, lon]) => { const [x, y] = paraAlbers([lat, lon]); return x > x0 + 20 && x < x0 + 80 && y > y0 + 20 && y < y0 + 100; };
+        const pSup = medir(geomU, padrao).ponto, pCen = medir(geomU, medidorDe(sanearMedicao({ centroide: { funcao: 'centroide' } }))).ponto;
+        afirmar.ok(!noVao(pSup), 'ponto na superfície: dentro do polígono em U');
+        afirmar.ok(noVao(pCen), 'centroide: o centro de massa, no vão do U');
+        const [cx, cy] = paraAlbers(pCen);
+        afirmar.perto(cx, x0 + 50, 0.01, 'centroide no eixo de simetria do U');
+        afirmar.perto(cy, y0 + (100 * 20 * 10 + 2 * 20 * 80 * 60) / (100 * 20 + 2 * 20 * 80), 0.01, 'centroide: média das áreas (barra e duas hastes)');
         afirmar.igual(sanearMedicao({ buffer: { projecao: 'outra', def: 'xyz' } }).buffer, { projecao: 'aeqd', def: 'xyz' }, 'buffer com definição inválida volta ao padrão');
         const mp = medir(geom, padrao);
         afirmar.ok(mp.areaM2 === m.areaM2 && mp.perimetroM === m.perimetroM, 'o padrão dá as mesmas medidas de antes');

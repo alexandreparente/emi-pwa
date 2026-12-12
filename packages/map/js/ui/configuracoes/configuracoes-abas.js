@@ -1,5 +1,5 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
-import { METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
+import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
@@ -56,6 +56,8 @@ montarConfiguracoes({
                 ...escolha('area', 'Área'),
                 ...escolha('comprimento', 'Comprimento e perímetro'),
                 ...escolhaBuffer(),
+                { sub: 'Centroide' },
+                { selecao: { id: 'med-centroide-funcao', rotulo: 'Função', opcoes: Object.entries(FUNCOES_CENTROIDE), padrao: MEDICAO_PADRAO.centroide.funcao } },
                 { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões das medições' }] },
             ],
         },

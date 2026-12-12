@@ -97,8 +97,8 @@
 <div class="card-content">
 <label class="drop-btn">
 <span class="drop-btn-title">Carregar camadas</span>
-<span class="drop-btn-sub">KML, KMZ, GeoJSON, GPKG, GeoTIFF ou GeoPDF</span>
-<input accept=".kml,.kmz,.geojson,.json,.gpkg,.tif,.tiff,.pdf,image/tiff,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/geo+json" hidden="" id="camadas-arquivo" multiple="" type="file"/>
+<span class="drop-btn-sub">KML, KMZ, GeoJSON, GPKG, GeoTIFF, GeoPDF ou MBTiles</span>
+<input accept=".kml,.kmz,.geojson,.json,.gpkg,.tif,.tiff,.pdf,.mbtiles,image/tiff,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/geo+json" hidden="" id="camadas-arquivo" multiple="" type="file"/>
 </label>
 <div class="queue-container">
 <div class="queue-header-bar"><span id="camadas-contagem">Camadas (0)</span></div>
@@ -276,7 +276,7 @@
 <section>
 <h3>Imagens: GeoPDF e ortofoto (GeoTIFF)</h3>
 <ul>
-<li><strong>Carregar camadas</strong> também aceita <strong>GeoPDF</strong> (.pdf) e imagens <strong>GeoTIFF/COG</strong> (.tif, como as ortofotos), vários de uma vez. Cada arquivo vira uma <strong>camada de imagem</strong>, posta sobre o mapa base, como no QGIS ou no 2GeoPDF.</li>
+<li><strong>Carregar camadas</strong> também aceita <strong>GeoPDF</strong> (.pdf), imagens <strong>GeoTIFF/COG</strong> (.tif, como as ortofotos) e <strong>MBTiles</strong> de imagem (.mbtiles, com ladrilhos PNG, JPG ou WEBP, como os que o QGIS gera em "Gerar blocos XYZ (MBTiles)"; o vetorial não é aceito; até 1 GB), vários de uma vez, pelo botão ou arrastando os arquivos até ele. Cada arquivo vira uma <strong>camada de imagem</strong>, posta sobre o mapa base, como no QGIS ou no 2GeoPDF.</li>
 <li>O <strong>GeoPDF</strong> aparece com a <strong>folha inteira</strong> (margens, título, legenda), na posição e na escala do terreno, encaixada pelo quadro do mapa georreferenciado. A folha pode aparecer um pouco girada: o PDF está em UTM e o mapa base, em Web Mercator, e os dois nortes diferem um pouco. Em Propriedades, <strong>Mostrar: Só o mapa</strong> recorta a folha no quadro do mapa.</li>
 <li>Um PDF com vários mapas georreferenciados (por exemplo, Mapa 1 e Mapa 2 de um layout do EMILayout) pergunta qual deles posiciona a folha. De um PDF com várias páginas, entra a página desse mapa.</li>
 <li>Vale o GeoPDF ISO 32000, o que o EMILayout, o QGIS e o GDAL gravam. O formato antigo da TerraGo e o PDF sem georreferência são recusados, com um aviso.</li>

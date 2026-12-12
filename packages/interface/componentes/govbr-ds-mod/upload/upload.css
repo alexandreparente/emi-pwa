@@ -40,7 +40,8 @@
     outline-offset: var(--focus-offset);
 }
 
-.drop-btn:hover {
+.drop-btn:hover,
+.drop-btn.arrastando {   /* arquivo arrastado por cima (quem usa põe a classe) */
     border-color: var(--ui-primaria);
     background: var(--ui-hover);
 }

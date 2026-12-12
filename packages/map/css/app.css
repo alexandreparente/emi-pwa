@@ -975,6 +975,16 @@
         touch-action: pan-y;
     }
 
+    /* aba Camadas: a lista ocupa a altura da aba, como a tabela e o Identificar nas abas deles */
+    .card-camadas[data-parte="camadas"] > .card-content {
+        display: flex;
+        flex-direction: column;
+    }
+    .card-camadas[data-parte="camadas"] .queue-container {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+    }
     .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
     .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #identificar),
     .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #tabela) {

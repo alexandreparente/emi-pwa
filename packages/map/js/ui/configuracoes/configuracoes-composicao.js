@@ -10,6 +10,7 @@ import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
 import { novoEndereco } from '../../nucleo/rota-regras.js';
+import { limparCache, usoCache } from '../../persistencia/ladrilhos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
@@ -54,6 +55,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     });
     iniciarMedicoes(mudar);
     iniciarMapaBase(mudar, provedores);
+    iniciarCacheMapaBase(mudar);
     iniciarEnderecos(mudar);
     for (const [tipo, opcoes] of Object.entries(ROTULOS)) {
         for (const opcao of Object.keys(opcoes)) {
@@ -161,6 +163,28 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
         msg(`"${novo.nome}" cadastrado e em uso.`);
         mostrar();
     });
+    mostrar();
+}
+
+/** Aba Mapa base, Uso sem internet: ligar o cache dos ladrilhos vistos (persistencia/ladrilhos.js), o tamanho máximo
+ * (aparece só ligado), Limpar e o espaço em uso, atualizado ao abrir a aba e depois de cada mudança */
+function iniciarCacheMapaBase(mudar) {
+    const ligar = byId('settings-mapabase-cache'), mb = byId('settings-mapabase-cache-mb');
+    const megas = (b) => formatNumberPt(b / 1048576, 1);
+    async function mostrar() {
+        const c = state.preferencias.cacheMapaBase;
+        ligar.checked = c.ligado;
+        mb.value = String(c.mb);
+        sincronizarSelect(mb);
+        byId('settings-mapabase-cache-mb-campo').hidden = !c.ligado;
+        const uso = await usoCache().catch(() => 0);
+        mensagem('settings-mapabase-cache-msg', c.ligado ? `Em uso: ${megas(uso)} MB de ${c.mb} MB.` : (uso ? `Guardados: ${megas(uso)} MB.` : ''), 'info');
+    }
+    const gravar = (c) => { mudar({ ...state.preferencias, cacheMapaBase: { ...state.preferencias.cacheMapaBase, ...c } }); mostrar(); };   // o mapa já reconfigurou o cache (bus)
+    ligar.addEventListener('change', () => gravar({ ligado: ligar.checked }));
+    mb.addEventListener('change', () => gravar({ mb: Number(mb.value) }));
+    byId('settings-mapabase-cache-limpar').addEventListener('click', async () => { await limparCache(); mostrar(); });
+    byId('settings-tab-mapabase').addEventListener('click', mostrar);
     mostrar();
 }
 

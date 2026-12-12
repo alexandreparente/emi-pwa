@@ -1,11 +1,13 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
+import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
  * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
- * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>)
+ * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>; e o cache para uso sem internet,
+ * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
  * cadastrados, ids rotas-endereco-<nome|coord|gps|add> e rotas-enderecos-<msg|count|list>, nas preferências).
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em configuracoes-composicao.js (preferências) e em ui/complementos-aba.js.
@@ -83,13 +85,18 @@ montarConfiguracoes({
             id: 'mapabase', rotulo: 'Mapa base',
             blocos: [
                 { nota: 'Define o mapa de fundo exibido sob as camadas.' },
-                { lista: { titulo: 'Mapas base', contagem: 'settings-mapabase-count', lista: 'settings-mapabase-list' } },
                 { sub: 'Cadastrar mapa base' },
                 { campo: { id: 'settings-mapabase-nome', rotulo: 'Nome', dica: 'Ortofoto do município', max: 60 } },
                 { campo: { id: 'settings-mapabase-url', rotulo: 'Endereço dos blocos (XYZ)', dica: 'https://servidor/{z}/{x}/{y}.png', max: 500 } },
                 { campo: { id: 'settings-mapabase-credito', rotulo: 'Atribuição (crédito)', dica: '© Instituição', max: 120 } },
                 { botoes: [{ id: 'settings-mapabase-add', rotulo: 'Adicionar', nome: 'Adicionar o mapa base e usá-lo', estilo: 'primario' }] },
                 { msg: 'settings-mapabase-msg' },
+                { lista: { titulo: 'Mapas base', contagem: 'settings-mapabase-count', lista: 'settings-mapabase-list' } },
+                { sub: 'Uso sem internet' },
+                { marcar: { id: 'settings-mapabase-cache', rotulo: 'Guardar os ladrilhos vistos' } },
+                { selecao: { id: 'settings-mapabase-cache-mb', rotulo: 'Tamanho máximo', opcoes: TAMANHOS_CACHE.map(mb => [String(mb), mb < 1000 ? mb + ' MB' : mb / 1000 + ' GB']), padrao: '200', idCampo: 'settings-mapabase-cache-mb-campo' } },
+                { botoes: [{ id: 'settings-mapabase-cache-limpar', rotulo: 'Limpar', nome: 'Apagar os ladrilhos guardados' }] },
+                { msg: 'settings-mapabase-cache-msg' },
             ],
         },
         {

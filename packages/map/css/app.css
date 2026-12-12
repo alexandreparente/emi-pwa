@@ -1149,9 +1149,6 @@
     max-height: 220px;
 }
 
-.filtro-regra-condicao {
-    font-weight: var(--ui-peso-semi);
-}
 
 @media (max-width: 575.98px) {
     .filtro-campos {

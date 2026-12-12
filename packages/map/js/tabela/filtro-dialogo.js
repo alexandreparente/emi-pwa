@@ -1,17 +1,17 @@
 import { colunasDe } from '../nucleo/camadas-regras.js';
 import { REGRAS_NUMERO, REGRAS_TEXTO, CONDICOES, filtroAtivo, novaRegra, textoRegra } from '../nucleo/filtro-regras.js';
-import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
+import { byId, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { bus } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Janela Filtro da tabela de atributos (#filtro-dialog; regras em nucleo/filtro-regras.js): o switch Filtro ligado (inativo
  * sem regras; liga sozinho com a primeira regra; desligado, as regras ficam guardadas e não valem); Coluna, Regra e Valor
  * (Coluna e Regra em select; as regras conforme o tipo da coluna; "vazio" sem valor); abaixo, a Condição (E ou OU, que liga
- * a regra nova à anterior; inativa sem regras) e Adicionar; a lista das regras, na ordem em que valem, cada uma com a lixeira
- * (apagar a última desliga o filtro). Cada mudança vale na hora (bus 'filtro-camada': mapa, tabela, lista de camadas).
+ * a regra nova à anterior; inativa sem regras) e Adicionar; a lista das regras (a lista padrão dos apps, desenharLista), na ordem
+ * em que valem, cada uma com Subir, Descer e a lixeira (apagar a última desliga o filtro; a condição muda de lugar com a regra). Cada mudança vale na hora (bus 'filtro-camada': mapa, tabela, lista de camadas).
  *   const filtro = criarDialogoFiltro(notify);  filtro.abrir(camada)
  */
 export function criarDialogoFiltro() {
@@ -54,28 +54,22 @@ export function criarDialogoFiltro() {
         ligado.disabled = !f.regras.length;
         ou.disabled = !f.regras.length;
         if (!f.regras.length) ou.checked = false;
-        const itens = f.regras.map((r, i) => {
-            const item = criar('div', 'br-item queue-item filtro-regra');
-            item.setAttribute('role', 'listitem');
-            const nome = criar('div', 'queue-item-name');
-            if (i > 0) nome.append(criar('span', 'filtro-regra-condicao', CONDICOES[r.condicao]), ' ');
-            nome.append(textoRegra(r, cols));
-            const acoes = criar('div', 'queue-item-actions');
-            const lixeira = criar('button', 'queue-item-remove');
-            lixeira.type = 'button';
-            lixeira.innerHTML = iconeHtml('trash-can');
-            lixeira.title = 'Apagar a regra';
-            lixeira.setAttribute('aria-label', 'Apagar a regra ' + textoRegra(r, cols));
-            lixeira.addEventListener('click', () => {
-                const regras = f.regras.filter((_, k) => k !== i);
-                aplicar({ ligado: f.ligado && regras.length > 0, regras });
-                mostrarLista();
-            });
-            acoes.append(lixeira);
-            item.append(nome, acoes);
-            return item;
+        // a lista padrão dos apps (Configurações): cada regra com Subir, Descer e a lixeira; a condição vai junto com a regra
+        const trocar = (i, k) => { const regras = [...f.regras]; [regras[i], regras[k]] = [regras[k], regras[i]]; aplicar({ ...f, regras }); mostrarLista(); };
+        desenharLista({
+            lista: 'filtro-lista', contador: 'filtro-contagem', rotulo: 'Regras',
+            vazio: 'Nenhuma regra. Escolha a coluna, a regra e o valor e toque em Adicionar.',
+            itens: f.regras.map((r, i) => ({
+                texto: (i > 0 ? CONDICOES[r.condicao] + ' ' : '') + textoRegra(r, cols),
+                tituloRemover: 'Apagar a regra',
+                aoRemover: () => {
+                    const regras = f.regras.filter((_, k) => k !== i);
+                    aplicar({ ligado: f.ligado && regras.length > 0, regras });
+                    mostrarLista();
+                },
+                mover: { subir: i > 0 ? () => trocar(i, i - 1) : null, descer: i < f.regras.length - 1 ? () => trocar(i, i + 1) : null },
+            })),
         });
-        lista.replaceChildren(...(itens.length ? itens : [criar('div', 'queue-empty-msg', 'Nenhuma regra. Escolha a coluna, a regra e o valor e toque em Adicionar.')]));
     }
 
     function adicionar() {

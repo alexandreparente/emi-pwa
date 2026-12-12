@@ -23,7 +23,7 @@ module.exports = {
                 azul: b.classList.contains('ativa'), dica: b.title, inativo: b.disabled, total: c.feicoes.length };
         });
         const janela = () => page.evaluate(() => ({ ligado: document.getElementById('filtro-ligado').checked, inativo: document.getElementById('filtro-ligado').disabled,
-            regras: [...document.querySelectorAll('#filtro-lista .filtro-regra')].map(r => r.innerText.trim().replace(/\s+/g, ' ')) }));
+            regras: [...document.querySelectorAll('#filtro-lista .queue-item')].map(r => r.innerText.trim().replace(/\s+/g, ' ')) }));
         const regra = async (coluna, r, valor, ou = false) => {
             await escolher(page, 'filtro-coluna', coluna);
             await escolher(page, 'filtro-regra', r);
@@ -66,6 +66,17 @@ module.exports = {
         afirmar.igual((await janela()).regras, ['municipio contém SAO', 'E hectares > 20', 'OU hectares ≥ 100'], 'regras na ordem, com a condição');
         e = await estado();
         afirmar.ok(e.linhas === 2 && e.mapa === 2 && e.dica === 'Filtro ligado: 3 regras', 'OU: são josé e Campinas: ' + JSON.stringify(e));
+        afirmar.igual(await page.innerText('#filtro-contagem'), 'Regras (3)', 'contador da lista');
+
+        // setas: a regra muda de lugar com a condição; a primeira não sobe, a última não desce
+        afirmar.ok(await page.evaluate(() => { const its = document.querySelectorAll('#filtro-lista .queue-item');
+            return its[0].querySelector('.queue-item-ordem').classList.contains('is-desabilitado') && its[2].querySelectorAll('.queue-item-ordem')[1].classList.contains('is-desabilitado'); }), 'Subir inativo na primeira, Descer na última');
+        await page.click('#filtro-lista .queue-item:nth-child(3) .queue-item-ordem[title="Subir"]');
+        afirmar.igual((await janela()).regras, ['municipio contém SAO', 'OU hectares ≥ 100', 'E hectares > 20'], 'Subir: a OU vai para o meio');
+        afirmar.igual(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].filtro.regras.map(r => r.regra + ':' + r.condicao)),
+            ['contem:e', 'ge:ou', 'gt:e'], 'a nova ordem vai para a camada');
+        await page.click('#filtro-lista .queue-item:nth-child(2) .queue-item-ordem[title="Descer"]');
+        afirmar.igual((await janela()).regras, ['municipio contém SAO', 'E hectares > 20', 'OU hectares ≥ 100'], 'Descer: volta à ordem');
 
         // desligar: todas, regras guardadas, dica "Filtro desligado"
         await page.click('label[for="filtro-ligado"]');
@@ -77,10 +88,10 @@ module.exports = {
         afirmar.igual((await estado()).linhas, 2, 'ligado de novo');
 
         // lixeira: a última regra apagada desliga e inativa o switch
-        await page.click('#filtro-lista .filtro-regra:nth-child(3) .queue-item-remove');
+        await page.click('#filtro-lista .queue-item:nth-child(3) .queue-item-remove');
         afirmar.igual((await janela()).regras, ['municipio contém SAO', 'E hectares > 20'], 'lixeira apaga a regra');
-        await page.click('#filtro-lista .filtro-regra:nth-child(2) .queue-item-remove');
-        await page.click('#filtro-lista .filtro-regra:nth-child(1) .queue-item-remove');
+        await page.click('#filtro-lista .queue-item:nth-child(2) .queue-item-remove');
+        await page.click('#filtro-lista .queue-item:nth-child(1) .queue-item-remove');
         afirmar.igual(await janela(), { ligado: false, inativo: true, regras: [] }, 'sem regras: desligado e inativo');
         afirmar.igual((await estado()).linhas, 5, 'sem regras: todas');
 

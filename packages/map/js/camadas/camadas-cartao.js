@@ -39,9 +39,7 @@ const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).
 const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
 const COR_ATUAL = '#e52207';
 const ehImagem = (c) => c.tipo === 'imagem';
-/** Maior MBTiles aceito: o arquivo é lido inteiro na memória (nucleo/mbtiles.js) */
-const MAX_MBTILES = 2 ** 30;
-const FORMATO = (nome) => (/\.pdf$/i.test(nome) ? 'pdf' : /\.tiff?$/i.test(nome) ? 'tif' : /\.mbtiles$/i.test(nome) ? 'mbtiles' : null);
+const FORMATO = (nome) => (/\.pdf$/i.test(nome) ? 'pdf' : /\.tiff?$/i.test(nome) ? 'tif' : null);
 
 export function iniciarCamadas(mapa, guardadas, notify) {
     const lista = byId('camadas-lista'), contagem = byId('camadas-contagem');
@@ -60,10 +58,10 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     /** Camada de imagem: abre o arquivo guardado (uma vez) e põe a grade de blocos no painel dela; mostra, oculta e aplica a transparência */
     function desenharImagem(c, v) {
         if (!v.abrindo) {
-            v.abrindo = (v.fonte ? Promise.resolve(v.fonte) : (v.arquivo ? Promise.resolve(v.arquivo) : lerArquivo(c.imagem.arquivo)).then(blob => {
+            v.abrindo = (v.arquivo ? Promise.resolve(v.arquivo) : lerArquivo(c.imagem.arquivo)).then(blob => {
                 if (!blob) throw new Error('o arquivo da imagem não está mais guardado neste navegador; carregue-o de novo');
                 return abrirFonte(blob, c.imagem);
-            })).then(fonte => {
+            }).then(fonte => {
                 v.fonte = fonte;
                 let avisou = false;
                 v.grupo = criarCamadaImagem(fonte, { pane: v.painel, opacity: 1, aoErro: (e) => { if (!avisou) { avisou = true; notify(`"${c.nome}": ${e.message}`, 'erro'); } } });
@@ -256,8 +254,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const v = vistas.get(c.id);
         if (v && v.erro) return 'Imagem · erro: ' + v.erro;
         const f = v && v.fonte;
-        return c.imagem.formato === 'pdf' ? `GeoPDF · ${f ? f.quadro.nome + (c.imagem.recorte === 'mapa' ? ' · só o mapa' : ' · folha inteira') : 'abrindo…'}` 
-            : c.imagem.formato === 'mbtiles' ? `MBTiles${f ? '' : ' · abrindo…'}` : `GeoTIFF${f ? '' : ' · abrindo…'}`;
+        return c.imagem.formato === 'pdf' ? `GeoPDF · ${f ? f.quadro.nome + (c.imagem.recorte === 'mapa' ? ' · só o mapa' : ' · folha inteira') : 'abrindo…'}` : `GeoTIFF${f ? '' : ' · abrindo…'}`;
     }
 
     function linha(c, i) {
@@ -447,7 +444,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     window.addEventListener('dragover', (e) => { if (temArquivos(e) && !alvo.contains(e.target)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
     window.addEventListener('drop', (e) => { if (temArquivos(e) && !alvo.contains(e.target)) e.preventDefault(); });
 
-    /** Arquivos escolhidos ou soltos: imagens (GeoPDF, GeoTIFF, MBTiles) e vetoriais (KML, KMZ, GeoJSON, GPKG) */
+    /** Arquivos escolhidos ou soltos: imagens (GeoPDF, GeoTIFF) e vetoriais (KML, KMZ, GeoJSON, GPKG) */
     async function carregarArquivos(arquivos) {
         const novas = [];
         for (const arq of arquivos) {
@@ -467,16 +464,12 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         enquadrar(novas.flatMap(c => c.feicoes));
     }
 
-    /** GeoTIFF/COG, GeoPDF ou MBTiles: confere a georreferência, guarda o arquivo no navegador e põe a camada de imagem na lista */
+    /** GeoTIFF/COG ou GeoPDF: confere a georreferência, guarda o arquivo no navegador e põe a camada de imagem na lista */
     async function carregarImagem(arq) {
         const formato = FORMATO(arq.name), nomeBase = arq.name.replace(/\.[^.]+$/, '');
         try {
             const imagem = { formato, arquivo: '', nomeArquivo: arq.name, recorte: 'folha' };
-            let nome = nomeBase, fonte = null;
-            if (formato === 'mbtiles') {   // lido todo na memória: confere o tamanho e o conteúdo antes de pôr na lista
-                if (arq.size > MAX_MBTILES) { notify(`${arq.name}: MBTiles acima de ${MAX_MBTILES / 2 ** 30} GB; divida a área ou reduza o zoom máximo.`, 'erro'); return; }
-                fonte = await abrirFonte(arq, imagem);
-            }
+            let nome = nomeBase;
             if (formato === 'pdf') {
                 const info = await lerQuadrosPdf(arq);
                 if (!info.quadros.length) {
@@ -501,7 +494,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             await guardarArquivo(c.id, arq).catch(e => notify(`${arq.name}: não foi possível guardar no navegador (${e.message}); a imagem vale só até fechar o aplicativo.`, 'erro'));
             const painel = 'camada-' + c.id;
             if (!mapa.getPane(painel)) mapa.createPane(painel);
-            vistas.set(c.id, { painel, arquivo: arq, ...(fonte ? { fonte } : {}) });
+            vistas.set(c.id, { painel, arquivo: arq });
             adicionar(c, false);
             enquadrarImagem(c);
         } catch (err) { notify(`${arq.name}: ${err.message}`, 'erro'); }

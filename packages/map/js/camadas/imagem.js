@@ -4,11 +4,9 @@ import { warpMalha } from '#nucleo/raster/warp.js';
 import { lerGeoPdf, transformacao } from '../nucleo/geopdf/georref.js';
 import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
 import { abrirPdf, carregarPdfJs } from '../catalogos/pdfjs.js';
-import { lerMbtiles } from '../nucleo/mbtiles.js';
 
 /**
- * Camadas de imagem do EMIMap: MBTiles de imagem (os ladrilhos prontos, nucleo/mbtiles.js, num TileLayer do Leaflet, que
- * amplia o ladrilho do maior zoom acima dele), GeoTIFF/COG (geotiff.js) e GeoPDF (georreferência pela pdf-lib, desenho pelo PDF.js), postas
+ * Camadas de imagem do EMIMap: GeoTIFF/COG (geotiff.js) e GeoPDF (georreferência pela pdf-lib, desenho pelo PDF.js), postas
  * sobre o mapa base como uma camada de blocos do Leaflet (GridLayer). Cada bloco é desenhado sob demanda, na resolução do
  * zoom: do GeoTIFF sai só o trecho do nível (overview) que basta; do PDF, só o pedaço da página que cai no bloco, desenhado
  * na escala certa (nítido ao aproximar, sem guardar a página inteira em alta resolução). Os dois são reprojetados para o
@@ -17,8 +15,8 @@ import { lerMbtiles } from '../nucleo/mbtiles.js';
  *
  *   await lerQuadrosPdf(blob)                 → { quadros, paginas, terrago } (nucleo/geopdf/georref.js)
  *   await abrirFonte(blob, imagem)            → fonte { limites(recorte) → L.LatLngBounds, recorte, desenharBloco(…) }
- *   criarCamadaImagem(fonte, { pane, opacity }) → L.GridLayer (no MBTiles, a camada da própria fonte)
- * `imagem` = { formato: 'pdf' | 'tif' | 'mbtiles', quadro (índice em quadros), recorte: 'folha' | 'mapa' }.
+ *   criarCamadaImagem(fonte, { pane, opacity }) → L.GridLayer
+ * `imagem` = { formato: 'pdf' | 'tif', quadro (índice em quadros), recorte: 'folha' | 'mapa' }.
  * Bibliotecas globais: L (Leaflet), proj4, jsts, GeoTIFF; PDFLib e pdfjsLib são carregadas na primeira vez.
  */
 const TAM = 256;
@@ -121,38 +119,10 @@ async function fontePdf(blob, imagem) {
     return fonte;
 }
 
-/** MBTiles de imagem: os ladrilhos do arquivo, cada um num <img> (URL do blob, liberada ao carregar) */
-async function fonteMbtiles(blob) {
-    const m = lerMbtiles(await blob.arrayBuffer());
-    const [o, s, l, n] = m.limites;
-    const limites = L.latLngBounds([s, o], [n, l]);
-    return {
-        formato: 'mbtiles', limites: () => limites,
-        camada({ pane, opacity }) {
-            const Camada = L.TileLayer.extend({
-                createTile(coords, done) {
-                    const img = document.createElement('img');
-                    img.alt = '';
-                    img.setAttribute('role', 'presentation');
-                    const bytes = m.ladrilho(coords.z, coords.x, coords.y);
-                    if (!bytes) { setTimeout(() => done(null, img)); return img; }   // fora da área ou do zoom: vazio
-                    const u = URL.createObjectURL(new Blob([bytes], { type: m.tipo }));
-                    img.onload = () => { URL.revokeObjectURL(u); done(null, img); };
-                    img.onerror = () => { URL.revokeObjectURL(u); done(null, img); };
-                    img.src = u;
-                    return img;
-                },
-            });
-            return new Camada('', { pane, opacity, bounds: limites, minNativeZoom: m.minzoom, maxNativeZoom: m.maxzoom, maxZoom: 24, keepBuffer: 1 });
-        },
-    };
-}
-
-export const abrirFonte = (blob, imagem) => (imagem.formato === 'pdf' ? fontePdf(blob, imagem) : imagem.formato === 'mbtiles' ? fonteMbtiles(blob) : fonteTif(blob));
+export const abrirFonte = (blob, imagem) => (imagem.formato === 'pdf' ? fontePdf(blob, imagem) : fonteTif(blob));
 
 /** Camada de blocos do Leaflet que pede cada bloco à fonte (em Web Mercator), na densidade da tela */
 export function criarCamadaImagem(fonte, { pane, opacity, aoErro = () => {} }) {
-    if (fonte.camada) return fonte.camada({ pane, opacity });
     const Grade = L.GridLayer.extend({
         createTile(coords, done) {
             const bloco = L.DomUtil.create('canvas', 'bloco-imagem');

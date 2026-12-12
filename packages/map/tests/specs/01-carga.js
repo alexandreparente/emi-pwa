@@ -5,9 +5,8 @@ const fs = require('fs'), path = require('path');
 const { afirmar, RAIZ } = require('../lib');
 
 /** Abre o app numa página nova (navegador limpo: dicas desligadas); { dicas: true } liga Habilitar dicas nesta página */
-async function abrirMapa(ctx, largura, altura, { dicas = false, antes = null } = {}) {
+async function abrirMapa(ctx, largura, altura, { dicas = false } = {}) {
     const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, hasTouch: largura < 992 });
-    if (antes) await antes(page);   // ex.: page.addInitScript, antes de abrir o aplicativo
     const erros = [];
     page.on('pageerror', e => erros.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|Failed to load resource/.test(m.text())) erros.push(m.text()); });

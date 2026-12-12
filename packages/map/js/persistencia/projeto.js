@@ -11,7 +11,7 @@ import { sanearCampos } from '../nucleo/camadas-regras.js';
  */
 const CAMADAS = 'emimap.camadas', TRILHA = 'emimap.trilha';
 const TIPOS = ['poligono', 'linha', 'ponto', 'misto', 'imagem'];
-const imagemOk = (im) => im && ['pdf', 'tif', 'mbtiles'].includes(im.formato) && typeof im.arquivo === 'string';
+const imagemOk = (im) => im && ['pdf', 'tif'].includes(im.formato) && typeof im.arquivo === 'string';
 
 async function ler(chave) {
     const s = armazenamento();

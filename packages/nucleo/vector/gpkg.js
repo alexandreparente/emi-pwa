@@ -153,9 +153,6 @@ function reprojetar(g, conv) {
     return { type: g.type, coordinates: f(g.coordinates, nivel) };
 }
 
-/** Leitor SQLite e colunas do CREATE TABLE: também para o MBTiles (nucleo/raster/mbtiles.js) */
-export { Sqlite, colunasDoSql };
-
 /** Lê um GeoPackage (ArrayBuffer) e devolve um FeatureCollection GeoJSON (WGS84/SIRGAS, [lon, lat]), com as colunas da tabela nas propriedades */
 export function gpkgParaGeoJson(buf) {
     const db = new Sqlite(buf);

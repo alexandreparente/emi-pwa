@@ -2,7 +2,7 @@
  * geodésico (o sistema geodésico só aparece no geodésico; a projeção, só no planimétrico; o Albers só na área); trocar a área para UTM (EPSG:31983) muda a tabela e a dica do
  * cabeçalho; definição inválida mostra o motivo e não grava; a escolha fica guardada ao recarregar; Restaurar padrões
  * volta aos valores de antes. */
-const { afirmar, escolher } = require('../lib');
+const { afirmar, escolher, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 // quadrado de ~1 km perto de Brasília (fuso UTM 23S)
@@ -16,7 +16,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', { name: 'quadrado.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(QUADRADO)) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         await page.waitForSelector('#tabela-corpo tr');
         /** Área e perímetro da 1ª linha da tabela e as dicas dos cabeçalhos */
         const tabela = () => page.evaluate(() => {
@@ -99,7 +99,7 @@ module.exports = {
         afirmar.igual(await vis(), { 'area-metodo': 'plano', 'area-projecao': true, 'area-def': false, 'area-sistema': false, 'comprimento-metodo': 'elipsoidal', 'comprimento-projecao': false, 'comprimento-def': false, 'comprimento-sistema': true }, 'padrões restaurados na aba');
         await page.click('#settings-close');
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#tabela-abrir');   // depois de recarregar, a tabela começa desligada
+        await aba(page, 'tabela');   // depois de recarregar, a tabela começa desligada
         await page.waitForSelector('#tabela-corpo tr');
         afirmar.igual(await tabela(), antes, 'medidas de antes');
         afirmar.semErros(erros);

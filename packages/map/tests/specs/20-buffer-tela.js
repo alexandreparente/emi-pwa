@@ -3,7 +3,7 @@
  * nova "lote (buffer)", com os atributos e a distância; Centroide põe o ponto na superfície de cada polígono, dentro
  * dele, em "lote (centroide)"; os itens do menu de contexto fazem o mesmo com a camada da feição tocada, numa camada nova a
  * cada vez; a tabela não tem o botão Buffer. */
-const { afirmar } = require('../lib');
+const { afirmar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x, y) => [[[x, y], [x + 0.01, y], [x + 0.01, y + 0.01], [x, y + 0.01], [x, y]]];
@@ -27,10 +27,10 @@ module.exports = {
         await page.click('.camada-item:has-text("lote") [title="Enquadrar"]');
         await page.waitForTimeout(500);
         afirmar.ok(!(await page.isDisabled('#ferr-buffer')) && !(await page.isDisabled('#ferr-centroide')), 'com a camada selecionada (fora da edição), Buffer e Centroide ativos');
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         await page.waitForSelector('#tabela-corpo .tabela-linha');
         afirmar.ok(!(await page.$('#tabela-buffer')), 'a tabela não tem o botão Buffer');
-        await page.click('#tabela-abrir');
+        await aba(page, 'camadas');
 
         await page.click('#ferr-buffer');
         await page.waitForSelector('#buffer-dialog[open]');

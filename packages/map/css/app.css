@@ -946,49 +946,63 @@
     font-size: var(--ui-fonte-lg);   /* como o rótulo do Nome (label do DS) */
 }
 
-/* TELA PEQUENA: abas da barra lateral (ui/partes.js). Com a barra aberta, as abas Camadas, Tabela e Identificar ficam em
-   linha à direita do botão Recolher, com o aspecto dele; a ativa ligada (azul cheio). O card das camadas mostra só a aba escolhida
-   (data-parte). Na tela grande, as abas não aparecem */
-.painel-abas {
+/* ABAS DA BARRA LATERAL (ui/partes.js), nas duas telas: Camadas, Tabela e Identificar, com o aspecto do botão Recolher; a
+   ativa ligada (azul cheio). O card das camadas mostra só a aba escolhida (data-parte), com a altura toda da barra. Na tela
+   pequena, ficam em linha à direita do Recolher (com a barra aberta); na grande, que não tem o Recolher, no lugar dele */
+.painel-abas:not([hidden]) {
+    display: flex;
+    gap: var(--ui-flutuante-espaco);
+    position: absolute;
+    top: var(--alternar-margem);
+    left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-flutuante-espaco));
+    z-index: 31;
+}
+
+/* aspecto: .botao-flutuante (viewer.css, comum aos apps); a aba ativa fica em azul cheio */
+.painel-aba {
+    display: flex;
+    width: var(--alternar-lado);
+    height: var(--alternar-lado);
+}
+
+/* aba Camadas: a lista ocupa a altura da aba, como a tabela e o Identificar nas abas deles */
+.card-camadas[data-parte="camadas"] > .card-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-camadas[data-parte="camadas"] .queue-container {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+}
+
+.card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
+.card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #identificar),
+.card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #tabela) {
     display: none;
 }
 
-@media (max-width: 991.98px) {
+/* tela grande: as medidas do Recolher da tela pequena (sidebar.css), as abas no lugar dele e o card abaixo delas */
+@media (min-width: 992px) {
+    :root {
+        --alternar-lado: var(--ui-barra-altura);
+        --alternar-margem: var(--ui-flutuante-margem);
+    }
+
     .painel-abas:not([hidden]) {
-        display: flex;
-        gap: var(--ui-flutuante-espaco);
-        position: absolute;
-        top: var(--alternar-margem);
-        left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-flutuante-espaco));
-        z-index: 31;
+        left: var(--alternar-margem);
     }
 
-    /* aspecto: .botao-flutuante (viewer.css, comum aos apps); a aba ativa fica em azul cheio */
-    .painel-aba {
-        display: flex;
-        width: var(--alternar-lado);
-        height: var(--alternar-lado);
+    .sidebar-content {
+        padding-top: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-espaco-4));
     }
+}
 
-    /* arrastar para a esquerda fecha a barra (o navegador fica só com a rolagem vertical) */
+/* tela pequena: arrastar para a esquerda fecha a barra (o navegador fica só com a rolagem vertical) */
+@media (max-width: 991.98px) {
     .sidebar-arrastavel {
         touch-action: pan-y;
-    }
-
-    /* aba Camadas: a lista ocupa a altura da aba, como a tabela e o Identificar nas abas deles */
-    .card-camadas[data-parte="camadas"] > .card-content {
-        display: flex;
-        flex-direction: column;
-    }
-    .card-camadas[data-parte="camadas"] .queue-container {
-        flex: 1 1 0;
-        min-height: 0;
-        max-height: none;
-    }
-    .card-camadas[data-parte="camadas"] :is(#tabela-abrir-linha, #tabela, #identificar),
-    .card-camadas[data-parte="tabela"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #identificar),
-    .card-camadas[data-parte="identificar"] :is(.card-header, .drop-btn, .queue-container, #tabela-dica, #tabela-abrir-linha, #tabela) {
-        display: none;
     }
 }
 

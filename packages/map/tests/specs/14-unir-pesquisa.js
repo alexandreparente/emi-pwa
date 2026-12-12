@@ -4,7 +4,7 @@
  * multipolígono (uma linha da tabela, área somada), que se seleciona no mapa, se divide, se separa e tem Excluir vértice ativo,
  * se salva e volta à edição; ao abrir de novo, a primeira camada vem selecionada; os avisos ficam pequenos no canto do
  * mapa, sem receber cliques (o erro, em vermelho); em tela pequena, a pesquisa cabe entre o ☰ e a caixa de ferramentas. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
@@ -111,7 +111,7 @@ module.exports = {
         await tocar(pts.l2);
         e = await estado();
         afirmar.ok(e.atual && typeof e.atual.chave === 'string' && (await sel()).vermelho === 1, 'tocar numa parte seleciona o multipolígono: ' + JSON.stringify(e.atual));
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         await page.waitForTimeout(300);
         afirmar.igual((await sel()).linhas, 2, 'uma linha da tabela por feição (o multipolígono é uma)');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(300);

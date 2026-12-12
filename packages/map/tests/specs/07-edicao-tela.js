@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -29,7 +29,7 @@ module.exports = {
         await page.click('#ferr-adicionar');
         await page.fill('#camada-nova-nome', 'Lotes');
         await page.click('#camada-nova-ok');
-        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         afirmar.igual((await estado()).editando, 'Lotes', 'camada criada e em edição');
         await page.evaluate(async () => {
             const { bus } = await import('./js/nucleo/aplicativo-estado.js');
@@ -193,7 +193,7 @@ module.exports = {
         // editar a camada KML (selecionar na lista e Editar), excluir a feição pelo menu e descartar
         await page.click('.camada-item[data-camada]:nth-child(2) .queue-item-name');
         await page.click('#ferr-editar');
-        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         afirmar.igual((await estado()).editando, 'fazenda', 'editando a camada do arquivo');
         await menu(...alvo);
         await itemMenu('Excluir feição');
@@ -236,9 +236,9 @@ module.exports = {
         });
         let tab = await tabela();
         afirmar.ok(!tab.aberta && tab.linhas === 0, 'fechada, a tabela não é montada');
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         tab = await tabela();
-        afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.isVisible('#tabela-abrir') && await page.evaluate(() => document.getElementById('tabela-abrir').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
+        afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.evaluate(() => document.querySelector('.painel-aba[data-parte="tabela"]').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
         afirmar.igual(tab.colunas, ['Nº', 'Nome', 'Observação', 'Área', 'Perímetro'], 'colunas da tabela');
         afirmar.igual(tab.inativos, ['enquadrar', 'salvar', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
         afirmar.ok(!(await page.$('#tabela-criar-linha')) && !(await page.$('#tabela-excluir')), 'sem os botões Criar linha e Excluir');
@@ -262,7 +262,7 @@ module.exports = {
         const perto = await destaque();
         afirmar.ok(perto > longe * 4, `Enquadrar feição leva o mapa até ela (${longe} → ${perto} px)`);
         await page.click('#tabela-editar');
-        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         tab = await tabela();
         afirmar.ok(tab.campos === 4 && tab.inativos.join() === 'salvar' && typeof tab.atual === 'string', 'em edição, células editáveis e a feição escolhida continua escolhida (Excluir ativo): ' + JSON.stringify(tab));
         afirmar.ok(await page.evaluate(() => document.querySelector('#tabela-corpo .tabela-linha:nth-child(1)').classList.contains('is-atual')), 'linha 1 continua marcada');
@@ -290,9 +290,9 @@ module.exports = {
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava
-        await page.click('#identificar-abrir');
-        afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('#identificar') && await page.evaluate(() => !document.getElementById('tabela-abrir').classList.contains('ativa')
-            && document.getElementById('identificar-abrir').classList.contains('ativa')), 'Identificar liga e desliga a tabela');
+        await aba(page, 'identificar');
+        afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('#identificar') && await page.evaluate(() => !document.querySelector('.painel-aba[data-parte="tabela"]').classList.contains('ativa')
+            && document.querySelector('.painel-aba[data-parte="identificar"]').classList.contains('ativa')), 'aba Identificar: no lugar da tabela');
         await page.evaluate(async () => {
             const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             state.feicaoAtual = { camada: state.camadas.find(c => c.nome === 'Lotes A').id, chave: 1 };
@@ -303,7 +303,7 @@ module.exports = {
         afirmar.igual(id1.map(x => x[0]), ['Nome', 'Observação', 'matricula', 'Área', 'Perímetro'], 'campos da feição numa coluna: ' + JSON.stringify(id1));
         afirmar.ok(/^Lotes A: feição 2$/.test(await page.innerText('#identificar-titulo')) && /ha$/.test(id1[3][1]), 'título e área');
         await page.click('#identificar-editar');
-        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         await page.waitForSelector('#identificar-corpo .tabela-campo');
         id1 = await ident();
         afirmar.ok(id1.slice(0, 3).every(x => x[1].startsWith('campo:')) && !id1[3][1].startsWith('campo:'), 'Editar: campos editáveis, medidas só leitura');
@@ -313,10 +313,10 @@ module.exports = {
         const salvoId = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.camadas.find(c => c.nome === 'Lotes A').feicoes[1].properties.matricula; });
         id1 = await ident();
         afirmar.ok(salvoId === 7.5 && id1[2][1] === '7,5', 'Salvar grava na feição, sai da edição que ligou e volta à leitura: ' + JSON.stringify(id1));
-        await page.click('#tabela-abrir');
-        afirmar.ok(await page.isVisible('#tabela') && await page.isHidden('#identificar'), 'Tabela desliga o Identificar');
-        await page.click('#tabela-abrir');
-        afirmar.ok(await page.isHidden('#tabela') && await page.evaluate(() => !document.querySelector('#tabela-corpo tr')) && await page.isVisible('#tabela-abrir'), 'desligar a tabela pelo mesmo botão');
+        await aba(page, 'tabela');
+        afirmar.ok(await page.isVisible('#tabela') && await page.isHidden('#identificar'), 'aba Tabela: no lugar do Identificar');
+        await aba(page, 'camadas');
+        afirmar.ok(await page.isHidden('#tabela') && await page.isHidden('#identificar') && await page.isVisible('.card-camadas .queue-container'), 'aba Camadas: só a lista');
 
         // exportar pelo menu do rodapé
         await page.click('#exportar-btn');
@@ -330,7 +330,7 @@ module.exports = {
 
         // Criar camada da seleção: a feição em edição vai para uma camada nova; a original não muda
         await page.click('#ferr-editar');
-        await page.waitForSelector('.camada-em-edicao');
+        await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         const alvoLote = await page.evaluate(() => { const r = [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#ff7a00').map(p => p.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.x + r.width / 2, r.y + r.height / 2]; });
         await menu(...alvoLote);
         await itemMenu('Criar camada da seleção');

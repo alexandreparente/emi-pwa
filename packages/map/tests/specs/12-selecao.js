@@ -1,7 +1,7 @@
 /* Pan e Selecionar (Chromium): o Pan só move o mapa (tocar numa feição não a escolhe); Selecionar escolhe só feições da
  * camada selecionada na lista, mesmo com outra camada por cima; tocar fora tira a escolha; trocar a camada selecionada
  * também; a escolha aparece em Identificar feição; em edição, Selecionar escolhe a feição do desenho (Terra Draw). */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (nome, x0, x1) => ({ name: nome + '.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection',
@@ -40,7 +40,7 @@ module.exports = {
         await page.click('#ferr-selecionar');
         await tocar(pts.sobreposta);
         afirmar.igual((await estado()).camada, 'quad-a', 'Selecionar escolhe a feição da camada selecionada, mesmo com a outra por cima');
-        await page.click('#identificar-abrir');
+        await aba(page, 'identificar');
         afirmar.ok(/^quad-a: feição 1$/.test(await page.innerText('#identificar-titulo')), 'Identificar feição mostra a feição selecionada');
         await tocar(pts.soB);
         afirmar.igual((await estado()).camada, null, 'feição de outra camada não é escolhida (e tocar fora tira a escolha)');
@@ -50,6 +50,7 @@ module.exports = {
         await tocar(pts.fora);
         afirmar.igual((await estado()).camada, null, 'tocar fora das feições tira a escolha');
         await tocar(pts.soA);
+        await aba(page, 'camadas');
         await page.click('.camada-item:has-text("quad-b") .queue-item-name');
         afirmar.igual((await estado()).camada, null, 'trocar a camada selecionada tira a escolha');
 

@@ -3,7 +3,7 @@
  * aquela página; selecionar outra camada na lista e mexer em outra camada não refazem a tabela. Conta as linhas postas no
  * corpo da tabela (MutationObserver) e o tempo de abertura. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar } = require('../lib');
+const { afirmar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const N = 5000;
@@ -43,7 +43,7 @@ module.exports = {
 
         await page.click('.camada-item:has-text("grade") .queue-item-name');
         const t0 = Date.now();
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         await page.waitForSelector('#tabela-corpo .tabela-linha');
         const ms = Date.now() - t0;
         let e = await estado();
@@ -86,34 +86,35 @@ module.exports = {
         afirmar.igual((await estado()).pagina, '4.401–4.500 de 5.000', 'próxima página');
         afirmar.igual(await postas(), 100, 'próxima página: 100 linhas');
 
-        // mexer em outra camada sem selecioná-la não refaz a tabela
+        // mexer em outra camada sem selecioná-la (na aba Camadas) não refaz a tabela
+        await aba(page, 'camadas');
         await page.click('.camada-item:has-text("outra") button[aria-label="Ocultar"]');
         await page.waitForTimeout(300);
         e = await estado();
         afirmar.ok(e.titulo === 'Tabela: grade' && e.linhas === 100, 'a tabela continua na camada selecionada');
         afirmar.igual(await postas(), 0, 'mexer em outra camada não troca linhas');
-        // com o botão ligado, a tabela segue a camada selecionada na lista
+        // com a tabela ligada, ela segue a camada selecionada na lista; a aba Tabela a mostra
         await page.click('.camada-item:has-text("outra") .queue-item-name');
         await page.waitForFunction(() => document.getElementById('tabela-titulo').innerText === 'Tabela: outra');
-        afirmar.ok((await estado()).linhas === 1 && await page.evaluate(() => document.getElementById('tabela-abrir').classList.contains('ativa')), 'tabela da outra camada, botão ligado (azul cheio)');
+        await aba(page, 'tabela');
+        afirmar.ok((await estado()).linhas === 1 && await page.isVisible('#tabela') && await page.evaluate(() => document.querySelector('.painel-aba[data-parte="tabela"]').classList.contains('ativa')), 'tabela da outra camada, aba Tabela ligada (azul cheio)');
 
-        // desligar: o botão fica à mostra e nada fica montado
-        await page.click('#tabela-abrir');
-        afirmar.ok(await page.evaluate(() => !document.querySelector('#tabela-corpo tr')) && await page.isHidden('#tabela') && await page.isVisible('#tabela-abrir')
-            && await page.evaluate(() => document.getElementById('tabela-abrir').getAttribute('aria-pressed') === 'false'), 'desligada, sem linhas, botão fixo');
+        // aba Camadas: a tabela fica oculta e a lista à mostra
+        await aba(page, 'camadas');
+        afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('.card-camadas .queue-container') && await page.evaluate(() => document.querySelector('.painel-aba[data-parte="camadas"]').classList.contains('ativa')), 'aba Camadas: tabela oculta, lista à mostra');
         afirmar.ok(!(await page.$('#tabela-fechar')), 'sem o botão de fechar');
 
         // GeoPackage com colunas do arquivo e sem coluna nome: a tabela mostra as colunas, e o Nome (o rótulo) é a 1ª de texto (NM_MUN)
         await page.setInputFiles('#camadas-arquivo', path.join(__dirname, '..', 'fixtures', 'municipios.gpkg'));
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#tabela-abrir');
+        await aba(page, 'tabela');
         await page.waitForSelector('#tabela-corpo tr');
         const t = await page.evaluate(() => ({ cab: [...document.querySelectorAll('#tabela-quadro thead th')].map(th => th.innerText.trim()).filter(Boolean),
             linha: [...document.querySelector('#tabela-corpo tr').querySelectorAll('td')].map(td => (td.querySelector('input') ? td.querySelector('input').value : td.innerText).trim()) }));
         afirmar.ok(['Nome', 'Observação', 'cd_mun', 'nm_mun', 'area_km2'].every(c => t.cab.includes(c)) && t.linha.filter(v => v === 'Barro').length === 2 && t.linha.includes('2302000'),
             'tabela do GPKG: ' + JSON.stringify(t));
-        await page.click('#tabela-abrir');
+        await aba(page, 'camadas');
         afirmar.semErros(erros);
         await page.close();
     }

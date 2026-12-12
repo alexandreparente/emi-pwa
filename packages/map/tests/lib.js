@@ -57,3 +57,9 @@ async function ligarSelecionar(page) {
     if (!(await page.$('#ferr-selecionar.ativa'))) await page.click('#ferr-selecionar');
 }
 module.exports.ligarSelecionar = ligarSelecionar;
+
+/** Escolhe uma aba da barra lateral (Camadas, Tabela ou Identificar: 'camadas' | 'tabela' | 'identificar', ui/partes.js) */
+async function aba(page, nome) {
+    await page.click(`.painel-aba[data-parte="${nome}"]`);
+}
+module.exports.aba = aba;

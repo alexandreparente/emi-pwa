@@ -24,7 +24,7 @@ module.exports = {
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.selecionada = null; bus.emit('selecionada', null); });
         afirmar.ok(await page.isDisabled('#ferr-buffer') && await page.isDisabled('#ferr-centroide'), 'sem camada selecionada, Buffer e Centroide inativos');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
-        await page.click('.camada-item:has-text("lote") [title="Enquadrar a camada"]');
+        await page.click('.camada-item:has-text("lote") [title="Enquadrar"]');
         await page.waitForTimeout(500);
         afirmar.ok(!(await page.isDisabled('#ferr-buffer')) && !(await page.isDisabled('#ferr-centroide')), 'com a camada selecionada (fora da edição), Buffer e Centroide ativos');
         await page.click('#tabela-abrir');
@@ -56,7 +56,7 @@ module.exports = {
 
         // menu de contexto: a camada da feição tocada, numa camada nova
         for (const n of ['(buffer)', '(centroide)']) await page.click(`.camada-item:has-text("${n}") .queue-item-move[aria-label="Ocultar"]`);
-        await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar a camada"]');
+        await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar"]');
         await page.waitForTimeout(500);
         const r = await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].map(p => p.getBoundingClientRect().toJSON()).find(x => x.width > 0));
         await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2, { button: 'right' });

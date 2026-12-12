@@ -144,13 +144,12 @@ export function iniciarRotulos(mapa) {
     const BOTOES = [[bRotulos, 'rotulos', 'Rótulos', 'a coluna escolhida nas propriedades'], [bMedidas, 'medidas', 'Rotular medidas', 'as medidas']];
     function atualizarBotoes() {
         const c = camadaVetorial(state.selecionada);
-        BOTOES.forEach(([b, chave, nome, oque]) => {
+        BOTOES.forEach(([b, chave, nome]) => {
             const ligado = !!(c && c[chave]);
             b.disabled = !c;
             b.classList.toggle('ativa', ligado);
             b.setAttribute('aria-pressed', String(ligado));
-            b.title = !c ? (state.selecionada && state.selecionada !== 'trilha' ? `${nome}: camada de imagem não tem rótulos` : `${nome}: selecione uma camada na lista`)
-                : `${nome} da camada "${c.nome}": ${ligado ? 'ligados (toque para desligar)' : 'desligados (toque para mostrar ' + oque + ')'}`;
+            b.title = nome;
         });
     }
     function alternar(chave) {

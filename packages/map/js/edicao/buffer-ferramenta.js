@@ -26,13 +26,9 @@ export function camadaEscolhida(tipos) {
     return c && tipos.includes(c.tipo) && feicoesDaCamada(c).length ? c : null;
 }
 
-/** Liga o botão à camada selecionada: ativo só com ela; a dica diz o que faz */
-export function ligarBotao(botao, tipos, dica, semCamada, pedido) {
-    const estado = () => {
-        const c = camadaEscolhida(tipos);
-        botao.disabled = !c;
-        botao.title = c ? dica(c) : semCamada;
-    };
+/** Liga o botão à camada selecionada: ativo só com ela */
+export function ligarBotao(botao, tipos, pedido) {
+    const estado = () => { botao.disabled = !camadaEscolhida(tipos); };
     ['selecionada', 'rascunho', 'edicao', 'camadas'].forEach(ev => bus.on(ev, estado));
     estado();
     botao.addEventListener('click', () => { const c = camadaEscolhida(tipos); if (c) bus.emit(pedido, c); });
@@ -41,9 +37,7 @@ export function ligarBotao(botao, tipos, dica, semCamada, pedido) {
 export function iniciarBuffer() {
     const dlg = byId('buffer-dialog'), campo = byId('buffer-distancia'), erro = byId('buffer-erro');
     let pedido = null;   // a camada
-    ligarBotao(byId('ferr-buffer'), ['poligono', 'linha', 'ponto'],
-        c => `Buffer: área a uma distância (em metros) em volta de cada feição de "${c.nome}"`,
-        'Buffer: selecione na lista uma camada vetorial com feições', 'pedir-buffer');
+    ligarBotao(byId('ferr-buffer'), ['poligono', 'linha', 'ponto'], 'pedir-buffer');
     dlg.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => dlg.close()));
     fecharPeloFundo(dlg);
     bus.on('pedir-buffer', (camada) => {

@@ -71,7 +71,7 @@ export function renderDados() {
         nm.className = 'queue-item-name';
         const r = resolverDado(d, { st: state, doc: state.doc }) || { rotulo: d.rotulo, valor: '' };
         nm.textContent = r.rotulo + ': ' + (r.valor || (d.auto ? '(calculado quando houver dados vetoriais)' : '(preencher)'));
-        nm.title = nm.textContent + (d.auto ? '\nCalculado automaticamente a partir dos dados vetoriais.' : '');
+        nm.title = nm.textContent + (d.auto ? ' (automático)' : '');
         const actions = document.createElement('span');
         actions.className = 'queue-item-actions';
         const mk = (icon, title, fn, cls) => {

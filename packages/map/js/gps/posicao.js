@@ -72,8 +72,7 @@ export function criarPosicao(mapa, notify) {
     function marcar() {
         if (vigia === null && !pausado) botao.removeAttribute('data-gps'); else botao.dataset.gps = seguir ? 'seguindo' : 'ligado';
         botao.setAttribute('aria-pressed', String(seguir));
-        botao.title = vigia === null && !pausado ? 'Minha posição: liga o GPS e segue a sua posição'
-            : seguir ? 'Seguindo a sua posição (arraste o mapa para parar de seguir)' : 'Minha posição: volta a seguir a sua posição';
+        botao.title = seguir ? 'Seguindo a posição' : 'Minha posição';
     }
 
     let animando = false;   // o próprio app move o mapa (seguir): não conta como arrasto

@@ -47,10 +47,10 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         const texto = c ? c.nome : outra || 'Nenhuma camada selecionada';
         const cor = c ? estiloDe(c).cor : state.selecionada === 'trilha' ? COR_TRILHA : null;
         if (c || outra) nome.replaceChildren(marcaCamada(cor), texto); else nome.textContent = texto;
-        nome.title = c ? `Pesquisar em "${c.nome}"` : outra ? 'Só as camadas de polígonos, linhas ou pontos têm pesquisa' : 'Selecione uma camada na lista';
+        nome.title = 'Pesquisar na camada';
         nome.classList.toggle('pesquisa-vazia', !c);
         itemBusca.disabled = !c;
-        itemBusca.title = c ? `Pesquisar em "${c.nome}" (todas as colunas)` : nome.title;
+        itemBusca.title = 'Pesquisar na camada';
         barra.classList.toggle('pesquisa-inativa', !c);
     }
 
@@ -70,7 +70,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         inOrigem.hidden = bInverter.hidden = linhaDestino.hidden = !emRota;
         limpar.hidden = novo === 'inicio';
         limpar.setAttribute('aria-label', emRota ? 'Fechar a rota' : 'Limpar a pesquisa');
-        limpar.title = emRota ? 'Fechar a rota (Esc)' : 'Limpar; vazio, fecha (Esc)';
+        limpar.title = emRota ? 'Fechar a rota' : 'Limpar';
         iconeModo.className = 'icone ' + (emRota ? 'icone-virar' : 'icone-magnifying-glass');
         itemBusca.setAttribute('aria-checked', String(!emRota));
         itemRota.setAttribute('aria-checked', String(emRota));

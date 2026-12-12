@@ -205,14 +205,12 @@ export function iniciarTabela(notify) {
         bAbrir.disabled = !sel;
         bAbrir.classList.toggle('ativa', ligada);
         bAbrir.setAttribute('aria-pressed', String(ligada));
-        bAbrir.title = !sel ? (camadaPorId(state.selecionada) ? 'Tabela de atributos: camada de imagem não tem tabela' : 'Tabela de atributos: selecione uma camada na lista')
-            : `Tabela de atributos de "${sel.nome}": ${ligada ? 'à mostra (toque para ocultar)' : 'oculta (toque para mostrar)'}`;
+        bAbrir.title = 'Tabela de atributos';
         const ident = modo === 'identificar';
         bIdentificar.classList.toggle('ativa', ident);
         bIdentificar.setAttribute('aria-pressed', String(ident));
         bIdentificar.disabled = !sel;
-        bIdentificar.title = !sel ? 'Identificar feição: selecione uma camada vetorial na lista'
-            : `Identificar feição: ${ident ? 'à mostra (toque para ocultar)' : 'mostra os campos da feição escolhida no mapa'}`;
+        bIdentificar.title = 'Identificar feição';
         dica.hidden = !!sel;
         dica.textContent = state.camadas.length ? 'Selecione uma camada vetorial na lista para abrir a tabela de atributos e identificar feições.'
             : 'Carregue ou crie uma camada para usar a tabela de atributos e identificar feições.';
@@ -220,7 +218,7 @@ export function iniciarTabela(notify) {
         const editando = emEdicao(c);
         bEditar.classList.toggle('ativa', editando);
         bEditar.setAttribute('aria-pressed', String(editando));
-        bEditar.title = editando ? `Terminar a edição de "${c.nome}"` : `Editar "${c.nome}" (o mesmo botão Editar da caixa de ferramentas)`;
+        bEditar.title = editando ? 'Terminar edição' : 'Editar camada';
         bSalvar.disabled = !editando || !state.pendente;
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bColuna.disabled = !editando;

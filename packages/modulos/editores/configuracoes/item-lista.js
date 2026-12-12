@@ -62,17 +62,17 @@ export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icon
     } else if (editado) {
         item.classList.add('is-fixed', 'is-editado');
         remover.innerHTML = iconeHtml('rotate-left');
-        remover.title = 'Restaurar o padrão do aplicativo (apaga a sua versão)';
+        remover.title = 'Restaurar padrão';
         remover.tabIndex = 0;
         remover.setAttribute('role', 'button');
         remover.setAttribute('aria-label', 'Restaurar o padrão do aplicativo: ' + nome);
         remover.onclick = (e) => { e.stopPropagation(); editado.aoRestaurar(); };
         remover.onkeydown = ativarComTeclado(editado.aoRestaurar);
-        rotulo.title = (dica || nome) + '\nSua versão do item do aplicativo; o original está guardado.';
+        rotulo.title = dica || nome;
     } else {
         item.classList.add('is-fixed');
         remover.innerHTML = iconeHtml('lock');
-        remover.title = 'Já vem com o aplicativo: não pode ser removido';
+        remover.title = 'Item do aplicativo';
     }
     if (selecao) {
         item.classList.toggle('active', !!selecao.selecionado);
@@ -89,7 +89,7 @@ export function itemLista({ texto, dica, aoRemover, tituloRemover, selecao, icon
         const b = botaoEstrela = criar('button', 'camada-estrela' + (estrela.ligado ? ' is-ativa' : ''));
         b.type = 'button';
         b.innerHTML = iconeHtml('star');
-        b.title = estrela.ligado ? 'Padrão: já vem selecionado ao abrir o aplicativo. Clique para desmarcar.' : 'Marcar como padrão: já vem selecionado ao abrir o aplicativo.';
+        b.title = estrela.ligado ? 'Desmarcar padrão' : 'Marcar como padrão';
         b.setAttribute('aria-pressed', String(estrela.ligado));
         b.setAttribute('aria-label', (estrela.ligado ? 'Desmarcar padrão: ' : 'Marcar como padrão: ') + nome);
         b.onclick = (e) => { e.stopPropagation(); estrela.alternar(); };

@@ -72,10 +72,10 @@ function garantir() {
 <button aria-label="Fechar" class="br-button close circle" id="im-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button></div>
 <div class="br-modal-body im-body"><div class="im-topo" id="im-topo"><div class="im-visor"><div class="im-img" id="im-img"></div><div class="im-lado" id="im-lado"></div></div>
 <p class="im-leg" id="im-leg"></p>
-<div class="im-ex" id="im-ex" hidden><button class="im-exp" id="im-ex-fechar" type="button" aria-label="Fechar a imagem expandida" title="Fechar a imagem expandida">${iconeHtml('close')}</button><div class="im-ex-img" id="im-ex-img"></div><p class="im-leg" id="im-ex-leg"></p></div></div>
+<div class="im-ex" id="im-ex" hidden><button class="im-exp" id="im-ex-fechar" type="button" aria-label="Fechar a imagem expandida" title="Fechar">${iconeHtml('close')}</button><div class="im-ex-img" id="im-ex-img"></div><p class="im-leg" id="im-ex-leg"></p></div></div>
 <div class="im-carrossel" id="im-carrossel"></div>
 <p class="im-pag" id="im-pag"></p></div>
-<div class="br-modal-footer im-foot"><p class="im-status" id="im-status" role="status"></p><button class="br-button secondary small" id="im-baixar" type="button" disabled title="Grava os recursos marcados, sem recorte, numa pasta escolhida por você">Download</button><button class="br-button primary small" id="im-add" type="button" disabled>Adicionar</button></div></div>`;
+<div class="br-modal-footer im-foot"><p class="im-status" id="im-status" role="status"></p><button class="br-button secondary small" id="im-baixar" type="button" disabled title="Baixar recursos">Download</button><button class="br-button primary small" id="im-add" type="button" disabled>Adicionar</button></div></div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('#im-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('cancel', (e) => { if (aoCancelar && aoCancelar()) e.preventDefault(); });
@@ -146,7 +146,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
         }).join('')}</div>` };
     }
     /** Botão de expandir (canto superior esquerdo da imagem); `i` é o item que ele expande */
-    const botaoExpandir = (i, cls = '') => `<button type="button" class="im-exp${cls}" data-exp="${i}" aria-label="Expandir a imagem" title="Expandir a imagem">${iconeHtml('expand-alt')}</button>`;
+    const botaoExpandir = (i, cls = '') => `<button type="button" class="im-exp${cls}" data-exp="${i}" aria-label="Expandir a imagem" title="Expandir">${iconeHtml('expand-alt')}</button>`;
     /** Miniatura do item com o quadro do enquadramento por cima (se houver) e a legenda dele */
     function imagemEnquadrada(it) {
         const alvo = destino(), enquadramento = alvo && alvo.enquadramento;
@@ -231,8 +231,7 @@ export function abrirResultados({ itens, fonte, destino, jaAdicionado, cheia, ao
         const nAdd = it ? paraAdicionar(it).length + compsParaAdicionar(it).length : 0;
         $('im-add').disabled = !nAdd || cheio;
         $('im-add').textContent = nAdd > 1 ? `Adicionar (${nAdd})` : 'Adicionar';
-        $('im-add').title = cheio ? 'A lista de imagens está cheia: remova uma no card para adicionar outra'
-            : it && !nAdd && escolhidos(it).length ? 'Os recursos marcados não são GeoTIFF (só download)' : '';
+        $('im-add').title = cheio ? 'Lista de imagens cheia' : it && !nAdd && escolhidos(it).length ? 'Só para baixar (não é GeoTIFF)' : '';
         const n = it ? escolhidos(it).length : 0;
         $('im-baixar').disabled = baixando || !n;
         $('im-baixar').textContent = baixando ? 'Baixando…' : n > 1 ? `Download (${n})` : 'Download';

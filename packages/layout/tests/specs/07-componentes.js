@@ -14,7 +14,7 @@ module.exports = {
         afirmar.igual(+(await page.inputValue('#stac-max')), antes, 'spin "−" do campo numérico');
         // tooltip: texto preto sobre fundo branco (só com Configurações > Geral > Habilitar dicas, desmarcada por padrão: spec 111)
         await page.evaluate(() => { window.__emilayout.st.dicas = true; });
-        await page.hover('[title="Guia de uso (F1)"]');
+        await page.hover('[title="Guia de uso"]');
         await page.waitForSelector('.dica-tooltip:not([hidden])', { timeout: 3000 });
         const c = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.dica-tooltip')); return [s.color, s.backgroundColor]; });
         afirmar.igual(c, ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'], 'cores do tooltip');

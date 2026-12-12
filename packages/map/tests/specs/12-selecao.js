@@ -16,7 +16,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', quadrado('quad-b', -47.895, -47.885));   // por cima, cobre a metade direita de A
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
         await page.click('.camada-item:has-text("quad-a") .queue-item-name');
-        await page.click('.camada-item:has-text("quad-a") [aria-label="Enquadrar a camada"], .camada-item:has-text("quad-a") [title="Enquadrar a camada"]');
+        await page.click('.camada-item:has-text("quad-a") [aria-label="Enquadrar"], .camada-item:has-text("quad-a") [title="Enquadrar"]');
         await page.waitForTimeout(500);
 
         const estado = () => page.evaluate(async () => {

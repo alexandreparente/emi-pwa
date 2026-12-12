@@ -322,7 +322,7 @@ module.exports = {
         await page.click('#exportar-btn');
         await page.waitForSelector('#exportar-menu:not([hidden])');
         const itensExportar = await page.evaluate(() => [...document.querySelectorAll('#exportar-menu .br-item')].map(b => `${b.textContent}|${b.disabled}|${b.title}`));
-        afirmar.ok(itensExportar.length === 3 && /^Camada em GeoJSON\|false/.test(itensExportar[0]) && /^Camada em KML\|false\|"Lotes A": 2 feições/.test(itensExportar[1]) && /^Trilha em GPX\|/.test(itensExportar[2]), 'menu Exportar: ' + JSON.stringify(itensExportar));
+        afirmar.ok(itensExportar.length === 3 && /^Camada em GeoJSON\|false/.test(itensExportar[0]) && /^Camada em KML\|false\|$/.test(itensExportar[1]) && /^Trilha em GPX\|/.test(itensExportar[2]), 'menu Exportar: ' + JSON.stringify(itensExportar));
         const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportar-geojson')]);
         afirmar.igual(dl.suggestedFilename().replace(/\d{4}-\d\d-\d\d/, 'DATA'), 'lotes-a-DATA.geojson', 'nome do arquivo');
         const gj = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));

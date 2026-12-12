@@ -44,10 +44,10 @@ export function initEditor(o) {
 <main class="ed-area"><div class="ed-barra"><span id="ed-msg" class="ed-msg"></span></div>
 <div class="ed-vp-caixa"><div class="ed-vp" id="ed-vp"></div>
 <div class="viewport-toolbar ed-desfazer" role="toolbar" aria-label="Desfazer e refazer">
-<button class="toolbar-btn" id="ed-undo" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">${iconeHtml('rotate-left')}</button><button class="toolbar-btn" id="ed-redo" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer">${iconeHtml('rotate-right')}</button></div>
+<button class="toolbar-btn" id="ed-undo" type="button" title="Desfazer" aria-label="Desfazer">${iconeHtml('rotate-left')}</button><button class="toolbar-btn" id="ed-redo" type="button" title="Refazer" aria-label="Refazer">${iconeHtml('rotate-right')}</button></div>
 <div class="viewport-toolbar barra-flutuante ed-zoom-barra" role="toolbar" aria-label="Zoom">
-<div class="zoom-grupo" role="group" aria-label="Nível de zoom"><button class="toolbar-btn" id="ed-zp" type="button" title="Aumentar Zoom (Ctrl + roda do mouse)">${iconeHtml('plus')}</button><span class="toolbar-zoom" id="ed-zoom">100%</span><button class="toolbar-btn" id="ed-zm" type="button" title="Diminuir Zoom (Ctrl + roda do mouse)">${iconeHtml('minus')}</button></div>
-<div class="toolbar-sep"></div><button class="toolbar-btn" id="ed-fit" type="button" title="Ajustar a Página à Tela">Ajustar</button></div></div></main>
+<div class="zoom-grupo" role="group" aria-label="Nível de zoom"><button class="toolbar-btn" id="ed-zp" type="button" title="Aumentar zoom">${iconeHtml('plus')}</button><span class="toolbar-zoom" id="ed-zoom">100%</span><button class="toolbar-btn" id="ed-zm" type="button" title="Diminuir zoom">${iconeHtml('minus')}</button></div>
+<div class="toolbar-sep"></div><button class="toolbar-btn" id="ed-fit" type="button" title="Ajustar à tela">Ajustar</button></div></div></main>
 <aside class="ed-lateral" id="ed-lateral"><section class="ed-bib"><h3>Caixa de ferramentas</h3><div id="ed-bib" class="ed-bib-lista"></div></section>
 <section class="ed-blocos"><h3>Lista de blocos</h3><ul id="ed-lista" class="ed-lista"></ul></section>
 <section class="ed-prop"><h3>Propriedades do bloco</h3><div id="ed-props" class="ed-props"></div></section></aside></div></div>`;
@@ -71,7 +71,7 @@ export function initEditor(o) {
         if (!depoisForm) montarPropriedades($('ed-props'), estado, o.aviso);
         const v = estado.paginasVista();
         const ativo = document.activeElement, focoPag = $('ed-pags').contains(ativo) && ativo.matches('tr[data-id]') ? ativo.dataset.id : null;
-        $('ed-pags').innerHTML = v.map(p => `<tr class="camada-linha${p.id === estado.vista ? ' is-selected' : ''}" data-id="${esc(p.id)}" tabindex="0"${p.id === estado.vista ? ' aria-current="true"' : ''} title="${p.tabela ? 'Página das tabelas (criada pelo bloco Tabela de dados)' : ''}"><td class="col-camada">${esc(p.nome)}</td><td class="col-acoes">${p.fixa || p.tabela ? '' : `<button class="br-button circle small camada-btn is-excluir" data-acao="del-pag" type="button" aria-label="Excluir ${esc(p.nome)}" title="Excluir a página e os blocos dela">${iconeHtml('trash-can')}</button>`}</td></tr>`).join('');
+        $('ed-pags').innerHTML = v.map(p => `<tr class="camada-linha${p.id === estado.vista ? ' is-selected' : ''}" data-id="${esc(p.id)}" tabindex="0"${p.id === estado.vista ? ' aria-current="true"' : ''} title="${p.tabela ? 'Página das tabelas (criada pelo bloco Tabela de dados)' : ''}"><td class="col-camada">${esc(p.nome)}</td><td class="col-acoes">${p.fixa || p.tabela ? '' : `<button class="br-button circle small camada-btn is-excluir" data-acao="del-pag" type="button" aria-label="Excluir ${esc(p.nome)}" title="Excluir página">${iconeHtml('trash-can')}</button>`}</td></tr>`).join('');
         if (focoPag) [...$('ed-pags').querySelectorAll('tr[data-id]')].find(tr => tr.dataset.id === focoPag)?.focus();
         canvas.render();
         mostrarZoom();

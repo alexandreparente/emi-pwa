@@ -318,7 +318,7 @@ export function iniciarEdicao(mapa, notify) {
         bEditar.disabled = !c && !camadaVetorial(state.selecionada);
         bEditar.classList.toggle('ativa', !!c);
         bEditar.setAttribute('aria-pressed', String(!!c));
-        bEditar.title = c ? `Terminar a edição de "${c.nome}"` : 'Editar a camada selecionada na lista (liga e desliga a edição)';
+        bEditar.title = c ? 'Terminar edição' : 'Editar camada';
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)

@@ -84,11 +84,11 @@
 </div>
 </div>
 <div class="header-actions">
-<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: logotipos, mapas base e serviços STAC" type="button">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações" type="button">
 <svg aria-hidden="true" class="icone" fill="currentColor" focusable="false" height="1em" viewBox="0 0 512 512" width="1em"><path d="M195.1 9.5C198.1-5.3 211.2-16 226.4-16l59.8 0c15.2 0 28.3 10.7 31.3 25.5L332 79.5c14.1 6 27.3 13.7 39.3 22.8l67.8-22.5c14.4-4.8 30.2 1.2 37.8 14.4l29.9 51.8c7.6 13.2 4.9 29.8-6.5 39.9L447 233.3c.9 7.4 1.3 15 1.3 22.7s-.5 15.3-1.3 22.7l53.4 47.5c11.4 10.1 14 26.8 6.5 39.9l-29.9 51.8c-7.6 13.1-23.4 19.2-37.8 14.4l-67.8-22.5c-12.1 9.1-25.3 16.7-39.3 22.8l-14.4 69.9c-3.1 14.9-16.2 25.5-31.3 25.5l-59.8 0c-15.2 0-28.3-10.7-31.3-25.5l-14.4-69.9c-14.1-6-27.2-13.7-39.3-22.8L73.5 432.3c-14.4 4.8-30.2-1.2-37.8-14.4L5.8 366.1c-7.6-13.2-4.9-29.8 6.5-39.9l53.4-47.5c-.9-7.4-1.3-15-1.3-22.7s.5-15.3 1.3-22.7L12.3 185.8c-11.4-10.1-14-26.8-6.5-39.9L35.7 94.1c7.6-13.2 23.4-19.2 37.8-14.4l67.8 22.5c12.1-9.1 25.3-16.7 39.3-22.8L195.1 9.5zM256.3 336a80 80 0 1 0 -.6-160 80 80 0 1 0 .6 160z"/></svg>
 <span>Configurações</span>
 </button>
-<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso" type="button">
 <svg aria-hidden="true" class="icone" fill="currentColor" focusable="false" height="1em" viewBox="0 0 512 512" width="1em"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm0-336c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg>
 <span>Ajuda</span>
 </button>
@@ -133,7 +133,7 @@
 <div class="br-message warning aviso" hidden id="legenda-colunas-aviso" role="status"><div class="icon"><span aria-hidden="true" class="icone icone-triangle-exclamation"></span></div><div class="content"><span class="message-body">A legenda não cabe no bloco com este número de colunas. Mude o número de colunas ou aumente o bloco no editor do modelo.</span></div></div>
 </div>
 <div id="avisos-vetor"></div>
-<button class="br-button link-btn" id="carregar" title="Carregar um arquivo de definições (.json) salvo antes" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Carregar definições salvas</button>
+<button class="br-button link-btn" id="carregar" title="Carregar definições" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span> Carregar definições salvas</button>
 </div>
 </div>
 
@@ -495,9 +495,9 @@
 <!-- COLUNA DA DIREITA: PRÉ-VISUALIZAÇÃO -->
 <section class="preview-workspace">
 <div class="viewport-toolbar barra-flutuante">
-<div aria-label="Nível de zoom" class="zoom-grupo" role="group"><button class="toolbar-btn" id="rp-zoom-in" title="Aumentar Zoom (Ctrl + roda do mouse)" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button><span class="toolbar-zoom" id="rp-zoom-level">100%</span><button class="toolbar-btn" id="rp-zoom-out" title="Diminuir Zoom (Ctrl + roda do mouse)" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button></div>
+<div aria-label="Nível de zoom" class="zoom-grupo" role="group"><button class="toolbar-btn" id="rp-zoom-in" title="Aumentar zoom" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button><span class="toolbar-zoom" id="rp-zoom-level">100%</span><button class="toolbar-btn" id="rp-zoom-out" title="Diminuir zoom" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button></div>
 <div class="toolbar-sep"></div>
-<button class="toolbar-btn" id="rp-zoom-reset" title="Ajustar a Página à Tela" type="button">Ajustar</button>
+<button class="toolbar-btn" id="rp-zoom-reset" title="Ajustar à tela" type="button">Ajustar</button>
 </div>
 <div class="report-viewport" id="report-viewport">
 <div class="viewer-vazio" id="viewer-vazio">
@@ -514,15 +514,15 @@
 <!-- RODAPÉ INSTITUCIONAL -->
 <footer class="br-footer inverted app-footer">
 <div class="footer-acoes">
-<button aria-label="Salvar definições" class="br-button secondary small" disabled="" id="salvar" title="Salvar arquivo de definições (.json)" type="button">
+<button aria-label="Salvar definições" class="br-button secondary small" disabled="" id="salvar" title="Salvar definições" type="button">
 <span aria-hidden="true" class="icone icone-floppy-disk"></span>
 <span>Salvar</span>
 </button>
-<button aria-label="Imprimir / PDF" class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir o layout ou salvá-lo como PDF" type="button">
+<button aria-label="Imprimir / PDF" class="br-button primary small" disabled="" id="report-print-btn" title="Imprimir" type="button">
 <span aria-hidden="true" class="icone icone-print"></span>
 <span>Imprimir</span>
 </button>
-<button aria-haspopup="dialog" aria-label="GeoPDF: georreferenciar PDF impresso" class="br-button secondary small" id="geopdf-abrir" title="Grava a georreferência dos mapas em um PDF já impresso" type="button">
+<button aria-haspopup="dialog" aria-label="GeoPDF: georreferenciar PDF impresso" class="br-button secondary small" id="geopdf-abrir" title="Georreferenciar PDF" type="button">
 <span aria-hidden="true" class="icone icone-globe-africa"></span>
 <span>GeoPDF</span>
 </button>

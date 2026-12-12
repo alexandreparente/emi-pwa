@@ -223,7 +223,7 @@ function buildQueueItem(file, idx) {
     const removeSpan = document.createElement('span');
     removeSpan.className = 'queue-item-remove';
     removeSpan.innerHTML = iconeHtml('trash-can');
-    removeSpan.title = 'Remover da lista';
+    removeSpan.title = 'Remover';
     removeSpan.onclick = (e) => { e.stopPropagation(); removeFileFromQueue(idx); };
     actions.append(olho, mkMove('chevron-up', 'Mover para cima', idx - 1), mkMove('chevron-down', 'Mover para baixo', idx + 2), removeSpan);
     item.onclick = () => {

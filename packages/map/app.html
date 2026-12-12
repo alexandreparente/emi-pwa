@@ -68,11 +68,11 @@
 </div>
 </div>
 <div class="header-actions">
-<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações: coordenadas, unidades, medições, rótulos, mapa base e complementos" type="button">
+<button aria-haspopup="dialog" aria-label="Configurações" class="br-button secondary small" id="settings-btn" title="Configurações" type="button">
 <svg aria-hidden="true" class="icone" fill="currentColor" focusable="false" height="1em" viewBox="0 0 512 512" width="1em"><path d="M195.1 9.5C198.1-5.3 211.2-16 226.4-16l59.8 0c15.2 0 28.3 10.7 31.3 25.5L332 79.5c14.1 6 27.3 13.7 39.3 22.8l67.8-22.5c14.4-4.8 30.2 1.2 37.8 14.4l29.9 51.8c7.6 13.2 4.9 29.8-6.5 39.9L447 233.3c.9 7.4 1.3 15 1.3 22.7s-.5 15.3-1.3 22.7l53.4 47.5c11.4 10.1 14 26.8 6.5 39.9l-29.9 51.8c-7.6 13.1-23.4 19.2-37.8 14.4l-67.8-22.5c-12.1 9.1-25.3 16.7-39.3 22.8l-14.4 69.9c-3.1 14.9-16.2 25.5-31.3 25.5l-59.8 0c-15.2 0-28.3-10.7-31.3-25.5l-14.4-69.9c-14.1-6-27.2-13.7-39.3-22.8L73.5 432.3c-14.4 4.8-30.2-1.2-37.8-14.4L5.8 366.1c-7.6-13.2-4.9-29.8 6.5-39.9l53.4-47.5c-.9-7.4-1.3-15-1.3-22.7s.5-15.3 1.3-22.7L12.3 185.8c-11.4-10.1-14-26.8-6.5-39.9L35.7 94.1c7.6-13.2 23.4-19.2 37.8-14.4l67.8 22.5c12.1-9.1 25.3-16.7 39.3-22.8L195.1 9.5zM256.3 336a80 80 0 1 0 -.6-160 80 80 0 1 0 .6 160z"/></svg>
 <span>Configurações</span>
 </button>
-<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso (F1)" type="button">
+<button aria-haspopup="dialog" aria-label="Ajuda" class="br-button secondary small" id="help-btn" title="Guia de uso" type="button">
 <svg aria-hidden="true" class="icone" fill="currentColor" focusable="false" height="1em" viewBox="0 0 512 512" width="1em"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm0-336c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg>
 <span>Ajuda</span>
 </button>
@@ -109,13 +109,13 @@
 <p class="tabela-dica" id="tabela-dica"></p>
 <!-- Tabela de atributos da camada selecionada e Identificar feição (js/tabela/): dois botões de alternância, um exclui o outro; desligados, nada é montado -->
 <div aria-label="Tabela de atributos e Identificar feição" class="tabela-abrir-linha" id="tabela-abrir-linha" role="toolbar">
-<button aria-controls="tabela" aria-label="Tabela de atributos" aria-pressed="false" class="ferramenta" disabled="" id="tabela-abrir" title="Tabela de atributos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-table"></span></button>
-<button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" disabled="" id="identificar-abrir" title="Identificar feição: selecione uma camada vetorial na lista" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
+<button aria-controls="tabela" aria-label="Tabela de atributos" aria-pressed="false" class="ferramenta" disabled="" id="tabela-abrir" title="Tabela de atributos" type="button"><span aria-hidden="true" class="icone icone-table"></span></button>
+<button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" disabled="" id="identificar-abrir" title="Identificar feição" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
 </div>
 <section aria-labelledby="identificar-titulo" class="tabela identificar" hidden="" id="identificar">
 <div class="identificar-cabeca">
 <h3 class="tabela-titulo" id="identificar-titulo">Identificar feição</h3>
-<button aria-label="Editar" class="ferramenta" disabled="" id="identificar-editar" title="Editar os campos da feição" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Editar" class="ferramenta" disabled="" id="identificar-editar" title="Editar campos" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 </div>
 <p class="identificar-vazio" id="identificar-vazio">Escolha uma feição da camada selecionada com Selecionar para ver os campos dela.</p>
 <div class="tabela-atributos" hidden="" id="identificar-quadro">
@@ -127,11 +127,11 @@
 <section aria-labelledby="tabela-titulo" class="tabela" hidden="" id="tabela">
 <h3 class="tabela-titulo" id="tabela-titulo">Tabela</h3>
 <div aria-label="Ações da tabela" class="tabela-botoes" role="toolbar">
-<button aria-label="Editar" aria-pressed="false" class="ferramenta" id="tabela-editar" title="Ligar ou desligar a edição da camada da tabela (a mesma do botão Editar da caixa de ferramentas)" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
-<button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar as mudanças da camada em edição" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
+<button aria-label="Editar" aria-pressed="false" class="ferramenta" id="tabela-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar no mapa a feição escolhida na tabela" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
-<button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna (texto ou número) em todas as feições" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
+<button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar feição" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
+<button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
 </div>
 <div class="tabela-atributos" id="tabela-quadro">
 <table aria-label="Tabela de atributos">
@@ -156,32 +156,32 @@
 <div class="viewport-toolbar barra-flutuante mapa-flutuante">
 <div aria-label="Nível de zoom" class="zoom-grupo" role="group"><button aria-label="Aumentar zoom" class="toolbar-btn" id="mapa-mais" title="Aumentar zoom" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button><span class="toolbar-zoom" id="mapa-nivel" title="Nível de zoom">4</span><button aria-label="Diminuir zoom" class="toolbar-btn" id="mapa-menos" title="Diminuir zoom" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button></div>
 <div class="toolbar-sep"></div>
-<button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar as camadas, os desenhos e a trilha" type="button">Ajustar</button>
+<button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar tudo" type="button">Ajustar</button>
 <div class="toolbar-sep"></div>
-<button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição: liga o GPS e segue a sua posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
+<button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
 </div>
 <!-- Barra de pesquisa (js/pesquisa/): no topo, entre o ☰ e a barra de zoom. O seletor 🔍▾ escolhe o modo: Buscar na camada
      (o nome da camada selecionada vira o campo) ou Traçar rota (Origem e Destino, perfis, distância e tempo); as sugestões e os
      resultados aparecem na lista abaixo da barra -->
 <div aria-label="Pesquisar na camada ou traçar rota" class="pesquisa barra-flutuante" data-modo="inicio" id="pesquisa" role="search">
 <div class="pesquisa-linha">
-<button aria-controls="pesquisa-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Escolher o modo: Buscar na camada ou Traçar rota" class="pesquisa-modo" id="pesquisa-modo" title="Buscar na camada ou traçar rota" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass" id="pesquisa-modo-icone"></span><span aria-hidden="true" class="icone icone-caret-down pesquisa-modo-seta"></span></button>
+<button aria-controls="pesquisa-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Escolher o modo: Buscar na camada ou Traçar rota" class="pesquisa-modo" id="pesquisa-modo" title="Pesquisar ou traçar rota" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass" id="pesquisa-modo-icone"></span><span aria-hidden="true" class="icone icone-caret-down pesquisa-modo-seta"></span></button>
 <span class="pesquisa-nome pesquisa-vazia" id="pesquisa-nome">Nenhuma camada selecionada</span>
 <input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Texto a pesquisar" autocomplete="off" class="pesquisa-campo" hidden="" id="pesquisa-campo" maxlength="120" role="combobox" type="search"/>
 <input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Origem" autocomplete="off" class="pesquisa-campo" hidden="" id="rota-origem" maxlength="120" placeholder="Origem" role="combobox" type="search"/>
-<button aria-label="Pesquisar" class="pesquisa-botao" disabled="" hidden="" id="pesquisa-ir" title="Pesquisar (Enter)" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
+<button aria-label="Pesquisar" class="pesquisa-botao" disabled="" hidden="" id="pesquisa-ir" title="Pesquisar" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
 <button aria-label="Inverter origem e destino" class="pesquisa-botao" hidden="" id="rota-inverter" title="Inverter origem e destino" type="button"><span aria-hidden="true" class="icone icone-inverter"></span></button>
-<button aria-label="Limpar a pesquisa" class="pesquisa-botao" hidden="" id="pesquisa-limpar" title="Limpar; vazio, fecha (Esc)" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+<button aria-label="Limpar a pesquisa" class="pesquisa-botao" hidden="" id="pesquisa-limpar" title="Limpar" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="pesquisa-linha rota-linha-destino" hidden="" id="rota-linha-destino">
 <span aria-hidden="true" class="rota-recuo"></span>
 <input aria-autocomplete="list" aria-controls="pesquisa-resultados" aria-expanded="false" aria-label="Destino" autocomplete="off" class="pesquisa-campo" id="rota-destino" maxlength="120" placeholder="Destino: para onde?" role="combobox" type="search"/>
-<button aria-label="Traçar a rota" class="pesquisa-botao" disabled="" id="rota-ir" title="Traçar a rota (Enter)" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
+<button aria-label="Traçar a rota" class="pesquisa-botao" disabled="" id="rota-ir" title="Traçar rota" type="button"><span aria-hidden="true" class="icone icone-entrar"></span></button>
 </div>
 <div class="rota-detalhe" hidden="" id="rota-detalhe">
 <div aria-label="Perfil da rota" class="rota-perfis" id="rota-perfis" role="group"></div>
 <div class="br-message info rota-status" hidden="" id="rota-status" role="status"></div>
-<div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span><button class="rota-botao" id="rota-camada" title="Guardar a rota na camada de linhas Rotas (exporta como as outras)" type="button">Criar camada</button></div>
+<div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span><button class="rota-botao" id="rota-camada" title="Salvar rota" type="button">Criar camada</button></div>
 </div>
 <div aria-label="Modo da barra" class="pesquisa-menu" hidden="" id="pesquisa-menu" role="menu">
 <button aria-checked="true" class="pesquisa-menu-item" data-modo="busca" id="pesquisa-menu-busca" role="menuitemradio" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass"></span><span>Buscar na camada</span></button>
@@ -191,31 +191,31 @@
 </div>
 <!-- Caixa de ferramentas: uma coluna de botões flutuando sobre o mapa, à direita, abaixo da barra de zoom (nas duas telas) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas barra-flutuante" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
-<button aria-label="Adicionar camada" aria-haspopup="dialog" class="botao-ferramenta ferramenta-adicionar" id="ferr-adicionar" title="Adicionar camada: nome e tipo (polígono, linha ou ponto)" type="button"><span aria-hidden="true" class="icone icone-circle-plus"></span></button>
+<button aria-label="Adicionar camada" aria-haspopup="dialog" class="botao-ferramenta ferramenta-adicionar" id="ferr-adicionar" title="Adicionar camada" type="button"><span aria-hidden="true" class="icone icone-circle-plus"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Mover o mapa" aria-pressed="true" class="botao-ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa (pan): arrastar e aproximar, sem selecionar feições" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
-<button aria-label="Selecionar feição" aria-pressed="false" class="botao-ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar: toque numa feição da camada selecionada na lista; ela aparece em Identificar feição. Em edição, é a feição em que as ferramentas atuam (arraste os vértices para mover, o ponto do meio para inserir)" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
-<button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta" id="ferr-editar" title="Editar a camada selecionada na lista (liga e desliga a edição)" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
-<button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar a camada em edição (Ctrl+S)" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
-<button aria-label="Desfazer" class="botao-ferramenta" id="ferr-desfazer" title="Desfazer (Ctrl+Z)" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span></button>
-<button aria-label="Refazer" class="botao-ferramenta" id="ferr-refazer" title="Refazer (Ctrl+Y)" type="button"><span aria-hidden="true" class="icone icone-rotate-right"></span></button>
+<button aria-label="Mover o mapa" aria-pressed="true" class="botao-ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
+<button aria-label="Selecionar feição" aria-pressed="false" class="botao-ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
+<button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta" id="ferr-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
+<button aria-label="Desfazer" class="botao-ferramenta" id="ferr-desfazer" title="Desfazer" type="button"><span aria-hidden="true" class="icone icone-rotate-left"></span></button>
+<button aria-label="Refazer" class="botao-ferramenta" id="ferr-refazer" title="Refazer" type="button"><span aria-hidden="true" class="icone icone-rotate-right"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Desenhar polígono" class="botao-ferramenta" data-ferramenta="poligono" id="ferr-poligono" title="Desenhar polígono (toque no primeiro vértice para fechar)" type="button"><span aria-hidden="true" class="icone icone-draw-polygon"></span></button>
-<button aria-label="Desenhar linha" class="botao-ferramenta" data-ferramenta="linha" id="ferr-linha" title="Desenhar linha (toque no último vértice para terminar)" type="button"><span aria-hidden="true" class="icone icone-vector-line"></span></button>
+<button aria-label="Desenhar polígono" class="botao-ferramenta" data-ferramenta="poligono" id="ferr-poligono" title="Desenhar polígono" type="button"><span aria-hidden="true" class="icone icone-draw-polygon"></span></button>
+<button aria-label="Desenhar linha" class="botao-ferramenta" data-ferramenta="linha" id="ferr-linha" title="Desenhar linha" type="button"><span aria-hidden="true" class="icone icone-vector-line"></span></button>
 <button aria-label="Marcar ponto" class="botao-ferramenta" data-ferramenta="ponto" id="ferr-ponto" title="Marcar ponto" type="button"><span aria-hidden="true" class="icone icone-map-pin"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Dividir feição" class="botao-ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir o polígono ou a linha selecionados: desenhe uma linha de corte que os atravesse; na feição múltipla, só as partes atravessadas se dividem (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
-<button aria-label="Unir feições" class="botao-ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir a feição selecionada a outra da camada: depois, toque na outra. Vizinhas viram uma feição; separadas, um multipolígono ou uma multilinha (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
-<button aria-label="Separar parte" class="botao-ferramenta" data-ferramenta="separar" id="ferr-separar" title="Separar: toque numa parte da feição múltipla selecionada; ela vira uma feição com os mesmos atributos (ativo com um multipolígono, uma multilinha ou um multiponto selecionados)" type="button"><span aria-hidden="true" class="icone icone-object-ungroup"></span></button>
-<button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice: toque nos vértices que devem sair do polígono ou da linha selecionados, simples ou múltiplos (ativo com um polígono ou uma linha selecionados)" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
-<button aria-label="Excluir" class="botao-ferramenta" id="ferr-excluir" title="Excluir a feição selecionada (Delete)" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
-<button aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide: selecione na lista uma camada de polígonos" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
-<button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer: selecione na lista uma camada vetorial com feições" type="button"><span aria-hidden="true" class="icone icone-bacon"></span></button>
+<button aria-label="Dividir feição" class="botao-ferramenta" data-ferramenta="dividir" id="ferr-dividir" title="Dividir" type="button"><span aria-hidden="true" class="icone icone-scissors"></span></button>
+<button aria-label="Unir feições" class="botao-ferramenta" data-ferramenta="unir" id="ferr-unir" title="Unir" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
+<button aria-label="Separar parte" class="botao-ferramenta" data-ferramenta="separar" id="ferr-separar" title="Separar parte" type="button"><span aria-hidden="true" class="icone icone-object-ungroup"></span></button>
+<button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
+<button aria-label="Excluir" class="botao-ferramenta" id="ferr-excluir" title="Excluir feição" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
+<button aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
+<button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer" type="button"><span aria-hidden="true" class="icone icone-bacon"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Gravar trilha" aria-pressed="false" class="botao-ferramenta" id="ferr-trilha" title="Gravar a trilha do GPS (a tela fica acesa)" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
+<button aria-label="Gravar trilha" aria-pressed="false" class="botao-ferramenta" id="ferr-trilha" title="Gravar trilha" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Rótulos" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-rotulos" title="Rótulos: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
-<button aria-label="Rotular medidas" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas: selecione uma camada na lista" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
+<button aria-label="Rótulos" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-rotulos" title="Rótulos" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
+<button aria-label="Rotular medidas" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
 </nav>
 </section>
 
@@ -225,7 +225,7 @@
 <footer class="br-footer inverted app-footer">
 <div class="gps-rodape">
 <div class="tabela-menu exportar-menu">
-<button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Exportar" class="br-button secondary small" id="exportar-btn" title="Exportar a camada selecionada (GeoJSON, KML) ou a trilha (GPX)" type="button">
+<button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Exportar" class="br-button secondary small" id="exportar-btn" title="Exportar" type="button">
 <span aria-hidden="true" class="icone icone-file-export"></span>
 <span>Exportar</span>
 </button>
@@ -512,7 +512,7 @@
 <input class="br-cor" id="camada-cor" type="color" value="#ffd400"/>
 </div>
 <div class="br-input small" id="camada-transparencia-bloco">
-<label for="camada-transparencia" title="Do preenchimento, na camada vetorial: 0% = opaco, 100% = só o contorno">Transparência (%)</label>
+<label for="camada-transparencia" title="Transparência do preenchimento">Transparência (%)</label>
 <input id="camada-transparencia" max="100" min="0" step="5" type="number" value="85"/>
 </div>
 </div>

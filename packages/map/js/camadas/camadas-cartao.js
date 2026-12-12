@@ -259,16 +259,16 @@ export function iniciarCamadas(mapa, guardadas, notify) {
 
     function linha(c, i) {
         const editando = state.editando === c.id;
-        const ed = botao('tools', ehImagem(c) ? 'Propriedades: nome e transparência' : 'Propriedades: nome, cor e traço', () => abrirPropriedades(c), 'queue-item-move queue-item-edit');
-        const olho = botao(c.visivel ? 'eye' : 'eye-slash', editando ? 'Camada em edição: não pode ser ocultada' : c.visivel ? 'Ocultar' : 'Mostrar', () => { c.visivel = !c.visivel; mudou(); });
+        const ed = botao('tools', 'Propriedades', () => abrirPropriedades(c), 'queue-item-move queue-item-edit');
+        const olho = botao(c.visivel ? 'eye' : 'eye-slash', c.visivel ? 'Ocultar' : 'Mostrar', () => { c.visivel = !c.visivel; mudou(); });
         olho.disabled = editando;
         const comandos = [
             olho,
-            botao('chevron-up', 'Subir (desenhar por cima)', () => mover(c, -1)),
+            botao('chevron-up', 'Subir', () => mover(c, -1)),
             botao('chevron-down', 'Descer', () => mover(c, 1)),
-            botao('expand', 'Enquadrar a camada', () => (ehImagem(c) ? enquadrarImagem(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
+            botao('expand', 'Enquadrar', () => (ehImagem(c) ? enquadrarImagem(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
             ed,
-            botao('trash-can', 'Remover a camada', () => remover(c), 'queue-item-remove'),
+            botao('trash-can', 'Remover', () => remover(c), 'queue-item-remove'),
         ];
         comandos[1].disabled = !podeMover(c, -1);
         comandos[2].disabled = !podeMover(c, 1);
@@ -291,11 +291,11 @@ export function iniciarCamadas(mapa, guardadas, notify) {
                 bus.emit('trilha-visivel', state.trilhaVisivel);
                 mostrarLista();
             }),
-            botao('expand', 'Enquadrar a trilha', () => {
+            botao('expand', 'Enquadrar', () => {
                 const b = L.latLngBounds(state.trilha.map(p => [p.lat, p.lon]));
                 if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
             }),
-            botao('trash-can', 'Apagar a trilha', async () => {
+            botao('trash-can', 'Apagar', async () => {
                 const r = await perguntar({
                     titulo: 'Apagar trilha', texto: 'Apagar a trilha do GPS guardada neste navegador? Não dá para desfazer. Exporte antes, se precisar.',
                     botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Apagar', primario: true }],

@@ -43,7 +43,7 @@ function paginaTabela(ctx, b, cols, g, i) {
         // título da coluna: tipo e nome da camada
         const padrao = tituloDaCamada(tabela.tipo, tabela.nome), chave = b.id + ':' + tabela.id;
         const base = ((ctx.st.titulosBloco || {})[chave]) || padrao, cap = base + (cont ? ' (continuação)' : '');
-        const capHtml = `<span class="ed-clique" data-ed="bloco-titulo" data-bloco="${esc(chave)}" data-padrao="${esc(padrao)}" title="Clique para editar o título">${esc(base)}</span>${cont ? ' (continuação)' : ''}`;
+        const capHtml = `<span class="ed-clique" data-ed="bloco-titulo" data-bloco="${esc(chave)}" data-padrao="${esc(padrao)}" title="Editar título">${esc(base)}</span>${cont ? ' (continuação)' : ''}`;
         const x = g.x + ci * (g.colW + g.gap);
         const th = colunas.map(c => `<th style="width:${n3(c.w / somaW * 100)}%">${esc(rot[c.id] || c.rotulo)}</th>`).join('');
         const tr = linhasCol.map(r => `<tr>${colunas.map(c => `<td>${esc(fmt(c, r))}</td>`).join('')}</tr>`).join('');

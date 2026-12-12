@@ -12,9 +12,7 @@ import { feicoesDaCamada, ligarBotao } from './buffer-ferramenta.js';
  * Devolve: nada.
  */
 export function iniciarCentroide() {
-    ligarBotao(byId('ferr-centroide'), ['poligono'],
-        c => `Centroide: o ponto na superfície de cada polígono de "${c.nome}", numa camada nova`,
-        'Centroide: selecione na lista uma camada de polígonos', 'pedir-centroides');
+    ligarBotao(byId('ferr-centroide'), ['poligono'], 'pedir-centroides');
     bus.on('pedir-centroides', (camada) => {
         if (!camada) return;
         const med = medidor();

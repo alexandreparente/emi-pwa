@@ -63,7 +63,7 @@ export function iniciarIdentificar(notify) {
         bEditar.disabled = !x;
         bEditar.classList.toggle('pendente', editando);
         bEditar.setAttribute('aria-label', editando ? 'Salvar' : 'Editar');
-        bEditar.title = editando ? 'Salvar os campos da feição' : x && state.editando !== x.c.id ? `Editar os campos (liga a edição de "${x.c.nome}")` : 'Editar os campos da feição';
+        bEditar.title = editando ? 'Salvar campos' : 'Editar campos';
         bEditar.innerHTML = iconeHtml(editando ? 'floppy-disk' : 'edit');
     }
 

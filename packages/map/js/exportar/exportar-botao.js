@@ -1,7 +1,7 @@
 import { trechosTrilha, paraGeoJson, paraGpx, paraKml } from '../nucleo/exportar-regras.js';
 import { camadaDaTrilha } from '../nucleo/camadas-regras.js';
 import { baixarArquivo, byId } from '#interface/componentes/dom.js';
-import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
+import { bus, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Botão Exportar do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON
@@ -25,12 +25,8 @@ export function iniciarExportar(notify) {
     function atualizar() {
         const c = escolhida();
         const n = c ? c.feicoes.length : 0;
-        const dica = !c ? (camadaPorId(state.selecionada) ? 'Camada de imagem: não se exporta.' : 'Selecione uma camada na lista para exportar.') : !n ? `A camada "${c.nome}" está vazia.`
-            : `"${c.nome}": ${n} ${n === 1 ? 'feição' : 'feições'}` + (state.editando === state.selecionada ? ' (em edição: sai o que foi salvo).' : '.');
         bGeo.disabled = bKml.disabled = !n;
-        bGeo.title = bKml.title = dica;
         bGpx.disabled = state.trilha.length < 2;
-        bGpx.title = bGpx.disabled ? 'A trilha do GPS ainda não tem pontos.' : 'Trilha do GPS, com data e hora de cada ponto.';
     }
 
     function baixar(ext, fazer, tipo) {

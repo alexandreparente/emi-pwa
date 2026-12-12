@@ -25,7 +25,7 @@ export function ehAndroid() {
 export function prepararAndroid() {
     if (ehAppNativo()) {
         folderUpload.disabled = true;
-        $('folder-upload-btn').title = 'No aplicativo, escolha as fotos (ou um .zip) em Selecionar Arquivos.';
+        $('folder-upload-btn').title = 'Use Selecionar Arquivos';
         return;
     }
     if (!ehAndroid()) return;
@@ -33,7 +33,7 @@ export function prepararAndroid() {
     filesUpload.multiple = false;
     $('files-upload-sub').textContent = 'Arquivo .zip com as fotos';
     folderUpload.disabled = true;
-    $('folder-upload-btn').title = 'O navegador do celular não seleciona pastas: compacte a pasta num .zip e use Selecionar Arquivos.';
+    $('folder-upload-btn').title = 'Use Selecionar Arquivos (.zip)';
     $('aviso-android').hidden = false;
     $('aviso-android-fechar').addEventListener('click', () => { $('aviso-android').hidden = true; });   // volta ao abrir o app de novo
 }

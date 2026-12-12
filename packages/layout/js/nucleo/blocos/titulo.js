@@ -5,7 +5,7 @@ export const MAX_TITULO = 80;
 export function tituloBloco(b, st, padrao, tag = 'h4') {
     const ed = ((st && st.titulosBloco) || {})[b.id];
     const t = ed || padrao;
-    return t ? `<${tag}><span class="ed-clique" data-ed="bloco-titulo" data-bloco="${esc(b.id)}" data-padrao="${esc(padrao || '')}" title="Clique para editar o título">${esc(t)}</span></${tag}>` : '';
+    return t ? `<${tag}><span class="ed-clique" data-ed="bloco-titulo" data-bloco="${esc(b.id)}" data-padrao="${esc(padrao || '')}" title="Editar título">${esc(t)}</span></${tag}>` : '';
 }
 export function limparTitulosBloco(raw) {
     const o = {};

@@ -11,3 +11,6 @@
 /packages/android/local.properties
 *.jks
 *.keystore
+
+# dados brutos do OpenStreetMap para gerar as redes de rotas (scripts/gerar-efrb.mjs): grandes demais para o Git
+/scripts/OSM/*.pbf

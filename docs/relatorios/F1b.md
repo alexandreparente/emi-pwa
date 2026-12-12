@@ -17,10 +17,10 @@
 | Commit | O quê |
 | --- | --- |
 | `18f4518` | Parte A: arquivos movidos para as pastas dos pacotes; imports reescritos por script; import map e CSP com o hash dele nos 3 `app.html`; `packages/testes/package.json` (o mesmo mapa para o Node); specs 02/09, 98, 100, 102 e V4 lendo as pastas novas; ADR-0013 |
-| `22a9046` a `0ba946c` | Parte B: um commit por grupo (nucleo, plataforma, modulos, layout, photo, map e os 3 apps juntos), com `git mv` e as referências atualizadas por script (imports, `app.html`, specs, comentários, documentação) |
-| `1523d7a` | Spec 100 com os nomes novos dos arquivos de entrada dos editores; comentários que citavam só o nome do arquivo |
-| `1c97d64` | V6 (spec 109) |
-| `ee85f0f` | Documentação (`ARQUITETURA.md`, `TODO.md`, `renomeacao.md`) |
+| `29b4dfa` a `b616170` | Parte B: um commit por grupo (nucleo, plataforma, modulos, layout, photo, map e os 3 apps juntos), com `git mv` e as referências atualizadas por script (imports, `app.html`, specs, comentários, documentação) |
+| `197fa65` | Spec 100 com os nomes novos dos arquivos de entrada dos editores; comentários que citavam só o nome do arquivo |
+| `deed741` | V6 (spec 109) |
+| `3cbb760` | Documentação (`ARQUITETURA.md`, `TODO.md`, `renomeacao.md`) |
 
 ## Testes
 
@@ -46,8 +46,8 @@ Fora dos testes: o WebView do Android (o import map exige Chrome 89 ou mais novo
    Não vai ao site publicado.
 3. **Spec 100 pelo caminho lógico:** para não reescrever as regras de camada, ele traduz o caminho novo para o de antes
    (`nucleo/util/x.js` conta como `js/nucleo/util/x.js`). As regras não mudaram.
-4. **Os commits `f18a67c` a `0ba946c` falham no spec 100** (lista de arquivos de entrada dos editores com os nomes
-   antigos), corrigido em `1523d7a`. Para voltar a um deles isoladamente, aplique também esse commit.
+4. **Os commits `5ad9ed7` a `b616170` falham no spec 100** (lista de arquivos de entrada dos editores com os nomes
+   antigos), corrigido em `197fa65`. Para voltar a um deles isoladamente, aplique também esse commit.
 5. **`/code-review` não rodado** no script de renomeação, ao contrário do que o plano pedia. A garantia ficou com os
    testes dos 3 apps, o V4 (todo import resolve) e o V6. Os scripts não ficam no repositório.
 6. `coordenadas-formato.js` também formata datas e números; o nome aprovado ficou, mas é candidato a `formato-br.js`

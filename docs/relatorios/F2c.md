@@ -1,6 +1,6 @@
 # Relatório da F2c: mensagens e dicas
 
-*11/12/2026 · branch `reestruturacao` · 7 commits (`c7f7c44`..`1c80582`) e este relatório. Base: `ecc7178`.*
+*11/12/2026 · branch `reestruturacao` · 7 commits (`c0720ea`..`2b675b7`) e este relatório. Base: `8cb57bf`.*
 
 ## Resultado
 
@@ -27,7 +27,7 @@ Fora da lista, pedidos da responsável durante a fase:
 ## O que mudou
 
 ```
-git diff --stat ecc7178..HEAD
+git diff --stat 8cb57bf..HEAD
  74 files changed, 499 insertions(+), 230 deletions(-)
 ```
 
@@ -47,7 +47,7 @@ na mensagem de falha ao iniciar.
 
 ## Medida M (carregamento inicial)
 
-Os `app.html` e `main.js` mudaram, por isso medi antes (`ecc7178`) e depois (`afb9b61`), mediana de 3 cargas:
+Os `app.html` e `main.js` mudaram, por isso medi antes (`8cb57bf`) e depois (`909f8bb`), mediana de 3 cargas:
 
 | App | FCP (a) antes → depois | FCP (b) antes → depois | Requisições até o FCP (a) |
 | --- | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ requisição a mais no EMIPhoto, perfil a).
 
 ## Revisão de código
 
-`/code-review medium` no diff da fase achou 8 problemas, todos corrigidos no commit `1c80582`:
+`/code-review medium` no diff da fase achou 8 problemas, todos corrigidos no commit `2b675b7`:
 
 1. Com uma janela (modal) aberta, o aviso de erro ficava atrás dela, ilegível, e o X não respondia; como o erro não some
    sozinho, ficava preso. Agora o aviso vai para dentro da janela aberta, acima do `.br-modal`.

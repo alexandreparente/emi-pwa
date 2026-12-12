@@ -1,6 +1,6 @@
 # Relatório da F2b: conformidade com o GovBR-DS
 
-*11/12/2026 · branch `reestruturacao` · 16 commits (`e8c68f6`..`12259e6`) e este relatório. Base: `4221fc4`.*
+*11/12/2026 · branch `reestruturacao` · 16 commits (`a795790`..`5e04a06`) e este relatório. Base: `b9f6439`.*
 
 ## Resultado
 
@@ -43,7 +43,7 @@ Tokens novos em `tokens.css`: `--ui-hover`, `--ui-pressionado`, `--ui-ligado`, `
 ## O que mudou
 
 ```
-git diff --stat 4221fc4..HEAD
+git diff --stat b9f6439..HEAD
  28 files changed, 290 insertions(+), 208 deletions(-)
 ```
 
@@ -66,7 +66,7 @@ Carregamento inicial não mudou (`app.html`, `main.js` e `sw.js` intocados), por
 
 ## Revisão de código
 
-`/code-review medium` no diff da fase achou 5 problemas, todos corrigidos no commit `12259e6`:
+`/code-review medium` no diff da fase achou 5 problemas, todos corrigidos no commit `5e04a06`:
 
 1. No menu de modo da pesquisa (EMIMap), o hover e o foco tiravam o fundo azul do item marcado e o texto branco sumia.
 2. Hover e pressionado dentro do item selecionado usavam o azul claro em vez do branco do DS (o token resolvia no

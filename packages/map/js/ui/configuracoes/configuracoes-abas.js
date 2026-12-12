@@ -27,7 +27,6 @@ const escolhaBuffer = () => [
     { selecao: { id: 'med-buffer-projecao', rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_BUFFER), padrao: MEDICAO_PADRAO.buffer.projecao, idCampo: 'med-buffer-projecao-campo' } },
     { campo: { id: 'med-buffer-def', rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: 'med-buffer-def-campo', oculto: true } },
     { msg: 'med-buffer-msg' },
-    { nota: 'O buffer é calculado no plano da projeção escolhida. A azimutal equidistante, centrada em cada feição, mantém as distâncias a partir do centro; a UTM tem fator de escala de 0,9996 a 1,0010 dentro do fuso.' },
 ];
 
 montarConfiguracoes({
@@ -39,12 +38,12 @@ montarConfiguracoes({
                 { selecao: { id: 'pref-coordenadas', rotulo: 'Coordenadas geográficas', opcoes: [['decimal', 'Graus decimais (-7,123456°)'], ['gms', 'Graus, minutos e segundos (7°07\'24,44"S)']], padrao: 'decimal' } },
                 { selecao: { id: 'pref-area', rotulo: 'Unidade da área', opcoes: [['ha', 'Hectares (ha)'], ['m2', 'Metros quadrados (m²)']], padrao: 'ha' } },
                 { selecao: { id: 'pref-comprimento', rotulo: 'Unidade de comprimento', opcoes: [['auto', 'Automática (m; km a partir de 10 km)'], ['m', 'Metros (m)'], ['km', 'Quilômetros (km)']], padrao: 'auto' } },
-                { nota: 'Valem para as propriedades das feições, os rótulos de medidas, a lista de camadas e o rodapé, e ficam guardadas neste navegador. A exportação leva sempre graus decimais, a área em ha e m² e os comprimentos em m.' },
+                { nota: 'Definem como coordenadas, áreas e comprimentos são apresentados no aplicativo.' },
                 { sub: 'Dicas' },
                 { marcar: { id: 'pref-dicas', rotulo: 'Habilitar dicas' } },
-                { nota: 'As dicas orientam o uso de cada ferramenta (por exemplo, "Trace a linha de corte atravessando o polígono"). Com a opção marcada, também aparece o nome de cada botão ao parar o mouse sobre ele, só em tela grande (no celular o nome dos botões não aparece). Vem desmarcada. Erros e avisos importantes aparecem sempre.' },
+                { nota: 'Exibe orientações sobre o uso das ferramentas e o nome dos botões.' },
                 { sub: 'Complementos' },
-                { nota: 'Instala catálogos extras (por exemplo, mapas base), que se somam aos do aplicativo.' },
+                { nota: 'Acrescenta catálogos extras aos que acompanham o aplicativo.' },
                 { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },
                 { msg: 'pref-complementos-msg' },
                 { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
@@ -53,18 +52,17 @@ montarConfiguracoes({
         {
             id: 'medicoes', rotulo: 'Medições',
             blocos: [
-                { nota: 'Como o aplicativo calcula a área, os comprimentos (perímetro, comprimento da linha, lados nos rótulos, trilha) e o buffer, sempre em metros (e m²). <strong>Geodésico / elipsoidal</strong>: a medida é feita no elipsoide do sistema geodésico escolhido, sem projeção. <strong>Planimétrico</strong>: as coordenadas vão para a projeção escolhida e a medida é feita no plano; o SIRGAS 2000 / Brasil Albers, de área igual, só serve para área. Padrão: área planimétrica em SIRGAS 2000 / Brasil Albers (EPSG:10857), comprimentos geodésicos em SIRGAS 2000 e buffer em SIRGAS 2000 / Azimutal Equidistante.' },
+                { nota: 'As configurações definem os sistemas de referência utilizados nas medições de áreas, comprimentos e buffers. A escolha do método e da projeção influencia a precisão e a natureza dos resultados.' },
                 ...escolha('area', 'Área'),
                 ...escolha('comprimento', 'Comprimento e perímetro'),
                 ...escolhaBuffer(),
                 { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões das medições' }] },
-                { nota: 'Vale para a tabela de atributos, as propriedades, os rótulos de medidas, a exportação e a trilha, e fica guardado neste navegador.' },
             ],
         },
         {
             id: 'rotulos', rotulo: 'Rótulos',
             blocos: [
-                { nota: 'O que o botão <strong>Rotular medidas</strong> mostra no mapa, em cada tipo de feição. As unidades e o formato das coordenadas são os da aba Geral.' },
+                { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição.' },
                 { sub: 'Polígono' },
                 { marcar: { id: 'rot-poligono-area', rotulo: 'Área' } },
                 { marcar: { id: 'rot-poligono-perimetro', rotulo: 'Perímetro' } },
@@ -82,13 +80,12 @@ montarConfiguracoes({
         {
             id: 'mapabase', rotulo: 'Mapa base',
             blocos: [
-                { nota: 'Toque num mapa base da lista para usá-lo: o mapa troca na hora e a escolha fica guardada neste navegador. Os do aplicativo (com o cadeado) vêm com ele e com os complementos; os cadastrados se excluem pela lixeira. O mapa base precisa de internet.' },
+                { nota: 'Define o mapa de fundo exibido sob as camadas.' },
                 { lista: { titulo: 'Mapas base', contagem: 'settings-mapabase-count', lista: 'settings-mapabase-list' } },
                 { sub: 'Cadastrar mapa base' },
                 { campo: { id: 'settings-mapabase-nome', rotulo: 'Nome', dica: 'Ortofoto do município', max: 60 } },
                 { campo: { id: 'settings-mapabase-url', rotulo: 'Endereço dos blocos (XYZ)', dica: 'https://servidor/{z}/{x}/{y}.png', max: 500 } },
                 { campo: { id: 'settings-mapabase-credito', rotulo: 'Atribuição (crédito)', dica: '© Instituição', max: 120 } },
-                { nota: 'Blocos XYZ de 256 px, em https, com {z}, {x} e {y} (e, se o servidor usar, {s}). O servidor precisa permitir acesso entre sites (CORS). Sem atribuição, o crédito é o nome do servidor.' },
                 { botoes: [{ id: 'settings-mapabase-add', rotulo: 'Adicionar', nome: 'Adicionar o mapa base e usá-lo', estilo: 'primario' }] },
                 { msg: 'settings-mapabase-msg' },
             ],
@@ -96,14 +93,14 @@ montarConfiguracoes({
         {
             id: 'rotas', rotulo: 'Rotas',
             blocos: [
-                { nota: 'A rota é calculada no próprio aparelho, sem internet, sobre uma <strong>rede de ruas</strong> do OpenStreetMap (arquivo <strong>.efrb</strong>). Carregue o arquivo uma vez: ele fica guardado neste navegador. Para traçar a rota, use o seletor <strong>▾</strong> da barra de pesquisa, no topo do mapa.' },
+                { nota: 'Permitem traçar rotas no próprio aparelho, sem internet, a partir de redes de ruas guardadas.' },
                 { sub: 'Redes de ruas' },
                 { botoes: [{ id: 'rotas-carregar', rotulo: 'Carregar rede (.efrb)', nome: 'Carregar uma rede de ruas (.efrb)', arquivo: '.efrb', estilo: 'primario' }] },
                 { msg: 'rotas-msg' },
                 { lista: { titulo: 'Redes guardadas', contagem: 'rotas-redes-count', lista: 'rotas-redes-list' } },
-                { nota: 'Baixe arquivos de rotas off-line na <a href="https://alexandreparente.github.io/emi-pwa/#rotas-offline" target="_blank" rel="noopener">página do EMImap</a> e instale-os em <strong>Carregar rede (.efrb)</strong>.' },
+                { nota: 'Redes de ruas disponíveis na <a href="https://alexandreparente.github.io/emi-pwa/#rotas-offline" target="_blank" rel="noopener">página do EMIMap</a>.' },
                 { sub: 'Endereços cadastrados' },
-                { nota: 'Lugares com nome (por exemplo, Casa, Sede, Ponto de apoio), oferecidos na Origem e no Destino da rota.' },
+                { nota: 'Lugares com nome usados como origem ou destino das rotas.' },
                 { campo: { id: 'rotas-endereco-nome', rotulo: 'Nome', dica: 'Casa', max: 60 } },
                 { campo: { id: 'rotas-endereco-coord', rotulo: 'Latitude e longitude (graus decimais)', dica: '-7,115000, -34,861000', max: 60 } },
                 { botoes: [{ id: 'rotas-endereco-gps', rotulo: 'Usar minha posição', nome: 'Preencher com a posição do GPS' }, { id: 'rotas-endereco-add', rotulo: 'Adicionar', nome: 'Cadastrar o endereço', estilo: 'primario' }] },

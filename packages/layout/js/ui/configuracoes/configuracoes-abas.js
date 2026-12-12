@@ -11,15 +11,14 @@ montarConfiguracoes({
             id: 'geral', rotulo: 'Geral',
             blocos: [
                 { sub: 'Impressão' },
-                { nota: 'Ao mudar, as imagens são carregadas de novo.' },
                 { selecao: { id: 'pref-reamostragem', rotulo: 'Reamostragem das imagens', opcoes: [['vizinho', 'Vizinho mais próximo — não suaviza, serrilha ao ampliar (padrão)'], ['bilinear', 'Bilinear — suave'], ['bicubica', 'Bicúbica — mais nítida, carregamento mais lento']], padrao: 'vizinho' } },
                 { selecao: { id: 'pref-compressao', rotulo: 'Compressão das imagens (tamanho do PDF)', opcoes: [['original', 'Sem compressão (PNG, 300 dpi)'], ['light', 'Leve — 200 dpi, JPEG 85%'], ['medium', 'Média — 150 dpi, JPEG 75% (padrão)'], ['strong', 'Forte — 100 dpi, JPEG 60%']], padrao: 'medium' } },
-                { nota: '300 dpi é mais lento e gera PDF maior. Para Sentinel-2, Média dá o mesmo resultado visual.' },
+                { nota: 'Definem a qualidade das imagens no mapa impresso e o tamanho do PDF.' },
                 { sub: 'Dicas' },
                 { marcar: { id: 'pref-dicas', rotulo: 'Habilitar dicas' } },
-                { nota: 'Com a opção marcada, aparece o nome de cada botão ao parar o mouse sobre ele (ou ao chegar nele pelo teclado). Vem desmarcada. Em tela pequena (celular) as dicas não aparecem.' },
+                { nota: 'Exibe o nome dos botões como orientação.' },
                 { sub: 'Complementos' },
-                { nota: 'Instala catálogos extras de logotipos, setas de norte, timbres, cargos, temas, modelos e outros itens, que se somam aos do aplicativo.' },
+                { nota: 'Acrescenta catálogos extras aos que acompanham o aplicativo.' },
                 { botoes: [{ id: 'pref-complementos', rotulo: 'Instalar complementos', arquivo: '.zip,application/zip', estilo: 'primario' }] },
                 { msg: 'pref-complementos-msg' },
                 { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
@@ -28,7 +27,7 @@ montarConfiguracoes({
         {
             id: 'escalas', rotulo: 'Escalas',
             blocos: [
-                { nota: 'Escalas oferecidas no campo Escala da seção Configurações do Layout e usadas na escala automática, que escolhe a maior em que os dados cabem. As que vêm com o aplicativo (cadeado) não podem ser removidas.' },
+                { nota: 'Escalas disponíveis para o mapa, inclusive na escolha automática.' },
                 { campo: { id: 'settings-escala-nova', rotulo: 'Escala (denominador)', dica: 'Ex.: 15000', max: 9, attrs: { inputmode: 'numeric' } } },
                 { botoes: [{ id: 'settings-escala-add', rotulo: 'Adicionar' }] },
                 { msg: 'settings-escala-msg' },
@@ -39,7 +38,7 @@ montarConfiguracoes({
             id: 'modelos', rotulo: 'Modelos',
             blocos: [
                 { estrela: 'o <strong>modelo padrão</strong>, usado ao abrir o aplicativo. Só um modelo pode ser o padrão; clique de novo para desmarcar.' },
-                { nota: '<strong>Criar</strong> abre o editor; <strong>Importar</strong> lê um JSON; <strong>Exportar</strong> grava o selecionado. Os modelos salvos entram em 3. Configurações do Layout (*).' },
+                { nota: 'Definem a disposição dos elementos na folha do mapa.' },
                 ...fimArquivos('modelos', 'modelo', '.json,application/json', 'Modelos'),
             ],
         },
@@ -47,7 +46,7 @@ montarConfiguracoes({
             id: 'themes', rotulo: 'Temas',
             blocos: [
                 { estrela: 'o <strong>tema padrão</strong>, aplicado ao abrir o aplicativo. Só um tema pode ser o padrão; clique de novo para desmarcar.' },
-                { nota: '<strong>Criar</strong> abre o editor, com as variáveis do tema (cores, fontes, medidas) e uma prévia; <strong>Importar</strong> lê um arquivo CSS (baixe o <a download="modelo-tema.css" href="itens/temas/_tema.css">modelo</a>); <strong>Exportar</strong> grava o selecionado. Os temas salvos entram em 2. Estilo Visual e Cores (*).' },
+                { nota: 'Definem a aparência do mapa: cores, fontes e medidas. <a download="modelo-tema.css" href="itens/temas/_tema.css">Modelo de tema</a>.' },
                 ...fimArquivos('theme', 'tema', '.css,text/css', 'Temas'),
             ],
         },
@@ -55,7 +54,7 @@ montarConfiguracoes({
             id: 'stacs', rotulo: 'STAC',
             blocos: [
                 { estrela: 'a <strong>fonte STAC padrão</strong>, selecionada ao abrir o aplicativo. Só uma pode ser a padrão.' },
-                { nota: 'Serviço STAC (API <code>/search</code>) listado em <strong>4. Imagens &gt; Catálogo</strong>.' },
+                { nota: 'Catálogos de imagens de satélite consultados na busca de imagens.' },
                 { campo: { id: 'settings-stac-name', rotulo: 'Nome do serviço (também é o texto da fonte na legenda da imagem)', dica: 'Ex.: Satélite Sentinel 2', max: 60 } },
                 { campo: { id: 'settings-stac-url', rotulo: 'Endereço do serviço STAC', dica: 'https://servidor/stac/v1/', attrs: { spellcheck: 'false' } } },
                 { campo: { id: 'settings-stac-colecoes', rotulo: 'Coleções padrão (opcional, separadas por vírgula)', max: 200 } },
@@ -70,7 +69,7 @@ montarConfiguracoes({
         {
             id: 'composicoes', rotulo: 'Composições',
             blocos: [
-                { nota: 'Composições coloridas e índices feitos com as bandas das imagens STAC. Aparecem em <strong>4. Imagens &gt; Imagens encontradas</strong> quando a cena tem todas as bandas usadas. Use o nome comum da banda no STAC (<code>blue</code>, <code>green</code>, <code>red</code>, <code>rededge</code>, <code>nir</code>, <code>nir08</code>, <code>swir16</code>, <code>swir22</code>) ou a chave do recurso (<code>B08</code>). As que vêm com o aplicativo (cadeado) não podem ser removidas, mas o lápis as edita: a sua versão vale no lugar da original, que fica guardada (a seta ou Restaurar padrão do aplicativo a traz de volta).' },
+                { nota: 'Combinações de bandas e índices usados na exibição das imagens de satélite.' },
                 { campo: { id: 'settings-composicao-name', rotulo: 'Nome da composição', dica: 'Ex.: NDVI ou Falsa cor (NIR, vermelho, verde)', max: 60 } },
                 { selecao: { id: 'settings-composicao-tipo', rotulo: 'Tipo', opcoes: [['rgb', 'Composição colorida (R, G, B)'], ['indice', 'Índice (fórmula pintada numa rampa de cores)']], padrao: 'rgb' } },
                 { par: { id: 'settings-composicao-rgb', campos: [
@@ -97,7 +96,7 @@ montarConfiguracoes({
             id: 'providers', rotulo: 'XYZ',
             blocos: [
                 { estrela: 'o <strong>mapa base XYZ padrão</strong>, selecionado ao abrir o aplicativo. Só um pode ser o padrão.' },
-                { nota: 'Servidor de blocos XYZ (256 px). O uso no layout ainda não está disponível. Use só servidores cujos termos permitam baixar e imprimir blocos.' },
+                { nota: 'Servidores de mapas por blocos para uso como mapa base. O uso no layout ainda não está disponível.' },
                 { campo: { id: 'settings-provider-name', rotulo: 'Nome do mapa base', dica: 'Ex.: Minha instituição — Ruas', max: 60 } },
                 { campo: { id: 'settings-provider-url', rotulo: 'Endereço dos blocos', dica: 'https://servidor/{z}/{x}/{y}.png', attrs: { spellcheck: 'false' } } },
                 { campo: { id: 'settings-provider-credit', rotulo: 'Crédito do mapa (aparece na legenda)', dica: '© Contribuidores do mapa', max: 120 } },
@@ -124,7 +123,7 @@ montarConfiguracoes({
             id: 'timbres', rotulo: 'Timbre',
             blocos: [
                 { estrela: 'o <strong>timbre padrão</strong>, usado no cabeçalho ao abrir o aplicativo. Só um pode ser o padrão.' },
-                { nota: 'Nome (até 30 caracteres) e texto (até 4 linhas). O nome é sugerido em <strong>6. Cabeçalho &gt; Texto do timbre</strong>. Os que já vêm com o aplicativo não podem ser removidos.' },
+                { nota: 'Textos de timbre sugeridos para o cabeçalho do mapa.' },
                 { campo: { id: 'settings-timbre-name', rotulo: 'Nome do timbre', dica: 'Ex.: Superintendência no Estado da Paraíba', max: 30 } },
                 { campo: { id: 'settings-timbre-text', rotulo: 'Texto do timbre (Shift+Enter para outra linha, até 4)', tipo: 'multilinha', max: 400, linhas: 3 } },
                 ...fimCadastro('timbres', 'Timbre'),
@@ -133,7 +132,7 @@ montarConfiguracoes({
         {
             id: 'legendas', rotulo: 'Legenda',
             blocos: [
-                { nota: 'Aparecem em <strong>1. Dados Vetoriais &gt; editar camada &gt; Modelo da camada</strong>.' },
+                { nota: 'Símbolos sugeridos para as camadas vetoriais do mapa.' },
                 { campo: { id: 'settings-legenda-texto', rotulo: 'Nome da camada', dica: 'Ex.: Área embargada', max: 60 } },
                 { selecao: { id: 'settings-legenda-tipo', rotulo: 'Tipo', opcoes: [] } },
                 { selecao: { id: 'settings-legenda-padrao', rotulo: 'Padrão do traço', idRotulo: 'settings-legenda-padrao-rotulo', opcoes: [] } },
@@ -147,7 +146,7 @@ montarConfiguracoes({
             id: 'dados', rotulo: 'Dados',
             blocos: [
                 { estrela: 'os <strong>dados padrão</strong>, que entram em branco na lista da seção Dados ao abrir o aplicativo. Você pode marcar vários.' },
-                { nota: 'Tipos oferecidos em <strong>7. Dados</strong>. Se houver <strong>opções</strong>, elas são sugeridas ao preencher o valor.' },
+                { nota: 'Tipos de dado oferecidos ao descrever o mapa.' },
                 { campo: { id: 'settings-dado-nome', rotulo: 'Nome do dado', dica: 'Ex.: Auto de infração nº', max: 60 } },
                 { campo: { id: 'settings-dado-opcoes', rotulo: 'Opções de valor (opcional, separadas por vírgula)', max: 200 } },
                 ...fimCadastro('dados', 'Dados'),
@@ -157,7 +156,7 @@ montarConfiguracoes({
             id: 'fontes', rotulo: 'Fontes',
             blocos: [
                 { estrela: 'as <strong>fontes de dados padrão</strong>, que entram na lista da seção Fontes ao abrir o aplicativo. Você pode marcar várias.' },
-                { nota: 'Aparecem como sugestões em <strong>9. Fontes de Dados Cartográficos</strong>.' },
+                { nota: 'Fontes de dados cartográficos sugeridas para o mapa.' },
                 { campo: { id: 'settings-fonte-texto', rotulo: 'Fonte', dica: 'Ex.: Instituto Brasileiro de Geografia e Estatística (IBGE)', max: 200 } },
                 ...fimCadastro('fonte', 'Fontes'),
             ],
@@ -165,7 +164,7 @@ montarConfiguracoes({
         {
             id: 'people', rotulo: 'Equipe',
             blocos: [
-                { nota: 'Sugestões para <strong>Nome do Responsável</strong> em <strong>11. Responsável</strong>.' },
+                { nota: 'Responsáveis sugeridos para o mapa.' },
                 { campo: { id: 'settings-person-name', rotulo: 'Nome do responsável', max: 60 } },
                 ...fimCadastro('people', 'Responsáveis'),
             ],
@@ -173,7 +172,7 @@ montarConfiguracoes({
         {
             id: 'roles', rotulo: 'Cargos',
             blocos: [
-                { nota: 'Sugestões para <strong>Cargo</strong> em <strong>11. Responsável</strong>. Os que já vêm com o aplicativo não podem ser removidos.' },
+                { nota: 'Cargos sugeridos para o responsável pelo mapa.' },
                 { campo: { id: 'settings-role-name', rotulo: 'Cargo (Shift+Enter para outra linha, até 3)', tipo: 'multilinha', max: 120, linhas: 2 } },
                 ...fimCadastro('roles', 'Cargos'),
             ],

@@ -1,7 +1,7 @@
 {
   "name": "EMILayout",
   "short_name": "EMILayout",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Gera layouts cartográficos (A3/A4) a partir de feições KML/GeoJSON: grade UTM, escala predefinida, tabela perimétrica e imagens STAC.",
   "lang": "pt-BR",
   "id": "emilayout",

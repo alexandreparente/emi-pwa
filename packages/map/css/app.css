@@ -43,6 +43,10 @@
     scrollbar-color: var(--ui-borda) transparent;
 }
 
+.caixa-ferramentas .botao-ferramenta[hidden] {
+    display: none;   /* desenho: só o botão do tipo da camada (edicao/edicao-camada.js) */
+}
+
 .caixa-ferramentas .botao-ferramenta {
     flex-shrink: 0;
     width: var(--mapa-ferramenta-lado);

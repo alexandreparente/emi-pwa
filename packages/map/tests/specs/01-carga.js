@@ -27,7 +27,7 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const r = await page.evaluate(() => {
             const card = document.querySelector('.caixa-ferramentas'), caixa = card.getBoundingClientRect();
-            const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].map(b => b.getBoundingClientRect());
+            const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.getBoundingClientRect());
             return {
                 zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
@@ -46,21 +46,23 @@ module.exports = {
                     return i.width / b.width; })(),
                 ativa: [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
                 ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 4).map(b => b.id),
-                inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id),
+                inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].filter(b => b.disabled).map(b => b.id),
+                desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden),
                 titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
                 base: document.getElementById('mapa').dataset.mapaBase, gps: (() => { const c = document.getElementById('gps-switch'), x = c.closest('.gps-chave'); return { ligado: c.checked, rotulo: x.querySelector('label').textContent, dica: x.title.split('\n')[0], texto: !!document.getElementById('gps-texto') }; })(),
             };
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 20 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 20 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões do DS sem superfície (sem borda, fundo transparente) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
         afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-pan', 'ferr-selecionar', 'ferr-editar'], 'Pan, Selecionar e Editar, nessa ordem, depois de Adicionar camada');
-        afirmar.igual(r.inativas.length, 16, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
+        afirmar.igual(r.desenho, ['poligono'], 'sem camada, um só botão de desenho (o de polígono, inativo)');
+        afirmar.igual(r.inativas.length, 14, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
         afirmar.igual(r.base, 'osm', 'mapa base padrão');
         const semCamada = () => page.evaluate(() => ({ tabela: document.getElementById('tabela-abrir').disabled, ident: document.getElementById('identificar-abrir').disabled,
@@ -107,11 +109,12 @@ module.exports = {
         await page.click('label[for="camada-nova-tipo-linha"]');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');
-        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.disabled).map(b => b.id), nome: document.querySelector('.camada-item').innerText }));
+        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].filter(b => b.disabled).map(b => b.id), desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden), nome: document.querySelector('.camada-item').innerText }));
         afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
         const s1 = await semCamada();
         afirmar.ok(!s1.tabela && !s1.ident && s1.dica === '', 'camada vetorial selecionada: Tabela e Identificar ativos, sem a dica: ' + JSON.stringify(s1));
-        afirmar.igual(ed.inativas.sort(), ['ferr-buffer', 'ferr-centroide', 'ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-poligono', 'ferr-ponto', 'ferr-refazer', 'ferr-salvar', 'ferr-separar', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono e ponto ficam inativos (camada vazia: sem Centroide nem Buffer; Dividir, Unir e Excluir vértice esperam uma linha selecionada; Separar, uma feição múltipla)');
+        afirmar.igual(ed.desenho, ['linha'], 'na camada de linhas, só o botão Desenhar linha');
+        afirmar.igual(ed.inativas.sort(), ['ferr-buffer', 'ferr-centroide', 'ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-refazer', 'ferr-salvar', 'ferr-separar', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono e ponto ficam inativos (camada vazia: sem Centroide nem Buffer; Dividir, Unir e Excluir vértice esperam uma linha selecionada; Separar, uma feição múltipla)');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true' && getComputedStyle(document.querySelector('#ferr-linha .icone')).maskImage.includes('vector-line.svg')), 'Editar ligado; Desenhar linha com o ícone vector-line');
         afirmar.ok(/Cercas/.test(ed.nome) && /Camada em edição/.test(ed.nome) && !/feições/.test(ed.nome), 'linha da camada: ' + ed.nome);
         afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');

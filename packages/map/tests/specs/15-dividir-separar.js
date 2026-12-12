@@ -157,7 +157,7 @@ module.exports = {
 
         const { page: p2, erros: e2 } = await abrirMapa(ctx, 375, 740);
         const cabe = await p2.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
-            const bs = [...c.querySelectorAll('.botao-ferramenta')].map(b => b.getBoundingClientRect());
+            const bs = [...c.querySelectorAll('.botao-ferramenta:not([hidden])')].map(b => b.getBoundingClientRect());
             const z = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const sobre = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
             return { rola: c.scrollHeight > c.clientHeight, dentro: r.top >= m.top && r.bottom <= m.bottom, zoom: sobre(r, z), botoes: bs.every(b => b.bottom <= r.bottom + 0.5 && b.height > 20) }; });

@@ -48,6 +48,8 @@ const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point:
 const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
+/** Botões de desenho, um por tipo de camada */
+const DESENHO = ['poligono', 'linha', 'ponto'];
 const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
 /** Distância (px) do toque ao vértice, em "Excluir vértice" */
 const ALCANCE_VERTICE = 24;
@@ -320,6 +322,10 @@ export function iniciarEdicao(mapa, notify) {
         bEditar.setAttribute('aria-pressed', String(!!c));
         bEditar.title = c ? 'Terminar edição' : 'Editar camada';
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
+        // desenho: só o botão do tipo da camada (em edição ou, fora dela, a selecionada na lista; sem camada vetorial, o de
+        // polígono, inativo); na camada mista, os três
+        const tipo = (c || camadaVetorial(state.selecionada) || {}).tipo || 'poligono';
+        DESENHO.forEach(t => { byId('ferr-' + t).hidden = tipo !== 'misto' && tipo !== t; });
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);

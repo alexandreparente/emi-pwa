@@ -7,6 +7,7 @@ import { gravarCamadas } from '../persistencia/projeto.js';
 import { apagarArquivo, guardarArquivo, lerArquivo } from '../persistencia/arquivos.js';
 import { abrirFonte, criarCamadaImagem, lerQuadrosPdf } from './imagem.js';
 import { abrirConsulta, criarLeitor } from './consulta.js';
+import { criterioDe, filtroAtivo, sanearFiltro } from '../nucleo/filtro-regras.js';
 import { marcaCamada } from '../ui/marca-camada.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
@@ -29,13 +30,15 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *  - Cada linha: o quadrado com a cor da camada (na imagem, o ícone de imagem) antes do nome; olho, subir, descer, enquadrar, propriedades (ícone de ferramentas: janela com nome, cor e largura do traço, padrão do traço, transparência do preenchimento
  *    e raio do ponto) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
  *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa Leaflet: quem a desenha é a edição.
+ *  - Filtro da camada (nucleo/filtro-regras.js; o diálogo é o da tabela de atributos, bus 'filtro-camada'): com ele ligado,
+ *    só as feições que passam vão para o mapa (e para o toque), e a lista diz "N de M feições · filtrada".
  *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
  *  - Cada camada tem um painel Leaflet próprio (a de cima fica por cima). Tudo é guardado no navegador a cada mudança.
  *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com Selecionar desligado, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
  *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
- * Escuta: 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
+ * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
@@ -106,14 +109,17 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             vistas.set(c.id, v);
         }
         v.grupo.clearLayers();
-        v.itens = [];
+        v.itens = [];   // camada Leaflet de cada feição, pela posição na camada (a que o filtro tira fica vazia)
         const estilo = { ...opcoesLeaflet(c), pane: v.painel };
-        L.geoJSON({ type: 'FeatureCollection', features: c.feicoes }, {
+        const passa = criterioDe(c), posicoes = [];
+        const visiveis = c.feicoes.filter((f, i) => passa(f) && posicoes.push(i));
+        let k = 0;
+        L.geoJSON({ type: 'FeatureCollection', features: visiveis }, {
             style: () => estilo,
             pointToLayer: (f, ll) => L.circleMarker(ll, { ...estilo, dashArray: null, fillOpacity: 0.85 }),
             onEachFeature: (f, camada) => {
-                const i = v.itens.length;
-                v.itens.push(camada);
+                const i = posicoes[k++];
+                v.itens[i] = camada;
                 if (f.properties.nome) camada.bindTooltip(f.properties.nome, { sticky: true });
                 camada.on('click', () => escolher(c, i));
             },
@@ -281,7 +287,13 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         return { item, detalhe: d };
     }
 
-    const detalheCamada = (c, n, editando) => editando ? 'Camada em edição' : `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)}`;
+    function detalheCamada(c, n, editando) {
+        if (editando) return 'Camada em edição';
+        if (!filtroAtivo(c)) return `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)}`;
+        if (c.consulta) return `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)} · filtrada`;
+        const passa = criterioDe(c), m = c.feicoes.filter(passa).length;
+        return `${ROTULO_TIPO[c.tipo]} · ${m.toLocaleString('pt-BR')} de ${contarFeicoes(n)} · filtrada`;
+    }
     function detalheImagem(c) {
         const v = vistas.get(c.id);
         if (v && v.erro) return 'Imagem · erro: ' + v.erro;
@@ -566,6 +578,15 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (!c || !['rotulos', 'medidas'].includes(chave)) return;
         c[chave] = !c[chave];
         guardar();
+    });
+    /** Filtro novo (diálogo Filtro da tabela): mapa, lista e armazenamento; a feição escolhida que não passa deixa de ser a atual */
+    bus.on('filtro-camada', (id, filtro) => {
+        const c = camadaPorId(id);
+        if (!c) return;
+        c.filtro = sanearFiltro(filtro, colunasDe(c));
+        const a = state.feicaoAtual;
+        if (a && a.camada === id && state.editando !== id && c.feicoes[a.chave] && !criterioDe(c)(c.feicoes[a.chave])) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
+        mudou();
     });
     bus.on('campos-camada', (id, campos) => {
         const c = camadaPorId(id);

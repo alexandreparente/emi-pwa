@@ -3,6 +3,7 @@ import { separarParte } from '../nucleo/edicao/separar.js';
 import { unirLinhas, unirPoligonos } from '../nucleo/edicao/unir.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { criarHistorico } from '../nucleo/edicao/historico.js';
+import { criterioDe } from '../nucleo/filtro-regras.js';
 import { arredondarGeometria } from '../nucleo/edicao/arredondar.js';
 import { validarPoligono } from '../nucleo/edicao/validar.js';
 import { aceita, propriedadesDe } from '../nucleo/camadas-regras.js';
@@ -25,6 +26,9 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
  * refazer (historico.js) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
  * não salvas pergunta se deve salvar. As feições do desenho ficam em state.rascunho (bus 'rascunho').
+ * Com o filtro da camada ligado (nucleo/filtro-regras.js), só as feições que passam nele vão para o desenho; as outras ficam
+ * guardadas e voltam à camada, no lugar, ao salvar. A feição nova ou mudada que não passa fica no desenho até salvar; ao
+ * salvar, sai dele (o app avisa).
  * Ao traçar polígono ou linha, cada vértice aparece como um círculo com borda (showCoordinatePoints do Terra Draw); no
  * polígono, o vértice que faria as bordas se cruzarem é recusado (ValidateNotSelfIntersecting, também ao arrastar vértices),
  * com um aviso. Salvar valida os polígonos novos ou mudados (nucleo/edicao/validar.js, JSTS): com algum inválido, marca o
@@ -149,6 +153,8 @@ export function iniciarEdicao(mapa, notify) {
     let alvo = null;             // feição escolhida antes de Dividir ou Unir
     let historico = criarHistorico([]);
     let salvo = '[]';            // feições da camada como estão guardadas (JSON), para saber se há mudança não salva
+    // feições que o filtro da camada tira do desenho: { f (feição da camada), i (posição na camada) }; voltam no lugar ao salvar
+    let ocultas = [];
 
     // feição múltipla com as partes no Terra Draw (vértices editáveis): o id dela, os ids das partes (na ordem da
     // geometria) e a parte selecionada no Terra Draw. 'mexendo': o app está pondo ou tirando as partes (sem tratar
@@ -401,9 +407,13 @@ export function iniciarEdicao(mapa, notify) {
         state.editando = id;
         limparDesenho();
         const aceitas = c.feicoes.filter(f => aceita(c.tipo, f.geometry.type));
-        const ids = adicionar(aceitas.map(f => novaFeicao(f.geometry, f.properties)));
+        // com o filtro da camada ligado, só as que passam vão para o desenho; as outras ficam guardadas (ocultas)
+        const passa = criterioDe(c), visiveis = aceitas.filter(passa);
+        ocultas = aceitas.map((f, i) => ({ f, i })).filter(x => !passa(x.f));
+        state.ocultasEdicao = ocultas.length;
+        const ids = adicionar(visiveis.map(f => novaFeicao(f.geometry, f.properties)));
         // a feição escolhida na tabela (pela posição na camada) continua escolhida, agora pelo id no desenho
-        const a = state.feicaoAtual, antes = a && a.camada === id && typeof a.chave === 'number' ? ids[aceitas.indexOf(c.feicoes[a.chave])] : null;
+        const a = state.feicaoAtual, antes = a && a.camada === id && typeof a.chave === 'number' ? ids[visiveis.indexOf(c.feicoes[a.chave])] || null : null;
         if (a && a.camada === id) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
         state.rascunho = feicoes();
         salvo = textoAtual();
@@ -422,6 +432,8 @@ export function iniciarEdicao(mapa, notify) {
         limparErros();
         alvo = null;
         limparDesenho();
+        ocultas = [];
+        state.ocultasEdicao = 0;
         state.editando = null;
         state.rascunho = [];
         salvo = '[]';
@@ -452,13 +464,37 @@ export function iniciarEdicao(mapa, notify) {
         if (p && !mapa.getBounds().contains([p.erro.ponto[1], p.erro.ponto[0]])) mapa.panTo([p.erro.ponto[1], p.erro.ponto[0]]);
     }
 
-    /** Grava as feições do desenho na camada */
+    /** Feições do desenho com as ocultas pelo filtro de volta, cada uma na posição que tinha na camada */
+    function comOcultas(lista) {
+        const saida = [];
+        let k = 0;
+        ocultas.forEach(({ f, i }) => {
+            while (saida.length < i && k < lista.length) saida.push(lista[k++]);
+            saida.push(f);
+        });
+        return [...saida, ...lista.slice(k)];
+    }
+
+    /** Grava as feições do desenho na camada (com as ocultas pelo filtro). As do desenho que não passam no filtro (novas ou
+     * mudadas) saem do desenho, ficam ocultas, e o app avisa */
     function gravar(c) {
-        const lista = feicoes().map(paraCamada);
-        bus.emit('salvar-camada', c.id, lista);
-        salvo = JSON.stringify(lista);
+        const vis = feicoes(), lista = vis.map(paraCamada), todas = comOcultas(lista), passa = criterioDe(c);
+        const sairam = vis.filter((f, k) => !passa(lista[k]));
+        bus.emit('salvar-camada', c.id, todas);
+        ocultas = todas.map((f, i) => ({ f, i })).filter(x => !passa(x.f));
+        state.ocultasEdicao = ocultas.length;
+        if (sairam.length) {
+            desselecionar();
+            removerDoDesenho(sairam.map(f => f.id));
+            state.rascunho = feicoes();
+            historico = criarHistorico(state.rascunho);   // o desfazer não devolve ao desenho o que agora está oculto
+            bus.emit('rascunho', state.rascunho);
+        }
+        salvo = textoAtual();
         botoes();
-        notify(`"${c.nome}" salva (${lista.length} ${lista.length === 1 ? 'feição' : 'feições'}).`, 'sucesso');
+        const salva = `"${c.nome}" salva (${todas.length} ${todas.length === 1 ? 'feição' : 'feições'}).`;
+        if (!sairam.length) notify(salva, 'sucesso');
+        else notify(`${salva} ${sairam.length === 1 ? 'Uma feição não passa' : `${sairam.length} feições não passam`} no filtro da camada e ${sairam.length === 1 ? 'saiu' : 'saíram'} do mapa; continua${sairam.length === 1 ? '' : 'm'} na camada (desligue o filtro para ver).`, 'aviso');
     }
 
     /** Salvar: valida os polígonos mudados e, com algum inválido, pergunta o que fazer. Devolve true se gravou */

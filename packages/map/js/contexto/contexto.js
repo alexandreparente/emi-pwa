@@ -1,3 +1,4 @@
+import { criterioDe } from '../nucleo/filtro-regras.js';
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { ROTULO_TIPO } from '../nucleo/camadas-regras.js';
@@ -52,7 +53,7 @@ export function iniciarContexto(mapa, notify) {
         }
         for (const c of state.camadas) {
             if (!c.visivel || c.id === state.editando) continue;
-            const f = ordem(c.feicoes).find(x => toca(x.geometry, p, ll));
+            const f = ordem(c.feicoes.filter(criterioDe(c))).find(x => toca(x.geometry, p, ll));   // a que o filtro tira não está no mapa
             if (f) return { camada: c, feicao: f, editavel: false };
         }
         return null;

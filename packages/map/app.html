@@ -132,6 +132,7 @@
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar feição" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
 <button aria-label="Criar coluna" class="ferramenta" id="tabela-criar-coluna" title="Criar coluna" type="button"><span aria-hidden="true" class="icone icone-table-columns"></span></button>
+<button aria-label="Filtro" aria-pressed="false" class="ferramenta" id="tabela-filtro" title="Filtro" type="button"><span aria-hidden="true" class="icone icone-filter"></span></button>
 </div>
 <div class="tabela-atributos" id="tabela-quadro">
 <table aria-label="Tabela de atributos">
@@ -376,6 +377,7 @@
 <li>Toque numa linha para escolher a feição: ela fica destacada no mapa (selecionada, na camada em edição). <strong>Enquadrar feição</strong> <span aria-hidden="true" class="icone icone-expand"></span> leva o mapa até ela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>
 <li>Os botões da tabela seguem os da caixa de ferramentas. <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga e desliga a edição da camada (o mesmo botão Editar da caixa de ferramentas). Em edição, as células de nome, observação e colunas criadas viram campos: digite e saia da célula (ou tecle Enter). <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> grava, como o Salvar da caixa de ferramentas.</li>
 <li><strong>Criar coluna</strong> <span aria-hidden="true" class="icone icone-table-columns"></span>: dê o nome e o tipo (texto ou número). A coluna entra vazia em todas as feições, fica na camada na hora (mesmo sem Salvar) e vai para a exportação.</li>
+<li><strong>Filtro</strong> <span aria-hidden="true" class="icone icone-filter"></span>: escolha a <strong>Coluna</strong>, a <strong>Regra</strong> (texto: contém, igual a, diferente de, vazio; número: =, ≠, &gt;, ≥, &lt;, ≤) e o <strong>Valor</strong> e toque em <strong>Adicionar</strong>; o texto vale sem acento e sem diferenciar maiúsculas. Podem entrar várias regras: a <strong>Condição</strong> (E ou OU) liga a regra nova à anterior, e as regras valem na ordem da lista (A E B OU C é "A e B, ou C"). Com o filtro ligado, só as feições que passam aparecem na tabela, no mapa, nos rótulos e na pesquisa; o botão Filtro fica azul, a tabela diz "120 de 400 feições" e a lista de camadas, "filtrada". O filtro fica guardado com a camada. Para ver todas de novo, desligue o switch <strong>Filtro ligado</strong> (as regras ficam guardadas) ou apague as regras na lixeira. Com a camada em edição, o filtro continua valendo e não se muda: a feição nova aparece até Salvar; ao salvar, se não passar no filtro, ela sai do mapa (continua na camada) e o aplicativo avisa. A exportação leva a camada inteira. Na camada FlatGeobuf, o filtro vale para as feições da área visível.</li>
 </ul>
 </section>
 <section>
@@ -464,6 +466,54 @@
 <div class="br-modal-footer justify-content-end">
 <button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
 <button class="br-button primary small" id="coluna-ok" type="button">OK</button>
+</div>
+</div>
+</dialog>
+
+<!-- Filtro da tabela de atributos (botão Filtro da tabela; js/tabela/filtro-dialogo.js) -->
+<dialog aria-labelledby="filtro-titulo" class="help-dialog pergunta-dialog camada-dialog filtro-dialog" id="filtro-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="filtro-titulo">Filtro</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="br-switch small filtro-chave">
+<input id="filtro-ligado" role="switch" type="checkbox"/>
+<label for="filtro-ligado">Filtro ligado</label>
+</div>
+<div class="filtro-campos">
+<div class="select-field">
+<label for="filtro-coluna">Coluna</label>
+<select data-br-select="" id="filtro-coluna"></select>
+</div>
+<div class="select-field">
+<label for="filtro-regra">Regra</label>
+<select data-br-select="" id="filtro-regra"></select>
+</div>
+<div class="br-input small">
+<label for="filtro-valor">Valor</label>
+<input autocomplete="off" id="filtro-valor" type="text"/>
+</div>
+</div>
+<div class="filtro-linha">
+<div class="filtro-condicao">
+<span class="filtro-condicao-rotulo">Condição</span>
+<span aria-hidden="true">E</span>
+<div class="br-switch small">
+<input aria-label="Condição: E (desligado) ou OU (ligado)" id="filtro-ou" role="switch" type="checkbox"/>
+<label for="filtro-ou">OU</label>
+</div>
+</div>
+<button class="br-button secondary small" id="filtro-adicionar" type="button">Adicionar</button>
+</div>
+<p class="feedback danger" hidden="" id="filtro-erro" role="alert"></p>
+<div class="queue-container filtro-lista">
+<div aria-label="Regras do filtro" class="queue-items br-list" id="filtro-lista" role="list"></div>
+</div>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button primary small" data-fechar="" type="button">Fechar</button>
 </div>
 </div>
 </dialog>

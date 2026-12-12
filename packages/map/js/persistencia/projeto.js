@@ -1,5 +1,6 @@
 import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
-import { sanearCampos } from '../nucleo/camadas-regras.js';
+import { colunasDe, sanearCampos } from '../nucleo/camadas-regras.js';
+import { sanearFiltro } from '../nucleo/filtro-regras.js';
 
 /**
  * Trabalho de campo guardado no navegador (IndexedDB, persistencia/armazenamento.js): as camadas (criadas e carregadas de
@@ -34,13 +35,14 @@ export async function lerProjeto() {
     return {
         camadas: camadas.filter(c => c && typeof c.id === 'string' && typeof c.nome === 'string' && TIPOS.includes(c.tipo) && Array.isArray(c.feicoes) && (c.tipo !== 'imagem' || imagemOk(c.imagem)) && (!c.consulta || consultaOk(c.consulta)))
             .map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem === 'arquivo' ? 'arquivo' : 'criada', visivel: c.visivel !== false, cor: String(c.cor || ''),
-                espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.consulta ? [] : c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}), ...(c.consulta ? { consulta: c.consulta } : {}) })),
+                espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.consulta ? [] : c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}), ...(c.consulta ? { consulta: c.consulta } : {}), filtro: c.filtro }))
+            .map(c => ({ ...c, filtro: sanearFiltro(c.filtro, colunasDe(c)) })),
         trilha: trilha.filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)),
     };
 }
 
 /** Grava as camadas (só os dados: id, nome, tipo, origem, visibilidade, estilo, colunas criadas, rótulos e medidas ligados, coluna dos rótulos, feições e, na de imagem, a descrição;
- * na de consulta, a descrição do arquivo, sem as feições, que são as da área visível) */
-export const gravarCamadas = (lista) => gravar(CAMADAS, lista.map(({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos, rotulos, rotulo, medidas, feicoes, imagem, consulta }) =>
-    ({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos: campos || [], rotulos: !!rotulos, rotulo: rotulo || '', medidas: !!medidas, feicoes: consulta ? [] : feicoes, ...(imagem ? { imagem } : {}), ...(consulta ? { consulta } : {}) })));
+ * na de consulta, a descrição do arquivo, sem as feições, que são as da área visível; o filtro, se tem regras: nucleo/filtro-regras.js) */
+export const gravarCamadas = (lista) => gravar(CAMADAS, lista.map(({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos, rotulos, rotulo, medidas, feicoes, imagem, consulta, filtro }) =>
+    ({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos: campos || [], rotulos: !!rotulos, rotulo: rotulo || '', medidas: !!medidas, feicoes: consulta ? [] : feicoes, ...(imagem ? { imagem } : {}), ...(consulta ? { consulta } : {}), ...(filtro && filtro.regras && filtro.regras.length ? { filtro } : {}) })));
 export const gravarTrilha = (pontos) => gravar(TRILHA, pontos);

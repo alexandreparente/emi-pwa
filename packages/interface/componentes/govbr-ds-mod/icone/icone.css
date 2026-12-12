@@ -200,6 +200,11 @@ svg.icone {
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/edit.svg");
 }
 
+.icone-filter {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/filter.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/filter.svg");
+}
+
 .icone-trash-can {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/trash-can.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/trash-can.svg");

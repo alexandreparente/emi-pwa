@@ -3,8 +3,8 @@
  * Observação, as do arquivo e as criadas), sem diferenciar maiúsculas de minúsculas nem acentos ("sao" acha "São Paulo";
  * números valem pelo texto, com vírgula ou ponto decimal).
  *   normalizar(texto) → texto sem acento, em minúsculas e com os espaços juntados
- *   pesquisar(feicoes, colunas, texto, limite) → { total, achadas: [{ indice, coluna, valor }] } (no máximo `limite`, na ordem
- *     da camada; coluna e valor: a primeira coluna em que o texto apareceu)
+ *   pesquisar(feicoes, colunas, texto, limite, aceita?) → { total, achadas: [{ indice, coluna, valor }] } (no máximo `limite`, na ordem
+ *     da camada; coluna e valor: a primeira coluna em que o texto apareceu; aceita(feição): só as que passam, ex. o filtro da camada)
  *   colunaComTexto(propriedades, colunas, q) → a primeira coluna cujo valor contém q (já normalizado), ou undefined
  * Função pura.
  */
@@ -19,13 +19,14 @@ function textos(v) {
 
 export const colunaComTexto = (p, colunas, q) => colunas.find(c => textos((p || {})[c.nome]).some(t => t.includes(q)));
 
-export function pesquisar(feicoes, colunas, texto, limite = 50) {
+export function pesquisar(feicoes, colunas, texto, limite = 50, aceita = () => true) {
     const q = normalizar(texto);
     const achadas = [];
     let total = 0;
     if (!q) return { total, achadas };
     feicoes.forEach((f, indice) => {
         const p = (f && f.properties) || {};
+        if (!aceita(f)) return;
         const col = colunaComTexto(p, colunas, q);
         if (!col) return;
         total++;

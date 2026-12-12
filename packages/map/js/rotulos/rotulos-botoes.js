@@ -1,3 +1,4 @@
+import { criterioDe } from '../nucleo/filtro-regras.js';
 import { colunaRotulo, textoRotulo } from '../nucleo/camadas-regras.js';
 import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
@@ -46,7 +47,7 @@ export function iniciarRotulos(mapa) {
      * visíveis; só as que têm rótulos ou medidas ligados) */
     function porCamada() {
         const item = (c, feicoes) => ({ feicoes, coluna: c.rotulos ? colunaRotulo(c) : null, medidas: !!c.medidas });
-        const lista = state.camadas.filter(c => c.visivel && c.tipo !== 'imagem' && c.id !== state.editando).map(c => item(c, c.feicoes));
+        const lista = state.camadas.filter(c => c.visivel && c.tipo !== 'imagem' && c.id !== state.editando).map(c => item(c, c.feicoes.filter(criterioDe(c))));   // só as que passam no filtro
         const ed = state.editando && camadaPorId(state.editando);
         return (ed ? [item(ed, state.rascunho), ...lista] : lista).filter(x => x.coluna || x.medidas);
     }

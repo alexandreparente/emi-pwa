@@ -13,7 +13,8 @@ import { colunaComTexto, normalizar } from './pesquisa-regras.js';
  *   consultaDoCabecalho(h, arquivo) → { tipo, campos, consulta } da camada (camadas-regras.js); lança sem índice espacial
  *     ou com sistema de coordenadas desconhecido
  *   await lerArea(lib, entrada, consulta, [oeste, sul, leste, norte]) → feições GeoJSON da camada (id = posição no arquivo)
- *   await pesquisarArquivo(lib, stream, consulta, colunas, texto, limite) → { total, achadas: [{ feicao, coluna, valor }] }
+ *   await pesquisarArquivo(lib, stream, consulta, colunas, texto, limite, aceita?) → { total, achadas: [{ feicao, coluna, valor }] }
+ *     (aceita(feição): só as que passam, ex. o filtro da camada)
  */
 const TIPOS = { 1: 'ponto', 2: 'linha', 3: 'poligono', 4: 'ponto', 5: 'linha', 6: 'poligono' };
 const TEXTO = new Set([2, 11, 12, 13, 14]);   // Bool, String, Json, DateTime, Binary; os demais tipos de coluna são números
@@ -84,13 +85,13 @@ export async function lerArea(lib, entrada, consulta, area) {
     return saida;
 }
 
-export async function pesquisarArquivo(lib, stream, consulta, colunas, texto, limite = 50) {
+export async function pesquisarArquivo(lib, stream, consulta, colunas, texto, limite = 50, aceita = () => true) {
     const q = normalizar(texto), achadas = [];
     let total = 0;
     if (!q) return { total, achadas };
     for await (const f of lib.deserialize(stream)) {
         const p = propriedadesDaLeitura(consulta.leitura, f.properties), col = colunaComTexto(p, colunas, q);
-        if (!col) continue;
+        if (!col || !aceita({ properties: p })) continue;
         const feicao = achadas.length < limite ? feicaoDaConsulta(f, consulta) : null;
         if (achadas.length < limite && !feicao) continue;
         total++;

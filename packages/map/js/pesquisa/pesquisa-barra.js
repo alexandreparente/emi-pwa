@@ -1,5 +1,6 @@
 import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas-regras.js';
 import { pesquisar } from '../nucleo/pesquisa-regras.js';
+import { criterioDe } from '../nucleo/filtro-regras.js';
 import { pesquisarArquivo } from '../nucleo/flatgeobuf-ler.js';
 import { carregarFlatgeobuf } from '../catalogos/flatgeobuf.js';
 import { lerArquivo } from '../persistencia/arquivos.js';
@@ -20,6 +21,7 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  *    barra (pesquisa/pesquisa-resultados.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
  *    Escolher um resultado seleciona a feição (state.feicaoAtual, bus 'feicao-atual'), centra o mapa nela e liga o
  *    Identificar feição. × limpa o texto; vazio, volta ao início, como Esc.
+ *    Com o filtro da camada ligado (nucleo/filtro-regras.js), só as feições que passam nele.
  *    Na camada de consulta (FlatGeobuf), a pesquisa é sempre no arquivo inteiro, lido do começo ao fim (nucleo/flatgeobuf-ler.js):
  *    só com ↵ ou Enter (ao digitar, a lista diz isso), com "Pesquisando no arquivo…" enquanto lê; o resultado escolhido entra
  *    na camada (bus 'mostrar-feicao-consulta'), que o lê de novo ao mover o mapa até ele.
@@ -130,7 +132,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         try {
             const [lib, blob] = await Promise.all([carregarFlatgeobuf(), lerArquivo(c.consulta.arquivo)]);
             if (!blob) throw new Error('o arquivo da camada não está mais guardado neste navegador');
-            const r = await pesquisarArquivo(lib, blob.stream(), c.consulta, cols, texto, LIMITE);
+            const r = await pesquisarArquivo(lib, blob.stream(), c.consulta, cols, texto, LIMITE, criterioDe(c));
             if (minha !== vez || camada() !== c || modo !== 'busca') return;
             const itens = r.achadas.map((a, i) => {
                 const rotulo = cols.find(x => x.nome === a.coluna)?.rotulo || a.coluna;
@@ -149,7 +151,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
             return;
         }
         const feicoes = feicoesDe(c), cols = colunasDe(c);
-        const r = pesquisar(feicoes, cols, campo.value, LIMITE);
+        const r = pesquisar(feicoes, cols, campo.value, LIMITE, state.editando === c.id ? undefined : criterioDe(c));   // fora da edição, só as que passam no filtro (as que estão no mapa)
         const itens = r.achadas.map(a => {
             const rotulo = cols.find(x => x.nome === a.coluna)?.rotulo || a.coluna;
             return { ...a, f: feicoes[a.indice], c, nome: feicoes[a.indice].properties.nome || `Feição ${a.indice + 1}`, detalhe: a.coluna === 'nome' ? '' : `${rotulo}: ${a.valor}` };

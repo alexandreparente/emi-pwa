@@ -19,6 +19,8 @@ export const state = {
     editando: null,
     /** Feições da camada em edição como estão no desenho (ainda não salvas) */
     rascunho: [],
+    /** Feições da camada em edição que o filtro dela tira do desenho (ficam guardadas e voltam a ela ao salvar): quantas */
+    ocultasEdicao: 0,
     /** A camada em edição tem mudança não salva? (bus 'pendente') */
     pendente: false,
     /** Feição escolhida na tabela ou no mapa: { camada (id), chave (id no desenho, na camada em edição, ou posição na camada) } ou null */

@@ -5,6 +5,8 @@ import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 import { iniciarIdentificar } from './identificar.js';
+import { criarDialogoFiltro } from './filtro-dialogo.js';
+import { criterioDe, filtroAtivo } from '../nucleo/filtro-regras.js';
 
 /**
  * Tabela de atributos, no card 1 abaixo da lista de camadas. Dois botões de alternância, fixos, um exclui o outro:
@@ -25,6 +27,9 @@ import { iniciarIdentificar } from './identificar.js';
  *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir feição fica na caixa de ferramentas.
  *  - Enquadrar feição: enquadra no mapa a feição escolhida (bus 'enquadrar-feicao'); inativo sem feição escolhida.
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
+ *  - Filtro: janela com as regras (./filtro-dialogo.js); com o filtro ligado, a tabela só tem as feições que passam (na camada
+ *    em edição, as do desenho, que já são só as que passam e as novas) e o rodapé diz "N de M feições"; o botão fica azul
+ *    cheio, com a dica "Filtro ligado: N regras". Inativo com a camada em edição (o filtro continua valendo).
  * * Tocar numa linha escolhe a feição (state.feicaoAtual, bus 'feicao-atual'; o mapa a destaca, sem mover);
  * escolher no mapa marca a linha e vai à página dela.
  * Recebe: notify(texto, tipo) (tipo 'dica': orientação, que pode estar desligada). Devolve: nada.
@@ -43,7 +48,8 @@ export function iniciarTabela(notify) {
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
     const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar');
     const bEnquadrar = byId('tabela-enquadrar'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
-    const dica = byId('tabela-dica');
+    const dica = byId('tabela-dica'), bFiltro = byId('tabela-filtro');
+    const dialogoFiltro = criarDialogoFiltro();
     const bAnterior = byId('tabela-anterior'), bProxima = byId('tabela-proxima'), textoPagina = byId('tabela-pagina');
 
     let id = null;                 // camada da tabela (null: tabela fechada)
@@ -56,7 +62,14 @@ export function iniciarTabela(notify) {
     const camada = () => (id ? camadaPorId(id) : null);
     const emEdicao = (c) => !!c && state.editando === c.id;
     /** Linhas: { chave, feicao } (chave = id no desenho, na camada em edição, ou a posição na camada) */
-    const linhas = (c) => emEdicao(c) ? state.rascunho.map(f => ({ chave: f.id, feicao: f })) : c.feicoes.map((f, i) => ({ chave: i, feicao: f }));
+    const linhas = (c) => {
+        if (emEdicao(c)) return state.rascunho.map(f => ({ chave: f.id, feicao: f }));
+        const passa = criterioDe(c), ls = [];
+        c.feicoes.forEach((f, i) => { if (passa(f)) ls.push({ chave: i, feicao: f }); });
+        return ls;
+    };
+    /** Total de feições da camada, com as que o filtro tira (na edição, as do desenho e as ocultas) */
+    const totalDe = (c) => (emEdicao(c) ? state.rascunho.length + state.ocultasEdicao : c.feicoes.length);
     const atual = (chave) => { const a = state.feicaoAtual; return !!a && a.camada === id && a.chave === chave; };
 
     /** Medidas da feição, calculadas só quando a geometria muda */
@@ -181,10 +194,14 @@ export function iniciarTabela(notify) {
         if (medidas.size > ls.length + POR_PAGINA) { const ok = new Set(ls.map(l => l.chave)); [...medidas.keys()].forEach(k => { if (!ok.has(k)) medidas.delete(k); }); }
 
         const num = (n) => n.toLocaleString('pt-BR');
-        textoPagina.textContent = ls.length ? `${num(inicio + 1)}–${num(inicio + fatia.length)} de ${num(ls.length)}` : '0 linhas';
+        const filtrando = filtroAtivo(c), total = totalDe(c);
+        const faixa = paginas > 1 ? `${num(inicio + 1)}–${num(inicio + fatia.length)} de ${num(ls.length)}` : '';
+        const resumo = filtrando ? `${num(ls.length)} de ${num(total)} ${total === 1 ? 'feição' : 'feições'}` : '';
+        textoPagina.textContent = [faixa, resumo].filter(Boolean).join(' · ') || (ls.length ? '' : '0 linhas');
         bAnterior.disabled = pagina === 0;
         bProxima.disabled = pagina >= paginas - 1;
-        bAnterior.parentElement.hidden = paginas === 1;
+        bAnterior.hidden = bProxima.hidden = paginas === 1;
+        bAnterior.parentElement.hidden = paginas === 1 && !filtrando;
         if (foco) {
             const e = corpo.querySelector(`.tabela-campo[data-chave="${CSS.escape(foco.chave)}"][data-coluna="${CSS.escape(foco.coluna)}"]`);
             if (e && e !== document.activeElement) e.focus({ preventScroll: true });
@@ -226,6 +243,12 @@ export function iniciarTabela(notify) {
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bColuna.disabled = !editando;
         bEnquadrar.disabled = chaveAtual(c) === null;
+        const n = c.filtro ? c.filtro.regras.length : 0, ligadoF = filtroAtivo(c);
+        bFiltro.disabled = editando;
+        bFiltro.classList.toggle('ativa', ligadoF);
+        bFiltro.setAttribute('aria-pressed', String(ligadoF));
+        bFiltro.title = editando ? 'Termine a edição para mudar o filtro' : ligadoF ? `Filtro ligado: ${n} ${n === 1 ? 'regra' : 'regras'}` : n ? 'Filtro desligado' : 'Filtro';
+        bFiltro.toggleAttribute('data-dica-sempre', editando || n > 0);   // informação que só está na dica
     }
 
     /** Abre a tabela da camada (vetorial) dada */
@@ -297,6 +320,8 @@ export function iniciarTabela(notify) {
         const l = k === null ? null : linhas(c).find(x => x.chave === k);
         if (l) bus.emit('enquadrar-feicao', l.feicao);
     });
+
+    bFiltro.addEventListener('click', () => { const c = camada(); if (c && !emEdicao(c)) dialogoFiltro.abrir(c); });
 
     // --- janela Criar coluna
     const dlg = byId('coluna-dialog'), nome = byId('coluna-nome'), tipo = byId('coluna-tipo'), erro = byId('coluna-erro');

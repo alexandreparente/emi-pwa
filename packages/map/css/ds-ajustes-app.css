@@ -28,3 +28,14 @@
 .camada-tipos .br-radio + .br-radio {
     margin-top: 0;
 }
+
+/* janela Filtro (js/tabela/filtro-dialogo.js): Coluna, Regra e Valor lado a lado na tela grande; os switches sem a margem
+   de cima do DS */
+.filtro-campos .br-input {
+    width: 100%;
+}
+
+.filtro-condicao .br-switch,
+.filtro-chave.br-switch {
+    margin: 0;
+}

@@ -1116,3 +1116,45 @@
 .icone-virar { -webkit-mask-image: url("../assets/icons/rota/virar.svg"); mask-image: url("../assets/icons/rota/virar.svg"); }
 .icone-entrar { -webkit-mask-image: url("../assets/icons/rota/entrar.svg"); mask-image: url("../assets/icons/rota/entrar.svg"); }
 .icone-inverter { -webkit-mask-image: url("../assets/icons/rota/inverter.svg"); mask-image: url("../assets/icons/rota/inverter.svg"); }
+
+/* JANELA FILTRO (tabela de atributos; js/tabela/filtro-dialogo.js): Coluna, Regra e Valor numa linha (empilhados na tela
+   pequena); abaixo, a Condição (E ou OU) e Adicionar; a lista das regras, cada uma com a lixeira */
+.filtro-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--ui-espaco-4);
+    align-items: end;
+}
+
+.filtro-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-espaco-4);
+    flex-wrap: wrap;
+}
+
+.filtro-condicao {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-espaco-2);
+}
+
+.filtro-condicao-rotulo {
+    font-weight: var(--ui-peso-semi);
+    margin-right: var(--ui-espaco-2);
+}
+
+.filtro-lista {
+    max-height: 220px;
+}
+
+.filtro-regra-condicao {
+    font-weight: var(--ui-peso-semi);
+}
+
+@media (max-width: 575.98px) {
+    .filtro-campos {
+        grid-template-columns: 1fr;
+    }
+}

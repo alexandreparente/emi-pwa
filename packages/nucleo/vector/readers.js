@@ -1,6 +1,7 @@
 import { child, descendants, parseXml, textOf } from './xml.js';
 import { kmlFromKmz } from './kmz-leitor.js';
 import { gpkgParaGeoJson } from './gpkg.js';
+import { DEF_GEO, defEpsg, epsgDoGeoJson } from '../raster/crs.js';
 
 /**
  * Leitores de arquivos vetoriais. Todos devolvem feições normalizadas:
@@ -72,11 +73,25 @@ export function parseKml(text, fileName = 'KML') {
     return features;
 }
 
-/** GeoJSON (Feature, FeatureCollection ou geometria) em coordenadas geográficas [lon, lat] */
+/** Conversor das coordenadas de um GeoJSON com crs (o formato antigo, de 2008) para longitude e latitude WGS 84, pelo
+ *  proj4; sem crs (RFC 7946: já em WGS 84), null */
+function conversorDoGeoJson(crs) {
+    const epsg = epsgDoGeoJson(crs);
+    if (epsg == null) return null;
+    const def = defEpsg(epsg);
+    if (!def) throw new Error(`Sistema de coordenadas do GeoJSON não reconhecido (EPSG:${epsg}).`);
+    if (!globalThis.proj4) throw new Error('Biblioteca proj4 não carregada.');
+    const pr = globalThis.proj4(def, DEF_GEO);
+    return (c) => pr.forward([c[0], c[1]]);
+}
+
+/** GeoJSON (Feature, FeatureCollection ou geometria) em coordenadas geográficas [lon, lat]; com crs (GeoJSON antigo, por
+ *  exemplo em SIRGAS 2000 / UTM), convertido pelo proj4 */
 export function parseGeoJson(text, fileName = 'GeoJSON') {
     const gj = typeof text === 'string' ? JSON.parse(text) : text;
     const out = [];
-    const ll = (p) => [p[1], p[0]];
+    const conv = conversorDoGeoJson(gj && gj.crs);
+    const ll = conv ? (p) => { const [x, y] = conv(p); return [y, x]; } : (p) => [p[1], p[0]];
     const geom = (g, name, layer, attrs = {}) => {
         if (!g) return;
         const t = g.type, c = g.coordinates;

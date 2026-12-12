@@ -1,3 +1,4 @@
+import { DEF_GEO, defEpsg } from '#nucleo/raster/crs.js';
 /**
  * Georreferência de um GeoPDF (ISO 32000-2, a de EMILayout, QGIS e GDAL): cada página pode ter em /VP uma ou mais regiões
  * (/BBox, no espaço da página) com /Measure /Subtype /GEO, que liga pontos da região (/LPTS, frações da /BBox) a pontos do
@@ -13,7 +14,6 @@
  * (as duas formas de swapRows testam a mesma condição) e a transformação sai errada, girada e espelhada.
  * As bibliotecas são recebidas por parâmetro (sem DOM). Lança Error com mensagem para o usuário.
  */
-const DEF_GEO = '+proj=longlat +datum=WGS84 +no_defs';
 
 const numeros = (arr) => (arr ? arr.asArray().map(n => n.asNumber()) : null);
 const texto = (PDFLib, v) => (v instanceof PDFLib.PDFString || v instanceof PDFLib.PDFHexString ? v.decodeText() : v ? String(v) : '');
@@ -25,7 +25,7 @@ function definicao(PDFLib, gcs) {
     const wkt = gcs.lookup(N('WKT'));
     if (wkt) return texto(PDFLib, wkt);
     const epsg = gcs.lookup(N('EPSG'));
-    if (epsg) return 'EPSG:' + epsg.asNumber();
+    if (epsg) return defEpsg(epsg.asNumber()) || 'EPSG:' + epsg.asNumber();
     return DEF_GEO;
 }
 

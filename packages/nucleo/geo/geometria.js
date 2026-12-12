@@ -11,7 +11,7 @@
  */
 
 /** Albers do Brasil (IBGE), elipsoide GRS80 */
-export const ALBERS_DEF = '+proj=aea +lat_1=-2 +lat_2=-22 +lat_0=-12 +lon_0=-54 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs';
+export const ALBERS_DEF = '+proj=aea +lat_1=-2 +lat_2=-22 +lat_0=-12 +lon_0=-54 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs';   // SIRGAS 2000 / Brasil Albers (EPSG:10857)
 function libs() {
     const { jsts, proj4 } = globalThis;
     if (!jsts || !proj4) throw new Error('Bibliotecas jsts/proj4 não carregadas');

@@ -1,3 +1,4 @@
+import { DEF_GEO, defEpsg } from '../raster/crs.js';
 /**
  * Leitor mínimo de GeoPackage (.gpkg): lê o arquivo SQLite direto (sem biblioteca) e converte as tabelas
  * de feições em GeoJSON (coordenadas geográficas). Só leitura; codificação UTF-8 (a do padrão GeoPackage).
@@ -144,8 +145,6 @@ function lerGeometria(b) {
     return { geom: wkb(), srs };
 }
 
-const GEOGRAFICOS = new Set([4326, 4674, 4669, 4618, 4291, 4617, 4019, 4269, 4979]);
-
 function reprojetar(g, conv) {
     const pt = (c) => conv(c);
     if (g.type === 'GeometryCollection') return { type: g.type, geometries: g.geometries.map(x => reprojetar(x, conv)) };
@@ -166,14 +165,17 @@ export function gpkgParaGeoJson(buf) {
     let srsLinhas = [];
     if (srsT) { const c = colunasDoSql(srsT.sql); srsLinhas = db.linhas(srsT.rootpage, c.cols, c.alias); }
     const conversores = new Map();
+    // todo sistema passa pelo proj4, também os geográficos (SIRGAS 2000, SAD69…): a definição conhecida pelo código
+    // (nucleo/raster/crs.js) ou, sem ela, a do próprio arquivo (WKT de gpkg_spatial_ref_sys); srs 0 e -1: sem sistema
     const conversor = (srs) => {
-        if (GEOGRAFICOS.has(srs) || srs <= 0) return null;
+        if (srs <= 0) return null;
         if (conversores.has(srs)) return conversores.get(srs);
         const reg = srsLinhas.find(r => r.srs_id === srs);
-        const def = reg && reg.definition && reg.definition !== 'undefined' ? reg.definition : 'EPSG:' + srs;
+        const def = defEpsg(srs) || (reg && reg.definition && reg.definition !== 'undefined' ? reg.definition : null);
+        if (!def) throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').');
         if (!globalThis.proj4) throw new Error('Biblioteca proj4 não carregada.');
         let conv;
-        try { const pr = globalThis.proj4(def, 'EPSG:4326'); conv = (c) => pr.forward(c); } catch (e) { throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').'); }
+        try { const pr = globalThis.proj4(def, DEF_GEO); conv = (c) => pr.forward(c); } catch (e) { throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').'); }
         conversores.set(srs, conv); return conv;
     };
     const features = [];

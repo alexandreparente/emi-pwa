@@ -103,7 +103,7 @@ export function defBuffer(escolha, [lat, lon]) {
     const e = escolha || MEDICAO_PADRAO.buffer;
     if (e.projecao === 'utm') return defUtmSirgas([lat, lon]);
     if (e.projecao === 'outra') return definicaoProjecao(e.def);
-    return `+proj=aeqd +lat_0=${lat} +lon_0=${lon} +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs`;
+    return `+proj=aeqd +lat_0=${lat} +lon_0=${lon} +x_0=0 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs`;
 }
 
 /** UTM SIRGAS 2000 (elipsoide GRS80) do fuso de um ponto [lat, lon] */

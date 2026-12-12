@@ -14,7 +14,7 @@ module.exports = {
         const { normalizeItem, legendaValores, rotuloBanda } = await importar('js/nucleo/stac/client.js');
         const { validarReceita, receitasDisponiveis, itemComComposicao, bandasDaReceita, recursoDaBanda, recursoEquivalente, resolverRampas, rampaDasCores, rampaPadrao } = await importar('js/nucleo/stac/composicoes.js');
         const { combinarRgb, combinarIndice, rampa } = await importar('js/nucleo/raster/composicao.js');
-        const { warpBanda } = await importar('nucleo/raster/warp.js');
+        const { warpBanda } = await importar('base/nucleo/raster/warp.js');
         const { sanitizeComposicao, composicaoParaReceita, LIMITS } = await importar('js/persistencia/itens-usuario.js');
 
         // fórmula: precedência, parênteses, sinal, divisão por zero e erros legíveis
@@ -212,7 +212,7 @@ module.exports = {
         const versao = composicaoParaReceita({ ...sanitizeComposicao({ ...ndviOficial, id: 'u-abc123', name: 'NDVI', min: 0 }), substitui: 'ndvi', base: 'x' });
         afirmar.igual([versao.id, versao.nome, versao.min, 'substitui' in versao, 'base' in versao], ['ndvi', 'NDVI', 0, false, false], 'versão do usuário vira receita com o id da do aplicativo');
         afirmar.ok(/marcar: \{ id: 'settings-composicao-dif'/.test(html), 'diferença entre duas datas em caixa de marcar');
-        const sel = fs.readFileSync(path.join(RAIZ, 'interface/componentes/govbr-ds-mod/select/select.js'), 'utf8');
+        const sel = fs.readFileSync(path.join(RAIZ, 'base/interface/componentes/govbr-ds-mod/select/select.js'), 'utf8');
         afirmar.ok(/dataset\.rampa/.test(sel) && /data-rampa/.test(app), 'select mostra a faixa da rampa (data-rampa)');
         // janela de resultados: recursos e composições em seções recolhíveis (Accordion do DS), composições fechadas
         const dlg = fs.readFileSync(path.join(RAIZ, 'js/editores/imagens/imagens-encontradas-janela.js'), 'utf8');
@@ -223,14 +223,14 @@ module.exports = {
         afirmar.ok(/ligarAcordeao\([^\n]*exclusivo: true/.test(dlg), 'áreas recolhíveis: uma aberta por vez');
         afirmar.ok(/formatDataNumerica/.test(dlg) && /rotuloCurto = \(it\) => formatDataNumerica/.test(dlg) && !/small>\$\{esc\(rotulo\(it\)\)/.test(dlg), 'data do carrossel em dd/mm/aaaa');
         afirmar.ok(/iconeHtml\('expand-alt'\)/.test(dlg) && /iconeHtml\('close'\)/.test(dlg) && /matchMedia\(TELA_PEQUENA\)/.test(dlg), 'expandir e fechar a imagem; 2 miniaturas por página em tela pequena');
-        ['expand-alt', 'close'].forEach(n => afirmar.ok(fs.existsSync(path.join(RAIZ, `interface/vendor/icons/fontawesome-free/svg/solid/${n}.svg`)) && new RegExp(`\\.icone-${n} \\{`).test(fs.readFileSync(path.join(RAIZ, 'interface/componentes/govbr-ds-mod/icone/icone.css'), 'utf8')), `ícone ${n} em vendor/ e em icone.css`));
+        ['expand-alt', 'close'].forEach(n => afirmar.ok(fs.existsSync(path.join(RAIZ, `base/interface/vendor/icons/fontawesome-free/svg/solid/${n}.svg`)) && new RegExp(`\\.icone-${n} \\{`).test(fs.readFileSync(path.join(RAIZ, 'base/interface/componentes/govbr-ds-mod/icone/icone.css'), 'utf8')), `ícone ${n} em vendor/ e em icone.css`));
         afirmar.ok(!/<dt>Coleção<\/dt>/.test(dlg), 'sem a coleção nos dados do item (o usuário já a escolheu)');
         afirmar.ok(['Marque uma imagem, composição ou índice para adicionar ao mapa.', 'imagens disponíveis no provedor', 'composições calculadas internamente', 'Índices calculados internamente', 'Recursos disponíveis apenas para download'].every(t => dlg.includes(t)), 'textos da janela');
         afirmar.ok(/marcados\.set\(it\.id, new Set\(\)\)/.test(dlg), 'ao abrir um item nada vem marcado (o RGB não entra junto com uma composição)');
         // a mesma imagem pode entrar de novo (cópia da cena de antes para cada par da diferença), e Adicionar limpa as marcas
         afirmar.ok(!/ParaAdicionar = \(it\) =>[^\n]*jaAdicionado/.test(dlg) && !/paraAdicionar = \(it\) =>[^\n]*jaAdicionado/.test(dlg), 'o que já está na lista não é filtrado de Adicionar (F07-CA16)');
         afirmar.ok(/forEach\(k => m\.delete\(k\)\)/.test(dlg), 'Adicionar limpa as marcas do que entrou');
-        afirmar.ok(fs.existsSync(path.join(RAIZ, 'interface/vendor/govbr-ds/components/accordion.min.css')), 'CSS do Accordion do GovBR-DS em vendor/');
+        afirmar.ok(fs.existsSync(path.join(RAIZ, 'base/interface/vendor/govbr-ds/components/accordion.min.css')), 'CSS do Accordion do GovBR-DS em vendor/');
         afirmar.ok(/'composicoes'/.test(app.match(/const ABAS = \[[^\]]*\]/)[0]) && /composicoes: FORM\(/.test(app), 'aba Composições ligada em configuracoes-composicao.js');
     },
 };

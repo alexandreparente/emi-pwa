@@ -4,7 +4,7 @@
  *  - sem px onde há token (padding/margin/gap, font-size, border-radius);
  *  - o papel (css/report.css, variáveis --rp-*) e a interface (--ui-*) não se misturam;
  *  - seletores `.br-*` (componentes do DS) só em componentes/, nos editores (editores/ do app e de modulos/) e em ds-ajustes.css.
- * Os CSS compartilhados estão em interface/css/, interface/componentes/ e modulos/editores/ (docs/adr/0013).
+ * Os CSS compartilhados estão em base/interface/css/, base/interface/componentes/ e base/modulos/editores/ (docs/adr/0013).
  * Qualquer violação falha o teste. */
 const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');
@@ -13,7 +13,7 @@ const RAIZ = path.resolve(__dirname, '../..');
 const lerCss = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
 function listar(dir) { const d = path.join(RAIZ, dir); return fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? listar(path.join(dir, e.name)) : e.name.endsWith('.css') ? [path.join(dir, e.name)] : []) : []; }
 
-const INTERFACE = [...listar('css'), ...listar('interface/css'), ...listar('js/editores'), ...listar('modulos/editores'), ...listar('interface/componentes')].filter(f => !/css[\\/](tokens|tokens-app|report)\.css$/.test(f));
+const INTERFACE = [...listar('css'), ...listar('base/interface/css'), ...listar('js/editores'), ...listar('base/modulos/editores'), ...listar('base/interface/componentes')].filter(f => !/css[\\/](tokens|tokens-app|report)\.css$/.test(f));
 const ESP = ['2', '4', '6', '8', '10', '12', '16', '24', '32'], FONTE = ['10', '12', '13', '14', '16', '18'], RAIO = ['4', '8'];
 const DS = /var\(--(gray|pure|blue|red|yellow|green|orange|magenta|spacing-scale|font-size-scale|font-weight|surface-rounder|surface-rounded|surface-shadow)[a-z0-9-]*/;
 
@@ -33,7 +33,7 @@ module.exports = {
                     const prop = m[1], lista = prop === 'font-size' ? FONTE : prop.endsWith('radius') ? RAIO : ESP;
                     for (const v of m[2].matchAll(/(?<![\w.-])(\d+)px/g)) if (lista.includes(v[1])) falhas.push(`${onde} ${prop}: ${v[1]}px tem token`);
                 }
-                if (/\.br-[\w-]/.test(l) && !/^(interface[\\/])?componentes[\\/]/.test(f) && !/^(js|modulos)[\\/]editores[\\/]/.test(f) && !/ds-ajustes(-app)?\.css$/.test(f) && /\{|,\s*$/.test(l)) falhas.push(`${onde} seletor .br-* fora de componentes/, editores/ e ds-ajustes.css`);
+                if (/\.br-[\w-]/.test(l) && !/^(base[\\/]interface[\\/])?componentes[\\/]/.test(f) && !/^(js|base[\\/]modulos)[\\/]editores[\\/]/.test(f) && !/ds-ajustes(-app)?\.css$/.test(f) && /\{|,\s*$/.test(l)) falhas.push(`${onde} seletor .br-* fora de componentes/, editores/ e ds-ajustes.css`);
             });
         }
         const papel = fs.existsSync(path.join(RAIZ, 'css/report.css')) ? lerCss('css/report.css') : '';   // o EMIMap não tem papel

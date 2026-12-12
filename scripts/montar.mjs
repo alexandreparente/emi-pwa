@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Monta cada aplicativo em dist/emi<app> (emilayout, emiphoto, emimap): copia os pacotes compartilhados e, por cima,
- * packages/<app>. Sem bundler nem transformação: cada pacote compartilhado vai para uma pasta com o nome dele
- * (packages/nucleo/util/bus.js -> dist/emi<app>/nucleo/util/bus.js), que o import map do app.html chama de #nucleo/
+ * packages/<app>. Sem bundler nem transformação: cada pacote compartilhado vai para uma pasta com o nome dele em base/
+ * (packages/nucleo/util/bus.js -> dist/emi<app>/base/nucleo/util/bus.js), que o import map do app.html chama de #nucleo/
  * (docs/adr/0013); as exceções ficam na raiz do app (destinoNoApp, em scripts/lib/imports.mjs). Um mesmo caminho em
  * dois pacotes (compartilhados ou o app) é erro: nada é sobrescrito.
  * Pacotes compartilhados: os de COMPARTILHADOS (docs/ARQUITETURA.md). Um app é toda pasta de packages/ com manifest.webmanifest.

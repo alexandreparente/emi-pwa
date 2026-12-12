@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');
 
 const RAIZ = path.resolve(__dirname, '../..');
-const PASTAS = ['js', 'css', 'nucleo', 'plataforma', 'interface', 'modulos'];
+const PASTAS = ['js', 'css', 'base/nucleo', 'base/plataforma', 'base/interface', 'base/modulos'];
 const EXCECOES = ['main.js', 'app.css', 'tokens-app.css', 'ds-ajustes-app.css'];
 const PENDENCIAS = [];
 

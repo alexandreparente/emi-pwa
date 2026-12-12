@@ -7,12 +7,12 @@
 /** Pacotes compartilhados que o import map nomeia (#pacote/) */
 export const PACOTES_DO_MAPA = ['nucleo', 'plataforma', 'interface', 'modulos'];
 
-/** Caminho no app montado do arquivo `f` (POSIX, relativo ao pacote) do pacote compartilhado `pacote`: na pasta do
- *  pacote, menos as exceções, que ficam na raiz do app: o sw.js (o escopo do service worker é a pasta dele), os itens/
+/** Caminho no app montado do arquivo `f` (POSIX, relativo ao pacote) do pacote compartilhado `pacote`: em base/<pacote>/,
+ *  menos as exceções, que ficam na raiz do app: o sw.js (o escopo do service worker é a pasta dele), os itens/
  *  da plataforma (uma pasta itens/ só por app, com a do app) e o pacote testes (tests/ e o package.json) */
 export function destinoNoApp(pacote, f) {
     if (pacote === 'testes' || (pacote === 'plataforma' && (f === 'sw.js' || f.startsWith('itens/')))) return f;
-    return pacote + '/' + f;
+    return 'base/' + pacote + '/' + f;
 }
 
 /** Texto sem comentários de bloco e de linha (os comentários citam imports ao explicar) */
@@ -29,7 +29,7 @@ export function importsLocais(texto) {
 
 /** Caminho (POSIX, relativo à raiz do app) do arquivo que `especificador` importa a partir de `arquivo` */
 export function resolver(arquivo, especificador) {
-    if (especificador.startsWith('#')) return especificador.slice(1);
+    if (especificador.startsWith('#')) return 'base/' + especificador.slice(1);   // o import map: #pacote/ → ./base/pacote/
     const dir = arquivo.includes('/') ? arquivo.slice(0, arquivo.lastIndexOf('/')) : '.';
     const partes = [];
     for (const p of (dir + '/' + especificador).split('/')) {

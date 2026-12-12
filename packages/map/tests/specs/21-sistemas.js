@@ -6,8 +6,8 @@ const { afirmar, modulo } = require('../lib');
 module.exports = {
     nome: 'Sistemas de coordenadas: GeoJSON com crs (UTM SIRGAS 2000, SAD69, CRS84), desconhecido recusado, datum de cada sistema',
     async run() {
-        const { parseGeoJson } = await modulo('nucleo/vector/readers.js');
-        const { DEF_GEO, DEF_SIRGAS, DEF_SAD69, defEpsg, epsgDoGeoJson } = await modulo('nucleo/raster/crs.js');
+        const { parseGeoJson } = await modulo('base/nucleo/vector/readers.js');
+        const { DEF_GEO, DEF_SIRGAS, DEF_SAD69, defEpsg, epsgDoGeoJson } = await modulo('base/nucleo/raster/crs.js');
         const proj4 = globalThis.proj4;
         afirmar.ok(typeof proj4 === 'function', 'proj4 carregado');
         const ponto = (crs, coordinates) => parseGeoJson({ type: 'FeatureCollection', crs, features: [{ type: 'Feature', properties: { name: 'P' }, geometry: { type: 'Point', coordinates } }] })[0].c;

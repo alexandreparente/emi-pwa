@@ -9,7 +9,7 @@ module.exports = {
         const { contemPonto } = await modulo('js/nucleo/edicao/jsts.js');
         const { criarHistorico } = await modulo('js/nucleo/edicao/historico.js');
         const { medir } = await modulo('js/nucleo/geo/feicoes.js');
-        const { deAlbers, paraAlbers } = await modulo('nucleo/geo/geometria.js');
+        const { deAlbers, paraAlbers } = await modulo('base/nucleo/geo/geometria.js');
         const [x0, y0] = paraAlbers([-7.1, -34.9]);
         const ll = (pts) => pts.map(([x, y]) => { const [lat, lon] = deAlbers([x0 + x, y0 + y]); return [lon, lat]; });
         const poli = (...aneis) => ({ type: 'Polygon', coordinates: aneis.map(a => { const c = ll(a); return [...c, c[0]]; }) });
@@ -131,7 +131,7 @@ module.exports = {
 
         // camada lida de arquivo: as partes de um MultiPolygon (mesmo attrs) voltam a ser uma feição; o multiponto não
         const { camadaDaLeitura, aceita } = await modulo('js/nucleo/camadas-regras.js');
-        const { parseGeoJson } = await modulo('nucleo/vector/readers.js');
+        const { parseGeoJson } = await modulo('base/nucleo/vector/readers.js');
         const lidas = parseGeoJson({ type: 'FeatureCollection', features: [
             { type: 'Feature', properties: { name: 'M' }, geometry: multi },
             { type: 'Feature', properties: { name: 'S' }, geometry: quadrado },

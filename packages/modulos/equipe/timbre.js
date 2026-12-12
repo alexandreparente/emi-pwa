@@ -9,7 +9,7 @@ import { entradasEfetivas } from '#nucleo/util/substituicoes.js';
  *  - Os que vêm com o aplicativo: itens/timbres/timbres.json.
  *  - Os que o usuário salvou em Configurações > Timbres, depois.
  */
-const TIMBRES_URL = new URL('../../itens/timbres/timbres.json', import.meta.url);
+const TIMBRES_URL = new URL('../../../itens/timbres/timbres.json', import.meta.url);
 
 /** Timbres que já vêm com o aplicativo: { name, text } */
 let defaultTimbres = [];

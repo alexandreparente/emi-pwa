@@ -37,7 +37,7 @@ module.exports = {
         afirmar.ok(tempo < 5500, `rede lenta: abre com a cópia, sem esperar os 6 s da página (${tempo} ms)`);
         afirmar.igual(await marca(), '', 'trava de versão: a folha nova não entra numa abertura feita com a cópia');
         // pedido tardio na mesma abertura (a rede, em segundo plano, já trouxe a versão nova): continua a cópia
-        const ler = () => page.evaluate(() => fetch('interface/css/base.css').then(r => r.text()));
+        const ler = () => page.evaluate(() => fetch('base/interface/css/base.css').then(r => r.text()));
         await page.waitForTimeout(500);
         afirmar.ok(!(await ler()).includes('--marca-d7'), 'trava de versão: pedido tardio na mesma abertura vem da cópia');
         // o navegador encerra o service worker (ocioso) e um arquivo é pedido depois: a trava continua valendo

@@ -30,7 +30,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle
 module.exports = {
     nome: 'Complementos: itens_addons/<nome>/ no .zip, só catálogos válidos, listas somadas às do aplicativo',
     async run() {
-        const { lerComplementos, caminhoComplemento } = await imp('nucleo/util/complementos-pacote.js');
+        const { lerComplementos, caminhoComplemento } = await imp('base/nucleo/util/complementos-pacote.js');
         const r = await lerComplementos(zip({
             'itens_addons/EMI-PB/logotipos/logotipos.json': '{"logotipos":[{"id":"a","nome":"A","arquivo":"a.svg"}]}',
             'itens_addons/EMI-PB/logotipos/a.svg': SVG,
@@ -54,14 +54,14 @@ module.exports = {
         try { await lerComplementos(zip({ 'logotipos/logotipos.json': '{}' })); } catch (e) { erro = e.message; }
         afirmar.ok(erro && /itens_addons/.test(erro), 'pacote sem itens_addons/ dá erro');
 
-        const { somarJson } = await imp('nucleo/util/somar-json.js');
+        const { somarJson } = await imp('base/nucleo/util/somar-json.js');
         afirmar.igual(somarJson({ padrao: 'a', logotipos: [1], equivalencias: { x: 1 } }, [{ padrao: 'b', logotipos: [2], equivalencias: { x: 9, y: 2 }, novo: 3 }, { logotipos: [3] }]),
             { padrao: 'a', logotipos: [1, 2, 3], equivalencias: { x: 1, y: 2 }, novo: 3 }, 'listas somadas; o do aplicativo vale em chave repetida');
         afirmar.igual(somarJson(null, [{ modelos: [1] }, { modelos: [2] }]), { modelos: [1, 2] }, 'arquivo que o aplicativo não tem: os dos complementos somados');
 
-        const { CACHE_COMPLEMENTOS } = await imp('plataforma/persistencia/complementos-instalados.js');
+        const { CACHE_COMPLEMENTOS } = await imp('base/plataforma/persistencia/complementos-instalados.js');
         const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
         afirmar.ok(sw.includes("'" + CACHE_COMPLEMENTOS + "'"), 'sw.js lê o mesmo cache de complementos que persistencia/complementos-instalados.js grava');
-        afirmar.ok(/import \{ somarJson \} from '\.\/nucleo\/util\/somar-json\.js'/.test(sw), 'sw.js soma as listas com somar-json.js');
+        afirmar.ok(/import \{ somarJson \} from '\.\/base\/nucleo\/util\/somar-json\.js'/.test(sw), 'sw.js soma as listas com somar-json.js');
     }
 };

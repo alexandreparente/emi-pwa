@@ -44,7 +44,7 @@ emi-pwa/                                raiz do repositório (monorepo)
 ├── dist/                               SAÍDA gerada (emilayout/, emiphoto/, emimap/, site/). Não versiona nem edita
 └── packages/
     │   Pacotes compartilhados (SHARED KERNEL, divididos por finalidade): o que os três apps usam. Cada um vai para uma
-    │   pasta com o nome dele no app montado (dist/emi<app>/nucleo/...) e é importado como #nucleo/... (import map,
+    │   pasta com o nome dele em base/ no app montado (dist/emi<app>/base/nucleo/...) e é importado como #nucleo/... (import map,
     │   docs/adr/0013). Dependências permitidas entre eles: nucleo ← plataforma, interface ← modulos
     │   (spec testes/estaticos/pacotes.mjs).
     ├── nucleo/                         regras sem DOM, sem rede e sem armazenamento
@@ -157,7 +157,7 @@ Só um app precisa?                      → fica no app; vai ao compartilhado q
 1. **Unidade inteira.** Compartilhe o módulo todo, nunca uma parte. Proibido arquivo "meio compartilhado, meio do app".
 2. **Diferença = escolha.** Se os apps fazem a mesma coisa de jeitos diferentes, escolha **uma** versão, a mais limpa e simples, e use em todos.
 3. **Só varia o que é diferente de verdade**, e varia por **opção ou descrição** passada pelo app (fábrica, `opcoes`, `extras`, descrição de abas). Nunca `if (app === ...)`.
-4. **Pasta do pacote.** Cada pacote compartilhado vai para `dist/emi<app>/<pacote>/` e é importado como `#<pacote>/...` (import map do `app.html` e `package.json` do app montado, ADR-0013); dentro do mesmo pacote, import relativo. `scripts/montar.mjs` junta os pacotes e o app em `dist/emi<app>`. Um caminho em dois lugares é erro.
+4. **Pasta do pacote.** Cada pacote compartilhado vai para `dist/emi<app>/base/<pacote>/` e é importado como `#<pacote>/...` (import map do `app.html` e `package.json` do app montado, ADR-0013); dentro do mesmo pacote, import relativo. `scripts/montar.mjs` junta os pacotes e o app em `dist/emi<app>`. Um caminho em dois lugares é erro.
 5. **Portas, não caminhos.** O compartilhado nunca importa arquivo do app (`montar.mjs` recusa). O que precisa do app chega por `nucleo/util/portas.js`, preenchido uma vez no `main.js` do app (seção 6). `dist/emi<app>` fica autossuficiente e um app pode sair do monorepo.
 6. Um app nunca importa do outro nem o compartilhado importa por nome de app.
 

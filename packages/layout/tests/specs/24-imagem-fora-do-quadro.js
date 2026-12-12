@@ -8,9 +8,9 @@ const { afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'Imagem fora do quadro: não fica desenhada fora da sua posição',
     async run() {
-        if (!globalThis.GeoTIFF) for (const f of ['nucleo/vendor/geotiff/geotiff.js', 'nucleo/vendor/proj4/proj4.js']) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
+        if (!globalThis.GeoTIFF) for (const f of ['base/nucleo/vendor/geotiff/geotiff.js', 'base/nucleo/vendor/proj4/proj4.js']) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
         const { GeoTIFF, proj4 } = globalThis;
-        const { lerRecorte } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/raster/cog.js')).href);
+        const { lerRecorte } = await import(pathToFileURL(path.join(RAIZ, 'base/nucleo/raster/cog.js')).href);
         const { lugarDoQuadro, iniciarLeitura, concluirLeitura, falharLeitura } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/layout/leitura-imagem.js')).href);
 
         // ortofoto de 200 m × 200 m (20 × 20 px de 10 m), SIRGAS 2000 / UTM 25S, canto em 500000 E, 9200000 N

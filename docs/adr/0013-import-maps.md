@@ -10,8 +10,9 @@ Depois da F1, cada pacote compartilhado era copiado para o mesmo caminho em que 
 
 ## Decisão
 
-- Cada pacote compartilhado vai para uma pasta com o nome dele no app montado (`dist/emi<app>/nucleo/`, `plataforma/`,
-  `interface/`, `modulos/`). Exceções na raiz do app: `sw.js` (o escopo do service worker é a pasta dele), os `itens/`
+- Cada pacote compartilhado vai para uma pasta com o nome dele dentro de `base/` no app montado (`dist/emi<app>/base/nucleo/`,
+  `base/plataforma/`, `base/interface/`, `base/modulos/`); a raiz do app fica só com o que é dele (`app.html`, `js/`, `css/`,
+  `assets/`, `vendor/`) e as exceções. Exceções na raiz do app: `sw.js` (o escopo do service worker é a pasta dele), os `itens/`
   da plataforma (uma pasta `itens/` por app) e o pacote `testes` (`tests/` e o `package.json`). A regra está em
   `destinoNoApp`, em `scripts/lib/imports.mjs`.
 - Import entre pacotes, ou do app para um pacote: `#pacote/caminho.js`. Dentro do mesmo pacote: relativo.
@@ -29,6 +30,13 @@ Depois da F1, cada pacote compartilhado era copiado para o mesmo caminho em que 
 - Os specs que conferem regras por caminho (100, 98) leem as pastas novas; o 100 traduz o caminho novo para o lógico
   de antes, para as regras de camada não mudarem.
 - Navegadores: Chrome e WebView do Android 89+, Safari 16.4+, Firefox 108+.
+
+## Atualização (2026-12-11)
+
+Os pacotes compartilhados passaram da raiz do app para `base/`, a pedido da responsável, só por organização de `dist/`.
+Mudaram o destino em `destinoNoApp` (e `resolver`, para `#pacote/`), o import map e o hash da CSP nos 3 `app.html`, os
+links de CSS, o import do `sw.js`, os caminhos relativos do compartilhado para `itens/` e `itens_addons/` (um `../` a mais)
+e os caminhos dos specs. O carregamento inicial não mudou (`npm run medir:carregamento`, antes e depois, dentro do ruído).
 
 ## Condição de revisão
 

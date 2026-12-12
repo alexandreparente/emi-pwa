@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 execFileSync('node', [path.join(RAIZ, 'scripts/montar.mjs')], { stdio: 'ignore' });   // o código de ordem do layout importa o compartilhado pelo caminho de dist/
 const dist = (...p) => pathToFileURL(path.join(RAIZ, 'dist/emilayout', ...p)).href;
-const { ordenarIndice } = await import(dist('nucleo/util/ordem-chaves.js'));
+const { ordenarIndice } = await import(dist('base/nucleo/util/ordem-chaves.js'));
 const { ordenarModelo } = await import(dist('js/nucleo/layout/modelo-chaves-ordem.js'));
 
 const alterados = [];

@@ -8,7 +8,7 @@ module.exports = {
         const { bufferMetros } = await modulo('js/nucleo/edicao/buffer.js');
         const { distanciaM } = await modulo('js/nucleo/geo/geodesia.js');
         const { medir } = await modulo('js/nucleo/geo/feicoes.js');
-        const { deAlbers, paraAlbers } = await modulo('nucleo/geo/geometria.js');
+        const { deAlbers, paraAlbers } = await modulo('base/nucleo/geo/geometria.js');
         const area = (g) => medir(g).areaM2;
         const centro = [-47.9, -15.8];
 

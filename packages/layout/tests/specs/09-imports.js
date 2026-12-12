@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');
 
 const RAIZ = path.resolve(__dirname, '../..');
-const PASTAS = ['js', 'nucleo', 'plataforma', 'interface', 'modulos'];   // o app e os pacotes compartilhados (sem vendor/)
+const PASTAS = ['js', 'base/nucleo', 'base/plataforma', 'base/interface', 'base/modulos'];   // o app e os pacotes compartilhados (sem vendor/)
 
 function listar(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => d.name === 'vendor' ? [] : d.isDirectory() ? listar(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []); }
 
@@ -25,7 +25,7 @@ module.exports = {
         for (const f of PASTAS.flatMap(p => listar(path.join(RAIZ, p)))) {
             const s = fs.readFileSync(f, 'utf8');
             for (const m of s.matchAll(/import\s*(?:\{([^}]*)\}|([\w$]+))?\s*(?:,\s*\{([^}]*)\})?\s*from\s*'([^']+)'/g)) {
-                const alvo = m[4].startsWith('#') ? path.join(RAIZ, m[4].slice(1)) : path.resolve(path.dirname(f), m[4]);   // #pacote/ = pasta do pacote (import map)
+                const alvo = m[4].startsWith('#') ? path.join(RAIZ, 'base', m[4].slice(1)) : path.resolve(path.dirname(f), m[4]);   // #pacote/ = base/pacote (import map)
                 const rel = path.relative(RAIZ, f);
                 if (!fs.existsSync(alvo)) { problemas.push(`${rel}: arquivo não existe → ${m[4]}`); continue; }
                 const ex = exportsDe(alvo);

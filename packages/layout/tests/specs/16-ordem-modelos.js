@@ -8,7 +8,7 @@ module.exports = {
     nome: 'Ordem das chaves: modelos oficiais e índice de modelos na ordem padrão',
     async run() {
         const { ordenarModelo } = await import(pathToFileURL(path.join(RAIZ, 'js/nucleo/layout/modelo-chaves-ordem.js')).href);
-        const { ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/ordem-chaves.js')).href);
+        const { ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'base/nucleo/util/ordem-chaves.js')).href);
         const dir = path.join(RAIZ, 'itens/modelos');
         const fora = [];
         for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {

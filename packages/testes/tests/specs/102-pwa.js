@@ -41,7 +41,7 @@ module.exports = {
         afirmar.ok(new RegExp(`script-src 'self' '${hash.replace(/[+/=]/g, '\\$&')}'(;|$)`).test(csp) && /object-src 'none'/.test(csp),
             `CSP só com scripts do próprio site e o hash do import map (${hash}): ` + csp);
         const imports = JSON.parse(mapas[0]).imports;
-        afirmar.igual(imports, { '#nucleo/': './nucleo/', '#plataforma/': './plataforma/', '#interface/': './interface/', '#modulos/': './modulos/' }, 'import map: um #pacote/ por pacote compartilhado');
+        afirmar.igual(imports, { '#nucleo/': './base/nucleo/', '#plataforma/': './base/plataforma/', '#interface/': './base/interface/', '#modulos/': './base/modulos/' }, 'import map: um #pacote/ por pacote compartilhado');
         afirmar.igual(JSON.parse(ler('package.json')).imports, Object.fromEntries(Object.entries(imports).map(([k, v]) => [k + '*', v + '*'])), 'package.json do app (Node) igual ao import map');
         afirmar.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), 'import map antes do primeiro módulo');
         const semMapa = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '');

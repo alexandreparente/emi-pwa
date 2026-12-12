@@ -8,7 +8,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrir(ctx, { largura: 1440, altura: 900 });
         const mostrar = (texto, tipo) => page.evaluate(async ([t, k]) => {
-            const { showToast } = await import('./interface/componentes/govbr-ds-mod/toast/toast.js'); showToast(t, k);
+            const { showToast } = await import('./base/interface/componentes/govbr-ds-mod/toast/toast.js'); showToast(t, k);
         }, [texto, tipo]);
         const estado = () => page.evaluate(() => {
             const el = document.getElementById('toast'), x = el.querySelector('.toast-fechar');

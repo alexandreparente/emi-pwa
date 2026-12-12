@@ -9,7 +9,7 @@ module.exports = {
     async run() {
         const { distanciaM, perimetroM, comprimentoM } = await modulo('js/nucleo/geo/geodesia.js');
         const { medir } = await modulo('js/nucleo/geo/feicoes.js');
-        const { deAlbers, paraAlbers, areaM2 } = await modulo('nucleo/geo/geometria.js');
+        const { deAlbers, paraAlbers, areaM2 } = await modulo('base/nucleo/geo/geometria.js');
         const gms = (g, m, s) => -(g + m / 60 + s / 3600);
         // ICSM (o caso de Vincenty, 1975): Flinders Peak → Buninyong, 54 972,271 m no GRS80
         const d = distanciaM([gms(37, 57, 3.72030), 144 + 25 / 60 + 29.52440 / 3600], [gms(37, 39, 10.15610), 143 + 55 / 60 + 35.38390 / 3600]);

@@ -11,15 +11,15 @@ const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');
 
 const RAIZ = path.resolve(__dirname, '../..');
-const PASTAS = ['css', 'js/editores', 'interface/css', 'interface/componentes', 'modulos/editores'];
+const PASTAS = ['css', 'js/editores', 'base/interface/css', 'base/interface/componentes', 'base/modulos/editores'];
 const FORA = /(^|\/)(tokens|tokens-app|report)\.css$/;
 /** [arquivo no app montado, propriedade, valor literal, item do plano ou motivo, app (só nos arquivos do app)] */
 const APP = path.basename(RAIZ);
 const EXCECOES = [
-    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'padding', '29px', 'geometria do componente: espaço da seta (E8)'],
-    ['interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'geometria do componente: lista encostada no campo (E8)'],
-    ['interface/componentes/govbr-ds-mod/select/select.css', 'padding', '64px', 'largura da prévia da rampa de cores, não é espaçamento'],
-    ['interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
+    ['base/interface/componentes/govbr-ds-mod/combobox/combobox.css', 'padding', '29px', 'geometria do componente: espaço da seta (E8)'],
+    ['base/interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'geometria do componente: lista encostada no campo (E8)'],
+    ['base/interface/componentes/govbr-ds-mod/select/select.css', 'padding', '64px', 'largura da prévia da rampa de cores, não é espaçamento'],
+    ['base/interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
     ['css/app.css', 'opacity', '0.5', 'camada oculta no mapa: não é estado do DS', 'emimap'],
 ];
 

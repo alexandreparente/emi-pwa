@@ -36,6 +36,7 @@ function listar(dir) {
 }
 /** Caminho lógico (o de antes dos pacotes) de um arquivo do app montado */
 function logico(rel) {
+    if (rel.startsWith('base/')) rel = rel.slice('base/'.length);   // os pacotes compartilhados ficam em base/ no app montado
     if (rel.startsWith('nucleo/')) return 'js/' + rel;
     if (rel.startsWith('interface/componentes/')) return rel.slice('interface/'.length);
     for (const p of ['plataforma/', 'interface/', 'modulos/']) if (rel.startsWith(p)) return 'js/' + rel.slice(p.length);
@@ -47,7 +48,7 @@ const semComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:
 function importsDe(arq) {
     const texto = semComentarios(fs.readFileSync(path.join(RAIZ, arq), 'utf8'));
     return [...texto.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]((?:\.{1,2}|#[a-z]+)\/[^'"]+)['"]/g)]
-        .map(m => m[1].startsWith('#') ? m[1].slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(arq), m[1])));
+        .map(m => m[1].startsWith('#') ? 'base/' + m[1].slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(arq), m[1])));
 }
 /** Pasta de topo dentro de js/ ('main.js' para o próprio main), ou null fora de js/ */
 const topo = (rel) => rel.startsWith('js/') ? rel.split('/')[1] : null;
@@ -57,7 +58,7 @@ module.exports = {
     nome: 'Arquitetura: camadas, seções independentes, editores isolados e núcleo sem navegador',
     async run() {
         const achadas = [], desviosVistos = new Set();
-        const reais = ['js', 'nucleo', 'plataforma', 'interface', 'modulos'].flatMap(listar);
+        const reais = ['js', 'base/nucleo', 'base/plataforma', 'base/interface', 'base/modulos'].flatMap(listar);
         const logicos = reais.map(logico);
         for (const real of reais) {
             const arq = logico(real), de = topo(arq), comp = arq.startsWith('componentes/');

@@ -8,7 +8,7 @@
 export const CACHE_COMPLEMENTOS = 'emi-complementos';   // o mesmo nome em sw.js
 
 // este módulo está em js/persistencia/: a pasta do aplicativo fica dois níveis acima
-const BASE = new URL('../../itens_addons/', import.meta.url).href;
+const BASE = new URL('../../../itens_addons/', import.meta.url).href;
 
 const abrir = () => {
     if (!globalThis.caches) throw new Error('este navegador não guarda complementos (é preciso HTTPS ou localhost)');

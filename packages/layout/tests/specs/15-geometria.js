@@ -13,7 +13,7 @@ module.exports = {
 
         // 2) área = soma das feições (com a sobreposição contada em duplicidade), em Albers de área igual; confere contra o proj4 puro
         const r = await page.evaluate(async () => {
-            const { analisarPoligonos } = await import('/nucleo/geo/geometria.js');
+            const { analisarPoligonos } = await import('/base/nucleo/geo/geometria.js');
             const feicoes = window.__emilayout.st.arquivos[0].features;
             const a = analisarPoligonos(feicoes);
             const f = proj4('EPSG:4326', '+proj=aea +lat_1=-2 +lat_2=-22 +lat_0=-12 +lon_0=-54 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs');
@@ -58,7 +58,7 @@ module.exports = {
         ({ page, erros } = await abrir(ctx, { kml: 'concavo.kml' }));
         await esperarRender(page, 1500);
         const dentro = await page.evaluate(async () => {
-            const { pontoNoAnel } = await import('/nucleo/geo/geometria.js');
+            const { pontoNoAnel } = await import('/base/nucleo/geo/geometria.js');
             const c = window.__emilayout.st.doc.centroide, anel = window.__emilayout.st.arquivos[0].features[0].rings[0];
             return pontoNoAnel([c.lon, c.lat], anel.map(([la, lo]) => [lo, la]));
         });

@@ -9,7 +9,7 @@ import { entradasEfetivas } from '#nucleo/util/substituicoes.js';
  *  - Nomes: os salvos em Configurações > Equipe.
  *  - Cargos: os de itens/equipe/cargos.json e, depois, os salvos em Configurações > Cargos.
  */
-const ROLES_URL = new URL('../../itens/equipe/cargos.json', import.meta.url);
+const ROLES_URL = new URL('../../../itens/equipe/cargos.json', import.meta.url);
 
 /** Cargos que já vêm com o aplicativo */
 let defaultRoles = [];

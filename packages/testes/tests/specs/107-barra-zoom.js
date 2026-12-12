@@ -20,9 +20,9 @@ module.exports = {
         const grupo = (corpo.match(/<div [^>]*class="zoom-grupo"[^>]*>(.*?)<\/div>/) || [])[1] || '';
         const partes = [...grupo.matchAll(/title="(Aumentar|Diminuir)|class="(toolbar-zoom)"/gi)].map(m => (m[1] || m[2]).toLowerCase());
         afirmar.igual(partes, ['aumentar', 'toolbar-zoom', 'diminuir'], 'botão segmentado + | nível | − (.zoom-grupo)');
-        const tokens = ler('interface/css/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+        const tokens = ler('base/interface/css/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
         afirmar.ok(/--ui-barra-raio:\s*var\(--ui-flutuante-raio\)/.test(tokens), 'barras com os cantos dos botões (--ui-barra-raio = --ui-flutuante-raio)');
-        const css = ler('interface/css/viewer.css').replace(/\/\*[\s\S]*?\*\//g, '');
+        const css = ler('base/interface/css/viewer.css').replace(/\/\*[\s\S]*?\*\//g, '');
         const regra = (css.match(/\.barra-flutuante\s*\{([^}]*)\}/) || [])[1] || '';
         for (const p of ['padding: var(--ui-barra-padding)', 'background: var(--ui-barra-fundo)', 'border-radius: var(--ui-barra-raio)', 'box-shadow: var(--ui-barra-sombra)'])
             afirmar.ok(regra.includes(p), '.barra-flutuante (viewer.css): ' + p);

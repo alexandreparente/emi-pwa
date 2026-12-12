@@ -19,7 +19,7 @@
  */
 export function criarListaSvg({ pasta, chave, nomes, arquivo = pasta + '.json' }) {
     // este módulo está em js/catalogos/: a pasta itens/ do aplicativo fica dois níveis acima
-    const DIR = new URL('../../itens/' + pasta + '/', import.meta.url);
+    const DIR = new URL('../../../itens/' + pasta + '/', import.meta.url);
     const itens = [];
     let padrao = '';
 

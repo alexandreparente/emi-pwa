@@ -7,7 +7,7 @@ const { afirmar, RAIZ } = require('../lib');
 module.exports = {
     nome: 'Ordem das chaves: índice de temas na ordem padrão e função de ordenação',
     async run() {
-        const { ordenarChaves, ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'nucleo/util/ordem-chaves.js')).href);
+        const { ordenarChaves, ordenarIndice } = await import(pathToFileURL(path.join(RAIZ, 'base/nucleo/util/ordem-chaves.js')).href);
         const arq = path.join(RAIZ, 'itens/temas/temas.json');
         if (fs.existsSync(arq)) {   // o EMIMap não tem temas
             const lido = JSON.parse(fs.readFileSync(arq, 'utf8'));

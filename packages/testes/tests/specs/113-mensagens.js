@@ -8,7 +8,7 @@ module.exports = {
     async run(ctx) {
         const { page, erros } = await abrir(ctx, { largura: 1440, altura: 900 });
         const r = await page.evaluate(async () => {
-            const { criarMensagem, definirFeedback } = await import('./interface/componentes/govbr-ds-mod/mensagem/mensagem.js');
+            const { criarMensagem, definirFeedback } = await import('./base/interface/componentes/govbr-ds-mod/mensagem/mensagem.js');
             const cor = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
             const caixa = document.createElement('div'); document.body.append(caixa);
             const bloco = (tipo) => { const m = criarMensagem('Texto ' + tipo, tipo); caixa.append(m);

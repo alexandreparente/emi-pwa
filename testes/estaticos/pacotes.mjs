@@ -20,7 +20,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PACOTES = path.join(RAIZ, 'packages');
 const PODE = { nucleo: [], plataforma: ['nucleo'], interface: ['nucleo'], modulos: ['nucleo', 'plataforma', 'interface'] };
 const DESVIOS = [
-    ['plataforma', 'plataforma/catalogos/', 'interface'],   // temas e mapas base: a carga preenche o <select> e avisa por toast (docs/ARQUITETURA.md, seção 12)
+    ['plataforma', 'base/plataforma/catalogos/', 'interface'],   // temas e mapas base: a carga preenche o <select> e avisa por toast (docs/ARQUITETURA.md, seção 12)
 ];
 
 const listar = (dir, base = dir) => fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {

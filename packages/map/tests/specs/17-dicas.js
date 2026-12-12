@@ -27,7 +27,7 @@ module.exports = {
             return page;
         }
         const guardada = (page) => page.evaluate(async () => {
-            const { armazenamento } = await import('./plataforma/persistencia/armazenamento.js');
+            const { armazenamento } = await import('./base/plataforma/persistencia/armazenamento.js');
             return ((await armazenamento().get('emimap.preferencias'))['emimap.preferencias'] || {}).dicas;
         });
         /** Carrega a camada, edita, seleciona o multipolígono e escolhe Separar; devolve os avisos que saíram (o toast muda a cada um) */
@@ -105,7 +105,7 @@ module.exports = {
         await page.goto(ctx.url + '/app.html');
         await page.waitForSelector('.leaflet-container');
         await page.evaluate(async () => {
-            const { armazenamento } = await import('./plataforma/persistencia/armazenamento.js');
+            const { armazenamento } = await import('./base/plataforma/persistencia/armazenamento.js');
             const a = armazenamento(), p = (await a.get('emimap.preferencias'))['emimap.preferencias'] || {};
             await a.set({ 'emimap.preferencias': { ...p, dicas: true } });
         });

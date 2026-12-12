@@ -21,6 +21,8 @@ export const state = {
     rascunho: [],
     /** Feições da camada em edição que o filtro dela tira do desenho (ficam guardadas e voltam a ela ao salvar): quantas */
     ocultasEdicao: 0,
+    /** Geometria copiada pelo menu de contexto (Copiar feição), para Colar feição na camada em edição; null sem cópia (bus 'feicao-copiada') */
+    feicaoCopiada: null,
     /** A camada em edição tem mudança não salva? (bus 'pendente') */
     pendente: false,
     /** Feição escolhida na tabela ou no mapa: { camada (id), chave (id no desenho, na camada em edição, ou posição na camada) } ou null */

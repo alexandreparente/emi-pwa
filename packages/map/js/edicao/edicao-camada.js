@@ -24,7 +24,8 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * multilinha), separar (separar.js), ativo com uma feição múltipla selecionada (a parte tocada vira uma feição com os
  * mesmos atributos; a original fica com as outras, simples se sobrou uma), excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
  * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
- * refazer (historico.js) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
+ * refazer (historico.js), Colar feição (a geometria copiada pelo menu de contexto, state.feicaoCopiada, entra como feição nova,
+ * sem atributos, e fica selecionada; inativo sem cópia; recusado, com aviso, se a camada não aceita o tipo) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
  * não salvas pergunta se deve salvar. As feições do desenho ficam em state.rascunho (bus 'rascunho').
  * Com o filtro da camada ligado (nucleo/filtro-regras.js), só as feições que passam nele vão para o desenho; as outras ficam
  * guardadas e voltam à camada, no lugar, ao salvar. A feição nova ou mudada que não passa fica no desenho até salvar; ao
@@ -320,6 +321,7 @@ export function iniciarEdicao(mapa, notify) {
     // --- caixa de ferramentas
     const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Selecionar vale fora da edição (ui/ferramentas.js)
     const bEditar = byId('ferr-editar');
+    const bColar = byId('ferr-colar');
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
     function botoes() {
         const c = camada();
@@ -344,6 +346,7 @@ export function iniciarEdicao(mapa, notify) {
         const bVertice = byId('ferr-vertice');
         if (!bVertice.disabled && !comVertices && state.ferramenta !== 'vertice') bVertice.disabled = true;
         bExcluir.disabled = !c || !selecionado;
+        bColar.disabled = !c || !state.feicaoCopiada;
         bDesfazer.disabled = !c || !historico.podeDesfazer();
         bRefazer.disabled = !c || !historico.podeRefazer();
         bSalvar.disabled = !alterada();
@@ -838,6 +841,21 @@ export function iniciarEdicao(mapa, notify) {
         registrar();
     }
     bus.on('excluir-feicao', excluir);
+
+    /** Colar feição: a geometria copiada (menu de contexto) entra como feição nova da camada em edição, sem atributos */
+    function colar() {
+        const c = camada(), g = state.feicaoCopiada;
+        if (!c || !g) return;
+        if (!aceita(c.tipo, g.type)) { notify(`A camada "${c.nome}" não aceita ${{ poligono: 'polígono', linha: 'linha', ponto: 'ponto' }[tipoDaGeometria(g.type)]}: a feição não foi colada.`, 'erro'); return; }
+        desselecionar();
+        const [id] = adicionar([novaFeicao(JSON.parse(JSON.stringify(g)))]);
+        if (!id) return;
+        registrar();
+        selecionar(id);
+        notify(`Feição colada em "${c.nome}".`, 'sucesso');
+    }
+    bColar.addEventListener('click', colar);
+    bus.on('feicao-copiada', botoes);
     bExcluir.addEventListener('click', () => { if (selecionado) excluir(selecionado); });
     bDesfazer.addEventListener('click', () => restaurar(historico.desfazer()));
     bRefazer.addEventListener('click', () => restaurar(historico.refazer()));

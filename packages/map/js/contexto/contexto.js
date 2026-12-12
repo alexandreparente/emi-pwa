@@ -13,6 +13,8 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *  - Propriedades: janela com a camada, o tipo, as medidas (área em Albers e perímetro geodésico; comprimento; coordenada) e
  *    o centroide (ponto na superfície); só leitura (nome e observação se mudam na tabela de atributos).
  *  - Copiar coordenada: a do ponto (feição ponto) ou a do lugar tocado.
+ *  - Copiar feição: guarda a geometria (sem os atributos) em state.feicaoCopiada (bus 'feicao-copiada'), para Colar feição
+ *    na camada em edição (edicao/edicao-camada.js). Com feições sobrepostas, vale a da camada de cima.
  *  - Criar centroide (polígono) e Criar buffer: de todas as feições da camada tocada, numa camada nova (bus
  *    'pedir-centroides', 'pedir-buffer').
  *  - Na camada em edição: Criar camada da seleção (bus 'criar-camada-da-feicao') e Excluir feição (bus 'excluir-feicao');
@@ -65,6 +67,14 @@ export function iniciarContexto(mapa, notify) {
         catch { notify('Não foi possível copiar. Coordenada: ' + texto, 'erro'); }
     }
 
+    /** Copiar feição: só a geometria, para colar noutra camada (Colar feição, na edição) */
+    function copiarFeicao(f) {
+        state.feicaoCopiada = JSON.parse(JSON.stringify(f.geometry));
+        bus.emit('feicao-copiada', state.feicaoCopiada);
+        const tipo = { poligono: 'polígono', linha: 'linha', ponto: 'ponto' }[tipoDaGeometria(f.geometry.type)];
+        notify(`Feição copiada (${tipo}). Para colar, edite uma camada de ${tipo === 'polígono' ? 'polígonos' : tipo + 's'} e toque em Colar feição.`, 'sucesso');
+    }
+
     function fechar() { menu.hidden = true; }
 
     function abrir(itens, x, y) {
@@ -93,6 +103,7 @@ export function iniciarContexto(mapa, notify) {
             itens.push({ rotulo: 'Propriedades', icone: 'circle-info', fn: () => propriedades(achada) });
             const [lat, lon] = m.tipo === 'ponto' ? m.ponto : [e.latlng.lat, e.latlng.lng];
             itens.push({ rotulo: m.tipo === 'ponto' ? 'Copiar coordenada do ponto' : 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(lat, lon) });
+            itens.push({ rotulo: 'Copiar feição', icone: 'clone', fn: () => copiarFeicao(f) });
             if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'circle-dot', fn: () => bus.emit('pedir-centroides', achada.camada) });
             itens.push({ rotulo: 'Criar buffer', icone: 'bacon', fn: () => bus.emit('pedir-buffer', achada.camada) });
             if (editavel || achada.camada.consulta) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });

@@ -200,6 +200,16 @@ svg.icone {
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/edit.svg");
 }
 
+.icone-clone {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/clone.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/clone.svg");
+}
+
+.icone-paste {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/paste.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/paste.svg");
+}
+
 .icone-filter {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/filter.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/filter.svg");

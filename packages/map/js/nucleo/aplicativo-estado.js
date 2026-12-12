@@ -53,5 +53,7 @@ export function definirFerramenta(nome) {
 export const camadaPorId = (id) => state.camadas.find(c => c.id === id) || null;
 /** Camada vetorial pelo id (a de imagem, GeoPDF ou GeoTIFF, não se edita, não tem tabela nem se exporta): null se não for */
 export const camadaVetorial = (id) => { const c = camadaPorId(id); return c && c.tipo !== 'imagem' ? c : null; };
+/** Camada vetorial que se edita (a de consulta, FlatGeobuf, é apenas consulta): null se não for */
+export const camadaEditavel = (id) => { const c = camadaVetorial(id); return c && !c.consulta ? c : null; };
 /** Medidor do método escolhido em Configurações > Medições (nucleo/geo/medicao.js): área, comprimento, perímetro */
 export const medidor = () => medidorDe(state.preferencias && state.preferencias.medicao);

@@ -1,5 +1,8 @@
 import { COR_TRILHA, colunasDe, estiloDe } from '../nucleo/camadas-regras.js';
 import { pesquisar } from '../nucleo/pesquisa-regras.js';
+import { pesquisarArquivo } from '../nucleo/flatgeobuf-ler.js';
+import { carregarFlatgeobuf } from '../catalogos/flatgeobuf.js';
+import { lerArquivo } from '../persistencia/arquivos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { marcaCamada } from '../ui/marca-camada.js';
 import { criarLista } from './pesquisa-resultados.js';
@@ -17,6 +20,9 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  *    barra (pesquisa/pesquisa-resultados.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
  *    Escolher um resultado seleciona a feição (state.feicaoAtual, bus 'feicao-atual'), centra o mapa nela e liga o
  *    Identificar feição. × limpa o texto; vazio, volta ao início, como Esc.
+ *    Na camada de consulta (FlatGeobuf), a pesquisa é sempre no arquivo inteiro, lido do começo ao fim (nucleo/flatgeobuf-ler.js):
+ *    só com ↵ ou Enter (ao digitar, a lista diz isso), com "Pesquisando no arquivo…" enquanto lê; o resultado escolhido entra
+ *    na camada (bus 'mostrar-feicao-consulta'), que o lê de novo ao mover o mapa até ele.
  *  - rota: [↱▾] Origem e Destino (pesquisa/rota-modo.js); × volta ao início. Trocar de Buscar para Traçar rota leva o texto
  *    digitado para o Destino, com a Origem em Meu local.
  * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
@@ -79,7 +85,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
             campo.placeholder = `Pesquisar em ${camada().nome}…`;
             bIr.disabled = !campo.value.trim();
             campo.focus();
-            if (campo.value.trim()) procurar();
+            if (campo.value.trim()) procurar({ arquivo: false });
         } else campo.value = '';
         if (emRota && antes !== 'rota') rota.abrir(destino);
         if (novo === 'inicio') mostrarNome();
@@ -116,9 +122,32 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     });
 
     // --- Buscar na camada
-    function procurar() {
+    let vez = 0;
+    /** Camada de consulta: pesquisa no arquivo inteiro (a última pedida vale) */
+    async function procurarArquivo(c) {
+        const minha = ++vez, texto = campo.value, cols = colunasDe(c);
+        lista.mostrar(campo, [], 'Pesquisando no arquivo…');
+        try {
+            const [lib, blob] = await Promise.all([carregarFlatgeobuf(), lerArquivo(c.consulta.arquivo)]);
+            if (!blob) throw new Error('o arquivo da camada não está mais guardado neste navegador');
+            const r = await pesquisarArquivo(lib, blob.stream(), c.consulta, cols, texto, LIMITE);
+            if (minha !== vez || camada() !== c || modo !== 'busca') return;
+            const itens = r.achadas.map((a, i) => {
+                const rotulo = cols.find(x => x.nome === a.coluna)?.rotulo || a.coluna;
+                return { ...a, indice: i, f: a.feicao, c, nome: a.feicao.properties.nome || `Feição ${a.feicao.id + 1}`, detalhe: a.coluna === 'nome' ? '' : `${rotulo}: ${a.valor}` };
+            });
+            lista.mostrar(campo, itens, !r.total ? 'Nada encontrado.' : r.total > itens.length ? `${itens.length} de ${r.total} (refine a pesquisa)` : `${r.total} ${r.total === 1 ? 'feição' : 'feições'}`);
+        } catch (e) { if (minha === vez) lista.mostrar(campo, [], 'Não foi possível pesquisar: ' + e.message); }
+    }
+
+    function procurar({ arquivo = true } = {}) {
         const c = camada();
         if (!c || !campo.value.trim()) { lista.esconder(); return; }
+        if (c.consulta) {
+            if (arquivo) procurarArquivo(c);
+            else { vez++; lista.mostrar(campo, [], 'Toque em ↵ ou tecle Enter para pesquisar no arquivo inteiro.'); }
+            return;
+        }
         const feicoes = feicoesDe(c), cols = colunasDe(c);
         const r = pesquisar(feicoes, cols, campo.value, LIMITE);
         const itens = r.achadas.map(a => {
@@ -130,9 +159,12 @@ export function iniciarPesquisa(mapa, posicao, notify) {
 
     /** Seleciona a feição, centra o mapa nela e liga o Identificar feição */
     function escolher(a) {
-        const chave = state.editando === a.c.id ? a.f.id : a.indice;
-        state.feicaoAtual = { camada: a.c.id, chave };
-        bus.emit('feicao-atual', state.feicaoAtual);
+        if (a.c.consulta) bus.emit('mostrar-feicao-consulta', a.c.id, a.f);   // a camada de consulta põe a feição na lista dela e a escolhe
+        else {
+            const chave = state.editando === a.c.id ? a.f.id : a.indice;
+            state.feicaoAtual = { camada: a.c.id, chave };
+            bus.emit('feicao-atual', state.feicaoAtual);
+        }
         const b = L.geoJSON(a.f).getBounds();
         if (b.isValid()) {
             const z = Math.max(mapa.getZoom(), 16);
@@ -145,8 +177,8 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     }
 
     bIr.addEventListener('click', () => { clearTimeout(espera); procurar(); campo.focus(); });
-    campo.addEventListener('input', () => { bIr.disabled = !campo.value.trim(); clearTimeout(espera); espera = setTimeout(procurar, 150); });
-    campo.addEventListener('focus', () => { if (campo.value.trim() && !lista.visivel()) procurar(); });
+    campo.addEventListener('input', () => { bIr.disabled = !campo.value.trim(); clearTimeout(espera); espera = setTimeout(() => procurar({ arquivo: false }), 150); });
+    campo.addEventListener('focus', () => { if (campo.value.trim() && !lista.visivel()) procurar({ arquivo: false }); });
 
     // --- teclado (os dois modos)
     barra.addEventListener('keydown', (e) => {

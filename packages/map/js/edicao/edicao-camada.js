@@ -10,7 +10,7 @@ import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feic
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { NAVEGACAO, bus, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
+import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho (Terra Draw, globais
@@ -317,10 +317,12 @@ export function iniciarEdicao(mapa, notify) {
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
     function botoes() {
         const c = camada();
-        bEditar.disabled = !c && !camadaVetorial(state.selecionada);
+        const consulta = !c && !!(camadaVetorial(state.selecionada) || {}).consulta;   // camada de consulta: o Editar fica inativo e a dica diz por quê
+        bEditar.disabled = !c && !camadaEditavel(state.selecionada);
         bEditar.classList.toggle('ativa', !!c);
         bEditar.setAttribute('aria-pressed', String(!!c));
-        bEditar.title = c ? 'Terminar edição' : 'Editar camada';
+        bEditar.title = c ? 'Terminar edição' : consulta ? 'Apenas consulta' : 'Editar camada';
+        bEditar.toggleAttribute('data-dica-sempre', consulta);
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
         // desenho: só o botão do tipo da camada (em edição ou, fora dela, a selecionada na lista; sem camada vetorial, o de
         // polígono, inativo); na camada mista, os três
@@ -394,7 +396,7 @@ export function iniciarEdicao(mapa, notify) {
 
     // --- entrar e sair da edição
     function comecar(id) {
-        const c = camadaVetorial(id);
+        const c = camadaEditavel(id);
         if (!c) return;
         state.editando = id;
         limparDesenho();
@@ -510,7 +512,7 @@ export function iniciarEdicao(mapa, notify) {
     bus.on('encerrar-edicao', () => { if (state.editando) terminar(); });
     bEditar.addEventListener('click', () => {
         if (state.editando) { sair(); return; }
-        if (camadaVetorial(state.selecionada)) comecar(state.selecionada);
+        if (camadaEditavel(state.selecionada)) comecar(state.selecionada);
         else notify(camadaPorId(state.selecionada) ? 'Camada de imagem: não se edita.' : 'Selecione na lista a camada a editar.');
     });
     bus.on('selecionada', botoes);

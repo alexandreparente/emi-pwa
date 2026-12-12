@@ -5,6 +5,7 @@
  *   normalizar(texto) → texto sem acento, em minúsculas e com os espaços juntados
  *   pesquisar(feicoes, colunas, texto, limite) → { total, achadas: [{ indice, coluna, valor }] } (no máximo `limite`, na ordem
  *     da camada; coluna e valor: a primeira coluna em que o texto apareceu)
+ *   colunaComTexto(propriedades, colunas, q) → a primeira coluna cujo valor contém q (já normalizado), ou undefined
  * Função pura.
  */
 export const normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -16,6 +17,8 @@ function textos(v) {
     return [normalizar(v)];
 }
 
+export const colunaComTexto = (p, colunas, q) => colunas.find(c => textos((p || {})[c.nome]).some(t => t.includes(q)));
+
 export function pesquisar(feicoes, colunas, texto, limite = 50) {
     const q = normalizar(texto);
     const achadas = [];
@@ -23,7 +26,7 @@ export function pesquisar(feicoes, colunas, texto, limite = 50) {
     if (!q) return { total, achadas };
     feicoes.forEach((f, indice) => {
         const p = (f && f.properties) || {};
-        const col = colunas.find(c => textos(p[c.nome]).some(t => t.includes(q)));
+        const col = colunaComTexto(p, colunas, q);
         if (!col) return;
         total++;
         if (achadas.length < limite) achadas.push({ indice, coluna: col.nome, valor: String(p[col.nome]) });

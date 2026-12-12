@@ -4,7 +4,10 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  * Camadas do EMIMap (regras, sem tela). Camada = { id, nome, tipo, origem, visivel, cor, feicoes }:
  *   tipo     'poligono' | 'linha' | 'ponto' (criada no app: MultiPolygon, MultiLineString ou MultiPoint na exportação)
  *            ou 'misto' (arquivo com tipos diferentes)
- *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG)
+ *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG, FlatGeobuf)
+ *   consulta (só a camada de consulta, FlatGeobuf: apenas consulta, não se edita) { arquivo (persistencia/arquivos.js),
+ *            def (definição proj4 do sistema do arquivo; null = WGS 84), leitura (leituraDasColunas), total, limites
+ *            [oeste, sul, leste, norte] }; as feições dela são só as da área visível (camadas/consulta.js), não se guardam
  *   feicoes  GeoJSON Feature (Polygon, LineString, Point ou, com duas ou mais partes, MultiPolygon e MultiLineString: a
  *            união de feições separadas e as feições múltiplas dos arquivos), properties { nome, observacao, ...colunas }
  *   campos   colunas criadas na tabela de atributos: [{ nome, tipo: 'texto' | 'numero' }] (valor '' quando vazio)
@@ -105,6 +108,38 @@ export function camadaDaLeitura(lidas) {
         return { type: 'Feature', properties: props, geometry: paraGeometria(f) };
     });
     return { feicoes: juntarMultiplas(lidas, feicoes), campos };
+}
+
+/**
+ * Colunas de um arquivo cujo cabeçalho diz as colunas e o tipo de cada uma (FlatGeobuf: lido por partes, sem ver todas as
+ * feições) → como os atributos de cada feição vão para as colunas da tabela, pelas regras de camadaDaLeitura: Observação
+ * para a coluna fixa, as medidas exportadas de fora; o Nome é a coluna name ou nome (sem diferenciar maiúsculas) ou, sem
+ * ela, a primeira coluna de texto.
+ *   leituraDasColunas([{ nome, numero }]) → { campos, mapa: [[chave, coluna, tipo]], chaveNome, chaveObs }
+ *   propriedadesDaLeitura(leitura, atributos) → properties da feição na camada
+ */
+export function leituraDasColunas(colunas) {
+    const sem = (k) => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const cols = colunas.filter(c => !MEDIDAS_EXPORTADAS.includes(c.nome));
+    const chaveObs = (cols.find(c => sem(c.nome) === 'observacao') || {}).nome || null;
+    const usados = new Set(), campos = [], mapa = [];
+    cols.filter(c => c.nome !== chaveObs).forEach(c => {
+        const nome = colunaDoArquivo(c.nome, usados), tipo = c.numero ? 'numero' : 'texto';
+        mapa.push([c.nome, nome, tipo]);
+        campos.push({ nome, tipo });
+    });
+    const chaveNome = (cols.find(c => ['name', 'nome'].includes(sem(c.nome))) || cols.find(c => !c.numero && c.nome !== chaveObs) || {}).nome || null;
+    return { campos, mapa, chaveNome, chaveObs };
+}
+
+export function propriedadesDaLeitura(leitura, atributos) {
+    const a = atributos || {}, texto = (v) => (v === null || v === undefined ? '' : String(v).trim());
+    const props = { nome: leitura.chaveNome ? texto(a[leitura.chaveNome]) : '', observacao: leitura.chaveObs ? texto(a[leitura.chaveObs]) : '' };
+    leitura.mapa.forEach(([k, nome, tipo]) => {
+        const v = a[k];
+        props[nome] = v === null || v === undefined || v === '' ? '' : tipo === 'numero' ? Number(v) : String(v);
+    });
+    return props;
 }
 
 /** Junta as partes seguidas de uma mesma feição múltipla do arquivo (mesmo `attrs` e o mesmo tipo, polígono ou linha) */

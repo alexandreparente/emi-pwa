@@ -6,6 +6,7 @@ import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { gravarCamadas } from '../persistencia/projeto.js';
 import { apagarArquivo, guardarArquivo, lerArquivo } from '../persistencia/arquivos.js';
 import { abrirFonte, criarCamadaImagem, lerQuadrosPdf } from './imagem.js';
+import { abrirConsulta, criarLeitor } from './consulta.js';
 import { marcaCamada } from '../ui/marca-camada.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
@@ -22,6 +23,9 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    e GeoPDF viram camadas de imagem (imagem.js), guardadas com o arquivo no navegador (persistencia/arquivos.js): ficam
  *    juntas no fim da lista, acima do mapa base e abaixo das vetoriais; sobem e descem entre si; sem edição, tabela nem
  *    exportação. GeoPDF com vários quadros georreferenciados: pergunta qual; sem georreferência ISO 32000: avisa.
+ *    FlatGeobuf (.fgb) vira camada de consulta (consulta.js): o arquivo fica guardado no navegador e só as feições da área
+ *    visível são lidas e desenhadas, de novo a cada vez que o mapa para; apenas consulta (não se edita); a lista mostra o
+ *    total do arquivo; enquadrar vai aos limites dele; a pesquisa procura no arquivo inteiro (bus 'mostrar-feicao-consulta').
  *  - Cada linha: o quadrado com a cor da camada (na imagem, o ícone de imagem) antes do nome; olho, subir, descer, enquadrar, propriedades (ícone de ferramentas: janela com nome, cor e largura do traço, padrão do traço, transparência do preenchimento
  *    e raio do ponto) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
  *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa Leaflet: quem a desenha é a edição.
@@ -31,7 +35,7 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com Selecionar desligado, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
  *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
- * Escuta: 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
+ * Escuta: 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
@@ -40,6 +44,7 @@ const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
 const COR_ATUAL = '#e52207';
 const ehImagem = (c) => c.tipo === 'imagem';
 const FORMATO = (nome) => (/\.pdf$/i.test(nome) ? 'pdf' : /\.tiff?$/i.test(nome) ? 'tif' : null);
+const ehFgb = (nome) => /\.fgb$/i.test(nome);
 
 export function iniciarCamadas(mapa, guardadas, notify) {
     const lista = byId('camadas-lista'), contagem = byId('camadas-contagem');
@@ -118,7 +123,26 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const noMapa = c.visivel && state.editando !== c.id;
         if (noMapa && !mapa.hasLayer(v.grupo)) v.grupo.addTo(mapa);
         if (!noMapa && mapa.hasLayer(v.grupo)) mapa.removeLayer(v.grupo);
+        if (c.consulta) {   // camada de consulta: lê a área visível na primeira vez e ao voltar a aparecer
+            v.leitor = v.leitor || criarLeitor(mapa, c, lida, (t) => { if (!v.erro) notify(`"${c.nome}": ${t}`, 'erro'); v.erro = t; mostrarLista(); });
+            if (c.visivel && !v.lida) { v.lida = true; v.leitor.atualizar(); }
+            if (!c.visivel) v.lida = false;
+        }
     }
+
+    /** Camada de consulta com as feições da área nova: desenho, tabela, rótulos e identificar (não guarda: as feições são do arquivo) */
+    function lida(c) {
+        const v = vistas.get(c.id);
+        if (v) v.erro = null;
+        if (camadaPorId(c.id) !== c) return;
+        desenhar(c);
+        bus.emit('camadas', state.camadas);
+    }
+    let espera = 0;
+    mapa.on('moveend', () => {
+        clearTimeout(espera);
+        espera = setTimeout(() => state.camadas.forEach(c => { const v = c.consulta && vistas.get(c.id); if (v && v.leitor) v.leitor.atualizar(); }), 100);
+    });
 
     /** Feição tocada no mapa com a ferramenta Selecionar: vira a atual, se é da camada selecionada na lista */
     let tocouFeicao = false;
@@ -171,6 +195,12 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         else if (v && v.abrindo) v.abrindo.then(f => { if (f) mapa.fitBounds(f.limites(), { padding: [24, 24] }); });
     }
 
+    function enquadrarConsulta(c) {
+        const l = c.consulta.limites;
+        if (l) mapa.fitBounds([[l[1], l[0]], [l[3], l[2]]], { padding: [24, 24], maxZoom: 18 });
+        else notify('O arquivo da camada não diz os limites dela.', 'aviso');
+    }
+
     function enquadrar(feicoes) {
         const b = L.geoJSON({ type: 'FeatureCollection', features: feicoes }).getBounds();
         if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
@@ -190,6 +220,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const n = c.feicoes.length;
         const r = await perguntar({
             titulo: 'Remover camada', texto: ehImagem(c) ? `Remover a imagem "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
+                : c.consulta ? `Remover a camada "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
                 : `Remover a camada "${c.nome}"${n ? ` e ${n === 1 ? 'a feição' : `as ${n} feições`} dela` : ''}? Não dá para desfazer. Exporte antes, se precisar.`,
             botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Remover', primario: true }],
         });
@@ -198,6 +229,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const v = vistas.get(c.id);
         if (v) { if (v.grupo) mapa.removeLayer(v.grupo); vistas.delete(c.id); }
         if (ehImagem(c)) apagarArquivo(c.imagem.arquivo).catch(() => {});
+        if (c.consulta) apagarArquivo(c.consulta.arquivo).catch(() => {});
         state.camadas.splice(state.camadas.indexOf(c), 1);
         if (state.selecionada === c.id) { state.selecionada = null; bus.emit('selecionada', null); }
         mudou();
@@ -266,13 +298,15 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             olho,
             botao('chevron-up', 'Subir', () => mover(c, -1)),
             botao('chevron-down', 'Descer', () => mover(c, 1)),
-            botao('expand', 'Enquadrar', () => (ehImagem(c) ? enquadrarImagem(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
+            botao('expand', 'Enquadrar', () => (ehImagem(c) ? enquadrarImagem(c) : c.consulta ? enquadrarConsulta(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
             ed,
             botao('trash-can', 'Remover', () => remover(c), 'queue-item-remove'),
         ];
         comandos[1].disabled = !podeMover(c, -1);
         comandos[2].disabled = !podeMover(c, 1);
-        const detalhe = ehImagem(c) ? detalheImagem(c) : detalheCamada(c, editando ? state.rascunho.length : c.feicoes.length, editando);
+        const erro = c.consulta && vistas.get(c.id) && vistas.get(c.id).erro;
+        const detalhe = ehImagem(c) ? detalheImagem(c) : erro ? `${ROTULO_TIPO[c.tipo]} · erro: ${erro}`
+            : detalheCamada(c, c.consulta ? c.consulta.total : editando ? state.rascunho.length : c.feicoes.length, editando);
         const { item } = linhaBase(c.id, c.nome, detalhe, comandos, !c.visivel, ehImagem(c) ? null : estiloDe(c).cor);
         item.classList.toggle('camada-imagem', ehImagem(c));
         item.classList.toggle('camada-em-edicao', editando);
@@ -449,6 +483,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const novas = [];
         for (const arq of arquivos) {
             if (FORMATO(arq.name)) { await carregarImagem(arq); continue; }
+            if (ehFgb(arq.name)) { await carregarConsulta(arq); continue; }
             try {
                 const { features } = await readVectorFile(arq);
                 const { feicoes, campos } = camadaDaLeitura(features);
@@ -462,6 +497,19 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         mudou();
         bus.emit('selecionada', state.selecionada);
         enquadrar(novas.flatMap(c => c.feicoes));
+    }
+
+    /** FlatGeobuf: confere o cabeçalho (índice espacial, sistema de coordenadas), guarda o arquivo no navegador (a camada o
+     * lê por trechos a cada área) e põe a camada de consulta no topo da lista, enquadrada nos limites do arquivo */
+    async function carregarConsulta(arq) {
+        try {
+            const id = novoId();
+            const { tipo, campos, consulta } = await abrirConsulta(arq, id);
+            await guardarArquivo(id, arq);
+            const c = { id, nome: nomeUnico(arq.name.replace(/\.[^.]+$/, ''), state.camadas), tipo, origem: 'arquivo', visivel: true, cor: proximaCor(), campos, feicoes: [], consulta };
+            adicionar(c, false);
+            enquadrarConsulta(c);
+        } catch (err) { notify(`${arq.name}: ${err.message}`, 'erro'); }
     }
 
     /** GeoTIFF/COG ou GeoPDF: confere a georreferência, guarda o arquivo no navegador e põe a camada de imagem na lista */
@@ -540,6 +588,17 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const copia = { type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) };
         adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...(origem.campos || [])], feicoes: [copia] }, false);
         notify(`Camada "${nome}" criada com a feição selecionada.`, 'sucesso');
+    });
+    /** Resultado da pesquisa numa camada de consulta (pode estar fora da área lida): entra na lista de feições e vira a atual */
+    bus.on('mostrar-feicao-consulta', (id, f) => {
+        const c = camadaPorId(id);
+        if (!c || !c.consulta) return;
+        let i = c.feicoes.findIndex(x => x.id === f.id);
+        if (i < 0) { c.feicoes = [...c.feicoes, f]; i = c.feicoes.length - 1; }
+        state.feicaoAtual = { camada: id, chave: i };
+        desenhar(c);
+        bus.emit('camadas', state.camadas);
+        bus.emit('feicao-atual', state.feicaoAtual);
     });
     /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada com esse nome e tipo, criada na primeira vez */
     bus.on('criar-camada', ({ nome, tipo, campos = [], feicao }) => {

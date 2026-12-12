@@ -98,7 +98,7 @@ emi-pwa/                                raiz do repositório (monorepo)
     ├── map/                            EMIMap: edição de camadas vetoriais sobre mapa base (Leaflet + Terra Draw), sem portas
     │   ├── manifest.webmanifest, app.html, assets/icons, LICENSE
     │   ├── css/                        tokens-app, app, ds-ajustes-app
-    │   ├── vendor/                     leaflet, terra-draw, pdfjs, geographiclib, roadgraph-router
+    │   ├── vendor/                     leaflet, terra-draw, pdfjs, geographiclib, roadgraph-router, pmtiles, flatgeobuf
     │   ├── js/
     │   │   ├── main.js                 RAIZ DE COMPOSIÇÃO
     │   │   ├── nucleo/, catalogos/, persistencia/

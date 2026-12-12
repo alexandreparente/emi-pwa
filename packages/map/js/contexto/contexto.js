@@ -14,7 +14,8 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *  - Copiar coordenada: a do ponto (feição ponto) ou a do lugar tocado.
  *  - Criar centroide (polígono) e Criar buffer: de todas as feições da camada tocada, numa camada nova (bus
  *    'pedir-centroides', 'pedir-buffer').
- *  - Na camada em edição: Criar camada da seleção (bus 'criar-camada-da-feicao') e Excluir feição (bus 'excluir-feicao').
+ *  - Na camada em edição: Criar camada da seleção (bus 'criar-camada-da-feicao') e Excluir feição (bus 'excluir-feicao');
+ *    na camada de consulta (FlatGeobuf, que não se edita), Criar camada da seleção, para editar a feição numa camada comum.
  *    Excluir vértice fica na caixa de ferramentas.
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
  */
@@ -93,7 +94,7 @@ export function iniciarContexto(mapa, notify) {
             itens.push({ rotulo: m.tipo === 'ponto' ? 'Copiar coordenada do ponto' : 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(lat, lon) });
             if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'circle-dot', fn: () => bus.emit('pedir-centroides', achada.camada) });
             itens.push({ rotulo: 'Criar buffer', icone: 'bacon', fn: () => bus.emit('pedir-buffer', achada.camada) });
-            if (editavel) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
+            if (editavel || achada.camada.consulta) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
             if (editavel) itens.push({ rotulo: 'Excluir feição', icone: 'trash-can', perigo: true, fn: () => bus.emit('excluir-feicao', f.id) });
         } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(e.latlng.lat, e.latlng.lng) });
         const ev = e.originalEvent;

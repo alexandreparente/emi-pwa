@@ -31,7 +31,7 @@ já trata (variantes do formato, bordas numéricas, arquivos de outros programas
 
 ## Consequências
 
-- O leitor próprio de PMTiles (`packages/map/js/nucleo/pmtiles.js`) é trocado pela pmtiles.js em `vendor/pmtiles`.
+- O leitor próprio de PMTiles (`packages/map/js/nucleo/pmtiles.js`) é trocado pela pmtiles.js em `vendor/pmtiles`; o arquivo vira a cola com ela (`nucleo/pmtiles-abrir.js`).
 - Implementações próprias que já existem ficam como desvios conhecidos, a rever quando forem mexidas: o leitor SQLite do
   GeoPackage (`packages/nucleo/vector/gpkg.js`). Uma revisão completa do código à procura de outras está fora desta
   decisão.

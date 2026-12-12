@@ -9,9 +9,8 @@ import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta
 import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
 import { cadastrado, cadastradoPmtiles, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
-import { abrirPmtiles } from '../../nucleo/pmtiles.js';
 import { apagarArquivo, guardarArquivo } from '../../persistencia/arquivos.js';
-import { chaveArquivo, leitorDeBlob } from '../../mapa/pmtiles-camada.js';
+import { abrirPmtilesDeBlob, chaveArquivo } from '../../mapa/pmtiles-camada.js';
 import { novoEndereco } from '../../nucleo/rota-regras.js';
 import { limparCache, usoCache } from '../../persistencia/ladrilhos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
@@ -180,7 +179,7 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
     async function adicionarPmtiles() {
         const id = 'u-' + Date.now().toString(36);
         let novo = cadastradoPmtiles(campo('nome').value, arquivo && arquivo.name, campo('credito').value, state.preferencias.mapasBase, id);
-        const pm = await abrirPmtiles(leitorDeBlob(arquivo));   // só o cabeçalho e o diretório raiz: recusa o vetorial
+        const pm = await abrirPmtilesDeBlob(arquivo, 'novo-' + id);   // só o cabeçalho e os metadados: recusa o vetorial
         if (!novo.credito && typeof pm.metadados.attribution === 'string') novo = { ...novo, credito: pm.metadados.attribution.replace(/<[^>]*>/g, '').trim().slice(0, 120) };
         msg('Guardando o arquivo neste aparelho…', 'info');
         await guardarArquivo(chaveArquivo(id), arquivo);

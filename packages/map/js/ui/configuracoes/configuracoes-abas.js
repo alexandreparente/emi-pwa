@@ -6,7 +6,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
  * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
  * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
- * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<nome|url|credito|add|msg|count|list>; e o cache para uso sem internet,
+ * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
  * cadastrados, ids rotas-endereco-<nome|coord|gps|add> e rotas-enderecos-<msg|count|list>, nas preferências).
@@ -86,8 +86,11 @@ montarConfiguracoes({
             blocos: [
                 { nota: 'Define o mapa de fundo exibido sob as camadas.' },
                 { sub: 'Cadastrar mapa base' },
+                { selecao: { id: 'settings-mapabase-tipo', rotulo: 'Tipo', opcoes: [['xyz', 'Servidor XYZ'], ['pmtiles', 'Arquivo PMTiles']], padrao: 'xyz' } },
                 { campo: { id: 'settings-mapabase-nome', rotulo: 'Nome', dica: 'Ortofoto do município', max: 60 } },
-                { campo: { id: 'settings-mapabase-url', rotulo: 'Endereço dos blocos (XYZ)', dica: 'https://servidor/{z}/{x}/{y}.png', max: 500 } },
+                { campo: { id: 'settings-mapabase-url', rotulo: 'Endereço dos blocos (XYZ)', dica: 'https://servidor/{z}/{x}/{y}.png', max: 500, idCampo: 'settings-mapabase-url-campo' } },
+                { campo: { id: 'settings-mapabase-arquivo-nome', rotulo: 'Arquivo', dica: 'Nenhum arquivo escolhido', max: 200, attrs: { readonly: '' }, idCampo: 'settings-mapabase-arquivo-campo', oculto: true } },
+                { botoes: [{ id: 'settings-mapabase-arquivo', rotulo: 'Escolher arquivo', nome: 'Escolher o arquivo PMTiles (.pmtiles)', arquivo: '.pmtiles' }] },
                 { campo: { id: 'settings-mapabase-credito', rotulo: 'Atribuição (crédito)', dica: '© Instituição', max: 120 } },
                 { botoes: [{ id: 'settings-mapabase-add', rotulo: 'Adicionar', nome: 'Adicionar o mapa base e usá-lo', estilo: 'primario' }] },
                 { msg: 'settings-mapabase-msg' },

@@ -8,7 +8,10 @@ import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { desenharLista } from '#modulos/editores/configuracoes/item-lista.js';
 import { mensagem } from '#modulos/editores/configuracoes/apoio.js';
-import { cadastrado, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
+import { cadastrado, cadastradoPmtiles, listaMapasBase, mapaBaseEmUso } from '../../nucleo/mapas-base.js';
+import { abrirPmtiles } from '../../nucleo/pmtiles.js';
+import { apagarArquivo, guardarArquivo } from '../../persistencia/arquivos.js';
+import { chaveArquivo, leitorDeBlob } from '../../mapa/pmtiles-camada.js';
 import { novoEndereco } from '../../nucleo/rota-regras.js';
 import { limparCache, usoCache } from '../../persistencia/ladrilhos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
@@ -133,7 +136,7 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
         const lista = listaMapasBase(providers, state.preferencias.mapasBase);
         const ativo = mapaBaseEmUso(lista, state.preferencias.mapaBase, defaultId);
         const item = (p) => ({
-            texto: p.name, dica: `${p.name}\n${p.template}${p.creditText ? '\n' + p.creditText : ''}`,
+            texto: p.name, dica: `${p.name}\n${p.pmtiles ? 'Arquivo PMTiles: ' + p.pmtiles : p.template}${p.creditText ? '\n' + p.creditText : ''}`,
             selecao: { selecionado: ativo && p.id === ativo.id, aoSelecionar: () => { usar(p.id); msg(`Em uso: ${p.name}.`, 'info'); } },
             icone: ativo && p.id === ativo.id ? iconeHtml('check') : undefined,
             ...(p.usuario ? { tituloRemover: 'Excluir ' + p.name, aoRemover: () => excluir(p) } : {}),
@@ -150,16 +153,49 @@ function iniciarMapaBase(mudar, { providers, defaultId }) {
         if (r !== 'sim') return;
         const emUso = state.preferencias.mapaBase === p.id;
         mudar({ ...state.preferencias, mapasBase: state.preferencias.mapasBase.filter(x => x.id !== p.id), mapaBase: emUso ? '' : state.preferencias.mapaBase });
+        if (p.pmtiles) apagarArquivo(chaveArquivo(p.id)).catch(() => {});
         msg(`"${p.name}" excluído.` + (emUso ? ' Voltou o mapa base padrão.' : ''));
         mostrar();
     }
 
-    campo('add').addEventListener('click', () => {
+    // tipo: Servidor XYZ (endereço) ou Arquivo PMTiles (o arquivo escolhido, conferido ao adicionar e guardado no aparelho)
+    let arquivo = null, sugerido = '';
+    const pmtiles = () => campo('tipo').value === 'pmtiles';
+    function mostrarTipo() {
+        campo('url-campo').hidden = pmtiles();
+        campo('arquivo-campo').hidden = !pmtiles();
+        campo('arquivo').closest('.settings-buttons').hidden = !pmtiles();
+        msg('');
+    }
+    campo('tipo').addEventListener('change', mostrarTipo);
+    campo('arquivo').addEventListener('change', (e) => {
+        arquivo = e.target.files[0] || null;
+        e.target.value = '';
+        campo('arquivo-nome').value = arquivo ? arquivo.name : '';
+        // o nome sugerido é o do arquivo (troca com o arquivo, se ninguém o mudou)
+        if (arquivo && (!campo('nome').value.trim() || campo('nome').value === sugerido)) campo('nome').value = sugerido = arquivo.name.replace(/\.pmtiles$/i, '').slice(0, 60);
+    });
+    mostrarTipo();
+
+    async function adicionarPmtiles() {
+        const id = 'u-' + Date.now().toString(36);
+        let novo = cadastradoPmtiles(campo('nome').value, arquivo && arquivo.name, campo('credito').value, state.preferencias.mapasBase, id);
+        const pm = await abrirPmtiles(leitorDeBlob(arquivo));   // só o cabeçalho e o diretório raiz: recusa o vetorial
+        if (!novo.credito && typeof pm.metadados.attribution === 'string') novo = { ...novo, credito: pm.metadados.attribution.replace(/<[^>]*>/g, '').trim().slice(0, 120) };
+        msg('Guardando o arquivo neste aparelho…', 'info');
+        await guardarArquivo(chaveArquivo(id), arquivo);
+        return novo;
+    }
+
+    campo('add').addEventListener('click', async () => {
         let novo;
-        try { novo = cadastrado(campo('nome').value, campo('url').value, campo('credito').value, state.preferencias.mapasBase); }
-        catch (e) { msg(e.message, true); return; }
+        try {
+            novo = pmtiles() ? await adicionarPmtiles()
+                : cadastrado(campo('nome').value, campo('url').value, campo('credito').value, state.preferencias.mapasBase);
+        } catch (e) { msg(e.message, true); return; }
         mudar({ ...state.preferencias, mapasBase: [...state.preferencias.mapasBase, novo], mapaBase: novo.id });
-        ['nome', 'url', 'credito'].forEach(n => { campo(n).value = ''; });
+        ['nome', 'url', 'credito', 'arquivo-nome'].forEach(n => { campo(n).value = ''; });
+        arquivo = null;
         msg(`"${novo.nome}" cadastrado e em uso.`);
         mostrar();
     });

@@ -59,7 +59,7 @@ async function iniciar() {
     // dica do nome dos botões (só mouse e teclado), também só com Habilitar dicas; a do GPS (data-dica-sempre) traz dados e sai sempre
     iniciarTooltip({ ativo: () => state.preferencias.dicas === true });
     await iniciarConfiguracoes(notify, provedores);   // antes do mapa: as preferências dizem o mapa base
-    const mapa = criarMapa(provedores);
+    const mapa = criarMapa({ ...provedores, notify });
     initComplementos();
     iniciarFerramentas();
     iniciarCamadas(mapa, projeto.camadas, notify);

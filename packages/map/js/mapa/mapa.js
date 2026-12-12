@@ -2,15 +2,17 @@ import { byId } from '#interface/componentes/dom.js';
 import { listaMapasBase, mapaBaseEmUso } from '../nucleo/mapas-base.js';
 import { bus, state } from '../nucleo/aplicativo-estado.js';
 import { configurarCache, ladrilho } from '../persistencia/ladrilhos.js';
+import { camadaPmtiles } from './pmtiles-camada.js';
 
 /**
  * Mapa (Leaflet, global L): cria o mapa em #mapa, sem o controle de zoom do Leaflet (a barra flutuante faz o zoom), com o mapa
  * base escolhido em Configurações > Mapa base (preferencias.mapaBase, entre os do aplicativo e os cadastrados: nucleo/mapas-base.js;
  * troca quando as preferências mudam, bus 'preferencias'; o crédito vai para o rodapé do Leaflet). A barra flutuante tem
  * zoom, nível, Ajustar (enquadra as camadas e a trilha) e Minha posição (avisa a seção GPS pelo bus).
- * Com o cache do mapa base ligado (Configurações > Mapa base, preferencias.cacheMapaBase), os ladrilhos passam por
+ * Um mapa base PMTiles (arquivo guardado no aparelho) vem de mapa/pmtiles-camada.js; com erro, avisa (notify) e fica sem
+ * mapa base. Com o cache do mapa base ligado (Configurações > Mapa base, preferencias.cacheMapaBase), os ladrilhos passam por
  * persistencia/ladrilhos.js (rede primeiro; sem internet, a cópia guardada); desligado, o L.tileLayer de sempre.
- * Recebe: { providers, defaultId } (catalogos/provedores.js). Devolve: o mapa Leaflet, que o main.js entrega às outras seções.
+ * Recebe: { providers, defaultId, notify } (catalogos/provedores.js). Devolve: o mapa Leaflet, que o main.js entrega às outras seções.
  */
 const BRASIL = [[-33.8, -74], [5.3, -34.7]];
 
@@ -40,7 +42,7 @@ function limitesDoConteudo() {
     return b.isValid() ? b : null;
 }
 
-export function criarMapa({ providers, defaultId }) {
+export function criarMapa({ providers, defaultId, notify = () => {} }) {
     const mapa = L.map('mapa', { zoomControl: false, attributionControl: true, maxZoom: 22, tapHold: true });
     mapa.attributionControl.setPrefix('Leaflet');
     mapa.fitBounds(BRASIL);
@@ -55,9 +57,18 @@ export function criarMapa({ providers, defaultId }) {
         if (chave === emUso) return;
         emUso = chave;
         if (base) mapa.removeLayer(base);
+        base = null;
+        mapa.getContainer().dataset.mapaBase = p ? p.id : '';
+        if (p && p.pmtiles) {
+            camadaPmtiles(p.id, { maxZoom: 22, attribution: p.creditText || p.name }).then((c) => {
+                if (emUso !== chave) return;   // trocou de mapa base enquanto abria
+                base = c.addTo(mapa);
+                c.bringToBack();
+            }, (e) => notify(`Mapa base "${p.name}": ${e.message}`, 'erro'));
+            return;
+        }
         const opcoes = { maxZoom: 22, maxNativeZoom: 19, attribution: p?.creditText || p?.host, subdomains: 'abc', crossOrigin: true };
         base = p ? (cache.ligado ? new CamadaComCache(p.template, opcoes) : L.tileLayer(p.template, opcoes)).addTo(mapa) : null;
-        mapa.getContainer().dataset.mapaBase = p ? p.id : '';
     }
     usarMapaBase();
     bus.on('preferencias', usarMapaBase);

@@ -3,7 +3,7 @@
  * (Editando…) continuam e a dica do switch do GPS (data-dica-sempre) também; marcar Configurações > Geral > Habilitar dicas
  * as liga na hora e nas aberturas seguintes. Ligadas, a dica de botão aparece com o mouse, some no clique e não volta sobre
  * o botão clicado, e nunca aparece no toque (375×740). No Node: sanearPreferencias deixa `dicas` falso quando nunca gravado. */
-const { afirmar, modulo } = require('../lib');
+const { afirmar, modulo, ligarSelecionar } = require('../lib');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
 const GLEBAS = { name: 'glebas.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [
@@ -41,7 +41,7 @@ module.exports = {
             await page.waitForFunction(() => document.querySelectorAll('.camada-item').length >= 1);
             await page.click('#mapa-ajustar'); await page.waitForTimeout(500);
             await page.click('#ferr-editar'); await page.waitForSelector('.camada-em-edicao');
-            await page.click('#ferr-selecionar');
+            await ligarSelecionar(page);
             const r = await page.evaluate(() => { const b = document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect(); return [b.x + b.width / 8, b.y + b.height / 2]; });
             await page.mouse.click(r[0], r[1]); await page.waitForTimeout(300);
             await page.click('#ferr-separar'); await page.waitForTimeout(300);
@@ -110,7 +110,7 @@ module.exports = {
             await a.set({ 'emimap.preferencias': { ...p, dicas: true } });
         });
         await page.reload(); await page.waitForSelector('.leaflet-container'); await page.waitForTimeout(300);
-        for (const sel of ['#mapa-ajustar', '#mapa-mais', '#ferr-pan']) {
+        for (const sel of ['#mapa-ajustar', '#mapa-mais', '#ferr-selecionar']) {
             await page.dispatchEvent(sel, 'pointerover', { pointerType: 'touch', bubbles: true });
             await page.tap(sel); await page.waitForTimeout(600);
             afirmar.igual(await tooltip(page), '', 'toque: sem a dica de nome em ' + sel);

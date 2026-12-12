@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -45,7 +45,7 @@ module.exports = {
 
         const m = await page.evaluate(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
         const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         afirmar.ok(await page.isDisabled('#ferr-dividir') && await page.isDisabled('#ferr-unir'), 'Dividir e Unir inativos sem polígono selecionado');
         await page.mouse.click(cx, cy); await page.waitForTimeout(300);
         afirmar.ok(!(await page.isDisabled('#ferr-dividir')) && !(await page.isDisabled('#ferr-unir')), 'Dividir e Unir ativos com o polígono selecionado');

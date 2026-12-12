@@ -1,7 +1,7 @@
 /* Excluir vértice (Chromium): a ferramenta só fica ativa com um polígono (ou linha) selecionado; marca os vértices; cada
  * toque apaga o vértice tocado; recusa o vértice cuja saída deixaria o polígono inválido (bordas cruzadas) e o que deixaria
  * menos de 3 vértices; Desfazer volta o vértice. */
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 // polígono com uma reentrância: A(0,0) B(4,0) C(4,4) D(2,1) E(0,4). Sem B, a borda D–E cruza A–C
@@ -33,7 +33,7 @@ module.exports = {
             bus.emit('ajustar');
         }, ANEL);
         await page.waitForTimeout(600);
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         afirmar.ok(await page.isDisabled('#ferr-vertice'), 'Excluir vértice inativo sem feição selecionada');
 
         // seleciona tocando perto do vértice A, dentro do polígono

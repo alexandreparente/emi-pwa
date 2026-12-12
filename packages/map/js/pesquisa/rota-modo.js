@@ -13,7 +13,7 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    foco vai ao Destino. Ao tocar num campo, a lista mostra as opções dele (nucleo/rota-regras.js: sugestoesDeRota): na Origem,
  *    Meu local, os endereços cadastrados (Configurações > Rotas) e Marcar no mapa; no Destino, os endereços e Marcar no
  *    mapa. Digitar filtra os endereços pelo nome; sem endereços, a lista oferece cadastrar.
- *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a Pan, para as de desenho não pegarem o toque).
+ *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a 'pan', com Selecionar desligado, para as de desenho não pegarem o toque).
  *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale o primeiro endereço da lista.
  *    Calcula no motor (pesquisa/redes.js) nas redes que têm o perfil escolhido e cobrem a origem e o destino
  *    (nucleo/rota-regras.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via

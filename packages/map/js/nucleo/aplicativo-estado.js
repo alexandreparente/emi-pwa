@@ -41,8 +41,8 @@ export { bus };
 /** Ferramentas que valem sem camada em edição */
 export const NAVEGACAO = ['pan', 'selecionar'];
 
-/** Troca a ferramenta ativa e avisa a caixa de ferramentas e as seções. Sem camada em edição, só Pan e Selecionar (uma
- * ferramenta de edição vira Pan) */
+/** Troca a ferramenta ativa e avisa a caixa de ferramentas e as seções. Sem camada em edição, só 'pan' (Selecionar desligado) e Selecionar (uma
+ * ferramenta de edição vira 'pan') */
 export function definirFerramenta(nome) {
     state.ferramenta = state.editando || NAVEGACAO.includes(nome) ? nome : 'pan';
     nome = state.ferramenta;

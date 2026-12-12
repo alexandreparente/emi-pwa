@@ -1,7 +1,7 @@
 /* Pan e Selecionar (Chromium): o Pan só move o mapa (tocar numa feição não a escolhe); Selecionar escolhe só feições da
  * camada selecionada na lista, mesmo com outra camada por cima; tocar fora tira a escolha; trocar a camada selecionada
  * também; a escolha aparece em Identificar feição; em edição, Selecionar escolhe a feição do desenho (Terra Draw). */
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (nome, x0, x1) => ({ name: nome + '.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection',
@@ -33,7 +33,7 @@ module.exports = {
         });
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(250); };
 
-        afirmar.igual((await estado()).ferramenta, 'pan', 'Pan é a ferramenta inicial');
+        afirmar.igual((await estado()).ferramenta, 'pan', 'ao abrir, Selecionar desligado (pan)');
         await tocar(pts.soA);
         afirmar.igual((await estado()).camada, null, 'com o Pan, tocar numa feição não a escolhe');
 
@@ -57,16 +57,16 @@ module.exports = {
         await page.click('.camada-item:has-text("quad-a") .queue-item-name');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);   // ao entrar na edição, o app pode já tê-lo ligado
         await tocar(pts.soA);
         const ed = await estado();
         afirmar.ok(ed.camada === 'quad-a' && ed.chave === 'string' && /^quad-a: feição 1$/.test(await page.innerText('#identificar-titulo')), 'em edição, a feição selecionada no desenho: ' + JSON.stringify(ed));
         afirmar.ok(!(await page.isDisabled('#ferr-excluir')), 'as ferramentas de edição atuam na feição selecionada (Excluir ativo)');
-        await page.click('#ferr-pan');
-        afirmar.igual((await estado()).ferramenta, 'pan', 'Pan em edição');
+        await page.click('#ferr-selecionar');   // estava ligado: desliga
+        afirmar.igual((await estado()).ferramenta, 'pan', 'em edição, Selecionar desligado: pan');
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.igual((await estado()).ferramenta, 'pan', 'sai da edição no Pan');
+        afirmar.igual((await estado()).ferramenta, 'pan', 'sai da edição com Selecionar desligado (pan)');
         afirmar.semErros(erros);
         await page.close();
     }

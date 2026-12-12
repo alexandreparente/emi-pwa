@@ -312,7 +312,7 @@ export function iniciarEdicao(mapa, notify) {
     }
 
     // --- caixa de ferramentas
-    const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Pan e Selecionar valem fora da edição (ui/ferramentas.js)
+    const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Selecionar vale fora da edição (ui/ferramentas.js)
     const bEditar = byId('ferr-editar');
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
     function botoes() {
@@ -424,7 +424,7 @@ export function iniciarEdicao(mapa, notify) {
         state.rascunho = [];
         salvo = '[]';
         historico = criarHistorico([]);
-        definirFerramenta(state.ferramenta === 'selecionar' ? 'selecionar' : 'pan');   // fora da edição, só Pan e Selecionar
+        definirFerramenta(state.ferramenta === 'selecionar' ? 'selecionar' : 'pan');   // fora da edição, só 'pan' (Selecionar desligado) e Selecionar
         bus.emit('edicao', null);
         bus.emit('rascunho', []);
     }

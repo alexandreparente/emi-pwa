@@ -26,7 +26,7 @@
    ferramentas do editor de modelos, o mesmo da barra de zoom e do Mapa base) dentro de uma barra (.barra-flutuante,
    viewer.css: o contorno dos cards), flutuando sobre o mapa, no canto de cima à direita, na mesma linha da barra de zoom
    e do Mapa base (que ficam à esquerda dela). Os separadores viram um espaço a mais entre os grupos. Fixa, nas duas telas; a altura é a do conteúdo e, só se não couber (tela
-   baixa), rola com uma barra fina. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
+   baixa), rola sem barra, com a borda de baixo esmaecida enquanto houver botões abaixo. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
 .caixa-ferramentas {
     position: absolute;
     top: var(--mapa-borda);
@@ -38,9 +38,19 @@
     flex-direction: column;
     align-items: center;
     gap: var(--ui-flutuante-espaco);
+    overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui-borda) transparent;
+    scrollbar-width: none;   /* rola sem barra (dedo, roda do mouse, teclado), como a aba do GovBR-DS */
+}
+
+.caixa-ferramentas::-webkit-scrollbar {
+    display: none;
+}
+
+/* há botões abaixo do que se vê (ui/ferramentas.js): a borda de baixo esmaece, no lugar da barra de rolagem */
+.caixa-ferramentas.rola-abaixo {
+    -webkit-mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
+    mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
 }
 
 .caixa-ferramentas .botao-ferramenta[hidden] {

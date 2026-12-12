@@ -8,7 +8,7 @@
  * Multipolígono de duas partes, selecionado tocando a parte a cortar (as partes vão para o desenho, explodidas): o corte
  * nela não desfaz o multipolígono (a parte intacta fica igual, com o pedaço maior), só o pedaço menor sai; Salvar grava assim. A caixa de ferramentas (com o botão novo)
  * cabe sem rolar em 1440×900 e em 375×740. */
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -42,7 +42,7 @@ module.exports = {
         await page.waitForTimeout(500);
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         // centros das três partes, da esquerda para a direita: o Leaflet desenha o multipolígono num só caminho (painel das
         // múltiplas); as partes têm 0,004° de largura, com 0,002° entre elas (centros a 1/8, 1/2 e 7/8 da largura)
         const partes = () => page.evaluate(() => {
@@ -101,7 +101,7 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         // a multilinha num só caminho: a parte de baixo (-15,80) fica na base do retângulo dele
         const linhas = await page.evaluate(() => [...document.querySelectorAll('.leaflet-desenho-multi-pane path')].map(p => p.getBoundingClientRect()));
         afirmar.igual(linhas.length, 1, 'a multilinha aparece (um caminho)');
@@ -127,7 +127,7 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         const caminho = await page.evaluate(() => { const r = document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
         const bx = caminho.x + caminho.w * 0.8, by = caminho.y + caminho.h / 2;   // centro da parte da direita
         await tocar([bx, by]);

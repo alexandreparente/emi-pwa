@@ -29,7 +29,7 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *  - Cada camada tem um painel Leaflet próprio (a de cima fica por cima). Tudo é guardado no navegador a cada mudança.
  *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
- *    camadas, e todas com o Pan, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
+ *    camadas, e todas com Selecionar desligado, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
  *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
  * Escuta: 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).

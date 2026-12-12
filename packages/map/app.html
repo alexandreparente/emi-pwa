@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-    EMIMap - Versão 0.0.2
+    EMIMap - Versão 0.4.0
     Desenvolvido por: Alexandre Parente Lima
     Mapa de campo: GPS, camadas KML/GeoJSON/GPKG e edição de polígonos (área, divisão e união).
     Licença GPL-3.0-or-later (ver LICENSE).
@@ -64,7 +64,7 @@
 </div>
 <div>
 <h1 class="brand-title">EMIMap</h1>
-<p class="brand-sub" data-version="Versão {v}">Versão 0.0.2</p>
+<p class="brand-sub" data-version="Versão {v}">Versão 0.4.0</p>
 </div>
 </div>
 <div class="header-actions">
@@ -193,7 +193,6 @@
 <nav aria-label="Ferramentas" class="caixa-ferramentas barra-flutuante" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
 <button aria-label="Adicionar camada" aria-haspopup="dialog" class="botao-ferramenta ferramenta-adicionar" id="ferr-adicionar" title="Adicionar camada" type="button"><span aria-hidden="true" class="icone icone-circle-plus"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
-<button aria-label="Mover o mapa" aria-pressed="true" class="botao-ferramenta ativa" data-ferramenta="pan" id="ferr-pan" title="Mover o mapa" type="button"><span aria-hidden="true" class="icone icone-hand"></span></button>
 <button aria-label="Selecionar feição" aria-pressed="false" class="botao-ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
 <button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta" id="ferr-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 <button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
@@ -246,7 +245,7 @@
 <dialog aria-labelledby="help-title" class="help-dialog" id="help-dialog">
 <div class="br-modal auto">
 <div class="br-modal-header">
-<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIMap {v}">Ajuda — EMIMap 0.0.2</h2>
+<h2 class="modal-title" id="help-title" data-version="Ajuda — EMIMap {v}">Ajuda — EMIMap 0.4.0</h2>
 <button aria-label="Fechar ajuda" class="br-button close circle" id="help-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="br-modal-body help-body">
@@ -297,10 +296,9 @@
 </ul>
 </section>
 <section>
-<h3>Pan e Selecionar</h3>
+<h3>Selecionar</h3>
 <ul>
-<li>Na caixa de ferramentas, logo abaixo de Adicionar camada: <strong>Pan</strong> <span aria-hidden="true" class="icone icone-hand"></span>, <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> e <strong>Editar</strong>. Pan e Selecionar valem com ou sem edição, e um desliga o outro. Ao abrir o aplicativo, a ferramenta é o Pan.</li>
-<li><strong>Pan</strong> só move o mapa (arrastar e aproximar): tocar numa feição não faz nada.</li>
+<li>Na caixa de ferramentas, logo abaixo de Adicionar camada: <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> e <strong>Editar</strong>. Selecionar liga e desliga, com ou sem edição. Desligado, que é como o aplicativo abre, o mapa só se move (arrastar e aproximar) e tocar numa feição não faz nada.</li>
 <li><strong>Selecionar</strong> escolhe feições só da camada selecionada na lista (a camada ativa), em edição ou não; as feições das outras camadas não respondem, mesmo que estejam por cima. A feição escolhida fica destacada e é a que aparece em <strong>Identificar feição</strong>. Tocar fora das feições tira a escolha, e trocar a camada selecionada na lista também.</li>
 <li>Com a camada em edição, a feição selecionada é aquela em que as ferramentas de edição atuam: mover e inserir vértices, Dividir, Unir, Separar e Excluir.</li>
 </ul>
@@ -308,7 +306,7 @@
 <section>
 <h3>Editar uma camada</h3>
 <ul>
-<li>Selecione a camada na lista e toque em <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na caixa de ferramentas: as feições dela passam ao desenho (em laranja) e as ferramentas de desenho são ligadas. Sem camada em edição, elas ficam inativas (Pan e Selecionar continuam valendo). Só uma camada é editada por vez.</li>
+<li>Selecione a camada na lista e toque em <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na caixa de ferramentas: as feições dela passam ao desenho (em laranja) e as ferramentas de desenho são ligadas. Sem camada em edição, elas ficam inativas (Selecionar continua valendo). Só uma camada é editada por vez.</li>
 <li><strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> (Ctrl+S) grava as mudanças na camada; o botão fica destacado enquanto houver mudança não salva. Para terminar, toque de novo em Editar: se houver mudança não salva, o aplicativo pergunta se deve salvar.</li>
 <li><strong>Polígono</strong> <span aria-hidden="true" class="icone icone-draw-polygon"></span>: toque nos vértices e, para fechar, no primeiro. <strong>Linha</strong> <span aria-hidden="true" class="icone icone-vector-line"></span>: toque no último vértice para terminar. <strong>Ponto</strong> <span aria-hidden="true" class="icone icone-map-pin"></span>: um toque. Só fica ativa a ferramenta do tipo da camada. A caixa mostra só o botão de desenho do tipo da camada; na camada mista, os três.</li>
 <li><strong>Polígono válido:</strong> ao traçar um polígono ou uma linha, cada vértice aparece como um círculo. O vértice que faria as bordas do polígono se cruzarem é recusado, com um aviso; o mesmo vale ao arrastar um vértice. Ao <strong>Salvar</strong>, os polígonos novos ou alterados são conferidos (por exemplo, um polígono vindo de arquivo com as bordas cruzadas, em forma de 8, com um laço ou com menos de 3 vértices). Se algum for inválido, a janela explica o motivo e o ponto do erro fica marcado no mapa, com duas escolhas: <strong>Voltar a editar</strong> seleciona o polígono para você corrigir os vértices; <strong>Salvar assim mesmo</strong> grava como está, com o risco de a área sair errada e de outros programas (como o QGIS) recusarem a camada.</li>
@@ -398,7 +396,7 @@
 <section>
 <h3>Privacidade</h3>
 <p>A posição, os arquivos e as camadas ficam no seu aparelho; nada é enviado a servidor. Só os blocos do mapa base são baixados da internet.</p>
-<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.0.2 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
+<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.4.0 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
 </section>
 </div>
 </div>

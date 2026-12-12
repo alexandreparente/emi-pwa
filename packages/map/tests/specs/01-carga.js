@@ -45,7 +45,7 @@ module.exports = {
                 adicionar: (() => { const b = document.getElementById('ferr-adicionar').getBoundingClientRect(), i = document.querySelector('#ferr-adicionar .icone').getBoundingClientRect();
                     return i.width / b.width; })(),
                 ativa: [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
-                ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 4).map(b => b.id),
+                ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].slice(0, 3).map(b => b.id),
                 inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].filter(b => b.disabled).map(b => b.id),
                 desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden),
                 titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
@@ -54,13 +54,13 @@ module.exports = {
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.n === 17 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 17 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões do DS sem superfície (sem borda, fundo transparente) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
-        afirmar.igual(r.ativa, ['pan'], 'ao abrir, a ferramenta é o Pan');
-        afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-pan', 'ferr-selecionar', 'ferr-editar'], 'Pan, Selecionar e Editar, nessa ordem, depois de Adicionar camada');
+        afirmar.igual(r.ativa, [], 'ao abrir, nenhuma ferramenta ligada (Selecionar desligado: o mapa só se move)');
+        afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-selecionar', 'ferr-editar'], 'Selecionar e Editar, nessa ordem, depois de Adicionar camada');
         afirmar.igual(r.desenho, ['poligono'], 'sem camada, um só botão de desenho (o de polígono, inativo)');
         afirmar.igual(r.inativas.length, 14, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
@@ -126,9 +126,9 @@ module.exports = {
         afirmar.igual(await page.evaluate(() => document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'Esc volta a Selecionar');
         await page.click('#ferr-editar');   // sem mudança: sai sem perguntar
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-selecionar'], 'fora da edição, Selecionar continua (Pan e Selecionar valem sem edição)');
-        await page.click('#ferr-pan');
-        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-pan'], 'Pan e Selecionar: um exclui o outro');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), ['ferr-selecionar'], 'fora da edição, Selecionar continua (vale sem edição)');
+        await page.click('#ferr-selecionar');
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), [], 'Selecionar liga e desliga: tocar de novo desliga (o mapa só se move)');
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
         afirmar.ok(await page.isVisible('#pref-coordenadas + .br-select, #settings-panel-geral .br-select'), 'Configurações > Geral');

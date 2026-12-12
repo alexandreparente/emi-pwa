@@ -51,3 +51,9 @@ async function modulo(rel) {
     return import(pathToFileURL(path.join(RAIZ, rel)).href);
 }
 module.exports.modulo = modulo;
+
+/** Liga Selecionar (o botão liga e desliga: só toca se estiver desligado; ao entrar na edição, o app já pode tê-lo ligado) */
+async function ligarSelecionar(page) {
+    if (!(await page.$('#ferr-selecionar.ativa'))) await page.click('#ferr-selecionar');
+}
+module.exports.ligarSelecionar = ligarSelecionar;

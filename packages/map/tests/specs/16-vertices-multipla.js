@@ -4,7 +4,7 @@
  * sobre a outra deixa o multipolígono inválido (aviso). Excluir vértice marca os vértices das duas partes, apaga o tocado
  * só na parte dele e recusa deixar uma parte com menos de 3 vértices. Numa multilinha, Excluir vértice recusa deixar uma
  * parte com menos de 2 vértices e apaga o vértice do meio. */
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -40,7 +40,7 @@ module.exports = {
         await page.waitForTimeout(500);
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         // posições dos 8 vértices (A: 0–3, B: 4–7; cada um: x0y0, x1y0, x1y1, x0y1), pelas marcas de Excluir vértice
         const caminho = await page.evaluate(() => document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect());
         const centroA = [caminho.x + caminho.width * 0.2, caminho.y + caminho.height / 2], centroB = [caminho.x + caminho.width * 0.8, caminho.y + caminho.height / 2];
@@ -52,7 +52,7 @@ module.exports = {
         await page.waitForTimeout(300);
         const pts = await marcas();
         afirmar.igual(pts.length, 8, 'os vértices das duas partes marcados');
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         await page.waitForTimeout(200);
 
         // mover: o canto x0y0 da parte B, 40 px para baixo (os cantos da direita ficam sob a caixa de ferramentas)
@@ -115,7 +115,7 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-selecionar');
+        await ligarSelecionar(page);
         const r = await page.evaluate(() => document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect());
         await tocar([r.x + r.width / 4, r.bottom]);
         afirmar.ok(await ativo('ferr-vertice'), 'multilinha selecionada: Excluir vértice ativo');

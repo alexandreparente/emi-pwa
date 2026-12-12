@@ -42,11 +42,22 @@ function versao(app) {
 /** Primeiro caminho que existe, ou o último (para a mensagem de erro) */
 const primeiro = (...c) => c.filter(Boolean).find(p => fs.existsSync(p));
 
+/** Versão principal do Java em `jdk` (8 para 1.8.0_431, 21 para 21.0.13), ou 0 se não roda */
+function versaoJava(jdk) {
+    const r = spawnSync(path.join(jdk, 'bin', 'java'), ['-version'], { encoding: 'utf8' });
+    const m = /version "(\d+)(?:\.(\d+))?/.exec((r.stderr || '') + (r.stdout || ''));
+    return !m ? 0 : m[1] === '1' ? +m[2] : +m[1];
+}
+
 function ambiente() {
     const env = { ...process.env };
-    env.JAVA_HOME = primeiro(process.env.JAVA_HOME, path.join(CASA, 'opt', 'jdk-21'));
+    // o plugin do Android pede JDK 17+: um JAVA_HOME mais antigo (ex.: Java 8 no .bashrc) cede a vez ao ~/opt/jdk-21
+    const jdks = [process.env.JAVA_HOME, path.join(CASA, 'opt', 'jdk-21')].filter(j => j && fs.existsSync(j));
+    env.JAVA_HOME = jdks.find(j => versaoJava(j) >= 17);
+    if (env.JAVA_HOME && process.env.JAVA_HOME && env.JAVA_HOME !== process.env.JAVA_HOME)
+        console.log(`JAVA_HOME ${process.env.JAVA_HOME} é anterior ao Java 17; usando ${env.JAVA_HOME}`);
     env.ANDROID_HOME = primeiro(process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT, path.join(CASA, 'Android', 'Sdk'));
-    if (!env.JAVA_HOME) falhar('JDK não encontrado: defina JAVA_HOME (veja packages/android/README.md).');
+    if (!env.JAVA_HOME) falhar('JDK 17 ou mais novo não encontrado: defina JAVA_HOME (veja packages/android/README.md).');
     if (!env.ANDROID_HOME) falhar('SDK do Android não encontrado: defina ANDROID_HOME (veja packages/android/README.md).');
     return env;
 }

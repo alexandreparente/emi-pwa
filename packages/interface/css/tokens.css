@@ -24,6 +24,7 @@
     --ui-texto-fraco: var(--gray-50);
     --ui-texto-desabilitado: var(--gray-40);
     --ui-texto-sobre-escuro: var(--pure-0);
+    --ui-texto-preto: var(--pure-100);
     --ui-preto: var(--pure-100);
 
     /* Bordas */
@@ -54,6 +55,7 @@
     --ui-aviso-escuro: var(--orange-vivid-50);
     --ui-aviso-claro: var(--yellow-vivid-5);
     --ui-aviso-borda: var(--yellow-vivid-20);
+    --ui-aviso-fundo: var(--warning-alternative);   /* o amarelo translúcido da mensagem de aviso (br-message warning) */
     --ui-sucesso-escuro: var(--green-cool-vivid-70);
     --ui-sucesso-claro: var(--green-cool-vivid-5);
     --ui-sucesso-borda: var(--green-cool-30);

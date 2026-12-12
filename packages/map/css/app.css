@@ -677,9 +677,22 @@
     color: var(--ui-texto-fraco);
 }
 
-/* camada em edição: uma faixa à esquerda */
+/* camada em edição: faixa à esquerda, fundo amarelo (o da mensagem de aviso) e "Camada em edição" em preto e negrito;
+   selecionada, fica o fundo da seleção (o texto continua em negrito) */
 .camada-em-edicao {
     box-shadow: inset 3px 0 0 var(--ui-aviso);
+}
+
+.camada-em-edicao:not(.active) {
+    background: var(--ui-aviso-fundo);
+}
+
+.camada-em-edicao .queue-item-detalhe {
+    font-weight: var(--ui-peso-negrito);
+}
+
+.camada-em-edicao:not(.active) .queue-item-detalhe {
+    color: var(--ui-texto-preto);
 }
 
 /* janelas Adicionar camada e Propriedades da camada: campos em pares (cor e transparência, largura e padrão do traço); prévia do estilo */

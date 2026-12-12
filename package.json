@@ -20,8 +20,10 @@
     "apk": "node scripts/montar-apk.mjs",
     "apk:photo": "node scripts/montar-apk.mjs photo",
     "apk:layout": "node scripts/montar-apk.mjs layout",
+    "apk:map": "node scripts/montar-apk.mjs map",
     "aab:photo": "node scripts/montar-apk.mjs photo --release",
     "aab:layout": "node scripts/montar-apk.mjs layout --release",
+    "aab:map": "node scripts/montar-apk.mjs map --release",
     "servir": "node scripts/montar.mjs && node scripts/servir.mjs"
   },
   "devDependencies": {

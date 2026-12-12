@@ -19,6 +19,7 @@ import android.webkit.MimeTypeMap
 import android.webkit.ServiceWorkerClient
 import android.webkit.ServiceWorkerController
 import android.webkit.ValueCallback
+import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -32,7 +33,7 @@ import java.io.FileNotFoundException
 import java.io.FileOutputStream
 
 /**
- * O aplicativo inteiro: um WebView que abre o site do app (EMIPhoto ou EMILayout, nos assets do sabor) num endereço
+ * O aplicativo inteiro: um WebView que abre o site do app (EMIPhoto, EMILayout ou EMIMap, nos assets do sabor) num endereço
  * https próprio (ORIGEM), servido pelos assets, e o liga ao Android onde o navegador do celular falha:
  * - escolher arquivos: o <input type="file"> abre o seletor de arquivos do sistema (ACTION_OPEN_DOCUMENT), depois de pedir
  *   ACCESS_MEDIA_LOCATION; assim as fotos chegam com o GPS e o nome original (o seletor de fotos do sistema os retira);
@@ -47,11 +48,13 @@ class MainActivity : Activity() {
         private const val PEDIDO_ARQUIVOS = 1
         private const val PEDIDO_SALVAR = 2
         private const val PEDIDO_PERMISSAO = 3
+        private const val PEDIDO_GPS = 4
     }
 
     private lateinit var web: WebView
     private var escolha: ValueCallback<Array<Uri>>? = null     // seletor de arquivos aberto pela página
     private var intencaoEscolha: Intent? = null                 // à espera da resposta da permissão
+    private var pedidoGps: Pair<String, GeolocationPermissions.Callback>? = null   // navigator.geolocation à espera da permissão
 
     /** Arquivo a salvar: os bytes vêm da página em partes, num arquivo temporário, e depois vão ao destino escolhido */
     private class Salvamento(val nome: String, val tipo: String, val temp: File)
@@ -72,6 +75,7 @@ class MainActivity : Activity() {
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.setGeolocationEnabled(true)
             settings.allowFileAccess = false
             settings.allowContentAccess = true
             settings.mediaPlaybackRequiresUserGesture = true
@@ -186,6 +190,15 @@ class MainActivity : Activity() {
             } else abrirSeletor(intencao)
             return true
         }
+
+        /** GPS da página (navigator.geolocation): só no app que declara ACCESS_FINE_LOCATION (EMIMap: src/map/AndroidManifest.xml) */
+        override fun onGeolocationPermissionsShowPrompt(origem: String, callback: GeolocationPermissions.Callback) {
+            if (!declaraGps) return callback.invoke(origem, false, false)
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                return callback.invoke(origem, true, false)
+            pedidoGps = origem to callback
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), PEDIDO_GPS)
+        }
     }
 
     /**
@@ -215,6 +228,13 @@ class MainActivity : Activity() {
             ?.contains(Manifest.permission.ACCESS_MEDIA_LOCATION) == true
     }
 
+    /** O manifesto do sabor declara ACCESS_FINE_LOCATION (só o EMIMap: src/map/AndroidManifest.xml) */
+    private val declaraGps by lazy {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
+            ?.contains(Manifest.permission.ACCESS_FINE_LOCATION) == true
+    }
+
     /** Pedir a permissão de localização das fotos? Só se o app a declara e o seletor aceita fotos JPEG ou .zip */
     private fun pedeLocalizacao(tipos: List<String>) =
         declaraLocalizacao && tipos.any { it == "image/jpeg" || it == "image/*" || it == "application/zip" }
@@ -225,6 +245,12 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(codigo: Int, permissoes: Array<out String>, resultados: IntArray) {
+        if (codigo == PEDIDO_GPS) {
+            val ok = resultados.any { it == PackageManager.PERMISSION_GRANTED }   // a precisa ou só a aproximada
+            pedidoGps?.let { (origem, callback) -> callback.invoke(origem, ok, false) }
+            pedidoGps = null
+            return
+        }
         if (codigo != PEDIDO_PERMISSAO) return super.onRequestPermissionsResult(codigo, permissoes, resultados)
         if (resultados.firstOrNull() != PackageManager.PERMISSION_GRANTED)
             Toast.makeText(this, "Sem o acesso às fotos, o Android entrega as fotos sem a localização (GPS).", Toast.LENGTH_LONG).show()

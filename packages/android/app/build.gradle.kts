@@ -1,7 +1,7 @@
 import java.util.Properties
 
 /*
- * Um projeto, dois aplicativos (sabores): photo (EMIPhoto) e layout (EMILayout). O código nativo é o mesmo; cada sabor
+ * Um projeto, três aplicativos (sabores): photo (EMIPhoto), layout (EMILayout) e map (EMIMap). O código nativo é o mesmo; cada sabor
  * leva o seu site, montado em dist/site/emi<app> por scripts/montar.mjs --site, e o seu ícone (assets/icons/icon512.png
  * do pacote do app). Versão: -Pversao=0.3.0 (a do manifest.webmanifest, que o scripts/montar-apk.mjs lê) e
  * -PversaoCodigo=300 (maior·10000 + menor·100 + correção).
@@ -15,7 +15,7 @@ plugins {
 
 val pacotes = rootDir.resolve("..")                    // packages/
 val dist = rootDir.resolve("../../dist/site")          // site montado
-val sabores = mapOf("photo" to "EMIPhoto", "layout" to "EMILayout")
+val sabores = mapOf("photo" to "EMIPhoto", "layout" to "EMILayout", "map" to "EMIMap")
 
 /** Assinatura do release: variáveis de ambiente ou arquivo fora do repositório; null se não houver */
 fun assinatura(): Map<String, String>? {

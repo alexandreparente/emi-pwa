@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Monta os aplicativos Android (packages/android): o site do app (montar.mjs --site) dentro de um app nativo.
  *
- *   node scripts/montar-apk.mjs                 APK de teste (debug) dos dois apps
- *   node scripts/montar-apk.mjs photo           só o EMIPhoto (ou layout)
+ *   node scripts/montar-apk.mjs                 APK de teste (debug) dos três apps
+ *   node scripts/montar-apk.mjs photo           só o EMIPhoto (ou layout, map)
  *   node scripts/montar-apk.mjs photo --release pacote da Play Store (.aab), assinado com a chave de publicação
  *
  * Saída: dist/apk/emi<app>-<versão>-debug.apk ou dist/apk/emi<app>-<versão>.aab. A versão é a do manifest.webmanifest
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ANDROID = path.join(RAIZ, 'packages', 'android');
 const SAIDA = path.join(RAIZ, 'dist', 'apk');
-const APPS = ['photo', 'layout'];                  // os sabores de packages/android/app/build.gradle.kts
+const APPS = ['photo', 'layout', 'map'];                  // os sabores de packages/android/app/build.gradle.kts
 const CASA = os.homedir();
 
 const args = process.argv.slice(2);

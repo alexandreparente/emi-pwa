@@ -1,4 +1,4 @@
-# App Android (EMIPhoto e EMILayout)
+# App Android (EMIPhoto, EMILayout e EMIMap)
 
 Um app nativo simples para cada aplicativo: um WebView que abre o **mesmo site** publicado no GitHub Pages
 (`dist/site/emi<app>`, montado por `scripts/montar.mjs --site`), guardado dentro do APK. O código do app não muda;
@@ -14,10 +14,11 @@ número**: o seletor de fotos do sistema retira esses dados. No app nativo, o se
 
 | Peça | O que faz |
 |---|---|
-| `app/build.gradle.kts` | Um projeto, dois sabores: `photo` (`br.emi.emiphoto`, EMIPhoto) e `layout` (`br.emi.emilayout`, EMILayout). Cada sabor leva o seu site e o seu ícone (`packages/<app>/assets/icons/icon512.png`). |
+| `app/build.gradle.kts` | Um projeto, três sabores: `photo` (`br.emi.emiphoto`, EMIPhoto), `layout` (`br.emi.emilayout`, EMILayout) e `map` (`br.emi.emimap`, EMIMap). Cada sabor leva o seu site e o seu ícone (`packages/<app>/assets/icons/icon512.png`). |
 | `MainActivity.kt` | Serve os arquivos do APK em `https://app.emi.local` (para a página e para o service worker), abre o seletor de arquivos do sistema, salva downloads onde o usuário escolher e imprime (a impressão do Android também salva em PDF). |
 | `assets/__nativo.js` | Posto no início do `<head>` do `app.html`: manda os downloads (`<a download>`) e o `window.print()` ao Android pela ponte `window.EMINativo`. |
-| `src/photo/AndroidManifest.xml` | Só o EMIPhoto pede `ACCESS_MEDIA_LOCATION`, e só quando o seletor é de fotos ou `.zip`. Nenhum dos dois pede `READ_MEDIA_IMAGES`. |
+| `src/photo/AndroidManifest.xml` | Só o EMIPhoto pede `ACCESS_MEDIA_LOCATION`, e só quando o seletor é de fotos ou `.zip`. Nenhum pede `READ_MEDIA_IMAGES`. |
+| `src/map/AndroidManifest.xml` | Só o EMIMap pede a localização (`ACCESS_FINE_LOCATION` e `ACCESS_COARSE_LOCATION`), na primeira vez que a página usa o GPS (`navigator.geolocation`). |
 
 No código do app, só `packages/photo/js/fotos/android.js` sabe do APK (`'EMINativo' in window`): dentro dele, o card 1
 volta a aceitar fotos (não só `.zip`) e não mostra o aviso do Android. A spec `106-app-android` garante que a ponte não
@@ -38,8 +39,8 @@ bibliotecas.
 ## Montar
 
 ```bash
-npm run apk            # APK de teste dos dois: dist/apk/emi<app>-<versão>-debug.apk
-npm run apk:photo      # só o EMIPhoto (ou apk:layout)
+npm run apk            # APK de teste dos três: dist/apk/emi<app>-<versão>-debug.apk
+npm run apk:photo      # só o EMIPhoto (ou apk:layout, apk:map)
 ```
 
 A versão (`versionName`) é a do `manifest.webmanifest` do app; o `versionCode` é maior·10000 + menor·100 + correção

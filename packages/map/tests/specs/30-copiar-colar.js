@@ -31,23 +31,38 @@ module.exports = {
         await page.waitForTimeout(500);
         afirmar.igual((await estado()).copiada, null, 'sem cópia no começo');
 
-        // caixa de ferramentas: Copiar feição e Criar camada da seleção, com a feição selecionada da camada selecionada
-        await page.click('#ferr-ferramentas');   // Criar camada da seleção fica no grupo Ferramentas
-        const caixa = () => page.evaluate(() => ['ferr-copiar', 'ferr-camada-selecao'].map(i => document.getElementById(i).disabled));
+        // caixa de ferramentas: Criar camada da seleção (grupo Ferramentas), com a feição selecionada da camada selecionada
+        afirmar.ok(await page.isHidden('#ferr-copiar') && await page.isHidden('#ferr-colar'), 'fora da edição, Copiar e Colar feição não aparecem');
+        await page.click('#ferr-ferramentas');
+        const criarInativo = () => page.isDisabled('#ferr-camada-selecao');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
-        afirmar.igual(await caixa(), [true, true], 'sem feição selecionada: Copiar e Criar camada da seleção inativos');
+        afirmar.ok(await criarInativo(), 'sem feição selecionada: Criar camada da seleção inativo');
         const meio = await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return [m.x + m.width / 2, m.y + m.height / 2]; });
         await ligarSelecionar(page);
         await page.mouse.click(...meio);
         await page.waitForTimeout(300);
-        afirmar.igual(await caixa(), [false, false], 'com a feição do lote selecionada: os dois ativos');
-        await page.click('#ferr-copiar');
-        afirmar.igual((await estado()).copiada.coordinates[0][0], [-47.902, -15.802], 'Copiar feição (caixa): a geometria do lote');
+        afirmar.ok(!(await criarInativo()), 'com a feição do lote selecionada: ativo');
         await page.click('#ferr-camada-selecao');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 4);
         afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.camada-item[data-camada]')].some(e => /lote \(seleção\)/.test(e.innerText))), 'Criar camada da seleção (caixa): "lote (seleção)"');
+        await page.click('#ferr-ferramentas');   // fecha o grupo
+
+        // na edição, Copiar feição (logo abaixo de Salvar) copia a feição selecionada no desenho
+        await page.click('.camada-item:has-text("lote"):not(:has-text("seleção")) .queue-item-name');
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        const v = await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.id));
+        afirmar.igual(v.slice(v.indexOf('ferr-salvar'), v.indexOf('ferr-salvar') + 5), ['ferr-salvar', 'ferr-copiar', 'ferr-colar', 'ferr-desfazer', 'ferr-refazer'], 'na edição: Salvar, Copiar, Colar, Desfazer e Refazer');
+        await ligarSelecionar(page);
+        await page.mouse.click(...meio);
+        await page.waitForTimeout(300);
+        afirmar.ok(!(await page.isDisabled('#ferr-copiar')), 'com a feição selecionada no desenho: Copiar ativo');
+        await page.click('#ferr-copiar');
+        afirmar.igual((await estado()).copiada.coordinates[0][0], [-47.902, -15.802], 'Copiar feição (caixa): a geometria do lote');
+        await page.click('#ferr-editar');   // sem mudança: sai sem perguntar
+        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoCopiada = null; bus.emit('feicao-copiada', null); });
-        await page.click('#ferr-selecionar');   // volta a só mover o mapa
+        if (await page.isVisible('#ferr-selecionar.ativa')) await page.click('#ferr-selecionar');   // volta a só mover o mapa
 
         // com outra camada selecionada (ruas), o menu sobre o lote só tem Copiar coordenada daqui
         const centro = await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return { x: m.x + m.width / 2, y: m.y + m.height / 2 }; });

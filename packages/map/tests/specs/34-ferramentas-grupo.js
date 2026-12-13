@@ -1,12 +1,12 @@
 /* Caixa de ferramentas, grupos (Chromium): Ferramentas mostra e oculta os botões dele (Criar camada da seleção, Centroide,
- * Buffer, Gravar trilha), logo abaixo, e Adicionar camada, os dele (Nova camada, Abrir arquivo), um grupo de cada vez; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
+ * Buffer, Duplicar, Mesclar camadas, Caixa delimitadora), logo abaixo, e Adicionar camada, os dele (Nova camada, Abrir arquivo), um grupo de cada vez; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
  * começar a edição fecha as Ferramentas, e abrir as Ferramentas na edição recolhe as de edição, sem terminar a edição;
  * Editar (ou fechar as Ferramentas) as mostra de novo, e com elas à vista Editar termina a edição. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'Lote' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] });
-const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-mesclar-camadas', 'ferr-caixa', 'ferr-trilha'];
+const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-mesclar-camadas', 'ferr-caixa'];
 
 module.exports = {
     nome: 'Caixa de ferramentas: Ferramentas mostra e oculta o grupo dele, exclusivo com Editar',

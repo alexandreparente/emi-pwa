@@ -56,7 +56,7 @@ const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
 /** Ferramentas que só aparecem com uma camada em edição (as de desenho também, só a do tipo da camada) */
-const SO_NA_EDICAO = ['salvar', 'desfazer', 'refazer', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'];
+const SO_NA_EDICAO = ['salvar', 'copiar', 'colar', 'desfazer', 'refazer', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'];
 /** Botões de desenho, um por tipo de camada */
 const DESENHO = ['poligono', 'linha', 'ponto'];
 const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], sobrepostas: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };

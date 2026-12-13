@@ -22,6 +22,9 @@ module.exports = {
         const i = v.indexOf('ferr-ferramentas');
         afirmar.igual(v.slice(i, i + 1 + GRUPO.length), ['ferr-ferramentas', ...GRUPO], 'Ferramentas aberto: os botões dele logo abaixo');
         afirmar.ok(await aberto() && await page.evaluate(() => document.getElementById('ferr-ferramentas').classList.contains('ativa')), 'Ferramentas destacado e aria-expanded');
+        const recuo = await page.evaluate((ids) => { const x = (id) => document.getElementById(id).getBoundingClientRect().left, c = document.getElementById('caixa-ferramentas');
+            return { recuo: ids.map(id => Math.round(x(id) - x('ferr-ferramentas'))), cabe: c.scrollWidth <= c.clientWidth }; }, GRUPO);
+        afirmar.ok(recuo.recuo.every(d => d === recuo.recuo[0] && d >= 8) && recuo.cabe, 'os botões do grupo recuados, todos igual, sem rolar para o lado: ' + JSON.stringify(recuo));
         await page.click('#ferr-ferramentas');
         afirmar.ok(!(await vistos()).some(id => GRUPO.includes(id)), 'tocar de novo fecha o grupo');
 

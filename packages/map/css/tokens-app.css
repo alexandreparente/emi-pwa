@@ -3,7 +3,9 @@
     --mapa-borda: 14px;                  /* distância das barras flutuantes à borda do mapa, a mesma da barra de zoom */
     --mapa-ferramenta-lado: 40px;        /* botão quadrado da caixa (abaixo, de acordo com a altura da janela) */
     /* caixa de ferramentas: a coluna dos botões dentro da barra (.barra-flutuante, viewer.css) */
-    --mapa-caixa-largura: calc(var(--mapa-ferramenta-lado) + 2 * var(--ui-barra-padding));
+    /* recuo dos botões dos grupos (Adicionar camada, Editar, Ferramentas, Rótulos): a coluna fica mais larga por ele */
+    --mapa-ferramenta-recuo: var(--ui-espaco-5);
+    --mapa-caixa-largura: calc(var(--mapa-ferramenta-lado) + var(--mapa-ferramenta-recuo) + 2 * var(--ui-barra-padding));
     /* da borda direita do mapa à barra de zoom: a caixa de ferramentas, que fica na mesma linha, e o espaço entre as barras */
     --mapa-caixa-recuo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-flutuante-espaco));
 }

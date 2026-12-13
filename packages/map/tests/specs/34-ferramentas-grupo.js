@@ -6,7 +6,7 @@ const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'Lote' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] });
-const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-trilha'];
+const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-mesclar-camadas', 'ferr-trilha'];
 
 module.exports = {
     nome: 'Caixa de ferramentas: Ferramentas mostra e oculta o grupo dele, exclusivo com Editar',

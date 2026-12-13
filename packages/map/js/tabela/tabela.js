@@ -237,7 +237,7 @@ export function iniciarTabela(notify) {
         bEditar.setAttribute('aria-pressed', String(editando));
         const consulta = !!c.consulta;   // camada de consulta: apenas consulta
         bEditar.disabled = consulta;
-        bEditar.title = editando ? 'Terminar edição' : consulta ? 'Apenas consulta' : 'Editar camada';
+        bEditar.title = consulta ? 'Apenas consulta' : 'Editar camada';
         bEditar.toggleAttribute('data-dica-sempre', consulta);
         bSalvar.disabled = !editando || !state.pendente;
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);

@@ -373,7 +373,7 @@ export function iniciarEdicao(mapa, notify) {
         bEditar.disabled = !c && !camadaEditavel(state.selecionada);
         bEditar.classList.toggle('ativa', !!c);
         bEditar.setAttribute('aria-pressed', String(!!c));
-        bEditar.title = c ? 'Terminar edição' : consulta ? 'Apenas consulta' : 'Editar camada';
+        bEditar.title = consulta ? 'Apenas consulta' : 'Editar camada';
         bEditar.toggleAttribute('data-dica-sempre', consulta);
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
         // desenho: só o botão do tipo da camada em edição (na camada mista, os três); fora da edição, nenhum

@@ -1,7 +1,7 @@
 /* Copiar e colar feição (Chromium): o menu de contexto tem Copiar feição, que guarda só a geometria; Colar feição (caixa de
  * ferramentas, na edição) fica inativo sem cópia; colar numa camada de outro tipo é recusado, com aviso, sem mudar o
- * desenho; numa camada do mesmo tipo, a geometria entra como feição nova, sem os atributos, e fica selecionada; com
- * feições sobrepostas, a copiada é a da camada de cima. */
+ * desenho; numa camada do mesmo tipo, a geometria entra como feição nova, sem os atributos, e fica selecionada; as opções
+ * de feição do menu valem só para a camada selecionada (noutra, só Copiar coordenada daqui). */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -31,15 +31,26 @@ module.exports = {
         await page.waitForTimeout(500);
         afirmar.igual((await estado()).copiada, null, 'sem cópia no começo');
 
-        // Copiar feição no centro do lote (sobre o fundo): vale a da camada de cima, só a geometria
+        // com outra camada selecionada (ruas, a última carregada), o menu sobre o lote só tem Copiar coordenada daqui
         const centro = await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return { x: m.x + m.width / 2, y: m.y + m.height / 2 }; });
+        const menu = async () => {
+            await page.mouse.click(centro.x, centro.y, { button: 'right' });
+            await page.waitForSelector('.menu-contexto:not([hidden])');
+            return page.evaluate(() => [...document.querySelectorAll('.menu-contexto .br-item')].map(b => b.textContent.trim()));
+        };
+        afirmar.igual(await menu(), ['Copiar coordenada daqui'], 'feição de camada não selecionada: só Copiar coordenada daqui');
+        await page.keyboard.press('Escape');
+        await page.mouse.click(5, 5);
+
+        // Copiar feição no centro do lote (sobre o fundo), com o lote selecionado: vale a do lote, só a geometria
+        await page.click('.camada-item:has-text("lote") .queue-item-name');
         await page.mouse.click(centro.x, centro.y, { button: 'right' });
         await page.waitForSelector('.menu-contexto:not([hidden])');
         const itens = await page.evaluate(() => [...document.querySelectorAll('.menu-contexto .br-item')].map(b => b.textContent.trim()));
         afirmar.ok(itens.includes('Copiar feição'), 'menu de contexto com Copiar feição: ' + itens.join(' | '));
         await page.click('.menu-contexto .br-item:has-text("Copiar feição")');
         let e = await estado();
-        afirmar.igual(e.copiada && e.copiada.coordinates[0][0], [-47.902, -15.802], 'copiada a do lote (camada de cima), não a do fundo');
+        afirmar.igual(e.copiada && e.copiada.coordinates[0][0], [-47.902, -15.802], 'copiada a do lote (camada selecionada), não a do fundo');
         afirmar.ok(/Feição copiada \(polígono\)/.test(await toast()), 'aviso da cópia: ' + await toast());
 
         // na camada de linhas: Colar ativo, mas recusado, sem mudar o desenho

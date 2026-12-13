@@ -9,16 +9,18 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
 
 /**
  * Menu de contexto do mapa: botão direito ou, na tela de toque, tocar e manter o dedo (evento 'contextmenu' do Leaflet).
- * Procura a feição sob o ponto: primeiro na camada em edição (state.rascunho), depois nas camadas visíveis, de cima para baixo.
+ * As opções de feição valem só para a camada selecionada na lista (a ativa; a em edição, como está no desenho): a feição sob
+ * o ponto é procurada só nela. Fora dela (outra camada, ou nenhuma feição), o menu tem só Copiar coordenada daqui.
  *  - Propriedades: janela com a camada, o tipo, as medidas (área em Albers e perímetro geodésico; comprimento; coordenada) e
  *    o centroide (ponto na superfície); só leitura (nome e observação se mudam na tabela de atributos).
  *  - Copiar coordenada: a do ponto (feição ponto) ou a do lugar tocado.
  *  - Copiar feição: guarda a geometria (sem os atributos) em state.feicaoCopiada (bus 'feicao-copiada'), para Colar feição
- *    na camada em edição (edicao/edicao-camada.js). Com feições sobrepostas, vale a da camada de cima.
+ *    na camada em edição (edicao/edicao-camada.js).
  *  - Criar centroide (polígono) e Criar buffer: de todas as feições da camada tocada, numa camada nova (bus
  *    'pedir-centroides', 'pedir-buffer').
- *  - Na camada em edição: Criar camada da seleção (bus 'criar-camada-da-feicao') e Excluir feição (bus 'excluir-feicao');
- *    na camada de consulta (FlatGeobuf, que não se edita), Criar camada da seleção, para editar a feição numa camada comum.
+ *  - Criar camada da seleção (bus 'criar-camada-da-feicao'): a feição numa camada nova do mesmo tipo, em qualquer camada
+ *    (na de consulta, FlatGeobuf, é o jeito de editar a feição numa camada comum).
+ *  - Na camada em edição: Excluir feição (bus 'excluir-feicao').
  *    Excluir vértice fica na caixa de ferramentas.
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
  */
@@ -45,20 +47,20 @@ export function iniciarContexto(mapa, notify) {
         try { return contemPonto(g, ll); } catch { return false; }
     }
 
-    /** Feição sob o ponto: { camada, feicao, editavel } ou null. Pontos e linhas antes dos polígonos (ficam por cima) */
+    /** Feição da camada selecionada (a ativa) sob o ponto: { camada, feicao, editavel } ou null. Pontos e linhas antes dos
+     *  polígonos (ficam por cima) */
     function procurar(p, ll) {
         const poli = (f) => tipoDaGeometria(f.geometry.type) === 'poligono';
         const ordem = (lista) => [...lista].sort((a, b) => poli(a) - poli(b));
-        if (state.editando) {
+        const c = camadaPorId(state.selecionada);
+        if (!c || c.tipo === 'imagem') return null;
+        if (c.id === state.editando) {
             const f = ordem(state.rascunho).find(x => toca(x.geometry, p, ll));
-            if (f) return { camada: camadaPorId(state.editando), feicao: f, editavel: true };
+            return f ? { camada: c, feicao: f, editavel: true } : null;
         }
-        for (const c of state.camadas) {
-            if (!c.visivel || c.id === state.editando) continue;
-            const f = ordem(c.feicoes.filter(criterioDe(c))).find(x => toca(x.geometry, p, ll));   // a que o filtro tira não está no mapa
-            if (f) return { camada: c, feicao: f, editavel: false };
-        }
-        return null;
+        if (!c.visivel) return null;
+        const f = ordem(c.feicoes.filter(criterioDe(c))).find(x => toca(x.geometry, p, ll));   // a que o filtro tira não está no mapa
+        return f ? { camada: c, feicao: f, editavel: false } : null;
     }
 
     async function copiar(lat, lon) {
@@ -106,7 +108,7 @@ export function iniciarContexto(mapa, notify) {
             itens.push({ rotulo: 'Copiar feição', icone: 'clone', fn: () => copiarFeicao(f) });
             if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'circle-dot', fn: () => bus.emit('pedir-centroides', achada.camada) });
             itens.push({ rotulo: 'Criar buffer', icone: 'bacon', fn: () => bus.emit('pedir-buffer', achada.camada) });
-            if (editavel || achada.camada.consulta) itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
+            itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
             if (editavel) itens.push({ rotulo: 'Excluir feição', icone: 'trash-can', perigo: true, fn: () => bus.emit('excluir-feicao', f.id) });
         } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(e.latlng.lat, e.latlng.lng) });
         const ev = e.originalEvent;

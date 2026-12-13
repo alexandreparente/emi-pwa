@@ -57,6 +57,7 @@ module.exports = {
         // menu de contexto: a camada da feição tocada, numa camada nova
         for (const n of ['(buffer)', '(centroide)']) await page.click(`.camada-item:has-text("${n}") .queue-item-move[aria-label="Ocultar"]`);
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar"]');
+        await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) .queue-item-name');   // o menu de feição vale para a camada selecionada
         await page.waitForTimeout(500);
         const r = await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].map(p => p.getBoundingClientRect().toJSON()).find(x => x.width > 0));
         await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2, { button: 'right' });

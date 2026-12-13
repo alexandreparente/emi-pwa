@@ -180,7 +180,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', arq);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
         const alvo = await page.evaluate(() => { const r = document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect(); return [r.x + r.width / 2 + 20, r.y + r.height / 2 + 20]; });
-        afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Copiar feição', 'Criar centroide', 'Criar buffer'], 'menu da feição de outra camada');
+        afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Copiar feição', 'Criar centroide', 'Criar buffer', 'Criar camada da seleção'], 'menu da feição da camada selecionada, fora da edição (com Criar camada da seleção, sem Excluir feição)');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
         afirmar.ok(!(await page.$('.propriedades-dialog input')), 'propriedades sem campos fora da edição');

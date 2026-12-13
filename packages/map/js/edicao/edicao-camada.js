@@ -56,7 +56,6 @@ const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
 /** Ferramentas que só aparecem com uma camada em edição (as de desenho também, só a do tipo da camada) */
-const SO_NA_EDICAO = ['salvar', 'copiar', 'colar', 'desfazer', 'refazer', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'];
 /** Botões de desenho, um por tipo de camada */
 const DESENHO = ['poligono', 'linha', 'ponto'];
 const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], sobrepostas: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
@@ -398,9 +397,9 @@ export function iniciarEdicao(mapa, notify) {
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
         // desenho: só o botão do tipo da camada em edição (na camada mista, os três); fora da edição, nenhum
         const tipo = (c || camadaVetorial(state.selecionada) || {}).tipo || 'poligono';
-        DESENHO.forEach(t => { byId('ferr-' + t).hidden = !c || recolhida || (tipo !== 'misto' && tipo !== t); });
+        DESENHO.forEach(t => { byId('ferr-' + t).hidden = tipo !== 'misto' && tipo !== t; });
         // as ferramentas de edição só aparecem com a camada em edição; o separador de um grupo todo oculto some junto
-        SO_NA_EDICAO.forEach(n => { byId('ferr-' + n).hidden = !c || recolhida; });   // os separadores, ui/ferramentas.js
+        byId('grupo-edicao').classList.toggle('aberto', !!c && !recolhida);   // o grupo anima a abertura (app.css); os separadores, ui/ferramentas.js
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);

@@ -51,7 +51,7 @@ module.exports = {
         await page.click('.camada-item:has-text("lote"):not(:has-text("seleção")) .queue-item-name');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
-        const v = await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.id));
+        const v = await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id));
         afirmar.igual(v.slice(v.indexOf('ferr-salvar'), v.indexOf('ferr-salvar') + 5), ['ferr-salvar', 'ferr-copiar', 'ferr-colar', 'ferr-desfazer', 'ferr-refazer'], 'na edição: Salvar, Copiar, Colar, Desfazer e Refazer');
         await ligarSelecionar(page);
         await page.mouse.click(...meio);

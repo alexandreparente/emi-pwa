@@ -20,7 +20,7 @@ function coletarErros(page) {
 
 /** Abre o app e devolve a página e a lista de erros. */
 async function abrir(ctx, { largura = 1600, altura = 1000 } = {}) {
-    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura } });
+    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, reducedMotion: 'reduce' })   // sem as animações dos grupos da caixa de ferramentas;
     const erros = coletarErros(page);
     await page.goto(ctx.url + '/app.html');
     await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0, null, { timeout: 15000 });

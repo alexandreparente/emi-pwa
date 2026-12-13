@@ -6,7 +6,7 @@ const { afirmar, RAIZ } = require('../lib');
 
 /** Abre o app numa página nova (navegador limpo: dicas desligadas); { dicas: true } liga Habilitar dicas nesta página */
 async function abrirMapa(ctx, largura, altura, { dicas = false, antes = null } = {}) {
-    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, hasTouch: largura < 992 });
+    const page = await ctx.browser.newPage({ viewport: { width: largura, height: altura }, hasTouch: largura < 992, reducedMotion: 'reduce' });   // sem as animações dos grupos da caixa (spec 34 confere a animação)
     if (antes) await antes(page);   // ex.: page.addInitScript, antes de abrir o aplicativo
     const erros = [];
     page.on('pageerror', e => erros.push(e.message));
@@ -28,7 +28,7 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const r = await page.evaluate(() => {
             const card = document.querySelector('.caixa-ferramentas'), caixa = card.getBoundingClientRect();
-            const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.getBoundingClientRect());
+            const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.getBoundingClientRect());
             return {
                 zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
@@ -46,9 +46,9 @@ module.exports = {
                 adicionar: (() => { const b = document.getElementById('ferr-adicionar').getBoundingClientRect(), i = document.querySelector('#ferr-adicionar .icone').getBoundingClientRect();
                     return i.width / b.width; })(),
                 ativa: [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.dataset.ferramenta),
-                ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.id),
-                inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].filter(b => b.disabled).map(b => b.id),
-                desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden),
+                ordem: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id),
+                inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).filter(b => b.disabled).map(b => b.id),
+                desenho: ['poligono', 'linha', 'ponto'].filter(t => document.getElementById('ferr-' + t).checkVisibility({ visibilityProperty: true })),
                 titulos: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].every(b => b.title && b.getAttribute('aria-label')),
                 base: document.getElementById('mapa').dataset.mapaBase, gps: (() => { const c = document.getElementById('gps-switch'), x = c.closest('.gps-chave'); return { ligado: c.checked, rotulo: x.querySelector('label').textContent, dica: x.title.split('\n')[0], texto: !!document.getElementById('gps-texto') }; })(),
             };
@@ -112,7 +112,7 @@ module.exports = {
         await page.click('label[for="camada-nova-tipo-linha"]');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');
-        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].filter(b => b.disabled).map(b => b.id), desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden), nome: document.querySelector('.camada-item').innerText }));
+        const ed = await page.evaluate(() => ({ ativa: document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id, inativas: [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).filter(b => b.disabled).map(b => b.id), desenho: ['poligono', 'linha', 'ponto'].filter(t => !document.getElementById('ferr-' + t).hidden), nome: document.querySelector('.camada-item').innerText }));
         afirmar.igual(ed.ativa, 'ferr-linha', 'camada de linhas vazia: começa em Desenhar linha');
         const s1 = await semCamada();
         afirmar.ok(!s1.tabela && !s1.ident && s1.dica === '', 'camada vetorial selecionada: Tabela e Identificar ativos, sem a dica: ' + JSON.stringify(s1));

@@ -193,11 +193,14 @@
 <!-- Caixa de ferramentas: uma coluna de botões flutuando sobre o mapa, à direita, abaixo da barra de zoom (nas duas telas) -->
 <nav aria-label="Ferramentas" class="caixa-ferramentas barra-flutuante" id="caixa-ferramentas" role="toolbar" aria-orientation="vertical">
 <button aria-expanded="false" aria-label="Adicionar camada" class="botao-ferramenta ferramenta-adicionar" data-abre="adicionar" id="ferr-adicionar" title="Adicionar camada" type="button"><span aria-hidden="true" class="icone icone-circle-plus"></span></button>
-<button data-grupo="adicionar" hidden="" aria-haspopup="dialog" aria-label="Nova camada" class="botao-ferramenta" id="ferr-nova" title="Nova camada" type="button"><span aria-hidden="true" class="icone icone-file-circle-plus"></span></button>
-<button data-grupo="adicionar" hidden="" aria-label="Abrir arquivo" class="botao-ferramenta" id="ferr-abrir" title="Abrir arquivo (KML, KMZ, GeoJSON, GPKG, FlatGeobuf, GeoTIFF ou GeoPDF)" type="button"><span aria-hidden="true" class="icone icone-folder-open"></span></button>
+<div class="ferramenta-grupo" data-grupo="adicionar" id="grupo-adicionar" role="group" aria-label="Adicionar camada"><div class="ferramenta-grupo-recorte"><div class="ferramenta-grupo-itens">
+<button aria-haspopup="dialog" aria-label="Nova camada" class="botao-ferramenta" id="ferr-nova" title="Nova camada" type="button"><span aria-hidden="true" class="icone icone-file-circle-plus"></span></button>
+<button aria-label="Abrir arquivo" class="botao-ferramenta" id="ferr-abrir" title="Abrir arquivo (KML, KMZ, GeoJSON, GPKG, FlatGeobuf, GeoTIFF ou GeoPDF)" type="button"><span aria-hidden="true" class="icone icone-folder-open"></span></button>
+</div></div></div>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Selecionar feição" aria-pressed="false" class="botao-ferramenta" data-ferramenta="selecionar" id="ferr-selecionar" title="Selecionar" type="button"><span aria-hidden="true" class="icone icone-arrow-pointer"></span></button>
 <button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta" id="ferr-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<div class="ferramenta-grupo" data-grupo="edicao" id="grupo-edicao" role="group" aria-label="Ferramentas de edição"><div class="ferramenta-grupo-recorte"><div class="ferramenta-grupo-itens">
 <button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <button aria-label="Copiar feição" class="botao-ferramenta" disabled="" id="ferr-copiar" title="Copiar feição" type="button"><span aria-hidden="true" class="icone icone-clone"></span></button>
 <button aria-label="Colar feição" class="botao-ferramenta" disabled="" id="ferr-colar" title="Colar feição" type="button"><span aria-hidden="true" class="icone icone-paste"></span></button>
@@ -214,19 +217,24 @@
 <button aria-label="Separar feições sobrepostas" class="botao-ferramenta" data-ferramenta="sobrepostas" id="ferr-sobrepostas" title="Separar feições sobrepostas" type="button"><span aria-hidden="true" class="icone icone-separar-sobrepostas"></span></button>
 <button aria-label="Excluir vértice" class="botao-ferramenta" data-ferramenta="vertice" id="ferr-vertice" title="Excluir vértice" type="button"><span aria-hidden="true" class="icone icone-delete-vertex"></span></button>
 <button aria-label="Excluir" class="botao-ferramenta" id="ferr-excluir" title="Excluir feição" type="button"><span aria-hidden="true" class="icone icone-trash-can"></span></button>
+</div></div></div>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-expanded="false" aria-label="Ferramentas" class="botao-ferramenta" data-abre="ferramentas" id="ferr-ferramentas" title="Ferramentas" type="button"><span aria-hidden="true" class="icone icone-toolbox"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Criar camada da seleção" class="botao-ferramenta" disabled="" id="ferr-camada-selecao" title="Criar camada da seleção" type="button"><span aria-hidden="true" class="icone icone-layer-group"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer" type="button"><span aria-hidden="true" class="icone icone-bacon"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Duplicar a camada" class="botao-ferramenta" disabled="" id="ferr-duplicar" title="Duplicar a camada" type="button"><span aria-hidden="true" class="icone icone-copy"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Mesclar camadas" class="botao-ferramenta" disabled="" id="ferr-mesclar-camadas" title="Mesclar camadas" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
-<button data-grupo="ferramentas" hidden="" aria-label="Caixa delimitadora" class="botao-ferramenta" disabled="" id="ferr-caixa" title="Caixa delimitadora" type="button"><span aria-hidden="true" class="icone icone-border-none"></span></button>
+<div class="ferramenta-grupo" data-grupo="ferramentas" id="grupo-ferramentas" role="group" aria-label="Ferramentas"><div class="ferramenta-grupo-recorte"><div class="ferramenta-grupo-itens">
+<button aria-label="Criar camada da seleção" class="botao-ferramenta" disabled="" id="ferr-camada-selecao" title="Criar camada da seleção" type="button"><span aria-hidden="true" class="icone icone-layer-group"></span></button>
+<button aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
+<button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer" type="button"><span aria-hidden="true" class="icone icone-bacon"></span></button>
+<button aria-label="Duplicar a camada" class="botao-ferramenta" disabled="" id="ferr-duplicar" title="Duplicar a camada" type="button"><span aria-hidden="true" class="icone icone-copy"></span></button>
+<button aria-label="Mesclar camadas" class="botao-ferramenta" disabled="" id="ferr-mesclar-camadas" title="Mesclar camadas" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
+<button aria-label="Caixa delimitadora" class="botao-ferramenta" disabled="" id="ferr-caixa" title="Caixa delimitadora" type="button"><span aria-hidden="true" class="icone icone-border-none"></span></button>
+</div></div></div>
 <button aria-label="Gravar trilha" aria-pressed="false" class="botao-ferramenta" id="ferr-trilha" title="Gravar trilha" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-expanded="false" aria-label="Rótulos" class="botao-ferramenta" data-abre="rotulos" id="ferr-grupo-rotulos" title="Rótulos" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
-<button data-grupo="rotulos" hidden="" aria-label="Rótulos das feições" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-rotulos" title="Rótulos das feições" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
-<button data-grupo="rotulos" hidden="" aria-label="Rotular medidas" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas" type="button"><span aria-hidden="true" class="icone icone-tape"></span></button>
+<div class="ferramenta-grupo" data-grupo="rotulos" id="grupo-rotulos" role="group" aria-label="Rótulos"><div class="ferramenta-grupo-recorte"><div class="ferramenta-grupo-itens">
+<button aria-label="Rótulos das feições" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-rotulos" title="Rótulos das feições" type="button"><span aria-hidden="true" class="icone icone-tags"></span></button>
+<button aria-label="Rotular medidas" aria-pressed="false" class="botao-ferramenta" disabled="" id="ferr-medidas" title="Rotular medidas" type="button"><span aria-hidden="true" class="icone icone-tape"></span></button>
+</div></div></div>
 </nav>
 </section>
 

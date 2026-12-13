@@ -1,7 +1,8 @@
 /* Caixa de ferramentas, grupos (Chromium): Ferramentas mostra e oculta os botões dele (Criar camada da seleção, Centroide,
  * Buffer, Duplicar, Mesclar camadas, Caixa delimitadora), logo abaixo, e Adicionar camada, os dele (Nova camada, Abrir arquivo), um grupo de cada vez; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
  * começar a edição fecha as Ferramentas, e abrir as Ferramentas na edição recolhe as de edição, sem terminar a edição;
- * Editar (ou fechar as Ferramentas) as mostra de novo, e com elas à vista Editar termina a edição. */
+ * Editar (ou fechar as Ferramentas) as mostra de novo, e com elas à vista Editar termina a edição. O grupo abre e fecha
+ * deslizando (sem movimento reduzido), numa área rebaixada (fundo mais escuro e sombra interna). */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -12,7 +13,7 @@ module.exports = {
     nome: 'Caixa de ferramentas: Ferramentas mostra e oculta o grupo dele, exclusivo com Editar',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
-        const vistos = () => page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta:not([hidden])')].map(b => b.id));
+        const vistos = () => page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id));
         const aberto = () => page.evaluate(() => document.getElementById('ferr-ferramentas').getAttribute('aria-expanded') === 'true');
         const editando = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.editando);
 
@@ -70,6 +71,26 @@ module.exports = {
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.ok(!(await vistos()).includes('ferr-salvar'), 'Editar com as de edição à vista: termina a edição');
+
+        // o grupo abre deslizando (sem movimento reduzido), numa área rebaixada: fundo mais escuro que a caixa e sombra interna
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const altura = () => page.evaluate(() => document.getElementById('grupo-ferramentas').getBoundingClientRect().height);
+        const trilhaY = () => page.evaluate(() => document.getElementById('ferr-trilha').getBoundingClientRect().y);
+        const y0 = await trilhaY();
+        await page.click('#ferr-ferramentas');
+        await page.waitForTimeout(80);
+        const [hMeio, yMeio] = [await altura(), await trilhaY()];
+        await page.waitForTimeout(400);
+        const [hFim, yFim] = [await altura(), await trilhaY()];
+        afirmar.ok(hMeio > 0 && hMeio < hFim && yMeio > y0 && yMeio < yFim, `abre deslizando e empurra os de baixo: altura ${hMeio} → ${hFim}, Gravar trilha ${y0} → ${yMeio} → ${yFim}`);
+        const estilo = await page.evaluate(() => { const g = getComputedStyle(document.getElementById('grupo-ferramentas')), c = getComputedStyle(document.getElementById('caixa-ferramentas'));
+            return { fundo: g.backgroundColor, caixa: c.backgroundColor, sombra: g.boxShadow }; });
+        afirmar.ok(estilo.fundo !== estilo.caixa && /inset/.test(estilo.sombra), 'área do grupo rebaixada: ' + JSON.stringify(estilo));
+        await page.click('#ferr-ferramentas');
+        await page.waitForTimeout(80);
+        const hFechando = await altura();
+        await page.waitForTimeout(400);
+        afirmar.ok(hFechando > 0 && hFechando < hFim && (await altura()) === 0 && Math.abs((await trilhaY()) - y0) < 1 && !(await vistos()).includes('ferr-centroide'), 'fecha deslizando, e Gravar trilha volta ao lugar');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();
     },

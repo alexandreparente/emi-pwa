@@ -10,7 +10,8 @@ import { bus, state } from '../nucleo/aplicativo-estado.js';
  * desliga e sempre mostra o estado: "Minha posição" (barra do mapa, #mapa-posicao) e Gravar trilha também ligam o GPS, e
  * o switch acompanha. Desligar com a trilha gravando pede confirmação (a trilha para). Permissão negada ou posição
  * indisponível desligam o GPS (o switch volta) com um aviso. Minha posição passa a seguir a posição: o mapa acompanha cada
- * leitura; arrastar o mapa para de seguir; tocar de novo volta a seguir. Estado do botão (data-gps): sem atributo =
+ * leitura, no zoom que o usuário escolher (ao começar, no mínimo o 17); o zoom continua seguindo; arrastar o mapa ou
+ * Ajustar param de seguir; tocar de novo volta a seguir. Estado do botão (data-gps): sem atributo =
  * desligado; "ligado" = GPS ligado sem seguir; "seguindo". Com a página oculta (outro aplicativo na frente, tela apagada)
  * o GPS pausa, e volta ao reaparecer. No mapa, a posição (ícone location-crosshairs) e o círculo da precisão; a dica do
  * switch traz a precisão, a coordenada em graus e em UTM e a trilha. Cada leitura vai ao bus ('gps'); a última boa
@@ -24,7 +25,7 @@ export function criarPosicao(mapa, notify) {
     const ponto = L.marker([0, 0], { pane: 'gps', interactive: false, keyboard: false,
         icon: L.divIcon({ className: 'marca-gps', html: '<span aria-hidden="true" class="icone icone-location-crosshairs"></span>', iconSize: [30, 30], iconAnchor: [15, 15] }) });
     const botao = byId('mapa-posicao'), chave = byId('gps-switch'), caixa = chave.closest('.gps-chave');
-    let vigia = null, ultima = null, seguir = false, pausado = false;
+    let vigia = null, ultima = null, seguir = false, pausado = false, aproximarNaPrimeira = false;
     let textoTrilha = () => '';
     const ligadoAgora = () => vigia !== null || pausado;
 
@@ -52,7 +53,7 @@ export function criarPosicao(mapa, notify) {
         if (leituraBoa(ultima)) state.gps = ultima;
         circulo.setLatLng([ultima.lat, ultima.lon]).setRadius(ultima.precisao).addTo(mapa);
         ponto.setLatLng([ultima.lat, ultima.lon]).addTo(mapa);
-        if (seguir) centrar();
+        if (seguir) { centrar(aproximarNaPrimeira); aproximarNaPrimeira = false; }
         bus.emit('gps', ultima);
         dica();
     }
@@ -76,10 +77,14 @@ export function criarPosicao(mapa, notify) {
     }
 
     let animando = false;   // o próprio app move o mapa (seguir): não conta como arrasto
-    function centrar() {
-        if (!ultima) return;
+    let ampliando = false;  // zoom em curso (botões, roda, pinça): a leitura não o interrompe
+    mapa.on('zoomstart', () => { ampliando = true; });
+    mapa.on('zoomend', () => { ampliando = false; });
+    /** Centra o mapa na posição, no zoom atual (o do usuário); `aproximar`: ao começar a seguir, no mínimo o 17 */
+    function centrar(aproximar = false) {
+        if (!ultima || ampliando) return;
         animando = true;
-        mapa.setView([ultima.lat, ultima.lon], Math.max(mapa.getZoom(), 17));
+        mapa.setView([ultima.lat, ultima.lon], aproximar ? Math.max(mapa.getZoom(), 17) : mapa.getZoom());
         animando = false;
     }
 
@@ -122,11 +127,13 @@ export function criarPosicao(mapa, notify) {
     bus.on('minha-posicao', () => {
         if (!ligar()) return;
         seguir = true;
-        if (ultima) centrar(); else notify('Procurando a sua posição…');
+        if (ultima) centrar(true); else { aproximarNaPrimeira = true; notify('Procurando a sua posição…'); }
         marcar();
     });
-    // arrastar o mapa para de seguir
-    mapa.on('dragstart', () => { if (seguir && !animando) { seguir = false; marcar(); } });
+    // arrastar o mapa ou Ajustar (bus 'parar-seguir') para de seguir; o zoom não (o mapa continua centrado na posição)
+    const pararDeSeguir = () => { if (seguir && !animando) { seguir = false; marcar(); } };
+    mapa.on('dragstart', pararDeSeguir);
+    bus.on('parar-seguir', pararDeSeguir);
     // página oculta: pausa o GPS (economiza bateria); visível de novo: retoma
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && vigia !== null) {

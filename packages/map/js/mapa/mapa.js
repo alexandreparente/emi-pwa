@@ -1,6 +1,6 @@
 import { byId } from '#interface/componentes/dom.js';
 import { listaMapasBase, mapaBaseEmUso } from '../nucleo/mapas-base.js';
-import { bus, state } from '../nucleo/aplicativo-estado.js';
+import { bus, camadaVetorial, state } from '../nucleo/aplicativo-estado.js';
 import { configurarCache, ladrilho } from '../persistencia/ladrilhos.js';
 import { camadaPmtiles } from './pmtiles-camada.js';
 
@@ -8,7 +8,8 @@ import { camadaPmtiles } from './pmtiles-camada.js';
  * Mapa (Leaflet, global L): cria o mapa em #mapa, sem o controle de zoom do Leaflet (a barra flutuante faz o zoom), com o mapa
  * base escolhido em Configurações > Mapa base (preferencias.mapaBase, entre os do aplicativo e os cadastrados: nucleo/mapas-base.js;
  * troca quando as preferências mudam, bus 'preferencias'; o crédito vai para o rodapé do Leaflet). A barra flutuante tem
- * zoom, nível, Ajustar (enquadra as camadas e a trilha) e Minha posição (avisa a seção GPS pelo bus).
+ * zoom, nível, Ajustar (enquadra a camada vetorial selecionada na lista; sem ela, ou vazia, as camadas visíveis, a trilha e a
+ * posição; e para de seguir a posição) e Minha posição (avisa a seção GPS pelo bus).
  * Um mapa base PMTiles (arquivo guardado no aparelho) vem de mapa/pmtiles-camada.js; com erro, avisa (notify) e fica sem
  * mapa base. Com o cache do mapa base ligado (Configurações > Mapa base, preferencias.cacheMapaBase), os ladrilhos passam por
  * persistencia/ladrilhos.js (rede primeiro; sem internet, a cópia guardada); desligado, o L.tileLayer de sempre.
@@ -33,6 +34,17 @@ const CamadaComCache = L.TileLayer.extend({
 });
 
 /** Limites de tudo o que está no mapa (camadas visíveis, a camada em edição, trilha e posição), ou null */
+/** Limites da camada vetorial selecionada na lista (a em edição, como está no desenho; a de consulta, os do arquivo), ou null */
+function limitesDaSelecionada() {
+    const c = camadaVetorial(state.selecionada);
+    if (!c) return null;
+    if (c.consulta) { const l = c.consulta.limites; return l ? L.latLngBounds([[l[1], l[0]], [l[3], l[2]]]) : null; }
+    const feicoes = c.id === state.editando ? state.rascunho : c.feicoes;
+    if (!feicoes.length) return null;
+    const b = L.geoJSON({ type: 'FeatureCollection', features: feicoes }).getBounds();
+    return b.isValid() ? b : null;
+}
+
 function limitesDoConteudo() {
     const b = L.latLngBounds([]);
     const feicoes = [...state.camadas.filter(c => c.visivel && c.id !== state.editando).flatMap(c => c.feicoes), ...state.rascunho];
@@ -81,7 +93,8 @@ export function criarMapa({ providers, defaultId, notify = () => {} }) {
     byId('mapa-mais').addEventListener('click', () => mapa.zoomIn());
     byId('mapa-menos').addEventListener('click', () => mapa.zoomOut());
     const ajustar = () => {
-        const b = limitesDoConteudo();
+        bus.emit('parar-seguir');   // Minha posição deixa de seguir (gps/posicao.js), senão a próxima leitura desfaria o enquadramento
+        const b = limitesDaSelecionada() || limitesDoConteudo();
         if (b) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
         else mapa.fitBounds(BRASIL);
     };

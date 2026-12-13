@@ -157,7 +157,7 @@
 <div class="viewport-toolbar barra-flutuante mapa-flutuante">
 <div aria-label="Nível de zoom" class="zoom-grupo" role="group"><button aria-label="Aumentar zoom" class="toolbar-btn" id="mapa-mais" title="Aumentar zoom" type="button"><span aria-hidden="true" class="icone icone-plus"></span></button><span class="toolbar-zoom" id="mapa-nivel" title="Nível de zoom">4</span><button aria-label="Diminuir zoom" class="toolbar-btn" id="mapa-menos" title="Diminuir zoom" type="button"><span aria-hidden="true" class="icone icone-minus"></span></button></div>
 <div class="toolbar-sep"></div>
-<button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar tudo" type="button">Ajustar</button>
+<button class="toolbar-btn" id="mapa-ajustar" title="Enquadrar a camada selecionada" type="button">Ajustar</button>
 <div class="toolbar-sep"></div>
 <button aria-label="Minha posição" aria-pressed="false" class="toolbar-btn" id="mapa-posicao" title="Minha posição" type="button"><span aria-hidden="true" class="icone icone-location-crosshairs"></span></button>
 </div>
@@ -353,7 +353,7 @@
 <ul>
 <li>O switch <strong>GPS</strong>, à direita do rodapé, liga e desliga o GPS do aparelho (alta precisão); na primeira vez o navegador pede a permissão. Ele sempre mostra o estado: <strong>Minha posição</strong> e <strong>Gravar trilha</strong> também ligam o GPS, e o switch liga junto. Desligar com a trilha gravando pede confirmação, porque a gravação para. Se a permissão for negada ou a localização do aparelho estiver desligada, o switch volta a desligado e aparece um aviso.</li>
 <li>No mapa, a posição é a mira, e o círculo azul em volta é a precisão informada pelo aparelho. Parando o mouse sobre o switch, a dica mostra (mesmo com as dicas desligadas) a precisão em metros, a coordenada em graus e em UTM (SIRGAS 2000, zona do lugar) e a trilha.</li>
-<li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) centraliza o mapa na sua posição e passa a segui-la (botão azul), ligando o GPS se estiver desligado. Arrastar o mapa para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho.</li>
+<li><strong>Minha posição</strong> <span aria-hidden="true" class="icone icone-location-crosshairs"></span> (na barra de zoom) centraliza o mapa na sua posição e passa a segui-la (botão azul), ligando o GPS se estiver desligado. O zoom (botões, roda ou pinça) continua seguindo, no nível escolhido. Arrastar o mapa ou tocar em <strong>Ajustar</strong> (que enquadra a camada selecionada) para de seguir (o botão fica só com o contorno azul); tocar de novo volta a seguir. Com o aplicativo em segundo plano, o GPS pausa e volta sozinho.</li>
 <li><strong>Trilha</strong> <span aria-hidden="true" class="icone icone-route"></span>: grava o caminho (um ponto a cada 3 m ou mais) e mantém a tela acesa. Num aplicativo web, a gravação para se a tela for desligada ou outro aplicativo ficar na frente.</li>
 <li>Leituras com precisão pior que 15 m são descartadas na trilha.</li>
 <li><strong>Atenção:</strong> o GPS do celular erra alguns metros e não substitui o levantamento com receptor geodésico (GNSS de precisão), exigido em georreferenciamento de imóveis.</li>

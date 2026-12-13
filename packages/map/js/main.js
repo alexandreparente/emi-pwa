@@ -19,6 +19,7 @@ import { iniciarCamadas } from './camadas/camadas-cartao.js';
 import { iniciarEdicao } from './edicao/edicao-camada.js';
 import { iniciarBuffer } from './edicao/buffer-ferramenta.js';
 import { iniciarMesclarCamadas } from './edicao/mesclar-camadas.js';
+import { iniciarCaixaDelimitadora } from './edicao/caixa-ferramenta.js';
 import { iniciarCentroide } from './edicao/centroide-ferramenta.js';
 import { iniciarContexto } from './contexto/contexto.js';
 import { iniciarRotulos } from './rotulos/rotulos-botoes.js';
@@ -67,6 +68,7 @@ async function iniciar() {
     iniciarEdicao(mapa, notify);
     iniciarBuffer();
     iniciarMesclarCamadas();
+    iniciarCaixaDelimitadora(notify);
     iniciarCentroide();
     iniciarContexto(mapa, notify);
     iniciarRotulos(mapa);

@@ -400,6 +400,11 @@ svg.icone {
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/globe-africa.svg");
 }
 
+.icone-border-none {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/border-none.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/border-none.svg");
+}
+
 .icone-toolbox {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/toolbox.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/toolbox.svg");

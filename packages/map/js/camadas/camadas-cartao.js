@@ -120,7 +120,6 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             onEachFeature: (f, camada) => {
                 const i = posicoes[k++];
                 v.itens[i] = camada;
-                if (f.properties.nome) camada.bindTooltip(f.properties.nome, { sticky: true });
                 camada.on('click', () => escolher(c, i));
             },
         }).addTo(v.grupo);

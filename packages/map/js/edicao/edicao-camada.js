@@ -7,7 +7,7 @@ import { criarHistorico } from '../nucleo/edicao/historico.js';
 import { criterioDe } from '../nucleo/filtro-regras.js';
 import { arredondarGeometria } from '../nucleo/edicao/arredondar.js';
 import { validarPoligono } from '../nucleo/edicao/validar.js';
-import { aceita, propriedadesDe } from '../nucleo/camadas-regras.js';
+import { aceita, opcoesLeaflet, propriedadesDe } from '../nucleo/camadas-regras.js';
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
@@ -84,7 +84,7 @@ function distSegmento(p, a, b) {
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
-function criarDesenho(mapa, avisarCruzamento, carregando) {
+function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
     const { TerraDraw, TerraDrawSelectMode, TerraDrawPolygonMode, TerraDrawLineStringMode, TerraDrawPointMode, ValidateNotSelfIntersecting } = globalThis.terraDraw;
     // polígono: as bordas não podem se cruzar (ao traçar e ao arrastar vértices); o aviso só sai quando o clique é recusado.
     // As feições postas pelo próprio app (camada lida, desfazer, dividir) entram como estão: a validação do Salvar cuida delas
@@ -101,10 +101,13 @@ function criarDesenho(mapa, avisarCruzamento, carregando) {
     const vertices = { midpoints: { draggable: true }, draggable: true, deletable: false };   // ponto do meio: toque ou arrasto insere
     // durante Dividir e Unir, a feição escolhida fica em destaque (alvo) e as demais, acinzentadas (apagada)
     // as partes da feição múltipla selecionada (parteDe) também ficam em vermelho
-    const cor = (f) => (f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR);
-    const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (f.properties.alvo || f.properties.parteDe ? 3 : 2), fillOpacity: (f) => (f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
+    // camada em edição inerte (outra camada selecionada na lista; properties.inerte): no estilo dela, como as demais
+    const ine = (f) => (f.properties.inerte ? estiloInerte() : null);
+    const cor = (f) => (ine(f) ? ine(f).color : f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR);
+    const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (ine(f) ? ine(f).weight : f.properties.alvo || f.properties.parteDe ? 3 : 2),
+        fillOpacity: (f) => (ine(f) ? ine(f).fillOpacity : f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
         closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
-    const lin = { lineStringColor: cor, lineStringWidth: (f) => (f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
+    const lin = { lineStringColor: cor, lineStringWidth: (f) => (ine(f) ? ine(f).weight : f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     return new TerraDraw({
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
@@ -123,7 +126,7 @@ function criarDesenho(mapa, avisarCruzamento, carregando) {
             }),
             new TerraDrawPolygonMode({ styles: { ...poli, ...pontos }, snapping: { toCoordinate: true }, showCoordinatePoints: true, validation: semCruzar }),
             new TerraDrawLineStringMode({ styles: { ...lin, ...pontos }, snapping: { toCoordinate: true }, showCoordinatePoints: true }),
-            new TerraDrawPointMode({ styles: { pointColor: cor, pointOutlineColor: BRANCO, pointWidth: 7, pointOutlineWidth: 2 } }),
+            new TerraDrawPointMode({ styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
             new TerraDrawLineStringMode({ modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
         ],
     });
@@ -139,7 +142,7 @@ export function iniciarEdicao(mapa, notify) {
         if (Date.now() - ultimoAviso < 2500) return;
         ultimoAviso = Date.now();
         notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
-    }, () => carregando);
+    }, () => carregando, () => opcoesLeaflet(camada() || {}));
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     mapa.createPane('erros-geometria').style.zIndex = '660';
     const marcasErro = L.layerGroup().addTo(mapa);
@@ -147,6 +150,10 @@ export function iniciarEdicao(mapa, notify) {
     draw.start();
     draw.setMode('static');
     let selecionado = null;      // id da feição selecionada no desenho
+    // camada em edição inerte: outra camada está selecionada na lista. A edição continua (desenho, mudanças não salvas e
+    // histórico), mas o desenho não responde (modo static), fica no estilo da camada e as ferramentas refletem a camada
+    // selecionada; voltarA: a feição que estava selecionada, que volta selecionada com a camada
+    let inerte = false, voltarA = null;
     // feições múltiplas (o Terra Draw não as aceita): id → feição, desenhadas pelo Leaflet (vistaMulti) num painel logo abaixo do desenho
     const multis = new Map();
     mapa.createPane('desenho-multi').style.zIndex = '599';
@@ -291,7 +298,9 @@ export function iniciarEdicao(mapa, notify) {
             if (id === explodida) return;   // as partes estão no Terra Draw
             const p = f.properties, sel = id === selecionado || p.alvo;
             const cor = p.apagada ? CINZA : sel ? COR_SEL : COR;
-            L.geoJSON(f, { pane: 'desenho-multi', interactive: false, pointToLayer: (_, ll) => L.circleMarker(ll, { pane: 'desenho-multi', radius: 7, interactive: false }), style: () => ({ color: cor, fillColor: cor, weight: sel ? (tipoDe(f) === 'linha' ? 4 : 3) : (tipoDe(f) === 'linha' ? 3 : 2), fillOpacity: p.apagada ? 0.08 : sel ? 0.25 : 0.25 }) })
+            const estilo = inerte ? opcoesLeaflet(camada() || {})   // inerte: no estilo da camada, como as demais
+                : { color: cor, fillColor: cor, weight: sel ? (tipoDe(f) === 'linha' ? 4 : 3) : (tipoDe(f) === 'linha' ? 3 : 2), fillOpacity: p.apagada ? 0.08 : sel ? 0.25 : 0.25 };
+            L.geoJSON(f, { pane: 'desenho-multi', interactive: false, pointToLayer: (_, ll) => L.circleMarker(ll, { pane: 'desenho-multi', radius: estilo.radius || 7, interactive: false }), style: () => estilo })
                 .addTo(vistaMulti);
         });
     }
@@ -302,7 +311,7 @@ export function iniciarEdicao(mapa, notify) {
     mapa.on('click', (e) => {
         const td = tdSelecionou;
         tdSelecionou = false;
-        if (td || state.ferramenta !== 'selecionar' || !state.editando) return;
+        if (td || state.ferramenta !== 'selecionar' || !state.editando || inerte) return;
         const id = [...multis.keys()].reverse().find(k => k !== explodida && geometriaSobOToque(multis.get(k).geometry, e));
         if (id) { selecionarMulti(id, Math.max(0, partesDe(multis.get(id).geometry).findIndex(p => geometriaSobOToque(p, e)))); return; }
         if (explodida || !multis.has(selecionado)) return;
@@ -312,7 +321,7 @@ export function iniciarEdicao(mapa, notify) {
         anunciar(null);
     });
 
-    const novaFeicao = (geometry, { alvo, apagada, selected, coordinatePointIds, ...properties } = {}) => ({ type: 'Feature', geometry: arredondarGeometria(geometry), properties: { nome: '', observacao: '', ...properties, mode: MODO_DA_GEOMETRIA[geometry.type] } });
+    const novaFeicao = (geometry, { alvo, apagada, inerte: _i, selected, coordinatePointIds, ...properties } = {}) => ({ type: 'Feature', geometry: arredondarGeometria(geometry), properties: { nome: '', observacao: '', ...properties, mode: MODO_DA_GEOMETRIA[geometry.type] } });
 
     /** Destaca a feição de Dividir ou Unir e acinzenta as demais (id null: todas voltam ao normal) */
     function destacar(id) {
@@ -327,9 +336,39 @@ export function iniciarEdicao(mapa, notify) {
     const bEditar = byId('ferr-editar');
     const bColar = byId('ferr-colar');
     let recolhida = false;   // ferramentas de edição recolhidas pelo grupo Ferramentas (a edição continua)
+    // inerte e voltarA: ver atualizarInercia (abaixo)
+    function marcarInerte(sim) {
+        mexendo = true;
+        try {
+            // os círculos dos vértices (showCoordinatePoints) somem na camada inerte
+            ['polygon', 'linestring'].forEach(m => draw.updateModeOptions(m, { showCoordinatePoints: !sim }));
+            draw.getSnapshot().filter(f => !GUIAS.some(g => f.properties[g])).forEach(f => draw.updateFeatureProperties(f.id, { inerte: sim }));
+        } finally { mexendo = false; }
+        desenharMultis();
+    }
+    function atualizarInercia() {
+        const agora = !!state.editando && state.selecionada !== state.editando;
+        if (agora === inerte) { if (inerte) marcarInerte(true); return; }   // já inerte: o estilo da camada pode ter mudado
+        if (agora) {
+            voltarA = selecionado;
+            desselecionar();
+            anunciar(null);
+            if (!NAVEGACAO.includes(state.ferramenta)) definirFerramenta('selecionar');
+            inerte = true;
+            draw.setMode('static');
+            marcarInerte(true);
+        } else {
+            inerte = false;
+            marcarInerte(false);
+            draw.setMode(MODO[state.ferramenta] || 'static');
+            const f = voltarA && feicao(voltarA);
+            voltarA = null;
+            if (f) selecionar(f.id);
+        }
+    }
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
     function botoes() {
-        const c = camada();
+        const c = inerte ? null : camada();   // inerte: os botões refletem a camada selecionada, fora da edição
         const consulta = !c && !!(camadaVetorial(state.selecionada) || {}).consulta;   // camada de consulta: o Editar fica inativo e a dica diz por quê
         bEditar.disabled = !c && !camadaEditavel(state.selecionada);
         bEditar.classList.toggle('ativa', !!c);
@@ -414,6 +453,7 @@ export function iniciarEdicao(mapa, notify) {
         const c = camadaEditavel(id);
         if (!c) return;
         state.editando = id;
+        inerte = false; voltarA = null;
         limparDesenho();
         const aceitas = c.feicoes.filter(f => aceita(c.tipo, f.geometry.type));
         // com o filtro da camada ligado, só as que passam vão para o desenho; as outras ficam guardadas (ocultas)
@@ -444,6 +484,7 @@ export function iniciarEdicao(mapa, notify) {
         ocultas = [];
         state.ocultasEdicao = 0;
         state.editando = null;
+        inerte = false; voltarA = null;
         state.rascunho = [];
         salvo = '[]';
         historico = criarHistorico([]);
@@ -563,13 +604,15 @@ export function iniciarEdicao(mapa, notify) {
         botoes();
     });
     bEditar.addEventListener('click', () => {
+        // inerte: Editar vale para a camada selecionada (pergunta se salva a em edição e passa a editar a selecionada)
+        if (inerte) { if (camadaEditavel(state.selecionada)) bus.emit('pedir-edicao', state.selecionada); return; }
         if (state.editando && recolhida) { bus.emit('fechar-ferramentas'); return; }   // volta a mostrar as de edição
         if (state.editando) { sair(); return; }
         if (camadaEditavel(state.selecionada)) comecar(state.selecionada);
         else notify(camadaPorId(state.selecionada) ? 'Camada de imagem: não se edita.' : 'Selecione na lista a camada a editar.');
     });
-    bus.on('selecionada', botoes);
-    bus.on('camadas', botoes);
+    bus.on('selecionada', () => { atualizarInercia(); botoes(); });
+    bus.on('camadas', () => { if (inerte) marcarInerte(true); botoes(); });
     bSalvar.addEventListener('click', salvar);
     window.addEventListener('beforeunload', (e) => { if (alterada()) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -678,7 +721,7 @@ export function iniciarEdicao(mapa, notify) {
         } else alvo = null;
         destacar(alvo && alvo.id);
         marcarVertices(nome === 'vertice' ? alvo : null);
-        draw.setMode(MODO[nome] || 'static');
+        draw.setMode(inerte ? 'static' : MODO[nome] || 'static');
         if (nome !== 'selecionar' && selecionado) { selecionado = null; desenharMultis(); }
         botoes();
     });

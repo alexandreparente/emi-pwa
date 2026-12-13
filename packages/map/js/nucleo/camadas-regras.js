@@ -199,7 +199,7 @@ export function sanearCampos(lista) {
 
 /** Propriedades da feição na camada: nome, observação e as colunas, sem as marcas do desenho (mode, selected, alvo, apagada, coordinatePointIds) */
 export function propriedadesDe(f) {
-    const { mode, selected, alvo, apagada, coordinatePointIds, nome, observacao, ...p } = (f && f.properties) || {};
+    const { mode, selected, alvo, apagada, inerte, coordinatePointIds, nome, observacao, ...p } = (f && f.properties) || {};
     return { nome: nome || '', observacao: observacao || '', ...p };
 }
 

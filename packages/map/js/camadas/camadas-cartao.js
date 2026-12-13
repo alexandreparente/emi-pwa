@@ -288,7 +288,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     }
 
     function detalheCamada(c, n, editando) {
-        if (editando) return 'Camada em edição';
+        if (editando) return state.pendente ? 'Camada em edição · mudanças não salvas' : 'Camada em edição';
         if (!filtroAtivo(c)) return `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)}`;
         if (c.consulta) return `${ROTULO_TIPO[c.tipo]} · ${contarFeicoes(n)} · filtrada`;
         const passa = criterioDe(c), m = c.feicoes.filter(passa).length;
@@ -378,9 +378,12 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             const i = state.camadas.findIndex(ehImagem);
             state.camadas.splice(i < 0 ? state.camadas.length : i, 0, camada);
         } else state.camadas.unshift(camada);
-        state.selecionada = camada.id;
+        // com uma camada em edição, a camada nova (centroide, buffer, cópia, da seleção...) entra sem tirar a seleção dela:
+        // senão a camada em edição ficaria inerte (edicao/edicao-camada.js)
+        const selecionar = editar || !state.editando;
+        if (selecionar) state.selecionada = camada.id;
         mudou();
-        bus.emit('selecionada', camada.id);
+        if (selecionar) bus.emit('selecionada', camada.id);
         if (editar) bus.emit('pedir-edicao', camada.id);
     }
 
@@ -573,6 +576,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         mudou();
     });
     bus.on('edicao', () => { state.camadas.forEach(desenhar); mostrarLista(); });
+    bus.on('pendente', () => { if (state.editando) mostrarLista(); });   // "mudanças não salvas" na linha da camada em edição
     /** Pedido de seleção vindo de fora da lista (main.js, ao abrir: a primeira camada) */
     bus.on('selecionar-camada', (id) => { if (camadaPorId(id)) selecionar(id); });
     bus.on('feicao-atual', destacarAtual);

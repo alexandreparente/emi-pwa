@@ -11,7 +11,7 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *   feicoes  GeoJSON Feature (Polygon, LineString, Point ou, com duas ou mais partes, MultiPolygon e MultiLineString: a
  *            união de feições separadas e as feições múltiplas dos arquivos), properties { nome, observacao, ...colunas }
  *   campos   colunas criadas na tabela de atributos: [{ nome, tipo: 'texto' | 'numero' }] (valor '' quando vazio)
- *   rotulos           rótulos (nome e medidas) ligados na camada (botão Rótulos), guardado com ela
+ *   rotulos, medidas  rótulos e rótulos das medidas ligados na camada (botões Rótulos e Rotular medidas), guardados com ela
  *   rotulo   coluna mostrada nos rótulos (Propriedades > Rótulo); sem ela, ou se a coluna saiu, a primeira (Nome): colunaRotulo
  *   estilo   cor, espessura (px), traco ('continuo' | 'tracejado' | 'pontilhado'), transparencia (do preenchimento, %, como no EMILayout: 0 = opaco, 100 = vazio), raio (px)
  * Funções puras.

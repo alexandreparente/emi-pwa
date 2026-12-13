@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar, aba, escolher } = require('../lib');
+const { afirmar, ligarSelecionar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -87,11 +87,12 @@ module.exports = {
         // o nome, pelo mesmo evento da tabela de atributos
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { nome: 'Lote 1' }); });
 
-        // rótulos (um botão: nome e medidas) da camada em edição; padrão do polígono: só a área; Configurações > Rótulos
-        // acrescenta perímetro, lados e nº dos vértices e escolhe o nome da feição
+        // rótulos: nome e medidas da camada em edição; padrão do polígono: só a área; Configurações > Rótulos acrescenta
+        // perímetro, lados e nº dos vértices
         const rotulos = () => page.evaluate(() => ({ area: [...document.querySelectorAll('.rotulo-area')].map(e => e.innerText.replace(/\s+/g, ' ')),
             lados: document.querySelectorAll('.rotulo-segmento').length, vertices: [...document.querySelectorAll('.rotulo-vertice')].map(e => e.innerText) }));
         await page.click('#ferr-rotulos');
+        await page.click('#ferr-medidas');
         await page.waitForTimeout(300);
         let rot = await rotulos();
         afirmar.ok(rot.area.some(t => /^Lote 1 \d+,\d+ ha$/.test(t)) && rot.lados === 0 && rot.vertices.length === 0, 'rótulos padrão (nome e área): ' + JSON.stringify(rot));
@@ -110,23 +111,8 @@ module.exports = {
             'rótulos com perímetro, lados e vértices: ' + JSON.stringify(rot));
         await marcarRotulos(OPCOES);   // volta ao padrão
         afirmar.igual((await rotulos()).lados, 0, 'opções desmarcadas');
-        // Nome da feição: número da linha (o Nº da tabela) e sem rótulo (só as medidas)
-        const nomeFeicao = async (v) => {
-            await page.click('#settings-btn');
-            await page.waitForSelector('#settings-dialog[open]');
-            await page.click('#settings-tab-rotulos');
-            await escolher(page, 'rot-nome', v);
-            await page.click('#settings-close');
-            await page.waitForTimeout(300);
-        };
-        await nomeFeicao('linha');
-        rot = await rotulos();
-        afirmar.ok(rot.area.some(t => /^1 \d+,\d+ ha$/.test(t)) && !rot.area.some(t => /Lote 1/.test(t)), 'Nome da feição = Número da linha: ' + JSON.stringify(rot));
-        await nomeFeicao('nenhum');
-        rot = await rotulos();
-        afirmar.ok(rot.area.length && rot.area.every(t => /^\d+,\d+ ha$/.test(t)), 'Sem rótulo: só a área: ' + JSON.stringify(rot));
-        await nomeFeicao('camada');
         await page.click('#ferr-rotulos');
+        await page.click('#ferr-medidas');
         await page.waitForTimeout(200);
         afirmar.igual(await page.evaluate(() => document.querySelectorAll('.rotulo-mapa').length), 0, 'rótulos desligados');
 

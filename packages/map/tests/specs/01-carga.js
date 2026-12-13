@@ -55,7 +55,7 @@ module.exports = {
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 18 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 18 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
+        afirmar.ok(r.n === 19 && r.coluna && r.quadrados && r.direita, 'caixa de ferramentas: 19 botões quadrados em uma coluna à direita, na linha da barra de zoom (à esquerda dela), e o mapa até a borda; barra de pesquisa e barra de zoom em linha, com o mesmo topo e a mesma altura');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões do DS sem superfície (sem borda, fundo transparente) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
@@ -63,7 +63,7 @@ module.exports = {
         afirmar.igual(r.ativa, [], 'ao abrir, nenhuma ferramenta ligada (Selecionar desligado: o mapa só se move)');
         afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-selecionar', 'ferr-editar'], 'Selecionar e Editar, nessa ordem, depois de Adicionar camada');
         afirmar.igual(r.desenho, ['poligono'], 'sem camada, um só botão de desenho (o de polígono, inativo)');
-        afirmar.igual(r.inativas.length, 15, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
+        afirmar.igual(r.inativas.length, 16, 'sem camada em edição nem selecionada, só Adicionar camada, Pan, Selecionar e a trilha ficam ativos (os rótulos esperam uma camada): ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
         afirmar.igual(r.base, 'osm', 'mapa base padrão');
         const semCamada = () => page.evaluate(() => ({ tabela: document.getElementById('tabela-abrir').disabled, ident: document.getElementById('identificar-abrir').disabled,

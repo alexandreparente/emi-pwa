@@ -1,12 +1,11 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
-import { NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
  * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
- * Rótulos (o nome da feição, rot-nome, e as medidas que o botão Rótulos mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
+ * Rótulos (o que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -68,8 +67,6 @@ montarConfiguracoes({
             id: 'rotulos', rotulo: 'Rótulos',
             blocos: [
                 { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição.' },
-                { sub: 'Nome da feição' },
-                { selecao: { id: 'rot-nome', rotulo: 'Nome da feição', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } },
                 { sub: 'Polígono' },
                 { marcar: { id: 'rot-poligono-area', rotulo: 'Área' } },
                 { marcar: { id: 'rot-poligono-perimetro', rotulo: 'Perímetro' } },

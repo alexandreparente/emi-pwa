@@ -1,5 +1,5 @@
 import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
-import { NOME_FEICAO, ROTULOS } from '../nucleo/rotulos-opcoes.js';
+import { ROTULOS } from '../nucleo/rotulos-opcoes.js';
 import { sanearMedicao } from '../nucleo/geo/medicao.js';
 import { sanearMapasBase } from '../nucleo/mapas-base.js';
 import { sanearEnderecos } from '../nucleo/rota-regras.js';
@@ -7,8 +7,7 @@ import { sanearEnderecos } from '../nucleo/rota-regras.js';
 /**
  * Preferências do EMIMap. Configurações > Geral: formato das coordenadas (graus decimais ou graus, minutos e segundos) e
  * unidades da área (hectares ou metros quadrados) e do comprimento (automática, metros ou quilômetros). Configurações >
- * Rótulos: as medidas que o botão Rótulos mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso) e o
- * nome da feição (`rotuloNome`: camada, linha ou nenhum; padrão, camada).
+ * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso).
  * Configurações > Medições: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
  * Configurações > Mapa base: os mapas base cadastrados (`mapasBase`, nucleo/mapas-base.js) e o id do que está em uso
  * (`mapaBase`; vazio = o padrão do aplicativo) e o cache dos ladrilhos para uso sem internet (`cacheMapaBase`: { ligado,
@@ -36,7 +35,7 @@ export function sanearPreferencias(raw) {
     const dicas = r.dicas === true;
     const c = r.cacheMapaBase && typeof r.cacheMapaBase === 'object' ? r.cacheMapaBase : {};
     const cacheMapaBase = { ligado: c.ligado === true, mb: TAMANHOS_CACHE.includes(c.mb) ? c.mb : 200 };
-    return { ...p, dicas, rotulos: sanearRotulos(r.rotulos), rotuloNome: Object.hasOwn(NOME_FEICAO, r.rotuloNome) ? r.rotuloNome : 'camada', medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
+    return { ...p, dicas, rotulos: sanearRotulos(r.rotulos), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
 }
 
 const prefs = criarPreferencias({ chave: 'emimap.preferencias', sanear: sanearPreferencias });

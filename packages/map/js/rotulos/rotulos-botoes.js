@@ -6,14 +6,11 @@ import { byId } from '#interface/componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Rótulos no mapa (botão Rótulos da caixa de ferramentas), ligados e desligados por camada (`rotulos` da camada, guardado
- * com ela): o botão vale para a camada selecionada na lista, mostra o estado dela (azul cheio = ligado) e fica inativo sem
- * camada selecionada ou com uma camada de imagem (ou a trilha) selecionada. Ligado, cada feição mostra (no ponto na
- * superfície do polígono, no meio da linha, ao lado do ponto):
- *  - o nome da feição, conforme Configurações > Rótulos > Nome da feição (preferencias.rotuloNome): o valor da coluna
- *    escolhida na camada (Propriedades > Rótulo; padrão, a primeira: Nome), o número da linha (o Nº da tabela de atributos:
- *    a posição entre as feições que passam no filtro; na camada em edição, no desenho) ou nada;
- *  - as medidas que a aba Rótulos das Configurações marca para cada tipo (preferencias.rotulos): no polígono, área
+ * Rótulos no mapa (botões Rótulos e Rotular medidas da caixa de ferramentas), ligados e desligados por camada (`rotulos` e
+ * `medidas` da camada, guardados com ela): os botões valem para a camada selecionada na lista, mostram o estado dela
+ * (azul cheio = ligado) e ficam inativos sem camada selecionada ou com uma camada de imagem (ou a trilha) selecionada.
+ *  - Rótulos: o valor da coluna escolhida na camada (Propriedades > Rótulo; padrão, a primeira: Nome) em cada feição (no ponto na superfície do polígono, no meio da linha, ao lado do ponto);
+ *  - Rotular medidas: o que a aba Rótulos das Configurações marca para cada tipo (preferencias.rotulos): no polígono, área
  *    (Albers, a mesma das propriedades), perímetro, comprimento de cada lado e nº de cada vértice; na linha, comprimento
  *    total, de cada segmento e nº de cada vértice; no ponto, o nº dele na camada e as coordenadas geográficas. Comprimentos
  *    geodésicos, nas unidades e no formato de coordenadas das Configurações.
@@ -29,7 +26,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function iniciarRotulos(mapa) {
     mapa.createPane('rotulos').style.zIndex = '650';
     const grupo = L.layerGroup().addTo(mapa);
-    const bRotulos = byId('ferr-rotulos');
+    const bRotulos = byId('ferr-rotulos'), bMedidas = byId('ferr-medidas');
     let quadro = 0;
 
     function rotulo([lat, lon], html, classe = '') {
@@ -46,13 +43,13 @@ export function iniciarRotulos(mapa) {
         return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
     }
 
-    /** Camadas a rotular, com o que mostrar em cada uma: { feicoes, nome } (nome: 'camada', 'linha' ou 'nenhum'; coluna: a
-     * dos rótulos) (a em edição, como está no desenho, e as visíveis; só as que têm os rótulos ligados) */
+    /** Camadas a rotular, com o que mostrar em cada uma: { feicoes, coluna, medidas } (coluna: a dos rótulos, ou null) (a em edição, como está no desenho, e as
+     * visíveis; só as que têm rótulos ou medidas ligados) */
     function porCamada() {
-        const item = (c, feicoes) => ({ feicoes, coluna: colunaRotulo(c), ligado: !!c.rotulos });
+        const item = (c, feicoes) => ({ feicoes, coluna: c.rotulos ? colunaRotulo(c) : null, medidas: !!c.medidas });
         const lista = state.camadas.filter(c => c.visivel && c.tipo !== 'imagem' && c.id !== state.editando).map(c => item(c, c.feicoes.filter(criterioDe(c))));   // só as que passam no filtro
         const ed = state.editando && camadaPorId(state.editando);
-        return (ed ? [item(ed, state.rascunho), ...lista] : lista).filter(x => x.ligado);
+        return (ed ? [item(ed, state.rascunho), ...lista] : lista).filter(x => x.coluna || x.medidas);
     }
 
     function desenhar() {
@@ -89,13 +86,12 @@ export function iniciarRotulos(mapa) {
                 n++;
             }
         }
-        for (const { feicoes, coluna } of camadas) {
-            op = pref.rotulos || nenhuma;
-            let nPonto = 0, linha = 0;
+        for (const { feicoes, coluna, medidas } of camadas) {
+            op = medidas ? pref.rotulos : nenhuma;
+            let nPonto = 0;
             for (const f of feicoes) {
-                linha++;
                 if (!cabe()) break;
-                const g = f.geometry, nome = pref.rotuloNome === 'linha' ? String(linha) : pref.rotuloNome === 'nenhum' ? '' : coluna && textoRotulo(f, coluna);
+                const g = f.geometry, nome = coluna && textoRotulo(f, coluna);
                 if (g.type === 'Point') nPonto++;
                 const tipo = tipoDaGeometria(g.type), partes = partesDe(g);   // a feição múltipla: um rótulo só; lados e vértices de cada parte
                 const todas = partes.flatMap(x => (tipo === 'poligono' ? x.coordinates.flat() : tipo === 'linha' ? x.coordinates : [x.coordinates]));
@@ -145,20 +141,27 @@ export function iniciarRotulos(mapa) {
 
     const agendar = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
 
-    /** O botão mostra o estado da camada selecionada; sem camada vetorial selecionada, fica inativo */
+    /** Os dois botões mostram o estado da camada selecionada; sem camada vetorial selecionada, ficam inativos */
+    const BOTOES = [[bRotulos, 'rotulos', 'Rótulos', 'a coluna escolhida nas propriedades'], [bMedidas, 'medidas', 'Rotular medidas', 'as medidas']];
     function atualizarBotoes() {
-        const c = camadaVetorial(state.selecionada), ligado = !!(c && c.rotulos);
-        bRotulos.disabled = !c;
-        bRotulos.classList.toggle('ativa', ligado);
-        bRotulos.setAttribute('aria-pressed', String(ligado));
+        const c = camadaVetorial(state.selecionada);
+        BOTOES.forEach(([b, chave, nome]) => {
+            const ligado = !!(c && c[chave]);
+            b.disabled = !c;
+            b.classList.toggle('ativa', ligado);
+            b.setAttribute('aria-pressed', String(ligado));
+            b.title = nome;
+        });
     }
-    bRotulos.addEventListener('click', () => {
+    function alternar(chave) {
         const c = camadaVetorial(state.selecionada);
         if (!c) return;
-        bus.emit('alternar-rotulos', c.id);   // a seção de camadas muda e guarda
+        bus.emit('alternar-rotulos', c.id, chave);   // a seção de camadas muda e guarda
         atualizarBotoes();
         desenhar();
-    });
+    }
+    bRotulos.addEventListener('click', () => alternar('rotulos'));
+    bMedidas.addEventListener('click', () => alternar('medidas'));
     mapa.on('moveend zoomend', agendar);
     ['camadas', 'rascunho', 'edicao', 'preferencias'].forEach(ev => bus.on(ev, agendar));
     ['camadas', 'selecionada', 'edicao'].forEach(ev => bus.on(ev, atualizarBotoes));

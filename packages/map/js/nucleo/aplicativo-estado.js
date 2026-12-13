@@ -37,7 +37,7 @@ export const state = {
     gravandoTrilha: false,
     trilhaVisivel: true,
     /** Configurações > Geral, Medições, Rótulos e Mapa base (persistencia/preferencias.js) */
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
+    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
 };
 
 export { bus };

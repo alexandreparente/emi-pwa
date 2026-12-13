@@ -7,7 +7,8 @@
  * Numa camada de linhas com uma multilinha, Dividir parte só a linha cruzada e a multilinha continua (o pedaço maior fica nela).
  * Multipolígono de duas partes, selecionado tocando a parte a cortar (as partes vão para o desenho, explodidas): o corte
  * nela não desfaz o multipolígono (a parte intacta fica igual, com o pedaço maior), só o pedaço menor sai; Salvar grava assim. A caixa de ferramentas (com o botão novo)
- * cabe sem rolar em 1440×900 e em 375×740. */
+ * cabe sem rolar em 1440×900 e em 375×740 fora da edição; na edição, com mais botões que a altura, rola com a borda de baixo
+ * esmaecida. */
 const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -21,7 +22,7 @@ const RIOS = arquivo('rios.geojson', [{ type: 'Feature', properties: { name: 'Ri
     geometry: { type: 'MultiLineString', coordinates: [[[-47.90, -15.80], [-47.89, -15.80]], [[-47.90, -15.79], [-47.89, -15.79]]] } }]);
 
 module.exports = {
-    nome: 'Dividir multipolígono e multilinha (só a parte atravessada) e Separar parte de feição múltipla; caixa de ferramentas sem rolar',
+    nome: 'Dividir multipolígono e multilinha (só a parte atravessada) e Separar parte de feição múltipla; caixa de ferramentas sem rolar fora da edição e rolando com a borda esmaecida na edição',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1440, 900, { dicas: true });
         const estado = () => page.evaluate(async () => {
@@ -31,10 +32,9 @@ module.exports = {
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
-        const caixaCabe = () => page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
-            const s = document.getElementById('ferr-separar').getBoundingClientRect();
-            return c.scrollHeight <= c.clientHeight && r.bottom <= m.bottom && s.bottom <= r.bottom && s.height > 20; });
-        afirmar.ok(await caixaCabe(), '1440×900: a caixa de ferramentas cabe, sem rolar, com o Separar');
+        const caixa = () => page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+            return { rola: c.scrollHeight > c.clientHeight, dentro: r.bottom <= m.bottom, esmaecida: c.classList.contains('rola-abaixo') }; });
+        afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, fora da edição: a caixa de ferramentas cabe, sem rolar');
 
         await page.setInputFiles('#camadas-arquivo', GLEBAS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
@@ -42,6 +42,13 @@ module.exports = {
         await page.waitForTimeout(500);
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
+        // na edição, os botões passam da altura do mapa: a caixa rola, dentro do mapa, com a borda de baixo esmaecida até o fim
+        await page.waitForTimeout(200);
+        afirmar.igual(await caixa(), { rola: true, dentro: true, esmaecida: true }, '1440×900, na edição: a caixa rola, com a borda de baixo esmaecida');
+        await page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'); c.scrollTop = c.scrollHeight; });
+        await page.waitForTimeout(100);
+        afirmar.ok(!(await caixa()).esmaecida, 'rolada até o fim: sem o esmaecido');
+        await page.evaluate(() => { document.getElementById('caixa-ferramentas').scrollTop = 0; });
         await ligarSelecionar(page);
         // centros das três partes, da esquerda para a direita: o Leaflet desenha o multipolígono num só caminho (painel das
         // múltiplas); as partes têm 0,004° de largura, com 0,002° entre elas (centros a 1/8, 1/2 e 7/8 da largura)

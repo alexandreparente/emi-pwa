@@ -432,6 +432,10 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         sel.value = colunaRotulo(c);
         refreshSelect(sel);
         sincronizarSelect(sel);
+        // com Nome da feição = Número da linha ou Sem rótulo (Configurações > Rótulos), a coluna não vale: o campo fica inativo
+        const semColuna = state.preferencias.rotuloNome !== 'camada', bloco = byId('camada-rotulo-bloco');
+        bloco.querySelectorAll('.br-select input, .br-select button').forEach(e => { e.disabled = semColuna; });
+        bloco.title = semColuna ? 'Inativo: Configurações > Rótulos > Nome da feição não usa a coluna da camada' : '';
     }
 
     function abrirPropriedades(c) {

@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar, aba } = require('../lib');
+const { afirmar, ligarSelecionar, aba, escolher } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -111,6 +111,23 @@ module.exports = {
             'rótulos com perímetro, lados e vértices: ' + JSON.stringify(rot));
         await marcarRotulos(OPCOES);   // volta ao padrão
         afirmar.igual((await rotulos()).lados, 0, 'opções desmarcadas');
+        // Nome da feição (Configurações > Rótulos), no botão Rótulos: número da linha (o Nº da tabela) e sem rótulo (só as medidas)
+        const nomeFeicao = async (v) => {
+            await page.click('#settings-btn');
+            await page.waitForSelector('#settings-dialog[open]');
+            await page.click('#settings-tab-rotulos');
+            await escolher(page, 'rot-nome', v);
+            await page.click('#settings-close');
+            await page.waitForTimeout(300);
+        };
+        await nomeFeicao('linha');
+        rot = await rotulos();
+        afirmar.ok(rot.area.some(t => /^1 \d+,\d+ ha$/.test(t)) && !rot.area.some(t => /Lote 1/.test(t)), 'Nome da feição = Número da linha: ' + JSON.stringify(rot));
+        await nomeFeicao('nenhum');
+        rot = await rotulos();
+        afirmar.ok(rot.area.length && rot.area.every(t => /^\d+,\d+ ha$/.test(t)), 'Sem rótulo: só a área: ' + JSON.stringify(rot));
+        await nomeFeicao('camada');
+        afirmar.ok((await rotulos()).area.some(t => /^Lote 1 /.test(t)), 'Definido nas propriedades da camada: volta o nome');
         await page.click('#ferr-rotulos');
         await page.click('#ferr-medidas');
         await page.waitForTimeout(200);
@@ -151,6 +168,21 @@ module.exports = {
             return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
         });
         afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, traco: 'tracejado', transparencia: 60, mapa: ['#00ff00', '4', '16 12', '0.4'] }, 'estilo salvo e aplicado no mapa');
+        // com Nome da feição = Número da linha ou Sem rótulo, o campo Rótulo das propriedades fica inativo
+        const campoRotulo = async () => {
+            await page.click('.camada-item[data-camada] .queue-item-edit');
+            await page.waitForSelector('#camada-dialog[open]');
+            const inativo = await page.isDisabled('#camada-rotulo-ds');
+            await page.click('#camada-dialog [data-fechar]');
+            return inativo;
+        };
+        afirmar.ok(!(await campoRotulo()), 'Nome da feição definido na camada: campo Rótulo ativo');
+        await nomeFeicao('linha');
+        afirmar.ok(await campoRotulo(), 'Número da linha: campo Rótulo inativo');
+        await nomeFeicao('nenhum');
+        afirmar.ok(await campoRotulo(), 'Sem rótulo: campo Rótulo inativo');
+        await nomeFeicao('camada');
+        afirmar.ok(!(await campoRotulo()), 'de volta a Definido nas propriedades: campo Rótulo ativo');
 
         // Rótulo = Observação: o rótulo do mapa mostra a observação, não o nome (nem o nome da camada)
         const textos = await page.evaluate(async () => {

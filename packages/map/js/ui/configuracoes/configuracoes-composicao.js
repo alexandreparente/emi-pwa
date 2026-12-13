@@ -30,7 +30,7 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
  * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
  * catalogos/provedores.js). Devolve: nada.
  */
-const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento' };
+const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento', rotuloNome: 'rot-nome' };
 
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
     const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase', 'rotas'] });

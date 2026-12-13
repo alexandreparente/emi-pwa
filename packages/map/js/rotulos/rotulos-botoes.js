@@ -9,7 +9,10 @@ import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/apli
  * Rótulos no mapa (botões Rótulos e Rotular medidas da caixa de ferramentas), ligados e desligados por camada (`rotulos` e
  * `medidas` da camada, guardados com ela): os botões valem para a camada selecionada na lista, mostram o estado dela
  * (azul cheio = ligado) e ficam inativos sem camada selecionada ou com uma camada de imagem (ou a trilha) selecionada.
- *  - Rótulos: o valor da coluna escolhida na camada (Propriedades > Rótulo; padrão, a primeira: Nome) em cada feição (no ponto na superfície do polígono, no meio da linha, ao lado do ponto);
+ *  - Rótulos: o nome de cada feição (no ponto na superfície do polígono, no meio da linha, ao lado do ponto), conforme
+ *    Configurações > Rótulos > Nome da feição (preferencias.rotuloNome): o valor da coluna escolhida na camada
+ *    (Propriedades > Rótulo; padrão, a primeira: Nome), o número da linha (o Nº da tabela de atributos: a posição entre as
+ *    feições que passam no filtro; na camada em edição, no desenho) ou nada;
  *  - Rotular medidas: o que a aba Rótulos das Configurações marca para cada tipo (preferencias.rotulos): no polígono, área
  *    (Albers, a mesma das propriedades), perímetro, comprimento de cada lado e nº de cada vértice; na linha, comprimento
  *    total, de cada segmento e nº de cada vértice; no ponto, o nº dele na camada e as coordenadas geográficas. Comprimentos
@@ -88,10 +91,11 @@ export function iniciarRotulos(mapa) {
         }
         for (const { feicoes, coluna, medidas } of camadas) {
             op = medidas ? pref.rotulos : nenhuma;
-            let nPonto = 0;
+            let nPonto = 0, linha = 0;
             for (const f of feicoes) {
+                linha++;
                 if (!cabe()) break;
-                const g = f.geometry, nome = coluna && textoRotulo(f, coluna);
+                const g = f.geometry, nome = !coluna ? '' : pref.rotuloNome === 'linha' ? String(linha) : pref.rotuloNome === 'nenhum' ? '' : textoRotulo(f, coluna);
                 if (g.type === 'Point') nPonto++;
                 const tipo = tipoDaGeometria(g.type), partes = partesDe(g);   // a feição múltipla: um rótulo só; lados e vértices de cada parte
                 const todas = partes.flatMap(x => (tipo === 'poligono' ? x.coordinates.flat() : tipo === 'linha' ? x.coordinates : [x.coordinates]));

@@ -1,13 +1,13 @@
 /* Feição selecionada no mapa antes de Editar (Chromium): o toque no caminho do Leaflet não pode deixar o Terra Draw preso no
  * estado de arrasto; em edição, o cursor muda sobre o vértice (mover) e sobre o ponto do meio (cruz), como quando a feição
- * é selecionada depois de Editar. */
+ * é selecionada depois de Editar; sobre a feição, a mão de apontar. */
 const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
 
 module.exports = {
-    nome: 'Cursor da edição com a feição selecionada antes de Editar: mover no vértice, cruz no ponto do meio',
+    nome: 'Cursor da edição: mão de apontar na feição; com a feição selecionada antes de Editar, mover no vértice e cruz no ponto do meio',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         await page.setInputFiles('#camadas-arquivo', { name: 'q.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [quadrado] })) });
@@ -22,6 +22,7 @@ module.exports = {
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
         const cursor = async (pt) => { await page.mouse.move(...pt, { steps: 4 }); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.querySelector('.leaflet-container')).cursor); };
+        afirmar.igual(await cursor(meio), 'pointer', 'sobre a feição, a mão de apontar (como fora da edição)');
         afirmar.igual(await cursor(vertice), 'move', 'sobre o vértice, o cursor de mover');
         afirmar.igual(await cursor(lado), 'crosshair', 'sobre o ponto do meio, a cruz');
         afirmar.igual(await cursor([r.x - 60, r.y - 60]), 'grab', 'fora da feição, a mão do mapa');

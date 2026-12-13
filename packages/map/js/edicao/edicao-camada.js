@@ -148,6 +148,21 @@ export function iniciarEdicao(mapa, notify) {
     // não muda sobre os vértices até o próximo toque no mapa). O pointerup de dentro do mapa é repassado ao mapa
     const elMapa = mapa.getContainer();
     elMapa.addEventListener('pointerup', (e) => { if (e.target !== elMapa && e.isPrimary) elMapa.dispatchEvent(new PointerEvent('pointerup', e)); });
+    // com Selecionar, em edição, a mão de apontar sobre uma feição que se seleciona, como fora da edição (o Terra Draw só
+    // muda o cursor sobre os vértices e os pontos do meio da selecionada; sem eles, deixa o cursor vazio: a mão do mapa)
+    let apontando = false;
+    // (no document: depois do Terra Draw, que escuta no mapa e acerta o cursor a cada movimento)
+    document.addEventListener('pointermove', (e) => {
+        if (!e.isPrimary || e.buttons || !elMapa.contains(e.target)) return;
+        const pode = state.editando && !inerte && state.ferramenta === 'selecionar' && draw.getMode() === 'select';
+        if (apontando && elMapa.style.cursor !== 'pointer') apontando = false;   // o Terra Draw trocou o cursor
+        if (!pode || (elMapa.style.cursor && !apontando)) return;
+        const sobre = draw.getFeaturesAtPointerEvent(e, { pointerDistance: ALCANCE_LINHA, ignoreCoordinatePoints: true, ignoreClosingPoints: true, ignoreSnappingPoints: true, ignoreCurrentlyDrawing: true })
+            .some(f => !GUIAS.some(g => f.properties[g]))
+            || [...multis.keys()].some(k => k !== explodida && geometriaSobOToque(multis.get(k).geometry, { latlng: mapa.mouseEventToLatLng(e), containerPoint: mapa.mouseEventToContainerPoint(e) }));
+        if (sobre) { elMapa.style.cursor = 'pointer'; apontando = true; }
+        else if (apontando) { elMapa.style.removeProperty('cursor'); apontando = false; }
+    });
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     mapa.createPane('erros-geometria').style.zIndex = '660';
     const marcasErro = L.layerGroup().addTo(mapa);

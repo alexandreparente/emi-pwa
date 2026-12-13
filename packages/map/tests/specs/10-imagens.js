@@ -129,15 +129,15 @@ module.exports = {
         afirmar.igual(cs.map(c => c.id), [cs[0].id, tif, pdf], 'GeoPDF abaixo da ortofoto');
         afirmar.ok(cs[1].z > cs[2].z && cs[1].z < 400, 'ortofoto por cima do GeoPDF: ' + cs.map(c => c.z));
 
-        // rótulos por camada: na vetorial, os botões valem para ela e mostram o estado dela; na imagem, ficam inativos
-        const botoesRotulo = () => page.evaluate(() => ['ferr-rotulos', 'ferr-medidas'].map(id => { const b = document.getElementById(id);
+        // rótulos por camada: na vetorial, o botão vale para ela e mostra o estado dela; na imagem, fica inativo
+        const botoesRotulo = () => page.evaluate(() => ['ferr-rotulos'].map(id => { const b = document.getElementById(id);
             return b.disabled ? 'inativo' : b.classList.contains('ativa') && b.getAttribute('aria-pressed') === 'true' ? 'ligado' : 'desligado'; }));
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        afirmar.igual(await botoesRotulo(), ['desligado', 'desligado'], 'camada vetorial selecionada: botões clicáveis, desligados');
+        afirmar.igual(await botoesRotulo(), ['desligado'], 'camada vetorial selecionada: botão clicável, desligado');
         await page.click('#ferr-rotulos');
-        afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'Rótulos ligado na camada');
-        const flags = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos, !!c.medidas]));
-        afirmar.igual((await flags())[0], ['ponto', true, false], 'estado guardado na camada');
+        afirmar.igual(await botoesRotulo(), ['ligado'], 'Rótulos ligado na camada');
+        const flags = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos]));
+        afirmar.igual((await flags())[0], ['ponto', true], 'estado guardado na camada');
 
         // imagem não se edita, não tem tabela, não se exporta nem tem rótulos
         await page.click('.camada-item:nth-child(2) .queue-item-name');
@@ -146,7 +146,7 @@ module.exports = {
         afirmar.igual(selec, tif, 'ortofoto selecionada na lista');
         const bloqueios = await page.evaluate(() => ['ferr-editar', 'tabela-abrir', 'exportar-geojson', 'exportar-kml'].map(id => document.getElementById(id).disabled));
         afirmar.igual(bloqueios, [true, true, true, true], 'imagem selecionada: sem edição, tabela e exportação (editar, tabela, GeoJSON, KML)');
-        afirmar.igual(await botoesRotulo(), ['inativo', 'inativo'], 'imagem selecionada: rótulos inativos');
+        afirmar.igual(await botoesRotulo(), ['inativo'], 'imagem selecionada: rótulos inativo');
 
         // transparência 40% → opacidade 0,6
         await page.click('.camada-item:nth-child(2) .queue-item-edit');
@@ -164,7 +164,7 @@ module.exports = {
         cs = await camadas();
         afirmar.ok(cs[1].id === tif && cs[1].transparencia === 40 && cs[2].imagem.recorte === 'mapa', 'camadas de imagem restauradas: ' + JSON.stringify(cs.map(c => [c.nome, c.transparencia])));
         afirmar.ok(await page.evaluate(() => document.querySelector('.camada-item:nth-child(1)').classList.contains('active')), 'ao abrir, a primeira camada da lista fica selecionada');
-        afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'o estado dos rótulos da camada volta ao recarregar');
+        afirmar.igual(await botoesRotulo(), ['ligado'], 'o estado dos rótulos da camada volta ao recarregar');
         await page.click('.camada-item:nth-child(3) .queue-item-move:nth-child(4)');   // enquadra o GeoPDF
         a = await amostrar(page, pdf);
         afirmar.igual(cor(a.em(0.5)), 'vermelho', 'GeoPDF desenhado de novo depois de recarregar');

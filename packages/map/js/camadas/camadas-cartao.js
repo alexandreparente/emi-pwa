@@ -572,11 +572,11 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     bus.on('selecionar-camada', (id) => { if (camadaPorId(id)) selecionar(id); });
     bus.on('feicao-atual', destacarAtual);
     bus.on('ferramenta', interatividade);
-    /** Botões Rótulos e Rotular medidas: liga ou desliga na camada (rotulos | medidas) e guarda */
-    bus.on('alternar-rotulos', (id, chave) => {
+    /** Botão Rótulos: liga ou desliga os rótulos (nome e medidas) na camada e guarda */
+    bus.on('alternar-rotulos', (id) => {
         const c = camadaPorId(id);
-        if (!c || !['rotulos', 'medidas'].includes(chave)) return;
-        c[chave] = !c[chave];
+        if (!c) return;
+        c.rotulos = !c.rotulos;
         guardar();
     });
     /** Filtro novo (diálogo Filtro da tabela): mapa, lista e armazenamento; a feição escolhida que não passa deixa de ser a atual */

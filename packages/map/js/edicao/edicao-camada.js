@@ -1,6 +1,7 @@
 import { dividirFeicao } from '../nucleo/edicao/dividir.js';
 import { separarParte } from '../nucleo/edicao/separar.js';
 import { unirLinhas, unirPoligonos } from '../nucleo/edicao/unir.js';
+import { separarSobrepostas } from '../nucleo/edicao/sobrepostas.js';
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { criarHistorico } from '../nucleo/edicao/historico.js';
 import { criterioDe } from '../nucleo/filtro-regras.js';
@@ -22,7 +23,8 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * maior pedaço de cada uma e com as partes intactas, e os outros pedaços viram feições com os atributos copiados), unir (unir.js), ativo
  * com um polígono ou uma linha selecionados (vizinhos viram uma feição simples; separados, um multipolígono ou uma
  * multilinha), separar (separar.js), ativo com uma feição múltipla selecionada (a parte tocada vira uma feição com os
- * mesmos atributos; a original fica com as outras, simples se sobrou uma), excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
+ * mesmos atributos; a original fica com as outras, simples se sobrou uma), separar sobrepostas (sobrepostas.js), ativo com um
+ * polígono selecionado (ele e o tocado viram a parte só de cada um e a comum, sem atributos), excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
  * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
  * refazer (historico.js), Colar feição (a geometria copiada pelo menu de contexto, state.feicaoCopiada, entra como feição nova,
  * sem atributos, e fica selecionada; inativo sem cópia; recusado, com aviso, se a camada não aceita o tipo) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
@@ -47,7 +49,7 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * Recebe: o mapa Leaflet e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
 const COR = '#ff7a00', COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
-const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', vertice: 'static', pan: 'static' };
+const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', sobrepostas: 'static', vertice: 'static', pan: 'static' };
 const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point: 'point' };
 /** Tipo GeoJSON → tipo da feição ('poligono', 'linha', 'ponto'), simples ou múltipla */
 const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
@@ -55,7 +57,7 @@ const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'c
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
 /** Botões de desenho, um por tipo de camada */
 const DESENHO = ['poligono', 'linha', 'ponto'];
-const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
+const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], sobrepostas: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
 /** Distância (px) do toque ao vértice, em "Excluir vértice" */
 const ALCANCE_VERTICE = 24;
 /** Distância (px) do toque a uma linha, em "Unir" */
@@ -340,7 +342,7 @@ export function iniciarEdicao(mapa, notify) {
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);
         const poliLinha = sel && ['poligono', 'linha'].includes(tipoDe(sel)), multipla = sel && ehMultipla(sel.geometry);
-        [['dividir', poliLinha], ['unir', poliLinha], ['separar', multipla]].forEach(([n, ok]) => { const b = byId('ferr-' + n); if (!b.disabled && !ok && state.ferramenta !== n) b.disabled = true; });
+        [['dividir', poliLinha], ['unir', poliLinha], ['separar', multipla], ['sobrepostas', sel && tipoDe(sel) === 'poligono']].forEach(([n, ok]) => { const b = byId('ferr-' + n); if (!b.disabled && !ok && state.ferramenta !== n) b.disabled = true; });
         // Excluir vértice: só com um polígono ou uma linha selecionados (ou enquanto a ferramenta está em uso)
         const comVertices = selecionado && feicao(selecionado) && COM_VERTICES.includes(feicao(selecionado).geometry.type);
         const bVertice = byId('ferr-vertice');
@@ -642,7 +644,16 @@ export function iniciarEdicao(mapa, notify) {
             alvo = f;
             const linha = tipoDe(f) === 'linha';
             notify(nome === 'dividir' ? `Trace a linha de corte ${linha ? 'cruzando a linha' : 'atravessando o polígono'}${ehMultipla(f.geometry) ? ' (só as partes atravessadas se dividem)' : ''}.`
-                : linha ? 'Toque na linha a unir.' : 'Toque no polígono a unir.', 'dica');
+                : linha ? 'Toque na linha a mesclar.' : 'Toque no polígono a mesclar.', 'dica');
+        } else if (nome === 'sobrepostas') {
+            const f = selecionado && feicao(selecionado);
+            if (!f || tipoDe(f) !== 'poligono') {
+                notify('Selecione um polígono.', 'aviso');
+                definirFerramenta('selecionar');
+                return;
+            }
+            alvo = f;
+            notify('Toque no polígono sobreposto.', 'dica');
         } else if (nome === 'separar') {
             const f = selecionado && feicao(selecionado);
             if (!f || !ehMultipla(f.geometry)) {
@@ -792,7 +803,34 @@ export function iniciarEdicao(mapa, notify) {
             definirFerramenta('selecionar');
             if (id) selecionar(id);
             const multipla = ehMultipla(unido), medida = textoMedida(unido);
-            notify(`${tipo === 'linha' ? (multipla ? 'Multilinha' : 'Linhas unidas') : (multipla ? 'Multipolígono' : 'Polígonos unidos')}: ${medida}.`, 'sucesso');
+            notify(`${tipo === 'linha' ? (multipla ? 'Multilinha' : 'Linhas mescladas') : (multipla ? 'Multipolígono' : 'Polígonos mesclados')}: ${medida}.`, 'sucesso');
+        } catch (err) {
+            notify(err.message, 'erro');
+            definirFerramenta('selecionar');
+            selecionar(original.id);
+        }
+    });
+
+    // Separar feições sobrepostas: o polígono selecionado (A) e o tocado (B) viram A sem B, B sem A e a área comum, sem
+    // atributos, no lugar do primeiro dos dois; a comum fica selecionada (nucleo/edicao/sobrepostas.js)
+    mapa.on('click', (e) => {
+        if (state.ferramenta !== 'sobrepostas' || !alvo) return;
+        const outra = feicoes().find(f => f.id !== alvo.id && tipoDe(f) === 'poligono' && sobOToque(f, e));
+        if (!outra) { notify('Toque num polígono da mesma camada que se sobreponha ao selecionado.'); return; }
+        const original = alvo;
+        alvo = null;
+        destacar(null);
+        try {
+            const { soA, soB, comum } = separarSobrepostas(original.geometry, outra.geometry);
+            const lugar = Math.min(ordem.get(original.id), ordem.get(outra.id));
+            removerDoDesenho([original.id, outra.id]);
+            const novas = [soA, soB, comum].filter(Boolean);
+            const ids = adicionar(novas.map(g => novaFeicao(g)));
+            ids.forEach((id, k) => ordem.set(id, lugar + k / 10));   // no lugar da primeira das duas, nesta ordem
+            registrar();
+            definirFerramenta('selecionar');
+            if (ids.length) selecionar(ids[ids.length - 1]);
+            notify(`${novas.length} polígonos: ${[soA && 'só do primeiro ' + textoMedida(soA), soB && 'só do segundo ' + textoMedida(soB), 'comum ' + textoMedida(comum)].filter(Boolean).join('; ')}.`, 'sucesso');
         } catch (err) {
             notify(err.message, 'erro');
             definirFerramenta('selecionar');

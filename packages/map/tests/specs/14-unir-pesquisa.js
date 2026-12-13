@@ -97,7 +97,7 @@ module.exports = {
         await tocar(pts.l1);
         await page.click('#ferr-unir');
         await page.waitForTimeout(200);
-        afirmar.ok(/Toque no polígono a unir/.test(await toast()), 'dica curta do Unir: ' + await toast());
+        afirmar.ok(/Toque no polígono a mesclar/.test(await toast()), 'dica curta do Mesclar feições: ' + await toast());
         await tocar(pts.l2);
         e = await estado();
         afirmar.igual(e.rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'separados viram um multipolígono, no lugar do primeiro, com os atributos dele');

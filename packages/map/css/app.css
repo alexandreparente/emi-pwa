@@ -762,6 +762,12 @@
     mask-image: url("../assets/icons/ferramentas/delete-vertex.svg");
 }
 
+/* ícone da ferramenta Separar feições sobrepostas (assets/icons/ferramentas/separar-sobrepostas.svg) */
+.icone-separar-sobrepostas {
+    -webkit-mask-image: url("../assets/icons/ferramentas/separar-sobrepostas.svg");
+    mask-image: url("../assets/icons/ferramentas/separar-sobrepostas.svg");
+}
+
 /* ícone provisório da ferramenta Desenhar linha (assets/icons/ferramentas/vector-line.svg) */
 .icone-vector-line {
     -webkit-mask-image: url("../assets/icons/ferramentas/vector-line.svg");

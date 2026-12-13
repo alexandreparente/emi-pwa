@@ -325,15 +325,9 @@ export function iniciarEdicao(mapa, notify) {
     // --- caixa de ferramentas
     const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Selecionar vale fora da edição (ui/ferramentas.js)
     const bEditar = byId('ferr-editar');
-    const bColar = byId('ferr-colar'), caixaFerramentas = byId('caixa-ferramentas');
+    const bColar = byId('ferr-colar');
+    let recolhida = false;   // ferramentas de edição recolhidas pelo grupo Ferramentas (a edição continua)
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
-    /** Separador da caixa sem botão visível entre ele e o anterior (ou o começo) fica oculto */
-    function ocultarSeparadores() {
-        let visivel = false;
-        for (const el of caixaFerramentas.children) {
-            if (el.classList.contains('ferramenta-sep')) { el.hidden = !visivel; visivel = false; } else if (!el.hidden) visivel = true;
-        }
-    }
     function botoes() {
         const c = camada();
         const consulta = !c && !!(camadaVetorial(state.selecionada) || {}).consulta;   // camada de consulta: o Editar fica inativo e a dica diz por quê
@@ -345,10 +339,9 @@ export function iniciarEdicao(mapa, notify) {
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
         // desenho: só o botão do tipo da camada em edição (na camada mista, os três); fora da edição, nenhum
         const tipo = (c || camadaVetorial(state.selecionada) || {}).tipo || 'poligono';
-        DESENHO.forEach(t => { byId('ferr-' + t).hidden = !c || (tipo !== 'misto' && tipo !== t); });
+        DESENHO.forEach(t => { byId('ferr-' + t).hidden = !c || recolhida || (tipo !== 'misto' && tipo !== t); });
         // as ferramentas de edição só aparecem com a camada em edição; o separador de um grupo todo oculto some junto
-        SO_NA_EDICAO.forEach(n => { byId('ferr-' + n).hidden = !c; });
-        ocultarSeparadores();
+        SO_NA_EDICAO.forEach(n => { byId('ferr-' + n).hidden = !c || recolhida; });   // os separadores, ui/ferramentas.js
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);
@@ -562,7 +555,14 @@ export function iniciarEdicao(mapa, notify) {
         if (!mesma) comecar(id);
     });
     bus.on('encerrar-edicao', () => { if (state.editando) terminar(); });
+    // grupo Ferramentas aberto (ui/ferramentas.js): as ferramentas de edição se recolhem, e a camada continua em edição
+    bus.on('grupo-ferramentas', (aberto) => {
+        recolhida = aberto;
+        if (aberto && !['pan', 'selecionar'].includes(state.ferramenta)) definirFerramenta('selecionar');
+        botoes();
+    });
     bEditar.addEventListener('click', () => {
+        if (state.editando && recolhida) { bus.emit('fechar-ferramentas'); return; }   // volta a mostrar as de edição
         if (state.editando) { sair(); return; }
         if (camadaEditavel(state.selecionada)) comecar(state.selecionada);
         else notify(camadaPorId(state.selecionada) ? 'Camada de imagem: não se edita.' : 'Selecione na lista a camada a editar.');

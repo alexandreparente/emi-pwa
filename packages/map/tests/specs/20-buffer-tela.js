@@ -22,6 +22,7 @@ module.exports = {
             return state.camadas.map(c => ({ nome: c.nome, tipo: c.tipo, n: c.feicoes.length, props: c.feicoes.map(f => f.properties), geoms: c.feicoes.map(f => f.geometry) }));
         });
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.selecionada = null; bus.emit('selecionada', null); });
+        await page.click('#ferr-ferramentas');   // abre o grupo Ferramentas
         afirmar.ok(await page.isDisabled('#ferr-buffer') && await page.isDisabled('#ferr-centroide'), 'sem camada selecionada, Buffer e Centroide inativos');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
         await page.click('.camada-item:has-text("lote") [title="Enquadrar"]');

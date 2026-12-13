@@ -32,6 +32,7 @@ module.exports = {
         afirmar.igual((await estado()).copiada, null, 'sem cópia no começo');
 
         // caixa de ferramentas: Copiar feição e Criar camada da seleção, com a feição selecionada da camada selecionada
+        await page.click('#ferr-ferramentas');   // Criar camada da seleção fica no grupo Ferramentas
         const caixa = () => page.evaluate(() => ['ferr-copiar', 'ferr-camada-selecao'].map(i => document.getElementById(i).disabled));
         await page.click('.camada-item:has-text("lote") .queue-item-name');
         afirmar.igual(await caixa(), [true, true], 'sem feição selecionada: Copiar e Criar camada da seleção inativos');

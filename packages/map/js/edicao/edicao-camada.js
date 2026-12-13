@@ -17,7 +17,7 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
 /**
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho (Terra Draw, globais
  * terraDraw e terraDrawLeafletAdapter, sobre o Leaflet) e liga a caixa de ferramentas; sem camada em edição o desenho fica
- * vazio e as ferramentas, inativas. Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
+ * vazio e as ferramentas de edição ficam ocultas (só aparecem com a camada em edição). Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
  * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada), ativo com um
  * polígono ou uma linha selecionados, simples ou múltiplos (só as partes atravessadas se dividem; a original fica com o
  * maior pedaço de cada uma e com as partes intactas, e os outros pedaços viram feições com os atributos copiados), unir (unir.js), ativo
@@ -55,6 +55,8 @@ const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point:
 const tipoDe = (f) => f && tipoDaGeometria(f.geometry.type);
 const GUIAS = ['selectionPoint', 'midPoint', 'closingPoint', 'snappingPoint', 'coordinatePoint', 'currentlyDrawing'];
 /** Ferramenta → tipos de camada em que ela vale (as outras valem em todas) */
+/** Ferramentas que só aparecem com uma camada em edição (as de desenho também, só a do tipo da camada) */
+const SO_NA_EDICAO = ['salvar', 'desfazer', 'refazer', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir', 'colar'];
 /** Botões de desenho, um por tipo de camada */
 const DESENHO = ['poligono', 'linha', 'ponto'];
 const SO_EM = { poligono: ['poligono', 'misto'], linha: ['linha', 'misto'], ponto: ['ponto', 'misto'], dividir: ['poligono', 'linha', 'misto'], unir: ['poligono', 'linha', 'misto'], sobrepostas: ['poligono', 'misto'], vertice: ['poligono', 'linha', 'misto'] };
@@ -323,8 +325,15 @@ export function iniciarEdicao(mapa, notify) {
     // --- caixa de ferramentas
     const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Selecionar vale fora da edição (ui/ferramentas.js)
     const bEditar = byId('ferr-editar');
-    const bColar = byId('ferr-colar');
+    const bColar = byId('ferr-colar'), caixaFerramentas = byId('caixa-ferramentas');
     const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
+    /** Separador da caixa sem botão visível entre ele e o anterior (ou o começo) fica oculto */
+    function ocultarSeparadores() {
+        let visivel = false;
+        for (const el of caixaFerramentas.children) {
+            if (el.classList.contains('ferramenta-sep')) { el.hidden = !visivel; visivel = false; } else if (!el.hidden) visivel = true;
+        }
+    }
     function botoes() {
         const c = camada();
         const consulta = !c && !!(camadaVetorial(state.selecionada) || {}).consulta;   // camada de consulta: o Editar fica inativo e a dica diz por quê
@@ -334,10 +343,12 @@ export function iniciarEdicao(mapa, notify) {
         bEditar.title = c ? 'Terminar edição' : consulta ? 'Apenas consulta' : 'Editar camada';
         bEditar.toggleAttribute('data-dica-sempre', consulta);
         botoesFerramenta.forEach(b => { b.disabled = !c || (SO_EM[b.dataset.ferramenta] && !SO_EM[b.dataset.ferramenta].includes(c.tipo)); });
-        // desenho: só o botão do tipo da camada (em edição ou, fora dela, a selecionada na lista; sem camada vetorial, o de
-        // polígono, inativo); na camada mista, os três
+        // desenho: só o botão do tipo da camada em edição (na camada mista, os três); fora da edição, nenhum
         const tipo = (c || camadaVetorial(state.selecionada) || {}).tipo || 'poligono';
-        DESENHO.forEach(t => { byId('ferr-' + t).hidden = tipo !== 'misto' && tipo !== t; });
+        DESENHO.forEach(t => { byId('ferr-' + t).hidden = !c || (tipo !== 'misto' && tipo !== t); });
+        // as ferramentas de edição só aparecem com a camada em edição; o separador de um grupo todo oculto some junto
+        SO_NA_EDICAO.forEach(n => { byId('ferr-' + n).hidden = !c; });
+        ocultarSeparadores();
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);

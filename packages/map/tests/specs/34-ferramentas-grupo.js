@@ -6,7 +6,7 @@ const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'Lote' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] });
-const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-trilha'];
+const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-trilha'];
 
 module.exports = {
     nome: 'Caixa de ferramentas: Ferramentas mostra e oculta o grupo dele, exclusivo com Editar',
@@ -20,7 +20,7 @@ module.exports = {
         await page.click('#ferr-ferramentas');
         let v = await vistos();
         const i = v.indexOf('ferr-ferramentas');
-        afirmar.igual(v.slice(i, i + 5), ['ferr-ferramentas', ...GRUPO], 'Ferramentas aberto: os quatro botões logo abaixo dele');
+        afirmar.igual(v.slice(i, i + 1 + GRUPO.length), ['ferr-ferramentas', ...GRUPO], 'Ferramentas aberto: os botões dele logo abaixo');
         afirmar.ok(await aberto() && await page.evaluate(() => document.getElementById('ferr-ferramentas').classList.contains('ativa')), 'Ferramentas destacado e aria-expanded');
         await page.click('#ferr-ferramentas');
         afirmar.ok(!(await vistos()).some(id => GRUPO.includes(id)), 'tocar de novo fecha o grupo');

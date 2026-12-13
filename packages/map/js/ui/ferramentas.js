@@ -7,7 +7,7 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  * botão); as ferramentas se excluem;
  * as de desenho só com camada em edição (edicao/ as deixa inativas). O que cada ferramenta faz fica nas seções (camadas/,
  * edicao/, gps/), que escutam 'ferramenta'.
- * O botão Ferramentas mostra e oculta o grupo dele (Criar camada da seleção, Centroide, Buffer, Gravar trilha), exclusivo
+ * O botão Ferramentas mostra e oculta o grupo dele (os botões com data-grupo="ferramentas" no app.html), exclusivo
  * com as ferramentas de edição (aberto na edição, elas se recolhem e a camada continua em edição; Editar as mostra de novo); separadores sem botão à vista entre eles ficam ocultos.
  * Atalhos: Esc volta a Selecionar; Ctrl+Z e Ctrl+Y vão aos botões Desfazer e Refazer.
  * Recebe: nada. Devolve: nada.

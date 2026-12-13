@@ -14,7 +14,7 @@ import { refreshSelect, sincronizarSelect } from '#interface/componentes/govbr-d
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
-import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
+import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * Card 1. Camadas: a lista das camadas (state.camadas) e o desenho delas no mapa.
@@ -637,6 +637,25 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`, 'sucesso');
     });
     /** Camada feita de outra (centroides, buffer): "<origem> (<sufixo>)", nova a cada vez */
+    // Duplicar (botão do grupo Ferramentas): a camada vetorial selecionada inteira (na camada em edição, como está no
+    // desenho; todas as feições, também as que o filtro esconde), com o estilo, os rótulos, as colunas e o filtro, numa
+    // camada nova "<nome> (cópia)"; a de consulta (FlatGeobuf, só a área visível) não se duplica
+    const bDuplicar = byId('ferr-duplicar');
+    const duplicavel = () => camadaEditavel(state.selecionada);
+    const estadoDuplicar = () => { bDuplicar.disabled = !duplicavel(); };
+    ['selecionada', 'camadas', 'edicao'].forEach(ev => bus.on(ev, estadoDuplicar));
+    estadoDuplicar();
+    bDuplicar.addEventListener('click', () => {
+        const c = duplicavel();
+        if (!c) return;
+        const fs = (state.editando === c.id ? state.rascunho : c.feicoes).filter(f => f && f.geometry)
+            .map(f => ({ type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) }));
+        const { id, nome, origem, consulta, feicoes, ...resto } = c;
+        const copia = JSON.parse(JSON.stringify(resto));
+        const novo = nomeUnico(`${c.nome} (cópia)`, state.camadas);
+        adicionar({ ...copia, id: novoId(), nome: novo, origem: 'criada', visivel: true, feicoes: fs }, false);
+        notify(`Camada "${novo}" criada com ${contarFeicoes(fs.length)}.`, 'sucesso');
+    });
     bus.on('criar-camada-derivada', ({ origem, sufixo, tipo, campos = [], feicoes }) => {
         const nome = nomeUnico(`${origem.nome} (${sufixo})`, state.camadas);
         adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: sanearCampos(campos), feicoes }, false);

@@ -556,7 +556,8 @@ export function iniciarEdicao(mapa, notify) {
     });
     bus.on('encerrar-edicao', () => { if (state.editando) terminar(); });
     // grupo Ferramentas aberto (ui/ferramentas.js): as ferramentas de edição se recolhem, e a camada continua em edição
-    bus.on('grupo-ferramentas', (aberto) => {
+    bus.on('grupo-ferramentas', (grupo) => {
+        const aberto = !!grupo;
         recolhida = aberto;
         if (aberto && !['pan', 'selecionar'].includes(state.ferramenta)) definirFerramenta('selecionar');
         botoes();

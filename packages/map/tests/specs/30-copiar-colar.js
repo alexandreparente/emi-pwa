@@ -85,7 +85,8 @@ module.exports = {
         afirmar.ok(await page.isDisabled('#ferr-colar'), 'fora da edição: Colar inativo');
 
         // na camada nova de polígonos: entra como feição nova, só a geometria, e fica selecionada
-        await page.click('#ferr-adicionar');
+        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await page.click('#ferr-nova');
         await page.fill('#camada-nova-nome', 'Copiados');
         await page.click('#camada-nova-ok');
         await page.waitForFunction(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);

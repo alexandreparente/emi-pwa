@@ -100,11 +100,13 @@ module.exports = {
         await page.click('#settings-close');
         afirmar.igual(r.gps, { ligado: false, rotulo: 'GPS', dica: 'GPS desligado', texto: false }, 'rodapé: switch GPS desligado, sem o texto da posição');
         // Adicionar camada (caixa de ferramentas): janela com Nome e Tipo; Cancelar não cria; OK cria a camada já em edição
-        await page.click('#ferr-adicionar');
+        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await page.click('#ferr-nova');
         await page.waitForSelector('#camada-nova-dialog[open]');
         await page.click('#camada-nova-dialog .br-button.secondary');
         afirmar.ok(!(await page.$('.camada-item')), 'Cancelar não cria camada');
-        await page.click('#ferr-adicionar');
+        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await page.click('#ferr-nova');
         await page.fill('#camada-nova-nome', 'Cercas');
         afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('#camada-nova-tipo .br-radio input')].map(r => r.value + (r.checked ? '*' : ''))), ['poligono*', 'linha', 'ponto'], 'Tipo em radio, Polígono marcado');
         await page.click('label[for="camada-nova-tipo-linha"]');
@@ -158,7 +160,8 @@ module.exports = {
         afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
         afirmar.igual(s.abas, 'none', 'abas da barra ocultas com ela fechada');
         afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra flutuante no meio da base do mapa, à esquerda da caixa');
-        await pg.click('#ferr-adicionar');
+        if (!(await pg.isVisible('#ferr-nova'))) await pg.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await pg.click('#ferr-nova');
         await pg.waitForSelector('#camada-nova-dialog[open]');
         await pg.fill('#camada-nova-nome', 'Abas');
         await pg.click('#camada-nova-ok');

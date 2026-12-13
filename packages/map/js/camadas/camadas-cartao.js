@@ -391,7 +391,8 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         d.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => d.close()));
         fecharPeloFundo(d);
     });
-    byId('ferr-adicionar').addEventListener('click', () => {
+    byId('ferr-abrir').addEventListener('click', () => byId('camadas-arquivo').click());   // Abrir arquivo: o mesmo de Carregar camadas
+    byId('ferr-nova').addEventListener('click', () => {
         nomeNovo.value = '';
         dlgNova.showModal();
         nomeNovo.focus();

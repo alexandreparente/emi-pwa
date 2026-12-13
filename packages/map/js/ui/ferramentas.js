@@ -7,8 +7,9 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  * botão); as ferramentas se excluem;
  * as de desenho só com camada em edição (edicao/ as deixa inativas). O que cada ferramenta faz fica nas seções (camadas/,
  * edicao/, gps/), que escutam 'ferramenta'.
- * O botão Ferramentas mostra e oculta o grupo dele (os botões com data-grupo="ferramentas" no app.html), exclusivo
- * com as ferramentas de edição (aberto na edição, elas se recolhem e a camada continua em edição; Editar as mostra de novo); separadores sem botão à vista entre eles ficam ocultos.
+ * Os botões de grupo (Adicionar camada, Ferramentas; data-abre no app.html) mostram e ocultam os botões do grupo,
+ * um grupo de cada vez, exclusivos com as ferramentas de edição (aberto na edição, elas se recolhem e a camada continua em
+ * edição; Editar as mostra de novo); separadores sem botão à vista entre eles ficam ocultos.
  * Atalhos: Esc volta a Selecionar; Ctrl+Z e Ctrl+Y vão aos botões Desfazer e Refazer.
  * Recebe: nada. Devolve: nada.
  */
@@ -44,22 +45,26 @@ export function iniciarFerramentas() {
     new MutationObserver(() => { ocultarSeparadores(); rolagem(); }).observe(caixa, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     ocultarSeparadores();
 
-    // Ferramentas: mostra e oculta os botões do grupo (data-grupo="ferramentas"); exclusivo com as ferramentas de edição:
-    // aberto na edição, elas se recolhem (bus 'grupo-ferramentas'; a camada continua em edição); Editar, com elas
-    // recolhidas, e começar a edição fecham o grupo
-    const bGrupo = byId('ferr-ferramentas'), grupo = [...caixa.querySelectorAll('[data-grupo="ferramentas"]')];
-    const aberto = () => bGrupo.getAttribute('aria-expanded') === 'true';
-    function mostrarGrupo(abrir) {
-        if (abrir === aberto()) return;
-        grupo.forEach(b => { b.hidden = !abrir; });
-        bGrupo.classList.toggle('ativa', abrir);
-        bGrupo.setAttribute('aria-expanded', String(abrir));
-        bGrupo.title = abrir ? 'Ocultar as ferramentas' : 'Ferramentas';
-        bus.emit('grupo-ferramentas', abrir);
+    // Grupos: o botão com data-abre="<grupo>" mostra e oculta os botões com data-grupo="<grupo>", logo abaixo dele; um
+    // grupo aberto de cada vez, e exclusivo com as ferramentas de edição: aberto na edição, elas se recolhem (bus
+    // 'grupo-ferramentas', com o nome do grupo ou null; a camada continua em edição); Editar, com elas recolhidas, e
+    // começar a edição fecham o grupo aberto
+    const abridores = [...caixa.querySelectorAll('[data-abre]')];
+    let aberto = null;
+    function abrirGrupo(nome) {
+        if (nome === aberto) return;
+        aberto = nome;
+        caixa.querySelectorAll('[data-grupo]').forEach(b => { b.hidden = b.dataset.grupo !== nome; });
+        abridores.forEach(b => {
+            const sim = b.dataset.abre === nome;
+            b.classList.toggle('ativa', sim);
+            b.setAttribute('aria-expanded', String(sim));
+        });
+        bus.emit('grupo-ferramentas', nome);
     }
-    bGrupo.addEventListener('click', () => mostrarGrupo(!aberto()));
-    bus.on('fechar-ferramentas', () => mostrarGrupo(false));
-    bus.on('edicao', () => { if (state.editando) mostrarGrupo(false); });
+    abridores.forEach(b => b.addEventListener('click', () => abrirGrupo(aberto === b.dataset.abre ? null : b.dataset.abre)));
+    bus.on('fechar-ferramentas', () => abrirGrupo(null));
+    bus.on('edicao', () => { if (state.editando) abrirGrupo(null); });
 
     document.addEventListener('keydown', (e) => {
         if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;

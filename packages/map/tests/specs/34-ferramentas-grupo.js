@@ -1,5 +1,5 @@
 /* Caixa de ferramentas, grupos (Chromium): Ferramentas mostra e oculta os botões dele (Criar camada da seleção, Centroide,
- * Buffer, Gravar trilha), logo abaixo; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
+ * Buffer, Gravar trilha), logo abaixo, e Adicionar camada, os dele (Nova camada, Abrir arquivo), um grupo de cada vez; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
  * começar a edição fecha as Ferramentas, e abrir as Ferramentas na edição recolhe as de edição, sem terminar a edição;
  * Editar (ou fechar as Ferramentas) as mostra de novo, e com elas à vista Editar termina a edição. */
 const { afirmar } = require('../lib');
@@ -24,6 +24,23 @@ module.exports = {
         afirmar.ok(await aberto() && await page.evaluate(() => document.getElementById('ferr-ferramentas').classList.contains('ativa')), 'Ferramentas destacado e aria-expanded');
         await page.click('#ferr-ferramentas');
         afirmar.ok(!(await vistos()).some(id => GRUPO.includes(id)), 'tocar de novo fecha o grupo');
+
+        // Adicionar camada: Nova camada e Abrir arquivo logo abaixo; um grupo aberto de cada vez
+        await page.click('#ferr-adicionar');
+        v = await vistos();
+        afirmar.igual(v.slice(0, 3), ['ferr-adicionar', 'ferr-nova', 'ferr-abrir'], 'Adicionar camada: Nova camada e Abrir arquivo logo abaixo');
+        await page.click('#ferr-ferramentas');
+        v = await vistos();
+        afirmar.ok(!v.includes('ferr-nova') && GRUPO.every(id => v.includes(id)), 'abrir Ferramentas fecha Adicionar camada');
+        await page.click('#ferr-adicionar');
+        v = await vistos();
+        afirmar.ok(v.includes('ferr-nova') && !v.some(id => GRUPO.includes(id)), 'e o contrário');
+        const [seletor] = await Promise.all([page.waitForEvent('filechooser'), page.click('#ferr-abrir')]);
+        afirmar.ok(seletor.isMultiple(), 'Abrir arquivo abre a escolha de arquivos (vários de uma vez)');
+        await page.click('#ferr-nova');
+        await page.waitForSelector('#camada-nova-dialog[open]');
+        await page.click('#camada-nova-dialog .br-button.secondary');
+        await page.click('#ferr-adicionar');
 
         // com Ferramentas aberto, começar a edição fecha o grupo
         await page.setInputFiles('#camadas-arquivo', { name: 'lote.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(LOTE) });

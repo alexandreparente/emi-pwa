@@ -23,7 +23,8 @@ module.exports = {
         }));
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
 
-        await page.click('#ferr-adicionar');
+        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await page.click('#ferr-nova');
         await page.fill('#camada-nova-nome', 'Vértices');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');

@@ -405,6 +405,21 @@ svg.icone {
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/border-none.svg");
 }
 
+.icone-file-circle-plus {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-circle-plus.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/file-circle-plus.svg");
+}
+
+.icone-folder-open {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/folder-open.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/folder-open.svg");
+}
+
+.icone-tape {
+    -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tape.svg");
+    mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/tape.svg");
+}
+
 .icone-toolbox {
     -webkit-mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/toolbox.svg");
     mask-image: url("../../../vendor/icons/fontawesome-free/svg/solid/toolbox.svg");

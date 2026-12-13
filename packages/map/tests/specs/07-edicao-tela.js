@@ -26,7 +26,8 @@ module.exports = {
         };
         const itemMenu = (texto) => page.click(`.menu-contexto .br-item:has-text("${texto}")`);
 
-        await page.click('#ferr-adicionar');
+        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
+        await page.click('#ferr-nova');
         await page.fill('#camada-nova-nome', 'Lotes');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba

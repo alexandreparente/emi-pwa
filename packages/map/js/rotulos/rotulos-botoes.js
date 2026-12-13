@@ -146,7 +146,7 @@ export function iniciarRotulos(mapa) {
     const agendar = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
 
     /** Os dois botões mostram o estado da camada selecionada; sem camada vetorial selecionada, ficam inativos */
-    const BOTOES = [[bRotulos, 'rotulos', 'Rótulos', 'a coluna escolhida nas propriedades'], [bMedidas, 'medidas', 'Rotular medidas', 'as medidas']];
+    const BOTOES = [[bRotulos, 'rotulos', 'Rótulos das feições', 'a coluna escolhida nas propriedades'], [bMedidas, 'medidas', 'Rotular medidas', 'as medidas']];
     function atualizarBotoes() {
         const c = camadaVetorial(state.selecionada);
         BOTOES.forEach(([b, chave, nome]) => {

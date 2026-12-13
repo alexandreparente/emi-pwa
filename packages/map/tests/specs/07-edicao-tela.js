@@ -90,10 +90,11 @@ module.exports = {
 
         // rótulos: nome e medidas da camada em edição; padrão do polígono: só a área; Configurações > Rótulos acrescenta
         // perímetro, lados e nº dos vértices
+        // Rótulos (grupo): abre, toca nos botões e fecha (na edição, as ferramentas de edição voltam)
+        const tocarRotulos = async (...ids) => { await page.click('#ferr-grupo-rotulos'); for (const id of ids) await page.click(id); await page.click('#ferr-grupo-rotulos'); };
         const rotulos = () => page.evaluate(() => ({ area: [...document.querySelectorAll('.rotulo-area')].map(e => e.innerText.replace(/\s+/g, ' ')),
             lados: document.querySelectorAll('.rotulo-segmento').length, vertices: [...document.querySelectorAll('.rotulo-vertice')].map(e => e.innerText) }));
-        await page.click('#ferr-rotulos');
-        await page.click('#ferr-medidas');
+        await tocarRotulos('#ferr-rotulos', '#ferr-medidas');
         await page.waitForTimeout(300);
         let rot = await rotulos();
         afirmar.ok(rot.area.some(t => /^Lote 1 \d+,\d+ ha$/.test(t)) && rot.lados === 0 && rot.vertices.length === 0, 'rótulos padrão (nome e área): ' + JSON.stringify(rot));
@@ -129,8 +130,7 @@ module.exports = {
         afirmar.ok(rot.area.length && rot.area.every(t => /^\d+,\d+ ha$/.test(t)), 'Sem rótulo: só a área: ' + JSON.stringify(rot));
         await nomeFeicao('camada');
         afirmar.ok((await rotulos()).area.some(t => /^Lote 1 /.test(t)), 'Definido nas propriedades da camada: volta o nome');
-        await page.click('#ferr-rotulos');
-        await page.click('#ferr-medidas');
+        await tocarRotulos('#ferr-rotulos', '#ferr-medidas');
         await page.waitForTimeout(200);
         afirmar.igual(await page.evaluate(() => document.querySelectorAll('.rotulo-mapa').length), 0, 'rótulos desligados');
 
@@ -196,11 +196,11 @@ module.exports = {
         });
         afirmar.igual(textos.rotulo, 'observacao', 'coluna do rótulo guardada na camada');
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-rotulos');
+        await tocarRotulos('#ferr-rotulos');
         await page.waitForSelector('.rotulo-mapa strong', { state: 'attached' });
         const textosRotulo = await page.$$eval('.rotulo-mapa strong', ls => ls.map(l => l.textContent).sort());
         afirmar.ok(textosRotulo.length > 0 && textosRotulo.every(t => /^Obs \d$/.test(t)), 'rótulos com a observação: ' + textosRotulo.join(', '));
-        await page.click('#ferr-rotulos');
+        await tocarRotulos('#ferr-rotulos');
         await page.evaluate(async () => {   // devolve nome e observação, que o resto do teste confere
             const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             state.camadas[0].feicoes.forEach((f, i) => { f.properties = window.__props[i]; });

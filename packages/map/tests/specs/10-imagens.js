@@ -133,6 +133,7 @@ module.exports = {
         const botoesRotulo = () => page.evaluate(() => ['ferr-rotulos', 'ferr-medidas'].map(id => { const b = document.getElementById(id);
             return b.disabled ? 'inativo' : b.classList.contains('ativa') && b.getAttribute('aria-pressed') === 'true' ? 'ligado' : 'desligado'; }));
         await page.click('.camada-item:nth-child(1) .queue-item-name');
+        await page.click('#ferr-grupo-rotulos');   // o grupo Rótulos: Rótulos das feições e Rotular medidas
         afirmar.igual(await botoesRotulo(), ['desligado', 'desligado'], 'camada vetorial selecionada: botões clicáveis, desligados');
         await page.click('#ferr-rotulos');
         afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'Rótulos ligado na camada');

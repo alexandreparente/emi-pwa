@@ -143,6 +143,11 @@ export function iniciarEdicao(mapa, notify) {
         ultimoAviso = Date.now();
         notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
     }, () => carregando, () => opcoesLeaflet(camada() || {}));
+    // o Terra Draw só aceita o pointerup no próprio mapa: o toque numa feição desenhada pelo Leaflet (fora da edição ou na
+    // camada selecionada com a em edição inerte) termina no caminho, e o desenho fica preso no estado de arrasto (o cursor
+    // não muda sobre os vértices até o próximo toque no mapa). O pointerup de dentro do mapa é repassado ao mapa
+    const elMapa = mapa.getContainer();
+    elMapa.addEventListener('pointerup', (e) => { if (e.target !== elMapa && e.isPrimary) elMapa.dispatchEvent(new PointerEvent('pointerup', e)); });
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     mapa.createPane('erros-geometria').style.zIndex = '660';
     const marcasErro = L.layerGroup().addTo(mapa);

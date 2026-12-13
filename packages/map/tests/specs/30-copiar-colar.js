@@ -2,7 +2,7 @@
  * ferramentas, na edição) fica inativo sem cópia; colar numa camada de outro tipo é recusado, com aviso, sem mudar o
  * desenho; numa camada do mesmo tipo, a geometria entra como feição nova, sem os atributos, e fica selecionada; as opções
  * de feição do menu valem só para a camada selecionada (noutra, só Copiar coordenada daqui). */
-const { afirmar } = require('../lib');
+const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y, d) => ({ type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] });
@@ -31,19 +31,37 @@ module.exports = {
         await page.waitForTimeout(500);
         afirmar.igual((await estado()).copiada, null, 'sem cópia no começo');
 
-        // com outra camada selecionada (ruas, a última carregada), o menu sobre o lote só tem Copiar coordenada daqui
+        // caixa de ferramentas: Copiar feição e Criar camada da seleção, com a feição selecionada da camada selecionada
+        const caixa = () => page.evaluate(() => ['ferr-copiar', 'ferr-camada-selecao'].map(i => document.getElementById(i).disabled));
+        await page.click('.camada-item:has-text("lote") .queue-item-name');
+        afirmar.igual(await caixa(), [true, true], 'sem feição selecionada: Copiar e Criar camada da seleção inativos');
+        const meio = await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return [m.x + m.width / 2, m.y + m.height / 2]; });
+        await ligarSelecionar(page);
+        await page.mouse.click(...meio);
+        await page.waitForTimeout(300);
+        afirmar.igual(await caixa(), [false, false], 'com a feição do lote selecionada: os dois ativos');
+        await page.click('#ferr-copiar');
+        afirmar.igual((await estado()).copiada.coordinates[0][0], [-47.902, -15.802], 'Copiar feição (caixa): a geometria do lote');
+        await page.click('#ferr-camada-selecao');
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 4);
+        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.camada-item[data-camada]')].some(e => /lote \(seleção\)/.test(e.innerText))), 'Criar camada da seleção (caixa): "lote (seleção)"');
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoCopiada = null; bus.emit('feicao-copiada', null); });
+        await page.click('#ferr-selecionar');   // volta a só mover o mapa
+
+        // com outra camada selecionada (ruas), o menu sobre o lote só tem Copiar coordenada daqui
         const centro = await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return { x: m.x + m.width / 2, y: m.y + m.height / 2 }; });
         const menu = async () => {
             await page.mouse.click(centro.x, centro.y, { button: 'right' });
             await page.waitForSelector('.menu-contexto:not([hidden])');
             return page.evaluate(() => [...document.querySelectorAll('.menu-contexto .br-item')].map(b => b.textContent.trim()));
         };
+        await page.click('.camada-item:has-text("ruas") .queue-item-name');
         afirmar.igual(await menu(), ['Copiar coordenada daqui'], 'feição de camada não selecionada: só Copiar coordenada daqui');
         await page.keyboard.press('Escape');
         await page.mouse.click(5, 5);
 
         // Copiar feição no centro do lote (sobre o fundo), com o lote selecionado: vale a do lote, só a geometria
-        await page.click('.camada-item:has-text("lote") .queue-item-name');
+        await page.click('.camada-item:has-text("lote"):not(:has-text("seleção")) .queue-item-name');
         await page.mouse.click(centro.x, centro.y, { button: 'right' });
         await page.waitForSelector('.menu-contexto:not([hidden])');
         const itens = await page.evaluate(() => [...document.querySelectorAll('.menu-contexto .br-item')].map(b => b.textContent.trim()));

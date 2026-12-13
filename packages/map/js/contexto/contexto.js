@@ -3,7 +3,7 @@ import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feic
 import { contemPonto } from '../nucleo/edicao/jsts.js';
 import { ROTULO_TIPO } from '../nucleo/camadas-regras.js';
 import { coordenadaParaCopiar, textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
-import { criar } from '#interface/componentes/dom.js';
+import { byId, criar } from '#interface/componentes/dom.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
@@ -22,6 +22,8 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    (na de consulta, FlatGeobuf, é o jeito de editar a feição numa camada comum).
  *  - Na camada em edição: Excluir feição (bus 'excluir-feicao').
  *    Excluir vértice fica na caixa de ferramentas.
+ * Na caixa de ferramentas, Copiar feição e Criar camada da seleção fazem o mesmo com a feição selecionada da camada
+ * selecionada (inativos sem ela).
  * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
  */
 const ALCANCE = 12;   // px do toque até uma linha ou um ponto
@@ -158,4 +160,23 @@ export function iniciarContexto(mapa, notify) {
         dlg.showModal();
         x.focus();
     }
+
+    // --- caixa de ferramentas: Copiar feição e Criar camada da seleção, para a feição selecionada (state.feicaoAtual) da
+    // camada selecionada; inativos sem feição selecionada
+    const bCopiar = byId('ferr-copiar'), bCamada = byId('ferr-camada-selecao');
+    function feicaoSelecionada() {
+        const a = state.feicaoAtual, c = a && camadaPorId(a.camada);
+        if (!c || c.id !== state.selecionada) return null;
+        const f = c.id === state.editando ? state.rascunho.find(x => x.id === a.chave) : c.feicoes[a.chave];
+        return f ? { camada: c, feicao: f } : null;
+    }
+    function botoesSelecao() {
+        const s = feicaoSelecionada();
+        bCopiar.disabled = bCamada.disabled = !s;
+    }
+    bCopiar.addEventListener('click', () => { const s = feicaoSelecionada(); if (s) copiarFeicao(s.feicao); });
+    bCamada.addEventListener('click', () => { const s = feicaoSelecionada(); if (s) bus.emit('criar-camada-da-feicao', s.camada, s.feicao); });
+    ['feicao-atual', 'selecionada', 'edicao', 'rascunho', 'camadas'].forEach(ev => bus.on(ev, botoesSelecao));
+    botoesSelecao();
+
 }

@@ -1,6 +1,7 @@
 /* Feição selecionada no mapa antes de Editar (Chromium): o toque no caminho do Leaflet não pode deixar o Terra Draw preso no
  * estado de arrasto; em edição, o cursor muda sobre o vértice (mover) e sobre o ponto do meio (cruz), como quando a feição
- * é selecionada depois de Editar; sobre a feição, a mão de apontar. */
+ * é selecionada depois de Editar; sobre a feição, a mão de apontar; nas ferramentas que esperam o toque numa feição
+ * (Mesclar, Separar sobrepostas, Excluir vértice), a mão de apontar no mapa todo. */
 const { afirmar, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -26,6 +27,18 @@ module.exports = {
         afirmar.igual(await cursor(vertice), 'move', 'sobre o vértice, o cursor de mover');
         afirmar.igual(await cursor(lado), 'crosshair', 'sobre o ponto do meio, a cruz');
         afirmar.igual(await cursor([r.x - 60, r.y - 60]), 'grab', 'fora da feição, a mão do mapa');
+        const fora = [r.x - 80, r.y + r.h / 2];   // no mapa, à esquerda da feição
+        // Mesclar, Separar sobrepostas e Excluir vértice (esperam o toque numa feição): a mão de apontar no mapa todo
+        await page.mouse.click(...meio);
+        await page.waitForTimeout(200);
+        for (const id of ['ferr-unir', 'ferr-sobrepostas', 'ferr-vertice']) {
+            await page.click('#' + id);
+            afirmar.igual(await cursor(fora), 'pointer', id + ': a mão de apontar');
+            await page.click('#ferr-selecionar');
+            await page.mouse.click(...meio);   // a feição volta a ficar selecionada
+            await page.waitForTimeout(200);
+        }
+        afirmar.igual(await cursor(fora), 'grab', 'de volta a Selecionar, a mão do mapa fora da feição');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();
     },

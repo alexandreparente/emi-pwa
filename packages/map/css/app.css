@@ -1159,6 +1159,12 @@
     background: var(--ui-perigo);
 }
 
+/* edição, nas ferramentas que esperam o toque numa feição (Mesclar, Separar, Separar sobrepostas, Excluir vértice;
+   edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada do Leaflet */
+.leaflet-container.escolher-feicao:not(.leaflet-dragging) {
+    cursor: pointer;
+}
+
 .leaflet-container.rota-marcando {
     cursor: crosshair;
 }

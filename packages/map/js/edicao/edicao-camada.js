@@ -160,18 +160,19 @@ export function iniciarEdicao(mapa, notify) {
     elMapa.addEventListener('pointerup', (e) => { if (e.target !== elMapa && e.isPrimary) elMapa.dispatchEvent(new PointerEvent('pointerup', e)); });
     // com Selecionar, em edição, a mão de apontar sobre uma feição que se seleciona, como fora da edição (o Terra Draw só
     // muda o cursor sobre os vértices e os pontos do meio da selecionada; sem eles, deixa o cursor vazio: a mão do mapa)
-    let apontando = false;
+    // o 'pointer' no estilo do mapa é só daqui: o Terra Draw usa os outros (mover, cruz) ou o tira
     // (no document: depois do Terra Draw, que escuta no mapa e acerta o cursor a cada movimento)
+    const tirarApontar = () => { if (elMapa.style.cursor === 'pointer') elMapa.style.removeProperty('cursor'); };
     document.addEventListener('pointermove', (e) => {
-        if (!e.isPrimary || e.buttons || !elMapa.contains(e.target)) return;
+        if (!e.isPrimary || e.buttons) return;
         const pode = state.editando && !inerte && state.ferramenta === 'selecionar' && draw.getMode() === 'select';
-        if (apontando && elMapa.style.cursor !== 'pointer') apontando = false;   // o Terra Draw trocou o cursor
-        if (!pode || (elMapa.style.cursor && !apontando)) return;
+        if (!pode || !elMapa.contains(e.target)) { tirarApontar(); return; }   // fora do mapa (sobre a caixa, a pesquisa...), também
+        if (elMapa.style.cursor && elMapa.style.cursor !== 'pointer') return;   // o do Terra Draw (vértice, ponto do meio)
         const sobre = draw.getFeaturesAtPointerEvent(e, { pointerDistance: ALCANCE_LINHA, ignoreCoordinatePoints: true, ignoreClosingPoints: true, ignoreSnappingPoints: true, ignoreCurrentlyDrawing: true })
             .some(f => !GUIAS.some(g => f.properties[g]))
             || [...multis.keys()].some(k => k !== explodida && geometriaSobOToque(multis.get(k).geometry, { latlng: mapa.mouseEventToLatLng(e), containerPoint: mapa.mouseEventToContainerPoint(e) }));
-        if (sobre) { elMapa.style.cursor = 'pointer'; apontando = true; }
-        else if (apontando) { elMapa.style.removeProperty('cursor'); apontando = false; }
+        if (sobre) elMapa.style.cursor = 'pointer';
+        else tirarApontar();
     });
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     mapa.createPane('erros-geometria').style.zIndex = '660';
@@ -716,6 +717,14 @@ export function iniciarEdicao(mapa, notify) {
     });
 
     // --- ferramentas
+    // ferramentas que esperam o toque numa feição do mapa (Mesclar, Separar, Separar sobrepostas, Excluir vértice): a mão de
+    // apontar no lugar da mão de mover o mapa (app.css, .escolher-feicao)
+    const ESCOLHEM_FEICAO = ['unir', 'separar', 'sobrepostas', 'vertice'];
+    bus.on('ferramenta', (nome) => {
+        const sim = !!state.editando && ESCOLHEM_FEICAO.includes(nome);
+        elMapa.classList.toggle('escolher-feicao', sim);
+        if (sim) elMapa.style.removeProperty('cursor');   // o cursor que o Terra Draw deixou (mover, cruz)
+    });
     bus.on('ferramenta', (nome) => {
         if (nome !== 'selecionar' && explodida) {   // as outras ferramentas trabalham com a múltipla inteira
             const p = parteSel;

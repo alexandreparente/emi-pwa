@@ -6,7 +6,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
  * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
- * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>) e Mapa base (a lista dos
+ * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -82,6 +82,15 @@ montarConfiguracoes({
                 { sub: 'Ponto' },
                 { marcar: { id: 'rot-ponto-numero', rotulo: 'Nº do ponto' } },
                 { marcar: { id: 'rot-ponto-coordenadas', rotulo: 'Coordenadas geográficas' } },
+            ],
+        },
+        {
+            id: 'desenho', rotulo: 'Desenho',
+            blocos: [
+                { nota: 'Definem como as feições são traçadas e ajustadas na edição.' },
+                { sub: 'Aderência' },
+                { marcar: { id: 'des-aderencia', rotulo: 'Habilitar aderência' } },
+                { nota: 'Ao traçar, o ponto adere ao vértice ou à borda mais próxima das feições da camada em edição.' },
             ],
         },
         {

@@ -33,7 +33,7 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
 const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento', rotuloNome: 'rot-nome' };
 
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
-    const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'mapabase', 'rotas'] });
+    const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'desenho', 'mapabase', 'rotas'] });
     bus.on('abrir-configuracoes', (aba) => janela.abrir(aba));
     state.preferencias = await carregarPreferencias(notify);
     const mudar = (p) => {
@@ -49,6 +49,12 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             if (state.preferencias[chave] === campo.value) return;
             mudar({ ...state.preferencias, [chave]: campo.value });
         });
+    }
+    // aba Desenho: as caixas des-<opção> (preferencias.desenho)
+    for (const opcao of ['aderencia']) {
+        const caixa = byId('des-' + opcao);
+        caixa.checked = state.preferencias.desenho[opcao];
+        caixa.addEventListener('change', () => mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, [opcao]: caixa.checked } }));
     }
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;

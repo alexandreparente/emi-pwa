@@ -83,6 +83,11 @@ function distSegmento(p, a, b) {
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
+/** Aderência do traçado (Configurações > Desenho, preferencias.desenho.aderencia): ao vértice já traçado da própria feição
+ *  e ao vértice ou à borda das outras feições do desenho; desligada, nenhuma */
+const aderencia = (sim) => (sim ? { toCoordinate: true, toFeature: { toCoordinate: true, toLine: true } } : { toCoordinate: false });
+const MODOS_ADERENCIA = ['polygon', 'linestring', 'point'];
+
 function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
     const { TerraDraw, TerraDrawSelectMode, TerraDrawPolygonMode, TerraDrawLineStringMode, TerraDrawPointMode, ValidateNotSelfIntersecting } = globalThis.terraDraw;
     // polígono: as bordas não podem se cruzar (ao traçar e ao arrastar vértices); o aviso só sai quando o clique é recusado.
@@ -123,9 +128,9 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
                     midPointColor: COR_SEL, midPointOutlineColor: BRANCO, midPointWidth: 4,
                 },
             }),
-            new TerraDrawPolygonMode({ styles: { ...poli, ...pontos }, snapping: { toCoordinate: true }, showCoordinatePoints: true, validation: semCruzar }),
-            new TerraDrawLineStringMode({ styles: { ...lin, ...pontos }, snapping: { toCoordinate: true }, showCoordinatePoints: true }),
-            new TerraDrawPointMode({ styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
+            new TerraDrawPolygonMode({ styles: { ...poli, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
+            new TerraDrawLineStringMode({ styles: { ...lin, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true }),
+            new TerraDrawPointMode({ snapping: aderencia(true), styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
             new TerraDrawLineStringMode({ modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
         ],
     });
@@ -167,6 +172,10 @@ export function iniciarEdicao(mapa, notify) {
     const marcasErro = L.layerGroup().addTo(mapa);
     const limparErros = () => marcasErro.clearLayers();
     draw.start();
+    // Configurações > Desenho: a aderência vale na hora, também no meio de um traçado
+    const aplicarDesenho = () => { const d = state.preferencias.desenho; MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) })); };
+    aplicarDesenho();
+    bus.on('preferencias', aplicarDesenho);
     draw.setMode('static');
     let selecionado = null;      // id da feição selecionada no desenho
     // camada em edição inerte: outra camada está selecionada na lista. A edição continua (desenho, mudanças não salvas e

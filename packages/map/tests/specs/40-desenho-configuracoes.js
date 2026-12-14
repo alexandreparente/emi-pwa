@@ -1,0 +1,54 @@
+/* Configurações > Desenho (Chromium): a aba fica depois de Rótulos; Habilitar aderência (ligada por padrão) faz o ponto
+ * traçado perto do vértice de outra feição cair nele; desligada, o ponto fica onde foi tocado. */
+const { afirmar } = require('../lib');
+const { abrirMapa } = require('./01-carga');
+
+const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
+
+module.exports = {
+    nome: 'Configurações > Desenho: Habilitar aderência',
+    async run(ctx) {
+        const { page, erros } = await abrirMapa(ctx, 1400, 850);
+        const desenho = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.desenho);
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        const abas = await page.$$eval('#settings-dialog [id^="settings-tab-"]', ts => ts.map(t => t.textContent.trim()));
+        afirmar.igual(abas.slice(2, 4), ['Rótulos', 'Desenho'], 'aba Desenho depois de Rótulos');
+        await page.click('#settings-tab-desenho');
+        afirmar.ok(await page.isChecked('#des-aderencia') && (await desenho()).aderencia === true, 'Habilitar aderência ligada por padrão');
+        await page.click('#settings-close');
+
+        await page.setInputFiles('#camadas-arquivo', { name: 'q.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [quadrado] })) });
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(() => { const b = document.querySelector('[class*=leaflet-camada-] path').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+        await page.click('.camada-item[data-camada] .queue-item-name');
+        await page.click('#ferr-editar');
+        await page.waitForSelector('.camada-em-edicao');
+        // um triângulo à esquerda do quadrado, com o primeiro ponto a 6 px do vértice de baixo à esquerda (-47.95, -15.85)
+        const p1 = [r.x - 6, r.y + r.h + 4], p2 = [r.x - 120, r.y + r.h + 40], p3 = [r.x - 120, r.y + r.h - 80];
+        const tracar = async () => {
+            await page.click('#ferr-poligono');
+            for (const p of [p1, p2, p3]) { await page.mouse.click(...p); await page.waitForTimeout(120); }
+            await page.mouse.click(...p1);   // fecha no primeiro ponto
+            await page.waitForTimeout(300);
+            return page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const f = state.rascunho[state.rascunho.length - 1]; return f.geometry.coordinates[0][0]; });
+        };
+        const com = await tracar();
+        afirmar.ok(mesmoPonto(com, [-47.95, -15.85]), 'com aderência, o ponto cai no vértice do quadrado: ' + JSON.stringify(com));
+
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-desenho');
+        await page.click('label[for="des-aderencia"]');
+        await page.click('#settings-close');
+        afirmar.igual((await desenho()).aderencia, false, 'aderência desligada nas preferências');
+        const sem = await tracar();
+        afirmar.ok(!mesmoPonto(sem, [-47.95, -15.85]), 'sem aderência, o ponto fica onde foi tocado: ' + JSON.stringify(sem));
+        afirmar.igual(erros, [], 'sem erros no console');
+        await page.close();
+    },
+};
+
+/** Mesmo ponto (até a 9ª casa) */
+function mesmoPonto(a, b) { return Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9; }

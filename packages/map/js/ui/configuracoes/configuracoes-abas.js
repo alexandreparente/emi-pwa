@@ -95,6 +95,10 @@ montarConfiguracoes({
                 { sub: 'Distância de toque' },
                 { selecao: { id: 'des-distancia', rotulo: 'Distância de toque', opcoes: DISTANCIAS.map(d => [String(d), d + ' px' + (d === DESENHO_PADRAO.distancia ? ' (padrão)' : '')]), padrao: String(DESENHO_PADRAO.distancia) } },
                 { nota: 'Até onde o toque ou o clique alcança um vértice, uma feição, o ponto de fechamento ou o ponto de aderência. Vale a partir da próxima abertura do aplicativo.' },
+                { sub: 'Camada em edição' },
+                { campo: { id: 'des-cor', rotulo: 'Cor da feição em edição', tipo: 'cor', attrs: { value: DESENHO_PADRAO.cor } } },
+                { botoes: [{ id: 'des-cor-padrao', rotulo: 'Cor padrão', nome: 'Voltar à cor padrão da feição em edição' }] },
+                { nota: 'A feição selecionada fica em vermelho.' },
             ],
         },
         {

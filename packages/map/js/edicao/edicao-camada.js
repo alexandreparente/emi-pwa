@@ -48,7 +48,8 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * também em state.pendente) e 'feicao-atual' ({ camada, chave: id do desenho }, ao selecionar no mapa).
  * Recebe: o mapa Leaflet e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
-const COR = '#ff7a00', COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
+// COR: a cor da camada em edição, de Configurações > Desenho (preferencias.desenho.cor; laranja por padrão)
+const COR = () => state.preferencias.desenho.cor, COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
 const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', sobrepostas: 'static', vertice: 'static', pan: 'static' };
 const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point: 'point' };
 /** Tipo GeoJSON → tipo da feição ('poligono', 'linha', 'ponto'), simples ou múltipla */
@@ -109,12 +110,14 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
     // as partes da feição múltipla selecionada (parteDe) também ficam em vermelho
     // camada em edição inerte (outra camada selecionada na lista; properties.inerte): no estilo dela, como as demais
     const ine = (f) => (f.properties.inerte ? estiloInerte() : null);
-    const cor = (f) => (ine(f) ? ine(f).color : f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR);
+    const cor = (f) => (ine(f) ? ine(f).color : f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR());
     const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (ine(f) ? ine(f).weight : f.properties.alvo || f.properties.parteDe ? 3 : 2),
         fillOpacity: (f) => (ine(f) ? ine(f).fillOpacity : f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
         closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     const lin = { lineStringColor: cor, lineStringWidth: (f) => (ine(f) ? ine(f).weight : f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
-    return new TerraDraw({
+    // os estilos dos modos de desenho, devolvidos para a troca da cor (Configurações > Desenho) os reaplicar
+    const estilos = { polygon: { ...poli, ...pontos }, linestring: { ...lin, ...pontos }, point: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } };
+    const draw = new TerraDraw({
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
             new TerraDrawSelectMode({ pointerDistance,
@@ -130,12 +133,13 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
                     midPointColor: COR_SEL, midPointOutlineColor: BRANCO, midPointWidth: 4,
                 },
             }),
-            new TerraDrawPolygonMode({ pointerDistance, styles: { ...poli, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
-            new TerraDrawLineStringMode({ pointerDistance, styles: { ...lin, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true }),
-            new TerraDrawPointMode({ pointerDistance, snapping: aderencia(true), styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
+            new TerraDrawPolygonMode({ pointerDistance, styles: estilos.polygon, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
+            new TerraDrawLineStringMode({ pointerDistance, styles: estilos.linestring, snapping: aderencia(true), showCoordinatePoints: true }),
+            new TerraDrawPointMode({ pointerDistance, snapping: aderencia(true), styles: estilos.point }),
             new TerraDrawLineStringMode({ pointerDistance, modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
         ],
     });
+    return { draw, estilos };
 }
 
 /** Feição do desenho → feição da camada (a geometria e os atributos, sem as marcas do desenho) */
@@ -144,7 +148,7 @@ const paraCamada = (f) => ({ type: 'Feature', geometry: f.geometry, properties: 
 export function iniciarEdicao(mapa, notify) {
     let ultimoAviso = 0;
     let carregando = false;   // o app está pondo feições no desenho (addFeatures), sem a validação do traçado
-    const draw = criarDesenho(mapa, () => {
+    const { draw, estilos: estilosDesenho } = criarDesenho(mapa, () => {
         if (Date.now() - ultimoAviso < 2500) return;
         ultimoAviso = Date.now();
         notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
@@ -175,7 +179,16 @@ export function iniciarEdicao(mapa, notify) {
     const limparErros = () => marcasErro.clearLayers();
     draw.start();
     // Configurações > Desenho: a aderência vale na hora, também no meio de um traçado
-    const aplicarDesenho = () => { const d = state.preferencias.desenho; MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) })); };
+    let corAplicada = state.preferencias.desenho.cor;
+    const aplicarDesenho = () => {
+        const d = state.preferencias.desenho;
+        MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) }));
+        if (d.cor === corAplicada) return;
+        // a cor nova: o Terra Draw redesenha ao receber os estilos (os mesmos, que leem a cor na hora) e as múltiplas também
+        corAplicada = d.cor;
+        ['polygon', 'linestring', 'point'].forEach(m => draw.updateModeOptions(m, { styles: estilosDesenho[m] }));
+        desenharMultis();
+    };
     aplicarDesenho();
     bus.on('preferencias', aplicarDesenho);
     draw.setMode('static');
@@ -319,7 +332,7 @@ export function iniciarEdicao(mapa, notify) {
         anunciar(id);
     }
 
-    /** Desenha as feições múltiplas no estilo do desenho: laranja; a selecionada e a de Dividir ou Unir, em vermelho; as
+    /** Desenha as feições múltiplas no estilo do desenho: a cor da edição (laranja por padrão); a selecionada e a de Dividir ou Unir, em vermelho; as
      *  demais, durante Dividir ou Unir, em cinza. Os caminhos não recebem o toque: um caminho interativo fica com o
      *  pointerup, e o Terra Draw, que só o aceita no próprio mapa, prende o estado de arrasto (os vértices não se arrastam) */
     function desenharMultis() {
@@ -327,7 +340,7 @@ export function iniciarEdicao(mapa, notify) {
         multis.forEach((f, id) => {
             if (id === explodida) return;   // as partes estão no Terra Draw
             const p = f.properties, sel = id === selecionado || p.alvo;
-            const cor = p.apagada ? CINZA : sel ? COR_SEL : COR;
+            const cor = p.apagada ? CINZA : sel ? COR_SEL : COR();
             const estilo = inerte ? opcoesLeaflet(camada() || {})   // inerte: no estilo da camada, como as demais
                 : { color: cor, fillColor: cor, weight: sel ? (tipoDe(f) === 'linha' ? 4 : 3) : (tipoDe(f) === 'linha' ? 3 : 2), fillOpacity: p.apagada ? 0.08 : sel ? 0.25 : 0.25 };
             L.geoJSON(f, { pane: 'desenho-multi', interactive: false, pointToLayer: (_, ll) => L.circleMarker(ll, { pane: 'desenho-multi', radius: estilo.radius || 7, interactive: false }), style: () => estilo })

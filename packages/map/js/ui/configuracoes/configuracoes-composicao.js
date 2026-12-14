@@ -2,6 +2,7 @@ import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
 import { ROTULOS } from '../../nucleo/rotulos-opcoes.js';
+import { DESENHO_PADRAO } from '../../nucleo/desenho-opcoes.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
@@ -56,6 +57,11 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
         caixa.checked = state.preferencias.desenho[opcao];
         caixa.addEventListener('change', () => mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, [opcao]: caixa.checked } }));
     }
+    const cor = byId('des-cor');
+    cor.value = state.preferencias.desenho.cor;
+    const mudarCor = (c) => { cor.value = c; if (state.preferencias.desenho.cor !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, cor: c } }); };
+    cor.addEventListener('input', () => mudarCor(cor.value.toLowerCase()));   // vale na hora, enquanto se escolhe
+    byId('des-cor-padrao').addEventListener('click', () => mudarCor(DESENHO_PADRAO.cor));
     const distancia = byId('des-distancia');
     distancia.value = String(state.preferencias.desenho.distancia);
     distancia.dispatchEvent(new Event('change'));   // o br-select mostra o valor lido

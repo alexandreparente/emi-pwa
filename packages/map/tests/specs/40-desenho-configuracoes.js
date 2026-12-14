@@ -1,13 +1,14 @@
 /* Configurações > Desenho (Chromium): a aba fica depois de Rótulos; Habilitar aderência (ligada por padrão) faz o ponto
  * traçado perto do vértice de outra feição cair nele; desligada, o ponto fica onde foi tocado; a distância de toque (40 px
- * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo. */
+ * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
+ * padrão) muda na hora, e Cor padrão a traz de volta. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
 
 module.exports = {
-    nome: 'Configurações > Desenho: Habilitar aderência e distância de toque',
+    nome: 'Configurações > Desenho: Habilitar aderência, distância de toque e cor da feição em edição',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const desenho = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.desenho);
@@ -40,6 +41,23 @@ module.exports = {
         const com = await tracar();
         afirmar.ok(mesmoPonto(com, [-47.95, -15.85]), 'com aderência, o ponto cai no vértice do quadrado: ' + JSON.stringify(com));
 
+        // cor da feição em edição: muda na hora (o desenho redesenha) e Cor padrão volta ao laranja
+        const cores = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.leaflet-container path')].map(p => (p.getAttribute('stroke') || '').toLowerCase()))]);
+        afirmar.ok((await cores()).includes('#ff7a00'), 'em edição, laranja por padrão: ' + (await cores()).join());
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-desenho');
+        afirmar.igual(await page.inputValue('#des-cor'), '#ff7a00', 'campo da cor com o laranja');
+        await page.evaluate(() => { const c = document.getElementById('des-cor'); c.value = '#0000ff'; c.dispatchEvent(new Event('input')); });
+        await page.waitForTimeout(200);
+        let cs = await cores();
+        afirmar.ok(cs.includes('#0000ff') && !cs.includes('#ff7a00') && (await desenho()).cor === '#0000ff', 'a cor nova vale na hora: ' + cs.join());
+        await page.click('#des-cor-padrao');
+        await page.waitForTimeout(200);
+        cs = await cores();
+        afirmar.ok(cs.includes('#ff7a00') && !cs.includes('#0000ff') && await page.inputValue('#des-cor') === '#ff7a00', 'Cor padrão volta ao laranja: ' + cs.join());
+        await page.click('#settings-close');
+
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
         await page.click('#settings-tab-desenho');
@@ -59,12 +77,12 @@ module.exports = {
         await page.click('label[for="des-aderencia"]');
         await page.evaluate(() => { const s = document.getElementById('des-distancia'); s.value = '10'; s.dispatchEvent(new Event('change')); });
         await page.click('#settings-close');
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10 }, 'aderência ligada e distância de 10 px nas preferências');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00' }, 'aderência ligada e distância de 10 px nas preferências');
         await page.waitForTimeout(300);
         await page.reload();
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10 }, 'guardadas ao abrir de novo');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00' }, 'guardadas ao abrir de novo');
         r = await caixa();   // o vértice no lugar em que o mapa abriu
         await page.click('.camada-item[data-camada] .queue-item-name');
         await page.click('#ferr-editar');

@@ -51,31 +51,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             mudar({ ...state.preferencias, [chave]: campo.value });
         });
     }
-    // aba Desenho: as caixas des-<opção> (preferencias.desenho)
-    for (const opcao of ['aderencia']) {
-        const caixa = byId('des-' + opcao);
-        caixa.checked = state.preferencias.desenho[opcao];
-        caixa.addEventListener('change', () => mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, [opcao]: caixa.checked } }));
-    }
-    const cor = byId('des-cor');
-    cor.value = state.preferencias.desenho.cor;
-    cor.addEventListener('input', () => {   // vale na hora, enquanto se escolhe
-        const c = cor.value.toLowerCase();
-        if (state.preferencias.desenho.cor !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, cor: c } });
-    });
-    const corSelecao = byId('des-cor-selecao');
-    corSelecao.value = state.preferencias.desenho.corSelecao;
-    corSelecao.addEventListener('input', () => {
-        const c = corSelecao.value.toLowerCase();
-        if (state.preferencias.desenho.corSelecao !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, corSelecao: c } });
-    });
-    const distancia = byId('des-distancia');
-    distancia.value = String(state.preferencias.desenho.distancia);
-    distancia.dispatchEvent(new Event('change'));   // o br-select mostra o valor lido
-    distancia.addEventListener('change', () => {
-        const d = Number(distancia.value);
-        if (state.preferencias.desenho.distancia !== d) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, distancia: d } });
-    });
+    iniciarDesenho(mudar);
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;
     dicas.addEventListener('change', () => {
@@ -95,6 +71,33 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             });
         }
     }
+}
+
+/** Aba Desenho (preferencias.desenho, nucleo/desenho-opcoes.js): Habilitar aderência, as cores (valem na hora, enquanto
+ *  se escolhe), a distância de toque e Restaurar padrões */
+function iniciarDesenho(mudar) {
+    const aderencia = byId('des-aderencia'), cor = byId('des-cor'), corSelecao = byId('des-cor-selecao'), distancia = byId('des-distancia');
+    const gravar = (parte) => {
+        const d = { ...state.preferencias.desenho, ...parte };
+        if (JSON.stringify(d) !== JSON.stringify(state.preferencias.desenho)) mudar({ ...state.preferencias, desenho: d });
+    };
+    function mostrar() {
+        const d = state.preferencias.desenho;
+        aderencia.checked = d.aderencia;
+        cor.value = d.cor;
+        corSelecao.value = d.corSelecao;
+        distancia.value = String(d.distancia);
+        sincronizarSelect(distancia);   // o br-select mostra o valor
+    }
+    aderencia.addEventListener('change', () => gravar({ aderencia: aderencia.checked }));
+    cor.addEventListener('input', () => gravar({ cor: cor.value.toLowerCase() }));
+    corSelecao.addEventListener('input', () => gravar({ corSelecao: corSelecao.value.toLowerCase() }));
+    distancia.addEventListener('change', () => gravar({ distancia: Number(distancia.value) }));
+    byId('des-restaurar').addEventListener('click', () => {
+        mudar({ ...state.preferencias, desenho: { ...DESENHO_PADRAO } });
+        mostrar();
+    });
+    mostrar();
 }
 
 /** Aba Medições: lê a escolha guardada, mostra a projeção só no método plano e a definição só em "Outra"; grava a cada

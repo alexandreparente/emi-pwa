@@ -98,6 +98,7 @@ montarConfiguracoes({
                 { sub: 'Camada em edição' },
                 { campo: { id: 'des-cor', rotulo: 'Cor da feição em edição', tipo: 'cor', attrs: { value: DESENHO_PADRAO.cor } } },
                 { campo: { id: 'des-cor-selecao', rotulo: 'Cor da feição selecionada', tipo: 'cor', attrs: { value: DESENHO_PADRAO.corSelecao } } },
+                { botoes: [{ id: 'des-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões do desenho' }] },
             ],
         },
         {

@@ -1,7 +1,8 @@
 /* Configurações > Desenho (Chromium): a aba fica depois de Rótulos; Habilitar aderência (ligada por padrão) faz o ponto
  * traçado perto do vértice de outra feição cair nele; desligada, o ponto fica onde foi tocado; a distância de toque (40 px
  * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
- * padrão) muda na hora; a da feição selecionada (vermelho por padrão) também muda na hora. */
+ * padrão) muda na hora; a da feição selecionada (vermelho por padrão) também muda na hora;
+ * Restaurar padrões volta às opções iniciais. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -105,6 +106,18 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao');
         const longe = await tracar();
         afirmar.ok(!mesmoPonto(longe, [-47.95, -15.85]), 'com 10 px, o ponto a 15 px não adere: ' + JSON.stringify(longe));
+
+        // Restaurar padrões: aderência ligada, 40 px e as cores de início
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-desenho');
+        await page.click('label[for="des-aderencia"]');
+        await page.evaluate(() => { const c = document.getElementById('des-cor'); c.value = '#123456'; c.dispatchEvent(new Event('input')); });
+        afirmar.igual(await desenho(), { aderencia: false, distancia: 10, cor: '#123456', corSelecao: '#e52207' }, 'opções mudadas antes de restaurar');
+        await page.click('#des-restaurar');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#e52207' }, 'Restaurar padrões');
+        afirmar.ok(await page.isChecked('#des-aderencia') && await page.inputValue('#des-distancia') === '40' && await page.inputValue('#des-cor') === '#ff7a00' && await page.inputValue('#des-cor-selecao') === '#e52207', 'os campos mostram os padrões');
+        await page.click('#settings-close');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();
     },

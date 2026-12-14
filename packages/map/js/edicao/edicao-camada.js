@@ -117,15 +117,17 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
     const lin = { lineStringColor: cor, lineStringWidth: (f) => (ine(f) ? ine(f).weight : f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     // os estilos dos modos de desenho, devolvidos para a troca da cor (Configurações > Desenho) os reaplicar
     const estilos = { polygon: { ...poli, ...pontos }, linestring: { ...lin, ...pontos }, point: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } };
+    // seleção: os vértices de polígonos e linhas se arrastam (com a aderência de Configurações > Desenho, em vertices.snappable,
+    // que aplicarDesenho acerta); os pontos se arrastam inteiros
+    const flags = {
+        polygon: { feature: { draggable: false, coordinates: vertices, validation: semCruzar } },
+        linestring: { feature: { draggable: false, coordinates: vertices } },
+        point: { feature: { draggable: true } },
+    };
     const draw = new TerraDraw({
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
-            new TerraDrawSelectMode({ pointerDistance,
-                flags: {
-                    polygon: { feature: { draggable: false, coordinates: vertices, validation: semCruzar } },
-                    linestring: { feature: { draggable: false, coordinates: vertices } },
-                    point: { feature: { draggable: true } },
-                },
+            new TerraDrawSelectMode({ pointerDistance, flags,
                 styles: {
                     selectedPolygonColor: COR_SEL, selectedPolygonOutlineColor: COR_SEL, selectedPolygonFillOpacity: 0.2, selectedPolygonOutlineWidth: 3,
                     selectedLineStringColor: COR_SEL, selectedLineStringWidth: 4, selectedPointColor: COR_SEL, selectedPointOutlineColor: BRANCO,
@@ -139,7 +141,7 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
             new TerraDrawLineStringMode({ pointerDistance, modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
         ],
     });
-    return { draw, estilos };
+    return { draw, estilos, flags, vertices };
 }
 
 /** Feição do desenho → feição da camada (a geometria e os atributos, sem as marcas do desenho) */
@@ -148,7 +150,7 @@ const paraCamada = (f) => ({ type: 'Feature', geometry: f.geometry, properties: 
 export function iniciarEdicao(mapa, notify) {
     let ultimoAviso = 0;
     let carregando = false;   // o app está pondo feições no desenho (addFeatures), sem a validação do traçado
-    const { draw, estilos: estilosDesenho } = criarDesenho(mapa, () => {
+    const { draw, estilos: estilosDesenho, flags: flagsSelecao, vertices: verticesSelecao } = criarDesenho(mapa, () => {
         if (Date.now() - ultimoAviso < 2500) return;
         ultimoAviso = Date.now();
         notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
@@ -184,6 +186,9 @@ export function iniciarEdicao(mapa, notify) {
     const aplicarDesenho = () => {
         const d = state.preferencias.desenho;
         MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) }));
+        // ao arrastar um vértice: adere ao vértice ou à borda das outras feições do mesmo tipo
+        verticesSelecao.snappable = d.aderencia ? { toCoordinate: true, toLine: true } : false;
+        draw.updateModeOptions('select', { flags: flagsSelecao });
         if (d.cor === corAplicada) return;
         // a cor nova: o Terra Draw redesenha ao receber os estilos (os mesmos, que leem a cor na hora) e as múltiplas também
         corAplicada = d.cor;

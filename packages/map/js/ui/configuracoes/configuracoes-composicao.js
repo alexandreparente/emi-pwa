@@ -59,9 +59,10 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     }
     const cor = byId('des-cor');
     cor.value = state.preferencias.desenho.cor;
-    const mudarCor = (c) => { cor.value = c; if (state.preferencias.desenho.cor !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, cor: c } }); };
-    cor.addEventListener('input', () => mudarCor(cor.value.toLowerCase()));   // vale na hora, enquanto se escolhe
-    byId('des-cor-padrao').addEventListener('click', () => mudarCor(DESENHO_PADRAO.cor));
+    cor.addEventListener('input', () => {   // vale na hora, enquanto se escolhe
+        const c = cor.value.toLowerCase();
+        if (state.preferencias.desenho.cor !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, cor: c } });
+    });
     const corSelecao = byId('des-cor-selecao');
     corSelecao.value = state.preferencias.desenho.corSelecao;
     corSelecao.addEventListener('input', () => {

@@ -97,7 +97,6 @@ montarConfiguracoes({
                 { nota: 'Até onde o toque ou o clique alcança um vértice, uma feição, o ponto de fechamento ou o ponto de aderência. Vale a partir da próxima abertura do aplicativo.' },
                 { sub: 'Camada em edição' },
                 { campo: { id: 'des-cor', rotulo: 'Cor da feição em edição', tipo: 'cor', attrs: { value: DESENHO_PADRAO.cor } } },
-                { botoes: [{ id: 'des-cor-padrao', rotulo: 'Cor padrão', nome: 'Voltar à cor padrão da feição em edição' }] },
                 { campo: { id: 'des-cor-selecao', rotulo: 'Cor da feição selecionada', tipo: 'cor', attrs: { value: DESENHO_PADRAO.corSelecao } } },
             ],
         },

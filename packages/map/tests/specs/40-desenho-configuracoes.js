@@ -1,7 +1,7 @@
 /* Configurações > Desenho (Chromium): a aba fica depois de Rótulos; Habilitar aderência (ligada por padrão) faz o ponto
  * traçado perto do vértice de outra feição cair nele; desligada, o ponto fica onde foi tocado; a distância de toque (40 px
  * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
- * padrão) muda na hora, e Cor padrão a traz de volta; a da feição selecionada (vermelho por padrão) também muda na hora. */
+ * padrão) muda na hora; a da feição selecionada (vermelho por padrão) também muda na hora. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -41,7 +41,7 @@ module.exports = {
         const com = await tracar();
         afirmar.ok(mesmoPonto(com, [-47.95, -15.85]), 'com aderência, o ponto cai no vértice do quadrado: ' + JSON.stringify(com));
 
-        // cor da feição em edição: muda na hora (o desenho redesenha) e Cor padrão volta ao laranja
+        // cor da feição em edição: muda na hora (o desenho redesenha)
         const cores = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.leaflet-container path')].map(p => (p.getAttribute('stroke') || '').toLowerCase()))]);
         afirmar.ok((await cores()).includes('#ff7a00'), 'em edição, laranja por padrão: ' + (await cores()).join());
         await page.click('#settings-btn');
@@ -52,10 +52,11 @@ module.exports = {
         await page.waitForTimeout(200);
         let cs = await cores();
         afirmar.ok(cs.includes('#0000ff') && !cs.includes('#ff7a00') && (await desenho()).cor === '#0000ff', 'a cor nova vale na hora: ' + cs.join());
-        await page.click('#des-cor-padrao');
+        afirmar.ok(!(await page.$('#des-cor-padrao')), 'sem o botão Cor padrão');
+        await page.evaluate(() => { const c = document.getElementById('des-cor'); c.value = '#ff7a00'; c.dispatchEvent(new Event('input')); });
         await page.waitForTimeout(200);
         cs = await cores();
-        afirmar.ok(cs.includes('#ff7a00') && !cs.includes('#0000ff') && await page.inputValue('#des-cor') === '#ff7a00', 'Cor padrão volta ao laranja: ' + cs.join());
+        afirmar.ok(cs.includes('#ff7a00') && !cs.includes('#0000ff'), 'de volta ao laranja: ' + cs.join());
         await page.click('#settings-close');
         // cor da feição selecionada: vermelho por padrão; a nova vale na hora
         await page.evaluate(async () => { const { definirFerramenta } = await import('./js/nucleo/aplicativo-estado.js'); definirFerramenta('selecionar'); });

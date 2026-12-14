@@ -62,6 +62,12 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     const mudarCor = (c) => { cor.value = c; if (state.preferencias.desenho.cor !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, cor: c } }); };
     cor.addEventListener('input', () => mudarCor(cor.value.toLowerCase()));   // vale na hora, enquanto se escolhe
     byId('des-cor-padrao').addEventListener('click', () => mudarCor(DESENHO_PADRAO.cor));
+    const corSelecao = byId('des-cor-selecao');
+    corSelecao.value = state.preferencias.desenho.corSelecao;
+    corSelecao.addEventListener('input', () => {
+        const c = corSelecao.value.toLowerCase();
+        if (state.preferencias.desenho.corSelecao !== c) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, corSelecao: c } });
+    });
     const distancia = byId('des-distancia');
     distancia.value = String(state.preferencias.desenho.distancia);
     distancia.dispatchEvent(new Event('change'));   // o br-select mostra o valor lido

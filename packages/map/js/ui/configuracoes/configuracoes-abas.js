@@ -98,7 +98,7 @@ montarConfiguracoes({
                 { sub: 'Camada em edição' },
                 { campo: { id: 'des-cor', rotulo: 'Cor da feição em edição', tipo: 'cor', attrs: { value: DESENHO_PADRAO.cor } } },
                 { botoes: [{ id: 'des-cor-padrao', rotulo: 'Cor padrão', nome: 'Voltar à cor padrão da feição em edição' }] },
-                { nota: 'A feição selecionada fica em vermelho.' },
+                { campo: { id: 'des-cor-selecao', rotulo: 'Cor da feição selecionada', tipo: 'cor', attrs: { value: DESENHO_PADRAO.corSelecao } } },
             ],
         },
         {

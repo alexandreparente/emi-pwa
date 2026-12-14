@@ -49,7 +49,8 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * Recebe: o mapa Leaflet e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
 // COR: a cor da camada em edição, de Configurações > Desenho (preferencias.desenho.cor; laranja por padrão)
-const COR = () => state.preferencias.desenho.cor, COR_SEL = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
+// COR_SEL: a da feição selecionada (preferencias.desenho.corSelecao; vermelho por padrão); VERMELHO: erros e vértices a excluir
+const COR = () => state.preferencias.desenho.cor, COR_SEL = () => state.preferencias.desenho.corSelecao, VERMELHO = '#e52207', COR_CORTE = '#e52207', BRANCO = '#ffffff', CINZA = '#9e9e9e';
 const MODO = { selecionar: 'select', poligono: 'polygon', linha: 'linestring', ponto: 'point', dividir: 'corte', unir: 'static', separar: 'static', sobrepostas: 'static', vertice: 'static', pan: 'static' };
 const MODO_DA_GEOMETRIA = { Polygon: 'polygon', LineString: 'linestring', Point: 'point' };
 /** Tipo GeoJSON → tipo da feição ('poligono', 'linha', 'ponto'), simples ou múltipla */
@@ -110,13 +111,18 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
     // as partes da feição múltipla selecionada (parteDe) também ficam em vermelho
     // camada em edição inerte (outra camada selecionada na lista; properties.inerte): no estilo dela, como as demais
     const ine = (f) => (f.properties.inerte ? estiloInerte() : null);
-    const cor = (f) => (ine(f) ? ine(f).color : f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL : COR());
+    const cor = (f) => (ine(f) ? ine(f).color : f.properties.apagada ? CINZA : f.properties.alvo || f.properties.parteDe ? COR_SEL() : COR());
     const poli = { fillColor: cor, outlineColor: cor, outlineWidth: (f) => (ine(f) ? ine(f).weight : f.properties.alvo || f.properties.parteDe ? 3 : 2),
         fillOpacity: (f) => (ine(f) ? ine(f).fillOpacity : f.properties.apagada ? 0.08 : f.properties.alvo ? 0.3 : 0.25),
         closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     const lin = { lineStringColor: cor, lineStringWidth: (f) => (ine(f) ? ine(f).weight : f.properties.parteDe ? 4 : 3), closingPointColor: BRANCO, closingPointOutlineColor: COR, snappingPointColor: COR };
     // os estilos dos modos de desenho, devolvidos para a troca da cor (Configurações > Desenho) os reaplicar
-    const estilos = { polygon: { ...poli, ...pontos }, linestring: { ...lin, ...pontos }, point: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } };
+    const estilos = { select: {
+                    selectedPolygonColor: COR_SEL, selectedPolygonOutlineColor: COR_SEL, selectedPolygonFillOpacity: 0.2, selectedPolygonOutlineWidth: 3,
+                    selectedLineStringColor: COR_SEL, selectedLineStringWidth: 4, selectedPointColor: COR_SEL, selectedPointOutlineColor: BRANCO,
+                    selectionPointColor: BRANCO, selectionPointOutlineColor: COR_SEL, selectionPointWidth: 6,
+                    midPointColor: COR_SEL, midPointOutlineColor: BRANCO, midPointWidth: 4,
+                }, polygon: { ...poli, ...pontos }, linestring: { ...lin, ...pontos }, point: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } };
     // seleção: os vértices de polígonos e linhas se arrastam (com a aderência de Configurações > Desenho, em vertices.snappable,
     // que aplicarDesenho acerta); os pontos se arrastam inteiros
     const flags = {
@@ -128,12 +134,7 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
             new TerraDrawSelectMode({ pointerDistance, flags,
-                styles: {
-                    selectedPolygonColor: COR_SEL, selectedPolygonOutlineColor: COR_SEL, selectedPolygonFillOpacity: 0.2, selectedPolygonOutlineWidth: 3,
-                    selectedLineStringColor: COR_SEL, selectedLineStringWidth: 4, selectedPointColor: COR_SEL, selectedPointOutlineColor: BRANCO,
-                    selectionPointColor: BRANCO, selectionPointOutlineColor: COR_SEL, selectionPointWidth: 6,
-                    midPointColor: COR_SEL, midPointOutlineColor: BRANCO, midPointWidth: 4,
-                },
+                styles: estilos.select,
             }),
             new TerraDrawPolygonMode({ pointerDistance, styles: estilos.polygon, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
             new TerraDrawLineStringMode({ pointerDistance, styles: estilos.linestring, snapping: aderencia(true), showCoordinatePoints: true }),
@@ -182,17 +183,18 @@ export function iniciarEdicao(mapa, notify) {
     const limparErros = () => marcasErro.clearLayers();
     draw.start();
     // Configurações > Desenho: a aderência vale na hora, também no meio de um traçado
-    let corAplicada = state.preferencias.desenho.cor;
+    const coresDe = (d) => d.cor + d.corSelecao;
+    let corAplicada = coresDe(state.preferencias.desenho);
     const aplicarDesenho = () => {
         const d = state.preferencias.desenho;
         MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) }));
         // ao arrastar um vértice: adere ao vértice ou à borda das outras feições do mesmo tipo
         verticesSelecao.snappable = d.aderencia ? { toCoordinate: true, toLine: true } : false;
         draw.updateModeOptions('select', { flags: flagsSelecao });
-        if (d.cor === corAplicada) return;
+        if (coresDe(d) === corAplicada) return;
         // a cor nova: o Terra Draw redesenha ao receber os estilos (os mesmos, que leem a cor na hora) e as múltiplas também
-        corAplicada = d.cor;
-        ['polygon', 'linestring', 'point'].forEach(m => draw.updateModeOptions(m, { styles: estilosDesenho[m] }));
+        corAplicada = coresDe(d);
+        ['select', 'polygon', 'linestring', 'point'].forEach(m => draw.updateModeOptions(m, { styles: estilosDesenho[m] }));
         desenharMultis();
     };
     aplicarDesenho();
@@ -346,7 +348,7 @@ export function iniciarEdicao(mapa, notify) {
         multis.forEach((f, id) => {
             if (id === explodida) return;   // as partes estão no Terra Draw
             const p = f.properties, sel = id === selecionado || p.alvo;
-            const cor = p.apagada ? CINZA : sel ? COR_SEL : COR();
+            const cor = p.apagada ? CINZA : sel ? COR_SEL() : COR();
             const estilo = inerte ? opcoesLeaflet(camada() || {})   // inerte: no estilo da camada, como as demais
                 : { color: cor, fillColor: cor, weight: sel ? (tipoDe(f) === 'linha' ? 4 : 3) : (tipoDe(f) === 'linha' ? 3 : 2), fillOpacity: p.apagada ? 0.08 : sel ? 0.25 : 0.25 };
             L.geoJSON(f, { pane: 'desenho-multi', interactive: false, pointToLayer: (_, ll) => L.circleMarker(ll, { pane: 'desenho-multi', radius: estilo.radius || 7, interactive: false }), style: () => estilo })
@@ -557,7 +559,7 @@ export function iniciarEdicao(mapa, notify) {
         lista.forEach(({ erro }) => {
             if (!erro.ponto) return;
             const [lon, lat] = erro.ponto;
-            L.circleMarker([lat, lon], { pane: 'erros-geometria', radius: 11, color: COR_SEL, weight: 3, fill: false, interactive: false, className: 'marca-erro-geometria' }).addTo(marcasErro);
+            L.circleMarker([lat, lon], { pane: 'erros-geometria', radius: 11, color: VERMELHO, weight: 3, fill: false, interactive: false, className: 'marca-erro-geometria' }).addTo(marcasErro);
         });
         const p = lista.find(x => x.erro.ponto);
         if (p && !mapa.getBounds().contains([p.erro.ponto[1], p.erro.ponto[0]])) mapa.panTo([p.erro.ponto[1], p.erro.ponto[0]]);
@@ -833,7 +835,7 @@ export function iniciarEdicao(mapa, notify) {
     function marcarVertices(f) {
         marcasVertice.clearLayers();
         if (!f) return;
-        trechos(f.geometry).map(t => (t.fechado ? t.pontos.slice(0, -1) : t.pontos)).flat().forEach(([lon, lat]) => L.circleMarker([lat, lon], { pane: 'vertices-excluir', radius: 7, color: COR_SEL, weight: 2, fillColor: BRANCO, fillOpacity: 1, interactive: false }).addTo(marcasVertice));
+        trechos(f.geometry).map(t => (t.fechado ? t.pontos.slice(0, -1) : t.pontos)).flat().forEach(([lon, lat]) => L.circleMarker([lat, lon], { pane: 'vertices-excluir', radius: 7, color: VERMELHO, weight: 2, fillColor: BRANCO, fillOpacity: 1, interactive: false }).addTo(marcasVertice));
     }
     mapa.on('click', (e) => {
         if (state.ferramenta !== 'vertice' || !alvo) return;

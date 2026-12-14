@@ -1,7 +1,7 @@
 /* Configurações > Desenho (Chromium): a aba fica depois de Rótulos; Habilitar aderência (ligada por padrão) faz o ponto
  * traçado perto do vértice de outra feição cair nele; desligada, o ponto fica onde foi tocado; a distância de toque (40 px
  * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
- * padrão) muda na hora, e Cor padrão a traz de volta. */
+ * padrão) muda na hora, e Cor padrão a traz de volta; a da feição selecionada (vermelho por padrão) também muda na hora. */
 const { afirmar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -57,6 +57,21 @@ module.exports = {
         cs = await cores();
         afirmar.ok(cs.includes('#ff7a00') && !cs.includes('#0000ff') && await page.inputValue('#des-cor') === '#ff7a00', 'Cor padrão volta ao laranja: ' + cs.join());
         await page.click('#settings-close');
+        // cor da feição selecionada: vermelho por padrão; a nova vale na hora
+        await page.evaluate(async () => { const { definirFerramenta } = await import('./js/nucleo/aplicativo-estado.js'); definirFerramenta('selecionar'); });
+        await page.mouse.click(r.x + r.w / 2, r.y + r.h / 2);   // seleciona o quadrado
+        await page.waitForTimeout(200);
+        afirmar.ok((await cores()).includes('#e52207'), 'a selecionada em vermelho por padrão: ' + (await cores()).join());
+        await page.click('#settings-btn');
+        await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-desenho');
+        afirmar.igual(await page.inputValue('#des-cor-selecao'), '#e52207', 'campo da cor da selecionada com o vermelho');
+        await page.evaluate(() => { const c = document.getElementById('des-cor-selecao'); c.value = '#00ff00'; c.dispatchEvent(new Event('input')); });
+        await page.waitForTimeout(200);
+        cs = await cores();
+        afirmar.ok(cs.includes('#00ff00') && !cs.includes('#e52207') && (await desenho()).corSelecao === '#00ff00', 'a cor nova da selecionada vale na hora: ' + cs.join());
+        await page.evaluate(() => { const c = document.getElementById('des-cor-selecao'); c.value = '#e52207'; c.dispatchEvent(new Event('input')); });
+        await page.click('#settings-close');
 
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
@@ -77,12 +92,12 @@ module.exports = {
         await page.click('label[for="des-aderencia"]');
         await page.evaluate(() => { const s = document.getElementById('des-distancia'); s.value = '10'; s.dispatchEvent(new Event('change')); });
         await page.click('#settings-close');
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00' }, 'aderência ligada e distância de 10 px nas preferências');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#e52207' }, 'aderência ligada e distância de 10 px nas preferências');
         await page.waitForTimeout(300);
         await page.reload();
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00' }, 'guardadas ao abrir de novo');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#e52207' }, 'guardadas ao abrir de novo');
         r = await caixa();   // o vértice no lugar em que o mapa abriu
         await page.click('.camada-item[data-camada] .queue-item-name');
         await page.click('#ferr-editar');

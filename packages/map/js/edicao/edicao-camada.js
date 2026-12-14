@@ -89,6 +89,8 @@ function distSegmento(p, a, b) {
  *  e ao vértice ou à borda das outras feições do desenho; desligada, nenhuma */
 const aderencia = (sim) => (sim ? { toCoordinate: true, toFeature: { toCoordinate: true, toLine: true } } : { toCoordinate: false });
 const MODOS_ADERENCIA = ['polygon', 'linestring', 'point'];
+/** Dividir (modo 'corte'): a linha de corte adere também ao próprio traçado e, ligada, às feições a dividir */
+const aderenciaCorte = (sim) => (sim ? { toLine: true, ...aderencia(true) } : { toLine: false, toCoordinate: false });
 
 /** pointerDistance: a distância de toque de Configurações > Desenho (preferencias.desenho.distancia), lida ao abrir o app:
  *  o Terra Draw a passa aos comportamentos (aderência, pontos do meio...) só ao registrar os modos */
@@ -139,7 +141,7 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerD
             new TerraDrawPolygonMode({ pointerDistance, styles: estilos.polygon, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
             new TerraDrawLineStringMode({ pointerDistance, styles: estilos.linestring, snapping: aderencia(true), showCoordinatePoints: true }),
             new TerraDrawPointMode({ pointerDistance, snapping: aderencia(true), styles: estilos.point }),
-            new TerraDrawLineStringMode({ pointerDistance, modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
+            new TerraDrawLineStringMode({ pointerDistance, modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: aderenciaCorte(true) }),
         ],
     });
     return { draw, estilos, flags, vertices };
@@ -188,6 +190,7 @@ export function iniciarEdicao(mapa, notify) {
     const aplicarDesenho = () => {
         const d = state.preferencias.desenho;
         MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) }));
+        draw.updateModeOptions('corte', { snapping: aderenciaCorte(d.aderencia) });
         // ao arrastar um vértice: adere ao vértice ou à borda das outras feições do mesmo tipo
         verticesSelecao.snappable = d.aderencia ? { toCoordinate: true, toLine: true } : false;
         draw.updateModeOptions('select', { flags: flagsSelecao });

@@ -91,7 +91,7 @@ montarConfiguracoes({
                 { nota: 'Definem como as feições são traçadas e ajustadas na edição.' },
                 { sub: 'Aderência' },
                 { marcar: { id: 'des-aderencia', rotulo: 'Habilitar aderência' } },
-                { nota: 'Ao traçar um ponto ou arrastar um vértice, ele adere ao vértice ou à borda mais próxima das feições da camada em edição.' },
+                { nota: 'Ao traçar um ponto (também a linha de corte de Dividir feições) ou arrastar um vértice, ele adere ao vértice ou à borda mais próxima das feições da camada em edição.' },
                 { sub: 'Distância de toque' },
                 { selecao: { id: 'des-distancia', rotulo: 'Distância de toque', opcoes: DISTANCIAS.map(d => [String(d), d + ' px' + (d === DESENHO_PADRAO.distancia ? ' (padrão)' : '')]), padrao: String(DESENHO_PADRAO.distancia) } },
                 { nota: 'Até onde o toque ou o clique alcança um vértice, uma feição, o ponto de fechamento ou o ponto de aderência. Vale a partir da próxima abertura do aplicativo.' },

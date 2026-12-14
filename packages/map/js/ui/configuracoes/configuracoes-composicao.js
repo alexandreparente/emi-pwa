@@ -56,6 +56,13 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
         caixa.checked = state.preferencias.desenho[opcao];
         caixa.addEventListener('change', () => mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, [opcao]: caixa.checked } }));
     }
+    const distancia = byId('des-distancia');
+    distancia.value = String(state.preferencias.desenho.distancia);
+    distancia.dispatchEvent(new Event('change'));   // o br-select mostra o valor lido
+    distancia.addEventListener('change', () => {
+        const d = Number(distancia.value);
+        if (state.preferencias.desenho.distancia !== d) mudar({ ...state.preferencias, desenho: { ...state.preferencias.desenho, distancia: d } });
+    });
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;
     dicas.addEventListener('change', () => {

@@ -88,7 +88,9 @@ function distSegmento(p, a, b) {
 const aderencia = (sim) => (sim ? { toCoordinate: true, toFeature: { toCoordinate: true, toLine: true } } : { toCoordinate: false });
 const MODOS_ADERENCIA = ['polygon', 'linestring', 'point'];
 
-function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
+/** pointerDistance: a distância de toque de Configurações > Desenho (preferencias.desenho.distancia), lida ao abrir o app:
+ *  o Terra Draw a passa aos comportamentos (aderência, pontos do meio...) só ao registrar os modos */
+function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte, pointerDistance) {
     const { TerraDraw, TerraDrawSelectMode, TerraDrawPolygonMode, TerraDrawLineStringMode, TerraDrawPointMode, ValidateNotSelfIntersecting } = globalThis.terraDraw;
     // polígono: as bordas não podem se cruzar (ao traçar e ao arrastar vértices); o aviso só sai quando o clique é recusado.
     // As feições postas pelo próprio app (camada lida, desfazer, dividir) entram como estão: a validação do Salvar cuida delas
@@ -115,7 +117,7 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
     return new TerraDraw({
         adapter: new TerraDrawLeafletAdapter({ lib: L, map: mapa, coordinatePrecision: 9 }),
         modes: [
-            new TerraDrawSelectMode({
+            new TerraDrawSelectMode({ pointerDistance,
                 flags: {
                     polygon: { feature: { draggable: false, coordinates: vertices, validation: semCruzar } },
                     linestring: { feature: { draggable: false, coordinates: vertices } },
@@ -128,10 +130,10 @@ function criarDesenho(mapa, avisarCruzamento, carregando, estiloInerte) {
                     midPointColor: COR_SEL, midPointOutlineColor: BRANCO, midPointWidth: 4,
                 },
             }),
-            new TerraDrawPolygonMode({ styles: { ...poli, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
-            new TerraDrawLineStringMode({ styles: { ...lin, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true }),
-            new TerraDrawPointMode({ snapping: aderencia(true), styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
-            new TerraDrawLineStringMode({ modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
+            new TerraDrawPolygonMode({ pointerDistance, styles: { ...poli, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true, validation: semCruzar }),
+            new TerraDrawLineStringMode({ pointerDistance, styles: { ...lin, ...pontos }, snapping: aderencia(true), showCoordinatePoints: true }),
+            new TerraDrawPointMode({ pointerDistance, snapping: aderencia(true), styles: { pointColor: cor, pointOutlineColor: (f) => (ine(f) ? ine(f).color : BRANCO), pointWidth: (f) => (ine(f) ? ine(f).radius : 7), pointOutlineWidth: 2 } }),
+            new TerraDrawLineStringMode({ pointerDistance, modeName: 'corte', styles: { lineStringColor: COR_CORTE, lineStringWidth: 3, lineStringDash: [8, 6], closingPointColor: BRANCO, closingPointOutlineColor: COR_CORTE }, snapping: { toLine: true, toCoordinate: true } }),
         ],
     });
 }
@@ -146,7 +148,7 @@ export function iniciarEdicao(mapa, notify) {
         if (Date.now() - ultimoAviso < 2500) return;
         ultimoAviso = Date.now();
         notify('Vértice recusado: as bordas do polígono se cruzariam.', 'erro');
-    }, () => carregando, () => opcoesLeaflet(camada() || {}));
+    }, () => carregando, () => opcoesLeaflet(camada() || {}), state.preferencias.desenho.distancia);
     // o Terra Draw só aceita o pointerup no próprio mapa: o toque numa feição desenhada pelo Leaflet (fora da edição ou na
     // camada selecionada com a em edição inerte) termina no caminho, e o desenho fica preso no estado de arrasto (o cursor
     // não muda sobre os vértices até o próximo toque no mapa). O pointerup de dentro do mapa é repassado ao mapa

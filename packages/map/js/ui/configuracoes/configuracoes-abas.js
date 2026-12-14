@@ -1,6 +1,7 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
+import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
@@ -91,6 +92,9 @@ montarConfiguracoes({
                 { sub: 'Aderência' },
                 { marcar: { id: 'des-aderencia', rotulo: 'Habilitar aderência' } },
                 { nota: 'Ao traçar, o ponto adere ao vértice ou à borda mais próxima das feições da camada em edição.' },
+                { sub: 'Distância de toque' },
+                { selecao: { id: 'des-distancia', rotulo: 'Distância de toque', opcoes: DISTANCIAS.map(d => [String(d), d + ' px' + (d === DESENHO_PADRAO.distancia ? ' (padrão)' : '')]), padrao: String(DESENHO_PADRAO.distancia) } },
+                { nota: 'Até onde o toque ou o clique alcança um vértice, uma feição, o ponto de fechamento ou o ponto de aderência. Vale a partir da próxima abertura do aplicativo.' },
             ],
         },
         {

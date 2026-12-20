@@ -176,7 +176,7 @@ Cada push na branch `main` aciona o fluxo `.github/workflows/pages.yml`, que mon
 
 Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanifest` do aplicativo correspondente.
 
-Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache. Em rede muito lenta (a página não chega em 2,5 s), a visita abre com a cópia guardada, e a versão nova, trazida em segundo plano, vale a partir da visita seguinte (`docs/adr/0014-sw-rede-lenta.md`).
+Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache. Em rede muito lenta (a página não chega em 2,5 s), a visita abre com a cópia guardada, e a versão nova, trazida em segundo plano, vale a partir da visita seguinte (`docs/adr/0010-sw-rede-lenta.md`).
 
 O app Android leva o mesmo site montado (`dist/site/emi<app>`): uma versão nova chega aos aparelhos só com um APK ou AAB novo (`npm run apk` ou `npm run aab:<app>`). Consulte [`packages/android/README.md`](packages/android/README.md).
 

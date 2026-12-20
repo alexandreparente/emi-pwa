@@ -11,7 +11,7 @@ import { somarJson } from './base/nucleo/util/somar-json.js';
  * abertura seguinte. Se a página chega
  * a tempo, os demais arquivos esperam a rede, como antes. Na primeira visita não há cópia: nada muda. A trava fica num
  * cache próprio (TRAVA), para valer também se o navegador encerrar e reiniciar o service worker no meio da abertura; um
- * arquivo que não está na cópia (nunca usado com internet) vem da rede (ADR-0014). Só guarda arquivos do próprio site (GET); mapas, STAC e outros servidores passam direto.
+ * arquivo que não está na cópia (nunca usado com internet) vem da rede (ADR-0010). Só guarda arquivos do próprio site (GET); mapas, STAC e outros servidores passam direto.
  * Complementos (Configurações > Geral, persistencia/complementos-instalados.js), guardados como itens_addons/<nome>/: num pedido a itens/,
  * as listas .json do aplicativo e as dos complementos são somadas (somar-json.js); um .svg ou .css que o aplicativo não
  * tem vem do primeiro complemento (em ordem alfabética) que o tiver. Nada do aplicativo é substituído.

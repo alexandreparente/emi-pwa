@@ -4,7 +4,7 @@
  *  - sem px onde há token (padding/margin/gap, font-size, border-radius);
  *  - o papel (css/report.css, variáveis --rp-*) e a interface (--ui-*) não se misturam;
  *  - seletores `.br-*` (componentes do DS) só em componentes/, nos editores (editores/ do app e de modulos/) e em ds-ajustes.css.
- * Os CSS compartilhados estão em base/interface/css/, base/interface/componentes/ e base/modulos/editores/ (docs/adr/0013).
+ * Os CSS compartilhados estão em base/interface/css/, base/interface/componentes/ e base/modulos/editores/ (docs/adr/0009).
  * Qualquer violação falha o teste. */
 const fs = require('fs'), path = require('path');
 const { afirmar } = require('../lib');

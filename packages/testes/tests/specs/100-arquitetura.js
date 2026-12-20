@@ -6,7 +6,7 @@
  *   seções                  (toda pasta de js/ que não é camada: camadas/, fotos/, report/, equipe/...) não importam outra seção:
  *                           o que uma precisa da outra chega pelo bus, pelo estado ou por parâmetro dado pela raiz de composição;
  *   main.js e inicio/       raiz de composição: importam tudo.
- * Os pacotes compartilhados ficam em pastas próprias no app montado (nucleo/, plataforma/, interface/, modulos/, docs/adr/0013);
+ * Os pacotes compartilhados ficam em pastas próprias no app montado (nucleo/, plataforma/, interface/, modulos/, docs/adr/0009);
  * as regras valem pelo caminho lógico de cada arquivo (logico(): nucleo/util/x.js conta como js/nucleo/util/x.js,
  * interface/componentes/ como componentes/), o mesmo de antes da divisão em pacotes.
  * Qualquer violação falha o teste. Os desvios conhecidos (docs/ARQUITETURA.md, seção 12) ficam em DESVIOS; um desvio que deixou

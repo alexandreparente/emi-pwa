@@ -105,8 +105,6 @@ testes/estaticos/  testes do repositório que leem packages/ (dependências entr
 site/              página inicial do site publicado e capturas de tela (usadas também neste README)
 scripts/           montar.mjs, servir.mjs, testar.mjs, hook-estatico.mjs, medir-carregamento.mjs, montar-apk.mjs,
                    gerar-modelo-tema.mjs, ordenar-itens.mjs, atualizar-roadgraph.mjs, gerar-efrb.mjs
-docs/              ARQUITETURA.md (regras de código), INTERFACE.md (padrão visual e exceções ao GovBR-DS),
-                   adr/ (decisões), plano/ (plano de reestruturação), relatorios/ (relatório de cada fase)
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```

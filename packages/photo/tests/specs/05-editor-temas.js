@@ -11,6 +11,7 @@ module.exports = {
 
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
+        await page.click('#settings-tab-themes');   // a janela abre na aba Geral
         afirmar.ok((await nomes()).length >= 2, 'os temas oficiais aparecem na lista');
         afirmar.ok(await page.isDisabled('#settings-theme-export'), 'Exportar começa desabilitado');
 

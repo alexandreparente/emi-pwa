@@ -3,7 +3,7 @@ import { leituraDasColunas, propriedadesDaLeitura } from './camadas-regras.js';
 import { colunaComTexto, normalizar } from './pesquisa-regras.js';
 
 /**
- * Cola entre o app e a biblioteca flatgeobuf (vendor/flatgeobuf; ADR-0015) para a camada de consulta: o arquivo não vai
+ * Cola entre o app e a biblioteca flatgeobuf (vendor/flatgeobuf; ADR-0011) para a camada de consulta: o arquivo não vai
  * inteiro para a memória. O índice espacial do arquivo dá só as feições de uma área; a pesquisa lê o arquivo do começo ao
  * fim, feição por feição, e guarda só as achadas. Coordenadas no sistema do arquivo viram longitude e latitude WGS 84 pelo
  * proj4 (definição conhecida pelo código EPSG, nucleo/raster/crs.js, ou a WKT do arquivo). Recebe a biblioteca por

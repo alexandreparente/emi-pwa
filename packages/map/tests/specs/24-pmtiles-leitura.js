@@ -1,4 +1,4 @@
-/* PMTiles (Node): a cola com a biblioteca pmtiles.js (vendor/pmtiles, ADR-0015) lê os arquivos de teste (diretório raiz
+/* PMTiles (Node): a cola com a biblioteca pmtiles.js (vendor/pmtiles, ADR-0011) lê os arquivos de teste (diretório raiz
  * com gzip; diretório de folha sem compressão): tipo, zooms, limites, metadados (atribuição), ladrilhos por z/x/y (cores),
  * fora da área ou do zoom null; vetorial e arquivo que não é PMTiles recusados; lê por trechos (os primeiros 16 KB e cada ladrilho), nunca o arquivo inteiro
  * (nucleo/pmtiles-abrir.js). */

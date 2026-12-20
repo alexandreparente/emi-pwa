@@ -1,4 +1,4 @@
-/* FlatGeobuf (Node): a cola com a biblioteca flatgeobuf (vendor/flatgeobuf, ADR-0015; nucleo/flatgeobuf-ler.js) lê o
+/* FlatGeobuf (Node): a cola com a biblioteca flatgeobuf (vendor/flatgeobuf, ADR-0011; nucleo/flatgeobuf-ler.js) lê o
  * cabeçalho (tipo, colunas, total, limites), as feições de uma área pelo índice espacial (só as da área, com os atributos
  * nas colunas da tabela e o id = posição no arquivo), converte UTM SIRGAS 2000 para WGS 84 e pesquisa no arquivo inteiro
  * (sem acento, total e limite); recusa o arquivo sem índice espacial e o que não é FlatGeobuf.

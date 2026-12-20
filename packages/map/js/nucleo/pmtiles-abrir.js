@@ -1,5 +1,5 @@
 /**
- * Cola entre o app e a biblioteca pmtiles.js (vendor/pmtiles, Protomaps; ADR-0015): abre um PMTiles a partir de uma função
+ * Cola entre o app e a biblioteca pmtiles.js (vendor/pmtiles, Protomaps; ADR-0011): abre um PMTiles a partir de uma função
  * de leitura por trechos (no app, as fatias do Blob guardado no aparelho; o arquivo nunca vai inteiro para a memória) e
  * entrega o que o mapa base usa. Só imagem (PNG, JPEG, WEBP, AVIF): o PMTiles vetorial é recusado, porque desenhar vetor
  * pede outra biblioteca. Recebe a biblioteca por parâmetro (no app, catalogos/pmtiles.js; nos testes, a mesma, lida no Node).

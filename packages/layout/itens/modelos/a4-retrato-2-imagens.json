@@ -152,7 +152,7 @@
       "x": 10,
       "y": 32,
       "w": 190,
-      "h": 10,
+      "h": 12,
       "props": {
         "alinh": "center"
       }
@@ -161,9 +161,9 @@
       "id": "mapa-1",
       "tipo": "mapa",
       "x": 10,
-      "y": 44,
+      "y": 46,
       "w": 120,
-      "h": 117,
+      "h": 115,
       "props": {
         "nome": "Mapa 1",
         "ordem": 1,
@@ -193,9 +193,9 @@
       "id": "localizacao-1",
       "tipo": "localizacao",
       "x": 132,
-      "y": 44,
+      "y": 46,
       "w": 68,
-      "h": 48,
+      "h": 46,
       "props": {
         "nome": "Localização 1",
         "enquadramento": "estado",

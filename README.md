@@ -111,7 +111,7 @@ dist/              saída gerada (não versionada)
 
 Cada aplicativo contém `app.html`, `manifest.webmanifest` (nome, ícones e versão), `js/`, `css/`, `itens/` (modelos, temas, escalas e listas), `vendor/` (bibliotecas de terceiros) e `tests/`.
 
-Cada pacote compartilhado é copiado para uma pasta com o nome dele em `base/` no aplicativo montado (`dist/emi<app>/base/nucleo/`, `base/interface/`...) e importado como `#nucleo/...`, `#interface/...`, pelo import map de cada `app.html` (`docs/adr/0009-import-maps.md`). O script `scripts/montar.mjs` combina os pacotes compartilhados (`nucleo`, `plataforma`, `interface`, `modulos`, `testes`) e, em seguida, `packages/<app>` em `dist/emi<app>`. Os arquivos não são transformados, e um mesmo caminho em dois pacotes é considerado um erro. O teste `testes/estaticos/pacotes.mjs` confere quem pode importar de quem: `nucleo` não importa de outro pacote; `plataforma` e `interface`, só de `nucleo`; `modulos`, dos três. Geometria (`nucleo/geo/geometria.js`, `utm.js`, `format.js`), leitores de KML, KMZ, GeoJSON e GPKG (`nucleo/vector/`), JSTS e proj4 estão no compartilhado, usados pelo EMILayout e pelo EMIMap.
+Cada pacote compartilhado é copiado para uma pasta com o nome dele em `base/` no aplicativo montado (`dist/emi<app>/base/nucleo/`, `base/interface/`...) e importado como `#nucleo/...`, `#interface/...`, pelo import map de cada `app.html`. O script `scripts/montar.mjs` combina os pacotes compartilhados (`nucleo`, `plataforma`, `interface`, `modulos`, `testes`) e, em seguida, `packages/<app>` em `dist/emi<app>`. Os arquivos não são transformados, e um mesmo caminho em dois pacotes é considerado um erro. O teste `testes/estaticos/pacotes.mjs` confere quem pode importar de quem: `nucleo` não importa de outro pacote; `plataforma` e `interface`, só de `nucleo`; `modulos`, dos três. Geometria (`nucleo/geo/geometria.js`, `utm.js`, `format.js`), leitores de KML, KMZ, GeoJSON e GPKG (`nucleo/vector/`), JSTS e proj4 estão no compartilhado, usados pelo EMILayout e pelo EMIMap.
 
 **Abra sempre os arquivos em `dist/`, nunca diretamente em `packages/`.**
 
@@ -157,7 +157,7 @@ núcleo ← catálogos, persistência ← interface e seções da barra lateral 
 
 - `nucleo/` concentra regras e cálculos, sem interface, rede ou armazenamento. `catalogos/` lê os dados fornecidos com o aplicativo (`itens/`), enquanto `persistencia/` armazena os dados do usuário (IndexedDB). Cada seção da barra lateral fica em uma pasta própria, e `main.js` integra os componentes.
 - O código compartilhado não importa módulos dos aplicativos. As dependências específicas são fornecidas por meio de portas (`nucleo/util/portas.js`), preenchidas no `main.js` de cada aplicativo.
-- A interface utiliza exclusivamente tokens `--ui-*`, enquanto os documentos impressos utilizam `--rp-*` (`css/tokens.css`). Os seletores do Gov.br Design System (`.br-*`) ficam restritos a `componentes/`, `editores/` e `css/ds-ajustes*.css`. O padrão visual e as exceções ao Design System estão em `docs/INTERFACE.md`.
+- A interface utiliza exclusivamente tokens `--ui-*`, enquanto os documentos impressos utilizam `--rp-*` (`css/tokens.css`). Os seletores do Gov.br Design System (`.br-*`) ficam restritos a `componentes/`, `editores/` e `css/ds-ajustes*.css`.
 - Dados e textos oficiais são mantidos em `itens/` (JSON, SVG e CSS), separados do código.
 
 O teste `100-arquitetura` verifica essas regras e falha quando alguma delas é violada.
@@ -176,7 +176,7 @@ Cada push na branch `main` aciona o fluxo `.github/workflows/pages.yml`, que mon
 
 Para lançar uma nova versão, atualize o campo `version` no `manifest.webmanifest` do aplicativo correspondente.
 
-Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache. Em rede muito lenta (a página não chega em 2,5 s), a visita abre com a cópia guardada, e a versão nova, trazida em segundo plano, vale a partir da visita seguinte (`docs/adr/0010-sw-rede-lenta.md`).
+Quem já utiliza o aplicativo recebe a nova versão na próxima visita com internet, pois o service worker prioriza a busca dos arquivos na rede antes de recorrer ao cache. Em rede muito lenta (a página não chega em 2,5 s), a visita abre com a cópia guardada, e a versão nova, trazida em segundo plano, vale a partir da visita seguinte.
 
 O app Android leva o mesmo site montado (`dist/site/emi<app>`): uma versão nova chega aos aparelhos só com um APK ou AAB novo (`npm run apk` ou `npm run aab:<app>`). Consulte [`packages/android/README.md`](packages/android/README.md).
 

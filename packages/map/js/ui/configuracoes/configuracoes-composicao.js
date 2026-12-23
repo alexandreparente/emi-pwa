@@ -107,10 +107,10 @@ function iniciarCasas(mudar) {
     }
 }
 
-/** Aba Desenho (preferencias.desenho, nucleo/desenho-opcoes.js): Habilitar aderência, as cores (valem na hora, enquanto
+/** Aba Desenho (preferencias.desenho, nucleo/desenho-opcoes.js): Habilitar aderência (às feições e à posição do GPS), as cores (valem na hora, enquanto
  *  se escolhe), a distância de toque e Restaurar padrões */
 function iniciarDesenho(mudar) {
-    const aderencia = byId('des-aderencia'), cor = byId('des-cor'), corSelecao = byId('des-cor-selecao'), distancia = byId('des-distancia');
+    const aderencia = byId('des-aderencia'), gps = byId('des-aderencia-gps'), cor = byId('des-cor'), corSelecao = byId('des-cor-selecao'), distancia = byId('des-distancia');
     const gravar = (parte) => {
         const d = { ...state.preferencias.desenho, ...parte };
         if (JSON.stringify(d) !== JSON.stringify(state.preferencias.desenho)) mudar({ ...state.preferencias, desenho: d });
@@ -118,12 +118,14 @@ function iniciarDesenho(mudar) {
     function mostrar() {
         const d = state.preferencias.desenho;
         aderencia.checked = d.aderencia;
+        gps.checked = d.aderenciaGps;
         cor.value = d.cor;
         corSelecao.value = d.corSelecao;
         distancia.value = String(d.distancia);
         sincronizarSelect(distancia);   // o br-select mostra o valor
     }
     aderencia.addEventListener('change', () => gravar({ aderencia: aderencia.checked }));
+    gps.addEventListener('change', () => gravar({ aderenciaGps: gps.checked }));
     cor.addEventListener('input', () => gravar({ cor: cor.value.toLowerCase() }));
     corSelecao.addEventListener('input', () => gravar({ corSelecao: corSelecao.value.toLowerCase() }));
     distancia.addEventListener('change', () => gravar({ distancia: Number(distancia.value) }));

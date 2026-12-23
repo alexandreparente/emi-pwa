@@ -3,6 +3,7 @@ import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { FONTE_MAX, FONTE_MIN, FONTES, NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
 import { CASAS_MAX, CASAS_PADRAO } from '../../nucleo/casas-decimais.js';
 import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
+import { IDADE_MAX, PRECISAO_MAX } from '../../nucleo/gps/leituras.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
@@ -110,6 +111,8 @@ montarConfiguracoes({
                 { sub: 'Aderência' },
                 { marcar: { id: 'des-aderencia', rotulo: 'Habilitar aderência' } },
                 { nota: 'Ao traçar um ponto (também a linha de corte de Dividir feições) ou arrastar um vértice, ele adere ao vértice ou à borda mais próxima das feições da camada em edição.' },
+                { marcar: { id: 'des-aderencia-gps', rotulo: 'Habilitar aderência à posição do GPS' } },
+                { nota: `Com o GPS ligado, o ponto traçado ou o vértice arrastado perto da marca da sua posição fica na coordenada do GPS. Só vale com precisão de até ${PRECISAO_MAX} m e leitura dos últimos ${IDADE_MAX / 1000} segundos.` },
                 { sub: 'Distância de toque' },
                 { selecao: { id: 'des-distancia', rotulo: 'Distância de toque', opcoes: DISTANCIAS.map(d => [String(d), d + ' px' + (d === DESENHO_PADRAO.distancia ? ' (padrão)' : '')]), padrao: String(DESENHO_PADRAO.distancia) } },
                 { nota: 'Até onde o toque ou o clique alcança um vértice, uma feição, o ponto de fechamento ou o ponto de aderência. Vale a partir da próxima abertura do aplicativo.' },

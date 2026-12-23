@@ -12,6 +12,7 @@ import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feic
 import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
+import { aderenciaGps } from './aderencia-gps.js';
 import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFerramenta, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
@@ -184,15 +185,17 @@ export function iniciarEdicao(mapa, notify) {
     const marcasErro = L.layerGroup().addTo(mapa);
     const limparErros = () => marcasErro.clearLayers();
     draw.start();
+    // aderência à posição do GPS: a função fica sempre posta; ela confere a opção e a leitura a cada movimento
+    const aoGps = aderenciaGps({ alcance: state.preferencias.desenho.distancia, feicoes: () => draw.getSnapshot().filter(f => !GUIAS.some(g => f.properties[g])) });
     // Configurações > Desenho: a aderência vale na hora, também no meio de um traçado
     const coresDe = (d) => d.cor + d.corSelecao;
     let corAplicada = coresDe(state.preferencias.desenho);
     const aplicarDesenho = () => {
         const d = state.preferencias.desenho;
-        MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: aderencia(d.aderencia) }));
-        draw.updateModeOptions('corte', { snapping: aderenciaCorte(d.aderencia) });
+        MODOS_ADERENCIA.forEach(m => draw.updateModeOptions(m, { snapping: { ...aderencia(d.aderencia), toCustom: aoGps() } }));
+        draw.updateModeOptions('corte', { snapping: { ...aderenciaCorte(d.aderencia), toCustom: aoGps() } });
         // ao arrastar um vértice: adere ao vértice ou à borda das outras feições do mesmo tipo
-        verticesSelecao.snappable = d.aderencia ? { toCoordinate: true, toLine: true } : false;
+        verticesSelecao.snappable = { toCoordinate: d.aderencia, toLine: d.aderencia, toCustom: aoGps(true) };
         draw.updateModeOptions('select', { flags: flagsSelecao });
         if (coresDe(d) === corAplicada) return;
         // a cor nova: o Terra Draw redesenha ao receber os estilos (os mesmos, que leem a cor na hora) e as múltiplas também

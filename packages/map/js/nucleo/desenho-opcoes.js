@@ -7,10 +7,11 @@
  *              feição, o ponto de fechamento ou o ponto de aderência; uma de DISTANCIAS; padrão, 40 (o do Terra Draw)
  *   cor:       a cor das feições da camada em edição (#rrggbb); padrão, laranja
  *   corSelecao: a cor da feição selecionada na edição (e da escolhida em Dividir e Mesclar); padrão, vermelho
+ *   aderenciaGps: o ponto adere também à posição do GPS (edicao/aderencia-gps.js); padrão, desligada
  * Devolve: DESENHO_PADRAO, DISTANCIAS, desenhoPadrao() (uma cópia nova) e sanearDesenho(raw).
  */
 export const DISTANCIAS = [10, 20, 30, 40, 50, 60];
-export const DESENHO_PADRAO = { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#e52207' };
+export const DESENHO_PADRAO = { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#e52207', aderenciaGps: false };
 
 export const desenhoPadrao = () => ({ ...DESENHO_PADRAO });
 
@@ -24,5 +25,6 @@ export function sanearDesenho(raw) {
         distancia: DISTANCIAS.includes(r.distancia) ? r.distancia : DESENHO_PADRAO.distancia,
         cor: corOk(r.cor) ? r.cor.toLowerCase() : DESENHO_PADRAO.cor,
         corSelecao: corOk(r.corSelecao) ? r.corSelecao.toLowerCase() : DESENHO_PADRAO.corSelecao,
+        aderenciaGps: typeof r.aderenciaGps === 'boolean' ? r.aderenciaGps : DESENHO_PADRAO.aderenciaGps,
     };
 }

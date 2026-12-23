@@ -13,8 +13,8 @@
  *   { selecao: { id, rotulo, opcoes: [[valor, texto]], padrao, idRotulo, idCampo, oculto } }
  *   { marcar: { id, rotulo, idCampo, oculto } }   caixa de marcar (br-checkbox)
  *   { par: { id, campos: [campo | { selecao }, ...] } }   campos lado a lado (um item { selecao: {...} } vira select)
- *   { grade: { titulos: [texto, ...], linhas: [[{ marcar } | { campo }, ...], ...] } }   grade alinhada em 2 colunas, com os
- *                                                 títulos em cima; o campo com `semRotulo` fica só com o nome acessível (attrs aria-label)
+ *   { grade: { titulos: [texto, ...], linhas: [[{ marcar } | { selecao } | { campo }, ...], ...] } }   grade alinhada em 2 colunas, com os
+ *                                                 títulos em cima (sem `titulos`, só os rótulos dos campos); o campo com `semRotulo` fica só com o nome acessível (attrs aria-label)
  *   { botoes: [{ id, rotulo, estilo: 'primario', oculto, desabilitado, arquivo: '.css,text/css' }] }
  *   { msg: 'id' }                                 linha de mensagem
  *   { lista: { titulo, contagem, lista } }        título com contador e a lista (ids do contador e da lista)
@@ -92,10 +92,10 @@ function svg({ p, carregar = 'Carregar', carregarNome, vazio, nome }) {
 }
 
 /** Grade de 2 colunas: a linha dos títulos (o primeiro, título do grupo) e as linhas de itens */
-function grade({ titulos, linhas }) {
+function grade({ titulos = [], linhas }) {
     return h('div', { class: 'settings-grade' },
         titulos.map((t, i) => h(i ? 'span' : 'h4', { class: 'settings-grade-titulo' }, t)),
-        linhas.flat().map(c => c.marcar ? marcar(c.marcar) : campo(c.campo)));
+        linhas.flat().map(c => c.marcar ? marcar(c.marcar) : c.selecao ? selecao(c.selecao) : campo(c.campo)));
 }
 
 function bloco(b) {

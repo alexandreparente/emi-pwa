@@ -84,7 +84,7 @@ montarConfiguracoes({
             blocos: [
                 { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição. O tamanho da fonte é em pixels, de ' + FONTE_MIN + ' a ' + FONTE_MAX + '.' },
                 { sub: 'Rótulos da feição' },
-                { par: { campos: [{ selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } }, fonte('nome', 'do nome', FONTES.nome)] } },
+                { grade: { linhas: [[{ selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } }, { campo: fonte('nome', 'do nome', FONTES.nome) }]] } },
                 { sub: 'Rótulos das medidas' },
                 { grade: { titulos: ['Polígono', 'Tamanho da fonte'], linhas: [
                     medida('poligono', 'area', 'Área', 'da área do polígono'),

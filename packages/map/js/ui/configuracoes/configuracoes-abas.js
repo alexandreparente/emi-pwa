@@ -8,7 +8,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
 /**
  * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção),
  * Unidades (formato das coordenadas, unidades de área e de comprimento; ids pref-<coordenadas|area|comprimento>, e as casas decimais de cada um, pref-casas-<coordenadas|area|comprimento>),
- * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, com o tamanho da fonte, rot-fonte-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
+ * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, com o tamanho da fonte, rot-fonte-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>, com o tamanho da fonte de cada uma, rot-fonte-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -39,6 +39,9 @@ const casas = (qual, nome, padrao) => ({ id: `pref-casas-${qual}`, rotulo: 'Casa
 
 /** Campo Tamanho da fonte (px) da aba Rótulos, ao lado do rótulo a que se refere */
 const fonte = (qual, nome, padrao) => ({ id: `rot-fonte-${qual}`, rotulo: 'Tamanho da fonte', tipo: 'numero', attrs: { min: String(FONTE_MIN), max: String(FONTE_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Tamanho da fonte ' + nome } });
+
+/** Linha da grade de Rótulos das medidas: a caixa da medida e o tamanho da fonte dela */
+const medida = (tipo, opcao, rotulo, nome) => [{ marcar: { id: `rot-${tipo}-${opcao}`, rotulo } }, { campo: { ...fonte(`${tipo}-${opcao}`, nome, FONTES[tipo][opcao]), semRotulo: true } }];
 
 montarConfiguracoes({
     abas: [
@@ -82,18 +85,22 @@ montarConfiguracoes({
                 { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição. O tamanho da fonte é em pixels, de ' + FONTE_MIN + ' a ' + FONTE_MAX + '.' },
                 { sub: 'Rótulos da feição' },
                 { par: { campos: [{ selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } }, fonte('nome', 'do nome', FONTES.nome)] } },
-                { sub: 'Polígono' },
-                { marcar: { id: 'rot-poligono-area', rotulo: 'Área' } },
-                { marcar: { id: 'rot-poligono-perimetro', rotulo: 'Perímetro' } },
-                { marcar: { id: 'rot-poligono-segmento', rotulo: 'Comprimento do segmento' } },
-                { marcar: { id: 'rot-poligono-vertice', rotulo: 'Nº do vértice' } },
-                { sub: 'Linha' },
-                { marcar: { id: 'rot-linha-total', rotulo: 'Comprimento total' } },
-                { marcar: { id: 'rot-linha-segmento', rotulo: 'Comprimento do segmento' } },
-                { marcar: { id: 'rot-linha-vertice', rotulo: 'Nº do vértice' } },
-                { sub: 'Ponto' },
-                { marcar: { id: 'rot-ponto-numero', rotulo: 'Nº do ponto' } },
-                { marcar: { id: 'rot-ponto-coordenadas', rotulo: 'Coordenadas geográficas' } },
+                { sub: 'Rótulos das medidas' },
+                { grade: { titulos: ['Polígono', 'Tamanho da fonte'], linhas: [
+                    medida('poligono', 'area', 'Área', 'da área do polígono'),
+                    medida('poligono', 'perimetro', 'Perímetro', 'do perímetro do polígono'),
+                    medida('poligono', 'segmento', 'Comprimento do segmento', 'do comprimento do segmento do polígono'),
+                    medida('poligono', 'vertice', 'Nº do vértice', 'do nº do vértice do polígono'),
+                ] } },
+                { grade: { titulos: ['Linha', 'Tamanho da fonte'], linhas: [
+                    medida('linha', 'total', 'Comprimento total', 'do comprimento total da linha'),
+                    medida('linha', 'segmento', 'Comprimento do segmento', 'do comprimento do segmento da linha'),
+                    medida('linha', 'vertice', 'Nº do vértice', 'do nº do vértice da linha'),
+                ] } },
+                { grade: { titulos: ['Ponto', 'Tamanho da fonte'], linhas: [
+                    medida('ponto', 'numero', 'Nº do ponto', 'do nº do ponto'),
+                    medida('ponto', 'coordenadas', 'Coordenadas geográficas', 'das coordenadas do ponto'),
+                ] } },
             ],
         },
         {

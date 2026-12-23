@@ -70,24 +70,24 @@ export function iniciarRotulos(mapa) {
         const naTela = (p) => p.x >= 0 && p.y >= 0 && p.x <= t.x && p.y <= t.y;
         const distancia = (m) => esc(textoDistancia(m, pref.comprimento, pref.casas.comprimento));
         /** Comprimento de cada segmento grande o bastante na tela, no meio dele */
-        function segmentos(coords) {
+        function segmentos(coords, px) {
             for (let i = 1; i < coords.length && cabe(); i++) {
                 const a = coords[i - 1], b = coords[i], pa = tela(a), pb = tela(b);
                 if (pa.distanceTo(pb) < MIN_SEGMENTO) continue;
                 const meio = [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2];
                 if (!naTela(tela([meio[1], meio[0]]))) continue;
-                rotulo(meio, distancia(medidor().distancia([a[1], a[0]], [b[1], b[0]])), 'rotulo-segmento');
+                rotulo(meio, comFonte(px, distancia(medidor().distancia([a[1], a[0]], [b[1], b[0]]))), 'rotulo-segmento');
                 n++;
             }
         }
         /** Nº de cada vértice (1, 2, ...; no anel fechado, sem repetir o último), pulando os muito perto do anterior rotulado */
-        function vertices(coords, fechado) {
+        function vertices(coords, fechado, px) {
             const lista = fechado ? coords.slice(0, -1) : coords;
             let antes = null;
             for (let i = 0; i < lista.length && cabe(); i++) {
                 const p = tela(lista[i]);
                 if (!naTela(p) || (antes && p.distanceTo(antes) < MIN_VERTICE)) continue;
-                rotulo([lista[i][1], lista[i][0]], String(i + 1), 'rotulo-vertice');
+                rotulo([lista[i][1], lista[i][0]], comFonte(px, String(i + 1)), 'rotulo-vertice');
                 antes = p;
                 n++;
             }
@@ -109,26 +109,26 @@ export function iniciarRotulos(mapa) {
                     const [lon, lat] = g.coordinates;
                     const linhas = [];
                     if (nome) linhas.push(comFonte(fontes.nome, `<strong>${esc(nome)}</strong>`));
-                    if (op.ponto.numero) linhas.push(String(nPonto));
-                    if (op.ponto.coordenadas) linhas.push(esc(textoCoordenada(lat, lon, pref.coordenadas, pref.casas[pref.coordenadas])));
+                    if (op.ponto.numero) linhas.push(comFonte(fontes.ponto.numero, String(nPonto)));
+                    if (op.ponto.coordenadas) linhas.push(comFonte(fontes.ponto.coordenadas, esc(textoCoordenada(lat, lon, pref.coordenadas, pref.casas[pref.coordenadas]))));
                     if (linhas.length) { rotulo([lat, lon], linhas.join('<br>'), 'rotulo-ponto'); n++; }
                     continue;
                 }
-                const o = tipo === 'poligono' ? op.poligono : op.linha;
+                const o = tipo === 'poligono' ? op.poligono : op.linha, px = fontes[tipo];
                 const linhas = [];
                 if (nome && lado >= MIN_NOME) linhas.push(comFonte(fontes.nome, `<strong>${esc(nome)}</strong>`));
                 if (lado >= MIN_AREA && (o.area || o.perimetro || o.total)) {
                     const m = medir(g, medidor());
-                    if (o.area) linhas.push(esc(textoArea(m.areaM2, pref.area, false, pref.casas.area)));
-                    if (o.perimetro) linhas.push('Perímetro ' + distancia(m.perimetroM));
-                    if (o.total) linhas.push(distancia(m.comprimentoM));
+                    if (o.area) linhas.push(comFonte(px.area, esc(textoArea(m.areaM2, pref.area, false, pref.casas.area))));
+                    if (o.perimetro) linhas.push(comFonte(px.perimetro, 'Perímetro ' + distancia(m.perimetroM)));
+                    if (o.total) linhas.push(comFonte(px.total, distancia(m.comprimentoM)));
                 }
                 if (tipo === 'poligono') {
                     const ponto = linhas.length ? medir(g).ponto : null;
                     if (ponto) { rotulo(ponto, linhas.join('<br>'), 'rotulo-area'); n++; }
                     partes.forEach(x => {
-                        if (o.segmento) x.coordinates.forEach(segmentos);
-                        if (o.vertice) x.coordinates.forEach(anel => vertices(anel, true));
+                        if (o.segmento) x.coordinates.forEach(anel => segmentos(anel, px.segmento));
+                        if (o.vertice) x.coordinates.forEach(anel => vertices(anel, true, px.vertice));
                     });
                     continue;
                 }
@@ -139,8 +139,8 @@ export function iniciarRotulos(mapa) {
                     n++;
                 }
                 partes.forEach(x => {
-                    if (o.segmento) segmentos(x.coordinates);
-                    if (o.vertice) vertices(x.coordinates, false);
+                    if (o.segmento) segmentos(x.coordinates, px.segmento);
+                    if (o.vertice) vertices(x.coordinates, false, px.vertice);
                 });
             }
         }

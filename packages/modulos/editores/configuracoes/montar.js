@@ -13,6 +13,8 @@
  *   { selecao: { id, rotulo, opcoes: [[valor, texto]], padrao, idRotulo, idCampo, oculto } }
  *   { marcar: { id, rotulo, idCampo, oculto } }   caixa de marcar (br-checkbox)
  *   { par: { id, campos: [campo | { selecao }, ...] } }   campos lado a lado (um item { selecao: {...} } vira select)
+ *   { grade: { titulos: [texto, ...], linhas: [[{ marcar } | { campo }, ...], ...] } }   grade alinhada em 2 colunas, com os
+ *                                                 títulos em cima; o campo com `semRotulo` fica só com o nome acessível (attrs aria-label)
  *   { botoes: [{ id, rotulo, estilo: 'primario', oculto, desabilitado, arquivo: '.css,text/css' }] }
  *   { msg: 'id' }                                 linha de mensagem
  *   { lista: { titulo, contagem, lista } }        título com contador e a lista (ids do contador e da lista)
@@ -35,8 +37,8 @@ const comHtml = (el, html) => { el.innerHTML = html; return el; };
 const ICONE_ESTRELA = '<span aria-hidden="true" class="icone icone-star camada-estrela-inline"></span>';
 
 function campo(c) {
-    const { id, rotulo, tipo = 'texto', dica, max, linhas, attrs = {}, classe = '', idCampo, oculto, idRotulo } = c;
-    const rot = comHtml(h('label', { for: id, id: idRotulo }), rotulo);
+    const { id, rotulo, tipo = 'texto', dica, max, linhas, attrs = {}, classe = '', idCampo, oculto, idRotulo, semRotulo } = c;
+    const rot = semRotulo ? [] : comHtml(h('label', { for: id, id: idRotulo }), rotulo);
     let entrada;
     if (tipo === 'multilinha') entrada = h('textarea', { autocomplete: 'off', id, maxlength: max, rows: linhas, ...attrs });
     else if (tipo === 'cor') entrada = h('input', { class: 'br-cor', id, type: 'color', ...attrs });
@@ -89,6 +91,13 @@ function svg({ p, carregar = 'Carregar', carregarNome, vazio, nome }) {
             campo({ id: `settings-${p}-name`, rotulo: nome, max: 60, dica: 'Se vazio, vale o nome do arquivo' })));
 }
 
+/** Grade de 2 colunas: a linha dos títulos (o primeiro, título do grupo) e as linhas de itens */
+function grade({ titulos, linhas }) {
+    return h('div', { class: 'settings-grade' },
+        titulos.map((t, i) => h(i ? 'span' : 'h4', { class: 'settings-grade-titulo' }, t)),
+        linhas.flat().map(c => c.marcar ? marcar(c.marcar) : campo(c.campo)));
+}
+
 function bloco(b) {
     if (b.nota) return comHtml(h('p', { class: 'report-info' }), b.nota);
     if (b.estrela) return comHtml(h('p', { class: 'report-info settings-estrela-nota' }), 'A estrela ' + ICONE_ESTRELA + ' marca ' + b.estrela);
@@ -97,6 +106,7 @@ function bloco(b) {
     if (b.selecao) return selecao(b.selecao);
     if (b.marcar) return marcar(b.marcar);
     if (b.par) return h('div', { class: 'camada-par', id: b.par.id }, b.par.campos.map(c => c.selecao ? selecao(c.selecao) : campo(c)));
+    if (b.grade) return grade(b.grade);
     if (b.botoes) return botoes(b.botoes);
     if (b.msg) return h('p', { class: 'report-info', id: b.msg, role: 'status' });
     if (b.lista) return lista(b.lista);

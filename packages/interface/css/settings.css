@@ -218,6 +218,20 @@
 
 .settings-sub:first-child { margin-top: 0; }
 
+/* Grade de 2 colunas (bloco `grade` de montar.js): o item e o campo dele, alinhados entre as linhas e entre as grades da aba */
+.settings-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 140px);
+    gap: var(--ui-espaco-4) var(--ui-espaco-7);
+    align-items: center;
+}
+
+.settings-grade-titulo {
+    margin: 0;
+    font-size: var(--ui-fonte-base);
+    font-weight: var(--ui-peso-semi);
+}
+
 /* Item aberto só para ver (clique na lista; configuracoes-edicao.js marca o painel com is-visualizando e desabilita os campos): os campos
    ficam em cinza e sem resposta até o lápis liberar a edição. A lista do painel continua ativa. */
 .settings-panel.is-visualizando input:disabled,

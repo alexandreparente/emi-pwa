@@ -72,6 +72,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
                 const r = state.preferencias.rotulos;
                 mudar({ ...state.preferencias, rotulos: { ...r, [tipo]: { ...r[tipo], [opcao]: caixa.checked } } });
             });
+            iniciarFonte(`${tipo}-${opcao}`, (f) => f[tipo][opcao], (f, n) => ({ ...f, [tipo]: { ...f[tipo], [opcao]: n } }), mudar);
         }
     }
 }

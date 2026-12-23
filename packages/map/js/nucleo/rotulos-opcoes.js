@@ -18,7 +18,10 @@ export const rotulosPadrao = () => Object.fromEntries(Object.entries(ROTULOS).ma
 
 /** Tamanho da fonte dos rótulos no mapa, em px (Configurações > Rótulos, preferencias.rotulosFonte), com o padrão */
 export const FONTE_MIN = 8, FONTE_MAX = 32;
-export const FONTES = { nome: 12 };
+export const FONTES = {
+    nome: 12,
+    ...Object.fromEntries(Object.entries(ROTULOS).map(([tipo, opcoes]) => [tipo, Object.fromEntries(Object.keys(opcoes).map(k => [k, 12]))])),
+};
 
 export const fontesPadrao = () => structuredClone(FONTES);
 

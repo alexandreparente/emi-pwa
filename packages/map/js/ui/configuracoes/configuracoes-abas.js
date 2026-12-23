@@ -77,8 +77,8 @@ montarConfiguracoes({
             id: 'rotulos', rotulo: 'Rótulos',
             blocos: [
                 { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição.' },
-                { sub: 'Nome da feição' },
-                { selecao: { id: 'rot-nome', rotulo: 'Nome da feição', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } },
+                { sub: 'Rótulos da feição' },
+                { selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } },
                 { sub: 'Polígono' },
                 { marcar: { id: 'rot-poligono-area', rotulo: 'Área' } },
                 { marcar: { id: 'rot-poligono-perimetro', rotulo: 'Perímetro' } },

@@ -10,7 +10,7 @@ export const ROTULOS = {
     ponto: { numero: true, coordenadas: false },
 };
 
-/** Nome da feição no rótulo (Configurações > Rótulos > Nome da feição, preferencias.rotuloNome): a coluna escolhida nas
+/** Nome da feição no rótulo (Configurações > Rótulos > Nome, preferencias.rotuloNome): a coluna escolhida nas
  *  propriedades da camada, o número da linha (o Nº da tabela de atributos) ou nenhum */
 export const NOME_FEICAO = { camada: 'Definido nas propriedades da camada', linha: 'Número da linha', nenhum: 'Sem rótulo' };
 

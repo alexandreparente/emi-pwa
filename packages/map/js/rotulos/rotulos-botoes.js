@@ -10,7 +10,7 @@ import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/apli
  * `medidas` da camada, guardados com ela): os botões valem para a camada selecionada na lista, mostram o estado dela
  * (azul cheio = ligado) e ficam inativos sem camada selecionada ou com uma camada de imagem (ou a trilha) selecionada.
  *  - Rótulos: o nome de cada feição (no ponto na superfície do polígono, no meio da linha, ao lado do ponto), conforme
- *    Configurações > Rótulos > Nome da feição (preferencias.rotuloNome): o valor da coluna escolhida na camada
+ *    Configurações > Rótulos > Nome (preferencias.rotuloNome): o valor da coluna escolhida na camada
  *    (Propriedades > Rótulo; padrão, a primeira: Nome), o número da linha (o Nº da tabela de atributos: a posição entre as
  *    feições que passam no filtro; na camada em edição, no desenho) ou nada;
  *  - Rotular medidas: o que a aba Rótulos das Configurações marca para cada tipo (preferencias.rotulos): no polígono, área

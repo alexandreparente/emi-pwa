@@ -113,7 +113,7 @@ module.exports = {
             'rótulos com perímetro, lados e vértices: ' + JSON.stringify(rot));
         await marcarRotulos(OPCOES);   // volta ao padrão
         afirmar.igual((await rotulos()).lados, 0, 'opções desmarcadas');
-        // Nome da feição (Configurações > Rótulos), no botão Rótulos: número da linha (o Nº da tabela) e sem rótulo (só as medidas)
+        // Nome (Configurações > Rótulos), no botão Rótulos: número da linha (o Nº da tabela) e sem rótulo (só as medidas)
         const nomeFeicao = async (v) => {
             await page.click('#settings-btn');
             await page.waitForSelector('#settings-dialog[open]');
@@ -169,7 +169,7 @@ module.exports = {
             return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
         });
         afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, traco: 'tracejado', transparencia: 60, mapa: ['#00ff00', '4', '16 12', '0.4'] }, 'estilo salvo e aplicado no mapa');
-        // com Nome da feição = Número da linha ou Sem rótulo, o campo Rótulo das propriedades fica inativo
+        // com Nome = Número da linha ou Sem rótulo, o campo Rótulo das propriedades fica inativo
         const campoRotulo = async () => {
             await page.click('.camada-item[data-camada] .queue-item-edit');
             await page.waitForSelector('#camada-dialog[open]');

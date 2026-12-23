@@ -1,7 +1,7 @@
 import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
-import { ROTULOS } from '../../nucleo/rotulos-opcoes.js';
+import { fonteOk, ROTULOS } from '../../nucleo/rotulos-opcoes.js';
 import { casasOk } from '../../nucleo/casas-decimais.js';
 import { DESENHO_PADRAO } from '../../nucleo/desenho-opcoes.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
@@ -63,6 +63,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
     iniciarMapaBase(mudar, provedores);
     iniciarCacheMapaBase(mudar);
     iniciarEnderecos(mudar);
+    iniciarFonte('nome', (f) => f.nome, (f, n) => ({ ...f, nome: n }), mudar);
     for (const [tipo, opcoes] of Object.entries(ROTULOS)) {
         for (const opcao of Object.keys(opcoes)) {
             const caixa = byId(`rot-${tipo}-${opcao}`);
@@ -73,6 +74,19 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             });
         }
     }
+}
+
+/** Campo Tamanho da fonte da aba Rótulos (rot-fonte-<qual>, preferencias.rotulosFonte): `ler` tira o valor dos tamanhos e
+ *  `por` devolve os tamanhos com o novo; valor inválido volta ao guardado */
+function iniciarFonte(qual, ler, por, mudar) {
+    const campo = byId('rot-fonte-' + qual);
+    const mostrar = () => { campo.value = String(ler(state.preferencias.rotulosFonte)); };
+    campo.addEventListener('change', () => {
+        const n = Number(campo.value), fontes = state.preferencias.rotulosFonte;
+        if (fonteOk(n) && n !== ler(fontes)) mudar({ ...state.preferencias, rotulosFonte: por(fontes, n) });
+        mostrar();
+    });
+    mostrar();
 }
 
 /** Casas decimais da aba Unidades (preferencias.casas, nucleo/casas-decimais.js): grava a cada mudança válida; valor

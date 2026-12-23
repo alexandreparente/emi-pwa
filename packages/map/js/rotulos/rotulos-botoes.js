@@ -20,10 +20,12 @@ import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/apli
  * Valem para as camadas visíveis e para a camada em edição (como está no desenho). Para não encher o mapa, só entram as
  * feições à vista e grandes o bastante na tela (rótulo: 40 px; área e perímetro: 60 px; lado ou segmento: 70 px; vértices a
  * 20 px um do outro), até MAXIMO rótulos.
- * O texto tem contorno branco (app.css, .rotulo-mapa) e não recebe cliques.
+ * O tamanho da fonte é o de Configurações > Rótulos (preferencias.rotulosFonte). O texto tem contorno branco (app.css, .rotulo-mapa) e não recebe cliques.
  * Recebe: o mapa Leaflet. Devolve: nada.
  */
 const MIN_NOME = 40, MIN_AREA = 60, MIN_SEGMENTO = 70, MIN_VERTICE = 20, MAXIMO = 400;
+/** Linha de um rótulo no tamanho dela (px, preferencias.rotulosFonte) */
+const comFonte = (px, html) => `<span style="font-size:${px}px">${html}</span>`;
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function iniciarRotulos(mapa) {
@@ -61,6 +63,7 @@ export function iniciarRotulos(mapa) {
         const camadas = porCamada();
         if (!camadas.length) return;
         const t = mapa.getSize(), pref = state.preferencias, nenhuma = { poligono: {}, linha: {}, ponto: {} };
+        const fontes = pref.rotulosFonte;
         let op = nenhuma;
         let n = 0;
         const cabe = () => n < MAXIMO;
@@ -105,7 +108,7 @@ export function iniciarRotulos(mapa) {
                 if (g.type === 'Point') {
                     const [lon, lat] = g.coordinates;
                     const linhas = [];
-                    if (nome) linhas.push(`<strong>${esc(nome)}</strong>`);
+                    if (nome) linhas.push(comFonte(fontes.nome, `<strong>${esc(nome)}</strong>`));
                     if (op.ponto.numero) linhas.push(String(nPonto));
                     if (op.ponto.coordenadas) linhas.push(esc(textoCoordenada(lat, lon, pref.coordenadas, pref.casas[pref.coordenadas])));
                     if (linhas.length) { rotulo([lat, lon], linhas.join('<br>'), 'rotulo-ponto'); n++; }
@@ -113,7 +116,7 @@ export function iniciarRotulos(mapa) {
                 }
                 const o = tipo === 'poligono' ? op.poligono : op.linha;
                 const linhas = [];
-                if (nome && lado >= MIN_NOME) linhas.push(`<strong>${esc(nome)}</strong>`);
+                if (nome && lado >= MIN_NOME) linhas.push(comFonte(fontes.nome, `<strong>${esc(nome)}</strong>`));
                 if (lado >= MIN_AREA && (o.area || o.perimetro || o.total)) {
                     const m = medir(g, medidor());
                     if (o.area) linhas.push(esc(textoArea(m.areaM2, pref.area, false, pref.casas.area)));

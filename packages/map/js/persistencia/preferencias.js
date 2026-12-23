@@ -1,5 +1,5 @@
 import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
-import { NOME_FEICAO, ROTULOS } from '../nucleo/rotulos-opcoes.js';
+import { NOME_FEICAO, ROTULOS, sanearFontes } from '../nucleo/rotulos-opcoes.js';
 import { sanearMedicao } from '../nucleo/geo/medicao.js';
 import { sanearCasas } from '../nucleo/casas-decimais.js';
 import { sanearDesenho } from '../nucleo/desenho-opcoes.js';
@@ -11,7 +11,8 @@ import { sanearEnderecos } from '../nucleo/rota-regras.js';
  * unidades da área (hectares ou metros quadrados) e do comprimento (automática, metros ou quilômetros), cada um com
  * as suas casas decimais (`casas`, nucleo/casas-decimais.js). Configurações >
  * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso) e o
- * nome da feição que o botão Rótulos mostra (`rotuloNome`: camada, linha ou nenhum; padrão, camada).
+ * nome da feição que o botão Rótulos mostra (`rotuloNome`: camada, linha ou nenhum; padrão, camada), e o tamanho da
+ * fonte dos rótulos, em px (`rotulosFonte`, nucleo/rotulos-opcoes.js).
  * Configurações > Desenho: as opções do desenho na edição (`desenho`, nucleo/desenho-opcoes.js).
  * Configurações > Cálculos: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
  * Configurações > Mapa base: os mapas base cadastrados (`mapasBase`, nucleo/mapas-base.js) e o id do que está em uso
@@ -40,7 +41,7 @@ export function sanearPreferencias(raw) {
     const dicas = r.dicas === true;
     const c = r.cacheMapaBase && typeof r.cacheMapaBase === 'object' ? r.cacheMapaBase : {};
     const cacheMapaBase = { ligado: c.ligado === true, mb: TAMANHOS_CACHE.includes(c.mb) ? c.mb : 200 };
-    return { ...p, casas: sanearCasas(r.casas), dicas, rotulos: sanearRotulos(r.rotulos), rotuloNome: Object.hasOwn(NOME_FEICAO, r.rotuloNome) ? r.rotuloNome : 'camada', desenho: sanearDesenho(r.desenho), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
+    return { ...p, casas: sanearCasas(r.casas), dicas, rotulos: sanearRotulos(r.rotulos), rotuloNome: Object.hasOwn(NOME_FEICAO, r.rotuloNome) ? r.rotuloNome : 'camada', rotulosFonte: sanearFontes(r.rotulosFonte), desenho: sanearDesenho(r.desenho), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
 }
 
 const prefs = criarPreferencias({ chave: 'emimap.preferencias', sanear: sanearPreferencias });

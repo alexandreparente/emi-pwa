@@ -1,6 +1,6 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
-import { NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
+import { FONTE_MAX, FONTE_MIN, FONTES, NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
 import { CASAS_MAX, CASAS_PADRAO } from '../../nucleo/casas-decimais.js';
 import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
@@ -8,7 +8,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
 /**
  * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção),
  * Unidades (formato das coordenadas, unidades de área e de comprimento; ids pref-<coordenadas|area|comprimento>, e as casas decimais de cada um, pref-casas-<coordenadas|area|comprimento>),
- * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
+ * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, com o tamanho da fonte, rot-fonte-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
  * e Rotas (redes de ruas .efrb, ids rotas-<carregar|msg|redes-count|redes-list>, tratadas em pesquisa/redes.js; endereços
@@ -36,6 +36,9 @@ const escolhaBuffer = () => [
 
 /** Campo Casas decimais da aba Unidades, ao lado do formato ou da unidade a que se refere */
 const casas = (qual, nome, padrao) => ({ id: `pref-casas-${qual}`, rotulo: 'Casas decimais', tipo: 'numero', attrs: { min: '0', max: String(CASAS_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Casas decimais ' + nome } });
+
+/** Campo Tamanho da fonte (px) da aba Rótulos, ao lado do rótulo a que se refere */
+const fonte = (qual, nome, padrao) => ({ id: `rot-fonte-${qual}`, rotulo: 'Tamanho da fonte', tipo: 'numero', attrs: { min: String(FONTE_MIN), max: String(FONTE_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Tamanho da fonte ' + nome } });
 
 montarConfiguracoes({
     abas: [
@@ -76,9 +79,9 @@ montarConfiguracoes({
         {
             id: 'rotulos', rotulo: 'Rótulos',
             blocos: [
-                { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição.' },
+                { nota: 'Definem as medidas e identificações mostradas nos rótulos de cada tipo de feição. O tamanho da fonte é em pixels, de ' + FONTE_MIN + ' a ' + FONTE_MAX + '.' },
                 { sub: 'Rótulos da feição' },
-                { selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } },
+                { par: { campos: [{ selecao: { id: 'rot-nome', rotulo: 'Nome', opcoes: Object.entries(NOME_FEICAO), padrao: 'camada' } }, fonte('nome', 'do nome', FONTES.nome)] } },
                 { sub: 'Polígono' },
                 { marcar: { id: 'rot-poligono-area', rotulo: 'Área' } },
                 { marcar: { id: 'rot-poligono-perimetro', rotulo: 'Perímetro' } },

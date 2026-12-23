@@ -129,7 +129,7 @@ module.exports = {
         rot = await rotulos();
         afirmar.ok(rot.area.length && rot.area.every(t => /^\d+,\d+ ha$/.test(t)), 'Sem rótulo: só a área: ' + JSON.stringify(rot));
         await nomeFeicao('camada');
-        afirmar.ok((await rotulos()).area.some(t => /^Lote 1 /.test(t)), 'Definido nas propriedades da camada: volta o nome');
+        afirmar.ok((await rotulos()).area.some(t => /^Lote 1 /.test(t)), 'Definido na camada: volta o nome');
         await tocarRotulos('#ferr-rotulos', '#ferr-medidas');
         await page.waitForTimeout(200);
         afirmar.igual(await page.evaluate(() => document.querySelectorAll('.rotulo-mapa').length), 0, 'rótulos desligados');

@@ -218,10 +218,10 @@
 
 .settings-sub:first-child { margin-top: 0; }
 
-/* Grade de 2 colunas (bloco `grade` de montar.js): o item e o campo dele, alinhados entre as linhas e entre as grades da aba */
+/* Grade de 2 colunas (bloco `grade` de montar.js): o item, à esquerda, e o campo dele, junto à margem direita, alinhados entre as linhas e entre as grades da aba */
 .settings-grade {
     display: grid;
-    grid-template-columns: minmax(0, 320px) minmax(0, 140px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
     gap: var(--ui-espaco-4) var(--ui-espaco-7);
     align-items: center;
 }

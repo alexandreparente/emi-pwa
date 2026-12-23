@@ -1,5 +1,5 @@
 /* Buffer em metros (Node; nucleo/edicao/buffer.js, JSTS numa projeção azimutal equidistante): ponto, linha, polígono e
- * feição múltipla, conferidos pela distância geodésica (GeographicLib) e pela área; distância inválida recusada. */
+ * feição múltipla e um lado só da linha, conferidos pela distância geodésica (GeographicLib) e pela área; distância inválida recusada. */
 const { afirmar, modulo } = require('../lib');
 
 module.exports = {
@@ -29,6 +29,22 @@ module.exports = {
         const l = bufferMetros({ type: 'LineString', coordinates: ll([[0, 0], [1000, 0]]) }, 10);
         const [a0, a1] = ll([[0, 0], [1000, 0]]), L = distanciaM([a0[1], a0[0]], [a1[1], a1[0]]);
         afirmar.perto(area(l) / (2 * 10 * L + Math.PI * 100), 1, 0.002, 'área do buffer da linha');
+        // um lado só: linha para o leste, a esquerda é o norte e a direita, o sul; área = d·L, sem as pontas; invertida, troca
+        const leste = { type: 'LineString', coordinates: ll([[0, 0], [1000, 0]]) }, oeste = { type: 'LineString', coordinates: ll([[1000, 0], [0, 0]]) };
+        const lado = (g, qual) => {
+            const b = bufferMetros(g, 10, undefined, qual), ys = (b.type === 'Polygon' ? [b.coordinates] : b.coordinates).flat(2).map(([lon, lat]) => paraAlbers([lat, lon])[1] - y0);
+            return { area: area(b) / (10 * L), y: [Math.min(...ys), Math.max(...ys)].map(Math.round) };
+        };
+        for (const [nome, g, qual, y] of [['leste, esquerda', leste, 'esquerda', [0, 10]], ['leste, direita', leste, 'direita', [-10, 0]], ['oeste, esquerda', oeste, 'esquerda', [-10, 0]], ['oeste, direita', oeste, 'direita', [0, 10]]]) {
+            const r = lado(g, qual);
+            afirmar.igual(r.y.map(v => v + 0), y, `lado do buffer (${nome})`);
+            afirmar.perto(r.area, 1, 0.002, `área de um lado só (${nome})`);
+        }
+        const dupla = { type: 'MultiLineString', coordinates: [ll([[0, 0], [1000, 0]]), ll([[0, 500], [1000, 500]])] };
+        afirmar.perto(area(bufferMetros(dupla, 10, undefined, 'esquerda')) / (2 * 10 * L), 1, 0.002, 'multilinha: um lado de cada parte');
+        // no ponto e no polígono não há lado
+        for (const g of [{ type: 'Point', coordinates: centro }, { type: 'Polygon', coordinates: [ll([[0, 0], [100, 0], [100, 100], [0, 0]])] }])
+            afirmar.igual(bufferMetros(g, 10, undefined, 'direita'), bufferMetros(g, 10), `${g.type}: sempre em volta`);
         // polígono convexo (quadrado) com 10 m: A + P·d + π·d²
         const quad = { type: 'Polygon', coordinates: [ll([[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]])] };
         const m = medir(quad);

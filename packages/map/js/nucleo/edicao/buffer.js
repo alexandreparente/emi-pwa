@@ -8,7 +8,11 @@ import { defBuffer } from '../geo/medicao.js';
  * desprezível (fator de escala ≈ 1 + d²/6R²: 1,00001 a 50 km do centro). A UTM do fuso erra até ~0,04% (fator 0,9996
  * no meridiano central). Bibliotecas de globalThis (vendor/jsts, vendor/proj4). Função pura.
  *
- *   bufferMetros(geometria GeoJSON, distância em metros, escolha = { projecao, def }) → GeoJSON Polygon ou MultiPolygon
+ * Lados: na linha, 'esquerda' ou 'direita' faz o buffer só desse lado, no sentido em que a linha foi desenhada (do
+ * primeiro ao último vértice), sem as pontas arredondadas (BufferParameters.setSingleSided do JSTS; distância positiva =
+ * esquerda, negativa = direita); na multilinha, em cada parte. No ponto e no polígono não há lado: vale sempre 'ambos'.
+ *
+ *   bufferMetros(geometria GeoJSON, distância em metros, escolha = { projecao, def }, lado = 'ambos') → GeoJSON Polygon ou MultiPolygon
  * Lança Error (mensagem para o usuário) com distância fora de (0, DISTANCIA_MAX] ou geometria sem resultado.
  */
 export const DISTANCIA_MAX = 100000;
@@ -33,7 +37,15 @@ function centro(coords) {
     return [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 
-export function bufferMetros(geometria, distancia, escolha) {
+/** Buffer da linha JSTS num lado só */
+function bufferDeUmLado(jsts, linha, d, lado) {
+    const { BufferOp, BufferParameters } = jsts.operation.buffer;
+    const p = new BufferParameters(SEGMENTOS);
+    p.setSingleSided(true);
+    return new BufferOp(linha, p).getResultGeometry(lado === 'direita' ? -d : d);
+}
+
+export function bufferMetros(geometria, distancia, escolha, lado = 'ambos') {
     const d = Number(distancia);
     if (!Number.isFinite(d) || d <= 0) throw new Error('Informe uma distância maior que zero, em metros.');
     if (d > DISTANCIA_MAX) throw new Error(`A distância máxima é de ${DISTANCIA_MAX / 1000} km.`);
@@ -42,7 +54,9 @@ export function bufferMetros(geometria, distancia, escolha) {
     const [lon0, lat0] = centro(geometria.coordinates);
     const proj = proj4('EPSG:4326', defBuffer(escolha, [lat0, lon0]));
     const plana = { type: geometria.type, coordinates: mapear(geometria.coordinates, (p) => proj.forward([p[0], p[1]])) };
-    const g = new jsts.io.GeoJSONReader().read(plana).buffer(d, SEGMENTOS);
+    const lida = new jsts.io.GeoJSONReader().read(plana);
+    const umLado = lado !== 'ambos' && /LineString$/.test(geometria.type);
+    const g = umLado ? bufferDeUmLado(jsts, lida, d, lado) : lida.buffer(d, SEGMENTOS);
     if (g.isEmpty()) throw new Error('O buffer não gerou área.');
     const r = new jsts.io.GeoJSONWriter().write(g);
     if (r.type !== 'Polygon' && r.type !== 'MultiPolygon') throw new Error('O buffer não gerou um polígono.');

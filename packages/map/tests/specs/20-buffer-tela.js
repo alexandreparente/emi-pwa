@@ -2,7 +2,8 @@
  * selecionada na lista, fora da edição, Buffer pede a distância, recusa zero e põe o buffer de cada feição numa camada
  * nova "lote (buffer)", com os atributos e a distância; Centroide põe o ponto na superfície de cada polígono, dentro
  * dele, em "lote (centroide)"; os itens do menu de contexto fazem o mesmo com a camada da feição tocada, numa camada nova a
- * cada vez; a tabela não tem o botão Buffer. */
+ * cada vez; a tabela não tem o botão Buffer. O campo Lados só aparece na camada de linhas: Ambos por padrão; Esquerda e
+ * Direita põem o buffer do lado certo da linha. */
 const { afirmar, aba } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -35,6 +36,7 @@ module.exports = {
 
         await page.click('#ferr-buffer');
         await page.waitForSelector('#buffer-dialog[open]');
+        afirmar.ok(!(await page.isVisible('#buffer-lados')), 'camada de polígonos: sem o campo Lados');
         await page.fill('#buffer-distancia', '0');
         await page.click('#buffer-ok');
         afirmar.ok(/maior que zero/.test(await page.innerText('#buffer-erro')) && await page.evaluate(() => document.getElementById('buffer-dialog').open), 'distância zero recusada, a janela fica');
@@ -70,6 +72,27 @@ module.exports = {
         cs = await camadas();
         const b2 = cs.find(x => x.nome === 'lote (buffer) (2)');
         afirmar.ok(b2 && b2.n === 2 && b2.props.every(p => p.distancia_m === 12.5), 'segundo buffer (menu de contexto) numa camada nova: ' + JSON.stringify(cs.map(x => x.nome)));
+
+        // linha de sul para norte: a esquerda é o oeste e a direita, o leste
+        const via = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Via' }, geometry: { type: 'LineString', coordinates: [[-47.85, -15.8], [-47.85, -15.79]] } }] };
+        await page.setInputFiles('#camadas-arquivo', { name: 'via.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(via)) });
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 5);
+        const LADOS = { ambos: [true, true], esquerda: [true, false], direita: [false, true] };
+        let n = 5;
+        for (const [lado, esperado] of Object.entries(LADOS)) {
+            await page.click('.camada-item:has-text("via"):not(:has-text("buffer")) .queue-item-name');
+            await page.click('#ferr-buffer');
+            await page.waitForSelector('#buffer-dialog[open]');
+            afirmar.ok(await page.isVisible('#buffer-lados'), 'camada de linhas: campo Lados');
+            if (lado === 'ambos') afirmar.igual(await page.isChecked('#buffer-lados-ambos'), true, 'Ambos por padrão');
+            else await page.click(`label[for="buffer-lados-${lado}"]`);
+            await page.click('#buffer-ok');
+            n++;
+            await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, n);
+            const nova = (await camadas()).find(x => x.nome === 'via (buffer)' + (n > 6 ? ` (${n - 5})` : ''));
+            const xs = nova.geoms[0].coordinates.flat(2).filter((_, i) => i % 2 === 0);
+            afirmar.igual([Math.min(...xs) < -47.85005, Math.max(...xs) > -47.84995], esperado, `buffer da linha, ${lado}: [oeste, leste]`);
+        }
         await page.close();
         afirmar.semErros(erros);
     }

@@ -341,7 +341,7 @@
 <li><strong>Excluir vértice</strong> <span aria-hidden="true" class="icone icone-delete-vertex"></span>: selecione um polígono ou uma linha (simples ou múltiplos) e toque em Excluir vértice; os vértices ficam marcados (na feição múltipla, os de todas as partes), e cada toque sobre um deles o apaga (as medidas são recalculadas). O polígono (cada parte, no multipolígono) precisa manter 3 vértices e a linha (cada parte, na multilinha), 2; um vértice cuja saída deixaria o polígono inválido (bordas cruzadas) é mantido, com um aviso. Desfazer volta o vértice. Para terminar, escolha outra ferramenta.</li>
 <li><strong>Ferramentas</strong> <span aria-hidden="true" class="icone icone-toolbox"></span>, na caixa de ferramentas, mostra e oculta os botões <strong>Criar camada da seleção</strong>, <strong>Centroide</strong>, <strong>Buffer</strong>, <strong>Duplicar a camada</strong>, <strong>Mesclar camadas</strong> e <strong>Caixa delimitadora</strong>, logo abaixo dele. Ferramentas e as ferramentas de edição não ficam à vista juntos: abrir Ferramentas na edição recolhe as de edição, e a camada continua em edição; tocar em <strong>Editar</strong> (ou fechar Ferramentas) as mostra de novo, e começar a edição fecha as Ferramentas. Com as de edição à vista, Editar termina a edição.</li>
 <li><strong>Centroide</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: selecione na lista uma camada de polígonos e toque em Centroide. O centroide de cada polígono entra numa camada nova de pontos, "nome da camada (centroide)", com os atributos da feição. Não precisa estar editando. Também está no menu de contexto (Criar centroide), para a camada da feição tocada.</li>
-<li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-bacon"></span>: selecione na lista uma camada vetorial, toque em Buffer e informe a distância em metros. O buffer de cada feição entra numa camada nova de polígonos, "nome da camada (buffer)", com os atributos da feição e a distância (coluna distancia_m). Não precisa estar editando. Também está no menu de contexto (Criar buffer), para a camada da feição tocada. A projeção do cálculo está em Configurações &gt; Cálculos.</li>
+<li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-bacon"></span>: selecione na lista uma camada vetorial, toque em Buffer e informe a distância em metros. Na camada de linhas, <strong>Lados</strong> define onde fica o buffer: <strong>Ambos</strong> (o padrão), <strong>Esquerda</strong> ou <strong>Direita</strong> de quem percorre a linha no sentido em que ela foi desenhada (o do nº dos vértices); de um lado só, as pontas não são arredondadas. O buffer de cada feição entra numa camada nova de polígonos, "nome da camada (buffer)", com os atributos da feição e a distância (coluna distancia_m). Não precisa estar editando. Também está no menu de contexto (Criar buffer), para a camada da feição tocada. A projeção do cálculo está em Configurações &gt; Cálculos.</li>
 <li><strong>Duplicar a camada</strong> <span aria-hidden="true" class="icone icone-copy"></span>: a camada selecionada na lista, inteira (todas as feições, com os atributos, o estilo, os rótulos e o filtro; na camada em edição, como está no desenho), vira uma camada nova, "nome da camada (cópia)". A camada de consulta (FlatGeobuf) e a de imagem não se duplicam.</li>
 <li><strong>Mesclar camadas</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione na lista uma camada de polígonos, linhas ou pontos, toque em Mesclar camadas e escolha, na janela, outra camada do mesmo tipo. As feições das duas entram numa camada nova, "nome da camada (mesclada com nome da outra)", com a união das colunas (a coluna que falta numa feição fica vazia); as originais não mudam. Camadas de tipos diferentes, mistas, de consulta (FlatGeobuf) ou de imagem não se mesclam; sem outra camada do mesmo tipo, o botão fica inativo.</li>
 <li><strong>Caixa delimitadora</strong> <span aria-hidden="true" class="icone icone-border-none"></span>: selecione na lista uma camada de polígonos ou de linhas e toque em Caixa delimitadora. Cada feição dá o menor retângulo de lados norte-sul e leste-oeste que a contém (em graus, como as "Caixas delimitadoras" do QGIS), numa camada nova de polígonos, "nome da camada (caixa delimitadora)", com os atributos da feição. Uma linha só norte-sul ou só leste-oeste não tem área no retângulo e fica de fora; camadas de pontos não têm caixa delimitadora.</li>
@@ -561,6 +561,22 @@
 <label for="buffer-distancia">Distância (m)</label>
 <input id="buffer-distancia" min="0.01" step="any" type="number" value="10"/>
 </div>
+<fieldset aria-describedby="buffer-lados-nota" class="camada-tipos" hidden="" id="buffer-lados">
+<legend>Lados</legend>
+<div class="br-radio">
+<input id="buffer-lados-esquerda" name="buffer-lados" type="radio" value="esquerda"/>
+<label for="buffer-lados-esquerda">Esquerda</label>
+</div>
+<div class="br-radio">
+<input id="buffer-lados-direita" name="buffer-lados" type="radio" value="direita"/>
+<label for="buffer-lados-direita">Direita</label>
+</div>
+<div class="br-radio">
+<input checked="" id="buffer-lados-ambos" name="buffer-lados" type="radio" value="ambos"/>
+<label for="buffer-lados-ambos">Ambos</label>
+</div>
+</fieldset>
+<p class="report-info" hidden="" id="buffer-lados-nota">Esquerda e direita de quem percorre a linha no sentido em que ela foi desenhada.</p>
 <p class="report-info">O buffer é a área até essa distância em volta de cada feição da camada. Eles entram numa camada nova de polígonos, "nome da camada (buffer)".</p>
 <p class="feedback danger" hidden="" id="buffer-erro" role="alert"></p>
 </div>

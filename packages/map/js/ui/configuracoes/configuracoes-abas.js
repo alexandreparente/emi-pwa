@@ -6,7 +6,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (formato das coordenadas, unidades de área e de comprimento, Habilitar
- * dicas e complementos), Medições (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
+ * dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção)
  * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
@@ -15,7 +15,7 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em configuracoes-composicao.js (preferências) e em ui/complementos-aba.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
-/** Blocos de uma medida da aba Medições: método, sistema geodésico (só no geodésico), projeção (só no planimétrico; o
+/** Blocos de uma medida da aba Cálculos: método, sistema geodésico (só no geodésico), projeção (só no planimétrico; o
  *  Albers só na área) e, em "Outra", o código EPSG ou a definição proj4 */
 const escolha = (qual, titulo) => [
     { sub: titulo },
@@ -54,7 +54,7 @@ montarConfiguracoes({
             ],
         },
         {
-            id: 'medicoes', rotulo: 'Medições',
+            id: 'medicoes', rotulo: 'Cálculos',
             blocos: [
                 { nota: 'As configurações definem os sistemas de referência utilizados nas medições de áreas, comprimentos e buffers. A escolha do método e da projeção influencia a precisão e a natureza dos resultados.' },
                 ...escolha('area', 'Área'),
@@ -62,7 +62,7 @@ montarConfiguracoes({
                 ...escolhaBuffer(),
                 { sub: 'Centroide' },
                 { selecao: { id: 'med-centroide-funcao', rotulo: 'Função', opcoes: Object.entries(FUNCOES_CENTROIDE), padrao: MEDICAO_PADRAO.centroide.funcao } },
-                { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões das medições' }] },
+                { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões dos cálculos' }] },
             ],
         },
         {

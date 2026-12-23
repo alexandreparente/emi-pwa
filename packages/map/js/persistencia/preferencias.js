@@ -11,7 +11,7 @@ import { sanearEnderecos } from '../nucleo/rota-regras.js';
  * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso) e o
  * nome da feição que o botão Rótulos mostra (`rotuloNome`: camada, linha ou nenhum; padrão, camada).
  * Configurações > Desenho: as opções do desenho na edição (`desenho`, nucleo/desenho-opcoes.js).
- * Configurações > Medições: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
+ * Configurações > Cálculos: método e projeção da área e do comprimento (`medicao`, nucleo/geo/medicao.js).
  * Configurações > Mapa base: os mapas base cadastrados (`mapasBase`, nucleo/mapas-base.js) e o id do que está em uso
  * (`mapaBase`; vazio = o padrão do aplicativo) e o cache dos ladrilhos para uso sem internet (`cacheMapaBase`: { ligado,
  * mb }, desligado e 200 MB por padrão; persistencia/ladrilhos.js). Configurações > Geral, Habilitar dicas: `dicas` (verdadeiro ou falso; o padrão,

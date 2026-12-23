@@ -1,6 +1,6 @@
 /* Medidas (Node): distância geodésica (GeographicLib; caso clássico Flinders Peak–Buninyong, GRS80), perímetro e comprimento
  * geodésicos e a área de Albers do painel da seleção (a mesma do EMILayout, nucleo/geo/geometria.js); métodos de
- * Configurações > Medições (nucleo/geo/medicao.js): o padrão igual ao de antes, área elipsoidal, plana em UTM e em outra
+ * Configurações > Cálculos (nucleo/geo/medicao.js): o padrão igual ao de antes, área elipsoidal, plana em UTM e em outra
  * projeção, comprimento plano, definição recusada e preferência saneada. */
 const { afirmar, modulo } = require('../lib');
 

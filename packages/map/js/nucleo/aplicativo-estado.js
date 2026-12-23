@@ -37,7 +37,7 @@ export const state = {
     trilha: [],
     gravandoTrilha: false,
     trilhaVisivel: true,
-    /** Configurações > Geral, Medições, Rótulos, Desenho e Mapa base (persistencia/preferencias.js) */
+    /** Configurações > Geral, Cálculos, Rótulos, Desenho e Mapa base (persistencia/preferencias.js) */
     preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', desenho: desenhoPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
 };
 
@@ -60,5 +60,5 @@ export const camadaPorId = (id) => state.camadas.find(c => c.id === id) || null;
 export const camadaVetorial = (id) => { const c = camadaPorId(id); return c && c.tipo !== 'imagem' ? c : null; };
 /** Camada vetorial que se edita (a de consulta, FlatGeobuf, é apenas consulta): null se não for */
 export const camadaEditavel = (id) => { const c = camadaVetorial(id); return c && !c.consulta ? c : null; };
-/** Medidor do método escolhido em Configurações > Medições (nucleo/geo/medicao.js): área, comprimento, perímetro */
+/** Medidor do método escolhido em Configurações > Cálculos (nucleo/geo/medicao.js): área, comprimento, perímetro */
 export const medidor = () => medidorDe(state.preferencias && state.preferencias.medicao);

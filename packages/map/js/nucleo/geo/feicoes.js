@@ -4,7 +4,7 @@ import { medidorDe } from './medicao.js';
 /**
  * Feições do EMIMap: conversão entre GeoJSON (o formato do desenho, da gravação e da exportação: [lon, lat]) e o formato dos
  * leitores e da geometria comum ({ kind, rings | coords | c }, com [lat, lon]), e as medidas de uma feição.
- * Área, perímetro e comprimento pelo método escolhido em Configurações > Medições (geo/medicao.js; padrão: área plana em
+ * Área, perímetro e comprimento pelo método escolhido em Configurações > Cálculos (geo/medicao.js; padrão: área plana em
  * Albers, a do EMILayout, e comprimentos elipsoidais); ponto na superfície: JSTS em Albers (geo/geometria.js).
  */
 
@@ -41,7 +41,7 @@ export function paraGeometria(f) {
 /**
  * Medidas de uma geometria GeoJSON, com o medidor de geo/medicao.js (sem ele, o padrão).
  * @returns {{ tipo: 'poligono'|'linha'|'ponto', areaM2?: number, perimetroM?: number, comprimentoM?: number, ponto: number[]|null }}
- *   ponto: [lat, lon] (no polígono, o da função de centroide das Medições: ponto na superfície ou centroide; na linha, null)
+ *   ponto: [lat, lon] (no polígono, o da função de centroide da aba Cálculos: ponto na superfície ou centroide; na linha, null)
  */
 export function medir(geometry, medidor = medidorDe(null)) {
     const fs = daGeometria(geometry);

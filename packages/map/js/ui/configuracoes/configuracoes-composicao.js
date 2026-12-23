@@ -19,7 +19,7 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
 /**
  * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Geral (formato das
- * coordenadas e unidades da área e do comprimento), a aba Medições (método, sistema geodésico e projeção da área e do comprimento, e a projeção do buffer, em
+ * coordenadas e unidades da área e do comprimento), a aba Cálculos (método, sistema geodésico e projeção da área e do comprimento, e a projeção do buffer, em
  * preferencias.medicao; o sistema geodésico só aparece no método geodésico, a projeção só no planimétrico e a definição só em "Outra", conferida pelo proj4) e as
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
  * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
@@ -100,7 +100,7 @@ function iniciarDesenho(mudar) {
     mostrar();
 }
 
-/** Aba Medições: lê a escolha guardada, mostra a projeção só no método plano e a definição só em "Outra"; grava a cada
+/** Aba Cálculos: lê a escolha guardada, mostra a projeção só no método plano e a definição só em "Outra"; grava a cada
  * mudança válida (a definição, ao sair do campo, se o proj4 a aceita; senão, o motivo fica abaixo do campo) */
 function iniciarMedicoes(mudar) {
     const QUAIS = ['area', 'comprimento', 'buffer'];   // o buffer não tem método: é sempre plano

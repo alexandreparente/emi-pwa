@@ -7,7 +7,7 @@ import { bus, camadaPorId, state } from '../nucleo/aplicativo-estado.js';
 /**
  * Buffer de uma camada: o botão Buffer da caixa de ferramentas (a camada selecionada na lista; inativo sem camada vetorial
  * com feições) e o item do menu de contexto (a camada da feição tocada) pedem (bus 'pedir-buffer', camada), editada ou
- * não. A projeção do cálculo é a de Configurações > Medições (preferencias.medicao.buffer). A janela pede a distância em
+ * não. A projeção do cálculo é a de Configurações > Cálculos (preferencias.medicao.buffer). A janela pede a distância em
  * metros; OK calcula o buffer de cada feição (nucleo/edicao/buffer.js) e os põe numa camada nova de polígonos,
  * "<camada> (buffer)" (bus 'criar-camada-derivada'), com os atributos de cada feição e a distância na coluna distancia_m.
  * Devolve: nada (o aviso de sucesso é o do 'criar-camada-derivada').

@@ -1,4 +1,4 @@
-/* Configurações > Medições (Chromium): a aba vem logo depois de Geral; padrão = área planimétrica em Albers e comprimento
+/* Configurações > Cálculos (Chromium): a aba vem logo depois de Geral; padrão = área planimétrica em Albers e comprimento
  * geodésico (o sistema geodésico só aparece no geodésico; a projeção, só no planimétrico; o Albers só na área); trocar a área para UTM (EPSG:31983) muda a tabela e a dica do
  * cabeçalho; definição inválida mostra o motivo e não grava; a escolha fica guardada ao recarregar; Restaurar padrões
  * volta aos valores de antes. */
@@ -10,7 +10,7 @@ const QUADRADO = { type: 'FeatureCollection', features: [{ type: 'Feature', prop
     coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] };
 
 module.exports = {
-    nome: 'Medições: aba depois de Geral, padrão de antes, UTM/EPSG na tabela, definição inválida, guardada e Restaurar padrões',
+    nome: 'Cálculos: aba depois de Geral, padrão de antes, UTM/EPSG na tabela, definição inválida, guardada e Restaurar padrões',
     async run(ctx) {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         await page.setInputFiles('#camadas-arquivo', { name: 'quadrado.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(QUADRADO)) });
@@ -35,7 +35,7 @@ module.exports = {
         };
         await abrirAba();
         const abas = await page.$$eval('#settings-dialog [id^="settings-tab-"]', ts => ts.map(t => t.textContent.trim()));
-        afirmar.igual(abas.slice(0, 3), ['Geral', 'Medições', 'Rótulos'], 'aba Medições depois de Geral');
+        afirmar.igual(abas.slice(0, 3), ['Geral', 'Cálculos', 'Rótulos'], 'aba Cálculos depois de Geral');
         const vis = () => page.evaluate(() => Object.fromEntries(['area', 'comprimento'].flatMap(q => [
             [q + '-metodo', document.getElementById(`med-${q}-metodo`).value], [q + '-projecao', !document.getElementById(`med-${q}-projecao-campo`).hidden],
             [q + '-def', !document.getElementById(`med-${q}-def-campo`).hidden], [q + '-sistema', !document.getElementById(`med-${q}-sistema-campo`).hidden]])));

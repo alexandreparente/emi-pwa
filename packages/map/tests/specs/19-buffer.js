@@ -38,7 +38,7 @@ module.exports = {
         const perto = bufferMetros({ type: 'MultiPoint', coordinates: ll([[0, 0], [60, 0]]) }, 50);
         afirmar.igual([longe.type, longe.coordinates.length, perto.type], ['MultiPolygon', 2, 'Polygon'], 'multiponto: partes separadas ou unidas');
 
-        // projeção do buffer (Configurações > Medições): UTM do fuso (fator 0,9996 a 1,0010) e EPSG digitado; a definição
+        // projeção do buffer (Configurações > Cálculos): UTM do fuso (fator 0,9996 a 1,0010) e EPSG digitado; a definição
         // inválida é recusada com o motivo
         const pt = { type: 'Point', coordinates: centro };
         const raio = (g) => { const ds = g.coordinates[0].map(([lon, lat]) => distanciaM([centro[1], centro[0]], [lat, lon])); return [Math.min(...ds), Math.max(...ds)]; };

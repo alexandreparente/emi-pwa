@@ -3,7 +3,7 @@ import { DEF_GEO, defEpsg } from '#nucleo/raster/crs.js';
 import { distanciaM, elipsoide, fechar } from './geodesia.js';
 
 /**
- * Método de medição da área e do comprimento (Configurações > Medições), cada um com a sua escolha:
+ * Método de medição da área e do comprimento (Configurações > Cálculos), cada um com a sua escolha:
  *   { metodo: 'elipsoidal' | 'plano', sistema: 'sirgas2000' | 'wgs84', projecao: 'albers' | 'utm' | 'outra', def: 'EPSG:… ou +proj=…' (só em 'outra') }
  *  - plano: as coordenadas vão para a projeção (proj4) e a medida é a da geometria plana do JSTS (getArea, getLength);
  *    Albers de área igual do Brasil (IBGE, a do EMILayout), UTM SIRGAS 2000 no fuso do centro da feição (no rótulo de um

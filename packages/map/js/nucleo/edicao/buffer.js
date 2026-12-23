@@ -2,7 +2,7 @@ import { defBuffer } from '../geo/medicao.js';
 
 /**
  * Buffer em metros de uma geometria (ponto, linha ou polígono, simples ou múltiplos), pelo JSTS (Geometry.buffer).
- * O JSTS mede no plano: a geometria vai para a projeção escolhida em Configurações > Medições (geo/medicao.js, defBuffer)
+ * O JSTS mede no plano: a geometria vai para a projeção escolhida em Configurações > Cálculos (geo/medicao.js, defBuffer)
  * e o resultado volta a [lon, lat]. Padrão: azimutal equidistante (proj4, +proj=aeqd no GRS80) centrada no meio da
  * feição, onde as distâncias a partir do centro são exatas e, no tamanho de uma feição de campo, a deformação é
  * desprezível (fator de escala ≈ 1 + d²/6R²: 1,00001 a 50 km do centro). A UTM do fuso erra até ~0,04% (fator 0,9996

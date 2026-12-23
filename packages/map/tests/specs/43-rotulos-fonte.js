@@ -19,7 +19,7 @@ module.exports = {
         await page.click('#ferr-grupo-rotulos');
         await page.click('#ferr-rotulos');
         await page.click('#ferr-medidas');
-        await page.waitForSelector('.rotulo-area');
+        await page.waitForSelector('.rotulo-area', { state: 'attached' });   // o marcador tem 0 × 0 px: o Playwright o dá por oculto
         /** Tamanho na tela de cada linha do rótulo do polígono: [nome, área] */
         const tamanhos = () => page.evaluate(() => [...document.querySelectorAll('.rotulo-area > span > span')].map(e => getComputedStyle(e).fontSize));
         afirmar.igual(await tamanhos(), ['12px', '12px'], 'padrão no mapa');
@@ -40,7 +40,7 @@ module.exports = {
         afirmar.igual([await page.inputValue('#rot-fonte-nome'), await page.inputValue('#rot-fonte-poligono-area')], ['18', '20'], 'valor inválido volta ao guardado');
 
         await page.reload();
-        await page.waitForSelector('.rotulo-area');
+        await page.waitForSelector('.rotulo-area', { state: 'attached' });   // o marcador tem 0 × 0 px: o Playwright o dá por oculto
         afirmar.igual(await tamanhos(), ['18px', '20px'], 'guardados ao recarregar');
         afirmar.semErros(erros);
         await page.close();

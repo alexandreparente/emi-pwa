@@ -68,7 +68,7 @@ module.exports = {
         await page.mouse.click(cx + 100, cy); await page.waitForTimeout(500);
         afirmar.ok(!(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke') === '#9e9e9e'))), 'depois de unir, nada acinzentado');
         afirmar.igual((await estado()).n, 1, 'unido');
-        afirmar.ok(/mesclados: 122,17\d\d ha/.test(await toast()), 'a união tem a área original');
+        afirmar.ok(/mesclados: 122,1[78] ha/.test(await toast()), 'a união tem a área original');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
         afirmar.igual((await estado()).n, 2, 'desfazer a união');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(200);

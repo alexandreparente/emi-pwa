@@ -65,7 +65,7 @@ export function iniciarRotulos(mapa) {
         let n = 0;
         const cabe = () => n < MAXIMO;
         const naTela = (p) => p.x >= 0 && p.y >= 0 && p.x <= t.x && p.y <= t.y;
-        const distancia = (m) => esc(textoDistancia(m, pref.comprimento));
+        const distancia = (m) => esc(textoDistancia(m, pref.comprimento, pref.casas.comprimento));
         /** Comprimento de cada segmento grande o bastante na tela, no meio dele */
         function segmentos(coords) {
             for (let i = 1; i < coords.length && cabe(); i++) {
@@ -107,7 +107,7 @@ export function iniciarRotulos(mapa) {
                     const linhas = [];
                     if (nome) linhas.push(`<strong>${esc(nome)}</strong>`);
                     if (op.ponto.numero) linhas.push(String(nPonto));
-                    if (op.ponto.coordenadas) linhas.push(esc(textoCoordenada(lat, lon, pref.coordenadas)));
+                    if (op.ponto.coordenadas) linhas.push(esc(textoCoordenada(lat, lon, pref.coordenadas, pref.casas[pref.coordenadas])));
                     if (linhas.length) { rotulo([lat, lon], linhas.join('<br>'), 'rotulo-ponto'); n++; }
                     continue;
                 }
@@ -116,7 +116,7 @@ export function iniciarRotulos(mapa) {
                 if (nome && lado >= MIN_NOME) linhas.push(`<strong>${esc(nome)}</strong>`);
                 if (lado >= MIN_AREA && (o.area || o.perimetro || o.total)) {
                     const m = medir(g, medidor());
-                    if (o.area) linhas.push(esc(textoArea(m.areaM2, pref.area, false)));
+                    if (o.area) linhas.push(esc(textoArea(m.areaM2, pref.area, false, pref.casas.area)));
                     if (o.perimetro) linhas.push('Perímetro ' + distancia(m.perimetroM));
                     if (o.total) linhas.push(distancia(m.comprimentoM));
                 }

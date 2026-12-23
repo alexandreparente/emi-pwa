@@ -326,7 +326,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
 
     function textoTrilha() {
         const m = trechosTrilha(state.trilha).reduce((s, t) => s + medidor().comprimento(t.map(p => [p.lat, p.lon])), 0);
-        return `Linha · ${state.trilha.length} pontos · ${textoDistancia(m, state.preferencias.comprimento)}${state.gravandoTrilha ? ' · gravando' : ''}`;
+        return `Linha · ${state.trilha.length} pontos · ${textoDistancia(m, state.preferencias.comprimento, state.preferencias.casas.comprimento)}${state.gravandoTrilha ? ' · gravando' : ''}`;
     }
 
     function linhaTrilha() {

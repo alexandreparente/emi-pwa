@@ -18,12 +18,12 @@ module.exports = {
         afirmar.igual(textoCoordenada(-7.1234567, -34.5, 'decimal'), '-7,123457°, -34,500000°', 'graus decimais');
         afirmar.ok(/^7°07'24,44"S, 34°30'00,00"W$/.test(textoCoordenada(-7.123456, -34.5, 'gms')), 'graus, minutos e segundos: ' + textoCoordenada(-7.123456, -34.5, 'gms'));
         afirmar.ok(/^UTM 25S \d{3}\.\d{3} E 9\.\d{3}\.\d{3} N$/.test(textoUtm(-7.1, -34.9)), 'UTM: ' + textoUtm(-7.1, -34.9));
-        afirmar.igual(textoArea(12345.678, 'ha'), '1,2346 ha (12.345,68 m²)', 'área em ha');
-        afirmar.igual(textoArea(12345.678, 'm2'), '12.345,68 m² (1,2346 ha)', 'área em m²');
+        afirmar.igual(textoArea(12345.678, 'ha'), '1,23 ha (12.345,68 m²)', 'área em ha');
+        afirmar.igual(textoArea(12345.678, 'm2'), '12.345,68 m² (1,23 ha)', 'área em m²');
         afirmar.igual(coordenadaParaCopiar(-7.1, -34.9), '-7.100000, -34.900000', 'coordenada para copiar');
         const { textoDistancia } = await modulo('js/nucleo/geo/textos.js');
         afirmar.igual([textoDistancia(1234.5), textoDistancia(12345.6), textoDistancia(12345.6, 'm'), textoDistancia(1234.5, 'km')],
-            ['1.234,50 m', '12,346 km', '12.345,60 m', '1,235 km'], 'unidade de comprimento (automática, m e km)');
+            ['1.234,50 m', '12,35 km', '12.345,60 m', '1,23 km'], 'unidade de comprimento (automática, m e km)');
 
         // preferências: padrão dos rótulos (polígono: área; linha: segmentos; ponto: nº) e valores estranhos voltam ao padrão
         const { sanearPreferencias } = await modulo('js/persistencia/preferencias.js');

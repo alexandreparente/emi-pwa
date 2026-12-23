@@ -85,10 +85,10 @@ export function iniciarTabela(notify) {
         const pref = state.preferencias, med = medidor(), lista = [];
         const tem = (t) => c.tipo === t || c.tipo === 'misto';
         if (tem('poligono')) {
-            lista.push({ rotulo: 'Área', dica: med.descricao.area, valor: (m) => m.tipo === 'poligono' ? textoArea(m.areaM2, pref.area, false) : '' });
-            lista.push({ rotulo: 'Perímetro', dica: med.descricao.comprimento, valor: (m) => m.tipo === 'poligono' ? textoDistancia(m.perimetroM, pref.comprimento) : '' });
+            lista.push({ rotulo: 'Área', dica: med.descricao.area, valor: (m) => m.tipo === 'poligono' ? textoArea(m.areaM2, pref.area, false, pref.casas.area) : '' });
+            lista.push({ rotulo: 'Perímetro', dica: med.descricao.comprimento, valor: (m) => m.tipo === 'poligono' ? textoDistancia(m.perimetroM, pref.comprimento, pref.casas.comprimento) : '' });
         }
-        if (tem('linha')) lista.push({ rotulo: 'Comprimento', dica: med.descricao.comprimento, valor: (m) => m.tipo === 'linha' ? textoDistancia(m.comprimentoM, pref.comprimento) : '' });
+        if (tem('linha')) lista.push({ rotulo: 'Comprimento', dica: med.descricao.comprimento, valor: (m) => m.tipo === 'linha' ? textoDistancia(m.comprimentoM, pref.comprimento, pref.casas.comprimento) : '' });
         return lista;
     }
 
@@ -153,7 +153,7 @@ export function iniciarTabela(notify) {
         titulo.title = `${c.nome}: ${ROTULO_TIPO[c.tipo]}, ${ls.length} ${ls.length === 1 ? 'feição' : 'feições'}` + (editando ? ', em edição' : '');
 
         // colunas, unidades ou edição mudaram: cabeçalho e página de novo
-        const sigColunas = JSON.stringify([cols, calc.map(x => x.dica), editando, state.preferencias.area, state.preferencias.comprimento]);
+        const sigColunas = JSON.stringify([cols, calc.map(x => x.dica), editando, state.preferencias.area, state.preferencias.comprimento, state.preferencias.casas]);
         if (sigColunas !== assinaturaColunas) {
             assinaturaColunas = sigColunas;
             montarCabecalho(cols, calc);

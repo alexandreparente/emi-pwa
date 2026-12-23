@@ -794,7 +794,7 @@ export function iniciarEdicao(mapa, notify) {
     /** Texto da medida de uma geometria (área do polígono, comprimento da linha) */
     function textoMedida(g) {
         const m = medir(g, medidor());
-        return m.tipo === 'linha' ? textoDistancia(m.comprimentoM, state.preferencias.comprimento) : textoArea(m.areaM2, state.preferencias.area, false);
+        return m.tipo === 'linha' ? textoDistancia(m.comprimentoM, state.preferencias.comprimento, state.preferencias.casas.comprimento) : textoArea(m.areaM2, state.preferencias.area, false, state.preferencias.casas.area);
     }
 
     /** Dividir: a linha de corte terminada divide a feição escolhida (nucleo/edicao/dividir.js). A original (mesmo lugar;

@@ -31,7 +31,7 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
     function texto() {
         if (!state.trilha.length && !state.gravandoTrilha) return '';
         const m = trechos().reduce((s, t) => s + medidor().comprimento(t), 0);
-        return `Trilha: ${state.gravandoTrilha ? 'gravando' : 'parada'}, ${state.trilha.length} pontos, ${textoDistancia(m, state.preferencias.comprimento)}`;
+        return `Trilha: ${state.gravandoTrilha ? 'gravando' : 'parada'}, ${state.trilha.length} pontos, ${textoDistancia(m, state.preferencias.comprimento, state.preferencias.casas.comprimento)}`;
     }
 
     /** Grava a trilha no navegador: agrupada durante a gravação; na hora ao parar, apagar ou sair da página */

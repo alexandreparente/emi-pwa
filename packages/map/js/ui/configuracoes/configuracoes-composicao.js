@@ -2,6 +2,7 @@ import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
 import { ROTULOS } from '../../nucleo/rotulos-opcoes.js';
+import { casasOk } from '../../nucleo/casas-decimais.js';
 import { DESENHO_PADRAO } from '../../nucleo/desenho-opcoes.js';
 import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
@@ -51,6 +52,7 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             mudar({ ...state.preferencias, [chave]: campo.value });
         });
     }
+    iniciarCasas(mudar);
     iniciarDesenho(mudar);
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;
@@ -70,6 +72,23 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
                 mudar({ ...state.preferencias, rotulos: { ...r, [tipo]: { ...r[tipo], [opcao]: caixa.checked } } });
             });
         }
+    }
+}
+
+/** Casas decimais da aba Unidades (preferencias.casas, nucleo/casas-decimais.js): grava a cada mudança válida; valor
+ *  inválido volta ao guardado. As das coordenadas são as do formato escolhido: trocar o formato mostra as dele */
+function iniciarCasas(mudar) {
+    const chaves = { coordenadas: () => state.preferencias.coordenadas, area: () => 'area', comprimento: () => 'comprimento' };
+    for (const [qual, chave] of Object.entries(chaves)) {
+        const campo = byId('pref-casas-' + qual);
+        const mostrar = () => { campo.value = String(state.preferencias.casas[chave()]); };
+        campo.addEventListener('change', () => {
+            const n = campo.value.trim() === '' ? NaN : Number(campo.value), casas = state.preferencias.casas;
+            if (casasOk(n) && n !== casas[chave()]) mudar({ ...state.preferencias, casas: { ...casas, [chave()]: n } });
+            mostrar();
+        });
+        if (qual === 'coordenadas') byId('pref-coordenadas').addEventListener('change', mostrar);   // depois do que grava o formato
+        mostrar();
     }
 }
 

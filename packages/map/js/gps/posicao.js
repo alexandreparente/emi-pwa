@@ -38,7 +38,7 @@ export function criarPosicao(mapa, notify) {
         else {
             linhas.push(`GPS ligado: precisão ±${formatNumberPt(ultima.precisao, ultima.precisao < 10 ? 1 : 0)} m`);
             if (!leituraBoa(ultima)) linhas.push(`Pior que ${PRECISAO_MAX} m: não entra na trilha`);
-            linhas.push(textoCoordenada(ultima.lat, ultima.lon, state.preferencias.coordenadas), textoUtm(ultima.lat, ultima.lon));
+            linhas.push(textoCoordenada(ultima.lat, ultima.lon, state.preferencias.coordenadas, state.preferencias.casas[state.preferencias.coordenadas]), textoUtm(ultima.lat, ultima.lon));
         }
         const t = textoTrilha();
         if (t) linhas.push(t);

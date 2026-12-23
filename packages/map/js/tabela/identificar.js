@@ -83,10 +83,10 @@ export function iniciarIdentificar(notify) {
         const linhas = colunasDe(x.c).map(col => linha(col.rotulo, editando ? campo(col, p[col.nome]) : texto(col, p[col.nome]), 'identificar-campo', col.tipo === 'numero' ? 'Número' : 'Texto'));
         const m = medir(x.f.geometry, med), so = (o, d) => `Calculada, só leitura: ${o} ${d}`;
         if (m.tipo === 'poligono') {
-            linhas.push(linha('Área', textoArea(m.areaM2, pref.area, false), 'identificar-calculada', so('área', med.descricao.area)));
-            linhas.push(linha('Perímetro', textoDistancia(m.perimetroM, pref.comprimento), 'identificar-calculada', so('perímetro', med.descricao.comprimento)));
+            linhas.push(linha('Área', textoArea(m.areaM2, pref.area, false, pref.casas.area), 'identificar-calculada', so('área', med.descricao.area)));
+            linhas.push(linha('Perímetro', textoDistancia(m.perimetroM, pref.comprimento, pref.casas.comprimento), 'identificar-calculada', so('perímetro', med.descricao.comprimento)));
         }
-        if (m.tipo === 'linha') linhas.push(linha('Comprimento', textoDistancia(m.comprimentoM, pref.comprimento), 'identificar-calculada', so('comprimento', med.descricao.comprimento)));
+        if (m.tipo === 'linha') linhas.push(linha('Comprimento', textoDistancia(m.comprimentoM, pref.comprimento, pref.casas.comprimento), 'identificar-calculada', so('comprimento', med.descricao.comprimento)));
         corpo.replaceChildren(...linhas);
     }
 

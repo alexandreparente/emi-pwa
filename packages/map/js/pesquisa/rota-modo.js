@@ -128,7 +128,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         const qual = marcando, p = { lat: e.latlng.lat, lng: e.latlng.lng };
         marcar(null);
         mostrarStatus('');
-        definir(qual, { texto: 'Ponto no mapa: ' + textoCoordenada(p.lat, p.lng, state.preferencias.coordenadas), tipo: 'mapa', ponto: p });
+        definir(qual, { texto: 'Ponto no mapa: ' + textoCoordenada(p.lat, p.lng, state.preferencias.coordenadas, state.preferencias.casas[state.preferencias.coordenadas]), tipo: 'mapa', ponto: p });
     });
 
     // --- sugestões

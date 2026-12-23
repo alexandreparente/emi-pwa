@@ -1,12 +1,13 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
+import { CASAS_MAX, CASAS_PADRAO } from '../../nucleo/casas-decimais.js';
 import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
 import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção),
- * Unidades (formato das coordenadas, unidades de área e de comprimento; ids pref-<coordenadas|area|comprimento>),
+ * Unidades (formato das coordenadas, unidades de área e de comprimento; ids pref-<coordenadas|area|comprimento>, e as casas decimais de cada um, pref-casas-<coordenadas|area|comprimento>),
  * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
@@ -32,6 +33,9 @@ const escolhaBuffer = () => [
     { campo: { id: 'med-buffer-def', rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: 'med-buffer-def-campo', oculto: true } },
     { msg: 'med-buffer-msg' },
 ];
+
+/** Campo Casas decimais da aba Unidades, ao lado do formato ou da unidade a que se refere */
+const casas = (qual, nome, padrao) => ({ id: `pref-casas-${qual}`, rotulo: 'Casas decimais', tipo: 'numero', attrs: { min: '0', max: String(CASAS_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Casas decimais ' + nome } });
 
 montarConfiguracoes({
     abas: [
@@ -64,9 +68,9 @@ montarConfiguracoes({
             id: 'unidades', rotulo: 'Unidades',
             blocos: [
                 { nota: 'Definem como coordenadas, áreas e comprimentos são apresentados no aplicativo.' },
-                { selecao: { id: 'pref-coordenadas', rotulo: 'Coordenadas geográficas', opcoes: [['decimal', 'Graus decimais (-7,123456°)'], ['gms', 'Graus, minutos e segundos (7°07\'24,44"S)']], padrao: 'decimal' } },
-                { selecao: { id: 'pref-area', rotulo: 'Unidade da área', opcoes: [['ha', 'Hectares (ha)'], ['m2', 'Metros quadrados (m²)']], padrao: 'ha' } },
-                { selecao: { id: 'pref-comprimento', rotulo: 'Unidade de comprimento', opcoes: [['auto', 'Automática (m; km a partir de 10 km)'], ['m', 'Metros (m)'], ['km', 'Quilômetros (km)']], padrao: 'auto' } },
+                { par: { campos: [{ selecao: { id: 'pref-coordenadas', rotulo: 'Coordenadas geográficas', opcoes: [['decimal', 'Graus decimais (-7,123456°)'], ['gms', 'Graus, minutos e segundos (7°07\'24,44"S)']], padrao: 'decimal' } }, casas('coordenadas', 'das coordenadas', CASAS_PADRAO.decimal)] } },
+                { par: { campos: [{ selecao: { id: 'pref-area', rotulo: 'Unidade da área', opcoes: [['ha', 'Hectares (ha)'], ['m2', 'Metros quadrados (m²)']], padrao: 'ha' } }, casas('area', 'da área', CASAS_PADRAO.area)] } },
+                { par: { campos: [{ selecao: { id: 'pref-comprimento', rotulo: 'Unidade de comprimento', opcoes: [['auto', 'Automática (m; km a partir de 10 km)'], ['m', 'Metros (m)'], ['km', 'Quilômetros (km)']], padrao: 'auto' } }, casas('comprimento', 'do comprimento', CASAS_PADRAO.comprimento)] } },
             ],
         },
         {

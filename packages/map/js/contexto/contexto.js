@@ -133,10 +133,10 @@ export function iniciarContexto(mapa, notify) {
         const pref = state.preferencias, med = medidor(), m = medir(f.geometry, med);
         const corpo = criar('div', 'br-modal-body propriedades-corpo');
         corpo.append(linhaInfo('Camada', camada.nome), linhaInfo('Tipo', ROTULO_TIPO[tipoDaGeometria(f.geometry.type)] + (ehMultipla(f.geometry) ? ` (${f.geometry.coordinates.length} partes)` : '')));
-        if (m.tipo === 'poligono') corpo.append(linhaInfo('Área', textoArea(m.areaM2, pref.area)), linhaInfo('Perímetro', textoDistancia(m.perimetroM, pref.comprimento)));
-        if (m.tipo === 'linha') corpo.append(linhaInfo('Comprimento', textoDistancia(m.comprimentoM, pref.comprimento)));
+        if (m.tipo === 'poligono') corpo.append(linhaInfo('Área', textoArea(m.areaM2, pref.area, true, pref.casas.area)), linhaInfo('Perímetro', textoDistancia(m.perimetroM, pref.comprimento, pref.casas.comprimento)));
+        if (m.tipo === 'linha') corpo.append(linhaInfo('Comprimento', textoDistancia(m.comprimentoM, pref.comprimento, pref.casas.comprimento)));
         if (m.tipo !== 'ponto') corpo.append(linhaInfo('Medição', (m.tipo === 'poligono' ? `área ${med.descricao.area}; perímetro ` : '') + med.descricao.comprimento));
-        if (m.ponto) corpo.append(linhaInfo(m.tipo === 'ponto' ? 'Coordenada' : 'Centroide', textoCoordenada(m.ponto[0], m.ponto[1], pref.coordenadas)));
+        if (m.ponto) corpo.append(linhaInfo(m.tipo === 'ponto' ? 'Coordenada' : 'Centroide', textoCoordenada(m.ponto[0], m.ponto[1], pref.coordenadas, pref.casas[pref.coordenadas])));
 
         const dlg = criar('dialog', 'help-dialog pergunta-dialog propriedades-dialog');
         dlg.setAttribute('aria-labelledby', 'propriedades-titulo');

@@ -6,7 +6,7 @@ import { sanearMapasBase } from '../nucleo/mapas-base.js';
 import { sanearEnderecos } from '../nucleo/rota-regras.js';
 
 /**
- * Preferências do EMIMap. Configurações > Geral: formato das coordenadas (graus decimais ou graus, minutos e segundos) e
+ * Preferências do EMIMap. Configurações > Unidades: formato das coordenadas (graus decimais ou graus, minutos e segundos) e
  * unidades da área (hectares ou metros quadrados) e do comprimento (automática, metros ou quilômetros). Configurações >
  * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso) e o
  * nome da feição que o botão Rótulos mostra (`rotuloNome`: camada, linha ou nenhum; padrão, camada).

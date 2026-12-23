@@ -3,7 +3,7 @@ import { toUtm } from '#nucleo/geo/utm.js';
 
 /**
  * Textos das medidas e coordenadas mostradas na tela (painel da seleção e rodapé do GPS), no formato escolhido em
- * Configurações > Geral. Funções puras.
+ * Configurações > Unidades. Funções puras.
  */
 
 /** "-7,123456°, -34,567890°" (decimal) ou "7°07'24,44"S, 34°34'04,40"W" (gms); latitude primeiro */

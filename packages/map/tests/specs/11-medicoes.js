@@ -35,7 +35,7 @@ module.exports = {
         };
         await abrirAba();
         const abas = await page.$$eval('#settings-dialog [id^="settings-tab-"]', ts => ts.map(t => t.textContent.trim()));
-        afirmar.igual(abas.slice(0, 3), ['Geral', 'Cálculos', 'Rótulos'], 'aba Cálculos depois de Geral');
+        afirmar.igual(abas.slice(0, 4), ['Geral', 'Cálculos', 'Unidades', 'Rótulos'], 'aba Cálculos depois de Geral e Unidades depois de Cálculos');
         const vis = () => page.evaluate(() => Object.fromEntries(['area', 'comprimento'].flatMap(q => [
             [q + '-metodo', document.getElementById(`med-${q}-metodo`).value], [q + '-projecao', !document.getElementById(`med-${q}-projecao-campo`).hidden],
             [q + '-def', !document.getElementById(`med-${q}-def-campo`).hidden], [q + '-sistema', !document.getElementById(`med-${q}-sistema-campo`).hidden]])));

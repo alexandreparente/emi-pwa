@@ -18,7 +18,7 @@ import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
 /**
- * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Geral (formato das
+ * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Unidades (formato das
  * coordenadas e unidades da área e do comprimento), a aba Cálculos (método, sistema geodésico e projeção da área e do comprimento, e a projeção do buffer, em
  * preferencias.medicao; o sistema geodésico só aparece no método geodésico, a projeção só no planimétrico e a definição só em "Outra", conferida pelo proj4) e as
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
@@ -34,7 +34,7 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
 const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento', rotuloNome: 'rot-nome' };
 
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
-    const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'rotulos', 'desenho', 'mapabase', 'rotas'] });
+    const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'unidades', 'rotulos', 'desenho', 'mapabase', 'rotas'] });
     bus.on('abrir-configuracoes', (aba) => janela.abrir(aba));
     state.preferencias = await carregarPreferencias(notify);
     const mudar = (p) => {

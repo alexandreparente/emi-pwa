@@ -16,7 +16,7 @@ module.exports = {
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
         const abas = await page.$$eval('#settings-dialog [id^="settings-tab-"]', ts => ts.map(t => t.textContent.trim()));
-        afirmar.igual(abas.slice(2, 4), ['Rótulos', 'Desenho'], 'aba Desenho depois de Rótulos');
+        afirmar.igual(abas.slice(3, 5), ['Rótulos', 'Desenho'], 'aba Desenho depois de Rótulos');
         await page.click('#settings-tab-desenho');
         afirmar.ok(await page.isChecked('#des-aderencia') && (await desenho()).aderencia === true, 'Habilitar aderência ligada por padrão');
         afirmar.ok(await page.inputValue('#des-distancia') === '40' && (await desenho()).distancia === 40, 'distância de toque de 40 px por padrão');

@@ -134,7 +134,8 @@ module.exports = {
         afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.botao-ferramenta.ativa[data-ferramenta]')].map(b => b.id)), [], 'Selecionar liga e desliga: tocar de novo desliga (o mapa só se move)');
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
-        afirmar.ok(await page.isVisible('#pref-coordenadas + .br-select, #settings-panel-geral .br-select'), 'Configurações > Geral');
+        await page.click('#settings-tab-unidades');
+        afirmar.ok(await page.isVisible('#pref-coordenadas + .br-select, #settings-panel-unidades .br-select'), 'Configurações > Unidades');
         await page.click('#settings-tab-rotulos');
         afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('#settings-panel-rotulos input[type=checkbox]')].filter(c => c.checked).map(c => c.id)),
             ['rot-poligono-area', 'rot-linha-segmento', 'rot-ponto-numero'], 'Configurações > Rótulos: padrão');

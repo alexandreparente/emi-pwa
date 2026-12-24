@@ -1,7 +1,7 @@
 {
   "name": "EMIMap",
   "short_name": "EMIMap",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Mapa de campo: posição do GPS, camadas KML, GeoJSON e GPKG, edição e divisão de polígonos, área e ponto na superfície.",
   "lang": "pt-BR",
   "id": "emimap",

@@ -105,6 +105,7 @@ testes/estaticos/  testes do repositório que leem packages/ (dependências entr
 site/              página inicial do site publicado, capturas de tela (usadas também neste README) e guia do usuário (guia/)
 scripts/           montar.mjs, servir.mjs, testar.mjs, hook-estatico.mjs, medir-carregamento.mjs, montar-apk.mjs,
                    gerar-modelo-tema.mjs, ordenar-itens.mjs, atualizar-roadgraph.mjs, gerar-efrb.mjs
+                   videos/ (gravador e roteiros dos vídeos do guia; veja scripts/videos/PADRAO.md)
 .github/workflows/ pages.yml (publicação no GitHub Pages)
 dist/              saída gerada (não versionada)
 ```

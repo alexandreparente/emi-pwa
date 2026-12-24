@@ -31,6 +31,7 @@
     <li><a href="#dividir">Dividir uma área</a></li>
     <li><a href="#mesclar">Mesclar áreas</a></li>
     <li><a href="#buffer">Buffer</a></li>
+    <li><a href="#sobrepostas">Separar feições sobrepostas</a></li>
     <li><a href="#ferramentas">Outras ferramentas</a></li>
     <li><a href="#rotulos">Rótulos</a></li>
     <li><a href="#tabela">Tabela, campos e filtro</a></li>
@@ -120,7 +121,7 @@
 <tr><td><span class="icone icone-scissors" aria-hidden="true"></span> Dividir feições</td><td>Corta por uma linha. Veja <a href="#dividir">Dividir uma área</a>.</td></tr>
 <tr><td><span class="icone icone-object-group" aria-hidden="true"></span> Mesclar feições</td><td>Junta duas em uma. Veja <a href="#mesclar">Mesclar áreas</a>.</td></tr>
 <tr><td><span class="icone icone-object-ungroup" aria-hidden="true"></span> Separar feições</td><td>Tira uma parte de uma feição múltipla.</td></tr>
-<tr><td><span class="icone icone-separar-sobrepostas" aria-hidden="true"></span> Separar sobrepostas</td><td>Troca dois polígonos sobrepostos pela parte de cada um e a área comum.</td></tr>
+<tr><td><span class="icone icone-separar-sobrepostas" aria-hidden="true"></span> Separar sobrepostas</td><td>Troca dois polígonos sobrepostos pela parte de cada um e a área comum. Veja <a href="#sobrepostas">Separar feições sobrepostas</a>.</td></tr>
 <tr><td><span class="icone icone-delete-vertex" aria-hidden="true"></span> Excluir vértice</td><td>Apaga cada vértice tocado.</td></tr>
 <tr><td><span class="icone icone-trash-can" aria-hidden="true"></span> Excluir</td><td>Apaga a feição selecionada.</td></tr>
 </tbody></table></div>
@@ -166,6 +167,25 @@
     <li>Toque em <strong>OK</strong>. O resultado entra em uma camada nova.</li>
 </ol>
 <figure><video src="videos/emimap-buffer.mp4" poster="videos/emimap-buffer.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Buffer de um lado da linha"></video><figcaption>Buffer de um lado da linha</figcaption></figure>
+</section>
+
+<section id="sobrepostas">
+<h2>Separar feições sobrepostas</h2>
+<p>Troca dois polígonos sobrepostos da mesma camada pela parte só do primeiro, pela parte só do segundo e pela área comum. No exemplo, separa a área de preservação permanente (APP) e a área de uso comum de um lote, com três camadas: rio, APP e lote. A APP é o <a href="#buffer">buffer</a> de 30 m do rio.</p>
+<ol class="passos">
+    <li>Selecione a camada da APP na lista.</li>
+    <li>Clique com o botão direito na APP (no celular, mantenha o dedo sobre ela) e escolha <span class="icone icone-clone" aria-hidden="true"></span> <strong>Copiar feição</strong>.</li>
+    <li>Selecione a camada do lote e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Toque em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>. A APP entra na camada do lote.</li>
+    <li>Toque no lote, fora da APP, para selecioná-lo.</li>
+    <li>Toque em <span class="icone icone-separar-sobrepostas" aria-hidden="true"></span> <strong>Separar feições sobrepostas</strong>.</li>
+    <li>Toque na APP colada. O aviso mostra a área de cada parte.</li>
+    <li>Toque na parte da APP que ficou fora do lote e em <span class="icone icone-trash-can" aria-hidden="true"></span> <strong>Excluir</strong>.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> e, para terminar, em <strong>Editar</strong>.</li>
+</ol>
+<figure><video src="videos/emimap-sobrepostas.mp4" poster="videos/emimap-sobrepostas.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Separar a APP e o uso comum de um lote (lote fictício)"></video><figcaption>Separar a APP e o uso comum de um lote (lote fictício)</figcaption></figure>
+<p>As partes ficam sem nome e sem atributos: preencha-os na <span class="icone icone-table" aria-hidden="true"></span> <strong>Tabela</strong>. Para ver as áreas no mapa, ligue <span class="icone icone-tape" aria-hidden="true"></span> <strong>Rotular medidas</strong> na camada do lote.</p>
+<p class="nota atencao">O exemplo mede os 30 m a partir da linha do rio. Na lei, a faixa conta da borda da calha do leito regular, e a largura depende da largura do rio. Confira o caso real antes de usar a área.</p>
 </section>
 
 <section id="ferramentas">

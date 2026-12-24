@@ -10,7 +10,7 @@ Aplicativo para criação de layouts cartográficos, com recursos para composiç
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emilayout/app.html
 
-![EMILayout: carta-imagem com mapa de área queimada, localização, dados e legenda](site/capturas/emilayout.webp)
+![EMILayout: carta-imagem em cor natural e NDVI, com localização, dados e legenda](site/capturas/emilayout.webp)
 
 - Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.
 - Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.
@@ -38,7 +38,7 @@ Mapa de campo para o celular e o computador: posição do GPS, camadas e ediçã
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emimap/app.html
 
-![EMIMap: polígono em edição sobre ortofoto, com a ferramenta Dividir e o painel Identificar feição](site/capturas/emimap.webp)
+![EMIMap: rota calculada sem internet sobre o OpenStreetMap, com as camadas e a caixa de ferramentas](site/capturas/emimap.webp)
 
 - Mostra a posição do GPS (graus e UTM, com a precisão), grava a trilha (com a tela acesa) e coleta polígonos, linhas e pontos pela média das leituras em cada vértice; leituras piores que 15 m são descartadas.
 - Sobrepõe ao mapa base (OpenStreetMap ou um mapa base cadastrado em Configurações) camadas KML, KMZ, GeoJSON e GPKG, e GeoPDF e GeoTIFF como camadas de imagem, com visibilidade, ordem e opacidade.
@@ -102,7 +102,7 @@ packages/
   map/             EMIMap
   android/         app Android do EMIPhoto e do EMILayout (WebView com o site montado; veja packages/android/README.md)
 testes/estaticos/  testes do repositório que leem packages/ (dependências entre pacotes)
-site/              página inicial do site publicado e capturas de tela (usadas também neste README)
+site/              página inicial do site publicado, capturas de tela (usadas também neste README) e guia do usuário (guia/)
 scripts/           montar.mjs, servir.mjs, testar.mjs, hook-estatico.mjs, medir-carregamento.mjs, montar-apk.mjs,
                    gerar-modelo-tema.mjs, ordenar-itens.mjs, atualizar-roadgraph.mjs, gerar-efrb.mjs
 .github/workflows/ pages.yml (publicação no GitHub Pages)

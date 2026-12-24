@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramentas de Edição · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Desenhar, corrigir, copiar, dividir, mesclar, separar e excluir feições.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Ferramentas de Edição</h1>
+        <p class="resumo">Desenhar, corrigir, copiar, dividir, mesclar, separar e excluir feições.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html" aria-current="page">Ferramentas de Edição</a>
+        <ul>
+            <li><a href="#editar">Selecionar, Editar e Salvar</a></li>
+            <li><a href="#desenhar">Desenhar polígono, linha e ponto</a></li>
+            <li><a href="#vertices">Corrigir: mover e inserir vértices</a></li>
+            <li><a href="#aderencia">Aderência</a></li>
+            <li><a href="#copiar-colar">Copiar feição e Colar feição</a></li>
+            <li><a href="#dividir">Dividir feições</a></li>
+            <li><a href="#mesclar">Mesclar feições</a></li>
+            <li><a href="#separar">Separar feições</a></li>
+            <li><a href="#sobrepostas">Separar feições sobrepostas</a></li>
+            <li><a href="#excluir">Excluir vértices e feições</a></li>
+            <li><a href="#desfazer">Desfazer e Refazer</a></li>
+        </ul></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="editar">
+<h2>Selecionar, Editar e Salvar</h2>
+<ol class="passos">
+    <li>Selecione a camada na lista.</li>
+    <li>Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>. As ferramentas de edição aparecem, e as feições mudam de cor.</li>
+    <li>Toque em uma feição para selecioná-la. Ela fica em vermelho.</li>
+    <li>Faça as mudanças e toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Para terminar, toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+</ol>
+<p><span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong> funciona também fora da edição, para consultar uma feição. Só respondem as feições da camada selecionada na lista. Uma camada é editada por vez.</p>
+<figure><img src="../imagens/emimap-edicao.webp" width="1920" height="1200" loading="lazy" alt="Camada em edição, com uma área selecionada em vermelho e os vértices à vista"><figcaption>Camada em edição: em vermelho, a feição selecionada.</figcaption></figure>
+</section>
+
+<section id="desenhar">
+<h2>Desenhar polígono, linha e ponto</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Crie uma <a href="camadas.html#nova">camada nova</a> ou toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> em uma camada existente.</li>
+    <li>Toque na ferramenta: <span class="icone icone-draw-polygon" aria-hidden="true"></span> <strong>Desenhar polígono</strong>, <span class="icone icone-vector-line" aria-hidden="true"></span> <strong>Desenhar linha</strong> ou <span class="icone icone-map-pin" aria-hidden="true"></span> <strong>Marcar ponto</strong>.</li>
+    <li>Marque os vértices com um toque em cada lugar.</li>
+    <li>Para fechar o polígono, toque no primeiro vértice. Para terminar a linha, toque de novo no último.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>Só aparece a ferramenta do tipo da camada. Um vértice que faria as bordas se cruzarem é recusado, com um aviso.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-desenhar.mp4" poster="../videos/emimap-desenhar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Criar uma camada e desenhar uma área"></video><figcaption>Criar uma camada e desenhar uma área</figcaption></figure>
+</div>
+</section>
+
+<section id="vertices">
+<h2>Corrigir: mover e inserir vértices</h2>
+<ol class="passos">
+    <li>Com a camada em edição, toque na feição. Os vértices aparecem.</li>
+    <li>Arraste um vértice para movê-lo.</li>
+    <li>Arraste o ponto do meio de um lado para inserir um vértice.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>Ao salvar, o aplicativo confere os polígonos novos ou alterados. Se algum tiver bordas cruzadas, o ponto do erro fica marcado no mapa, e você escolhe entre voltar a editar e salvar assim mesmo.</p>
+</section>
+
+<section id="aderencia">
+<h2>Aderência</h2>
+<p>A aderência faz o ponto desenhado ou arrastado grudar no que está perto. As opções ficam em <strong>Configurações > Desenho</strong>.</p>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Opção</th><th scope="col">O ponto gruda em</th></tr></thead>
+<tbody>
+<tr><td>Habilitar aderência</td><td>Vértice ou borda mais próxima da camada em edição.</td></tr>
+<tr><td>Habilitar aderência à posição do GPS</td><td>A sua posição. Vem desligada. Vale com o GPS ligado, precisão de até 15 m e leitura dos últimos 30 segundos.</td></tr>
+</tbody></table></div>
+<p>Para desenhar o contorno andando, ligue a segunda opção e toque perto da sua marca em cada canto da área.</p>
+<figure class="janela"><img src="../imagens/emimap-desenho.webp" width="1240" height="1315" loading="lazy" alt="Aba Desenho das Configurações do EMIMap, com as duas opções de aderência, a distância de toque e as cores da edição"><figcaption>Configurações > Desenho.</figcaption></figure>
+</section>
+
+<section id="copiar-colar">
+<h2>Copiar feição e Colar feição</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione na lista a camada de origem.</li>
+    <li>Mantenha o dedo sobre a feição, ou clique com o botão direito, e escolha <span class="icone icone-clone" aria-hidden="true"></span> <strong>Copiar feição</strong>.</li>
+    <li>Selecione a camada de destino e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Toque em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>Só a geometria é copiada: o nome e os atributos ficam vazios. As duas camadas precisam ser do mesmo tipo.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-copiar-colar.mp4" poster="../videos/emimap-copiar-colar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Copiar a APP para a camada do lote (dados fictícios)"></video><figcaption>Copiar a APP para a camada do lote (dados fictícios)</figcaption></figure>
+</div>
+</section>
+
+<section id="dividir">
+<h2>Dividir feições</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Toque na área ou na linha que vai ser dividida.</li>
+    <li>Toque em <span class="icone icone-scissors" aria-hidden="true"></span> <strong>Dividir feições</strong>.</li>
+    <li>Trace a linha de corte de um lado a outro, passando um pouco da borda.</li>
+    <li>Toque de novo no último ponto para terminar. O aviso mostra a área de cada parte.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>Cada parte fica com o nome e os atributos da original.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-dividir.mp4" poster="../videos/emimap-dividir.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Dividir uma área por uma linha"></video><figcaption>Dividir uma área por uma linha</figcaption></figure>
+</div>
+</section>
+
+<section id="mesclar">
+<h2>Mesclar feições</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Toque na primeira feição.</li>
+    <li>Toque em <span class="icone icone-object-group" aria-hidden="true"></span> <strong>Mesclar feições</strong> e depois na outra feição.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>A feição mesclada fica com o nome e os atributos da primeira. Feições que não se tocam viram uma só, com várias partes.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-mesclar.mp4" poster="../videos/emimap-mesclar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Mesclar duas áreas vizinhas"></video><figcaption>Mesclar duas áreas vizinhas</figcaption></figure>
+</div>
+</section>
+
+<section id="separar">
+<h2>Separar feições</h2>
+<p>Tira uma parte de uma feição múltipla, como um multipolígono.</p>
+<ol class="passos">
+    <li>Com a camada em edição, toque na feição múltipla. Todas as partes ficam em vermelho.</li>
+    <li>Toque em <span class="icone icone-object-ungroup" aria-hidden="true"></span> <strong>Separar feições</strong>.</li>
+    <li>Toque na parte que vai virar uma feição à parte. Repita para outras.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>A parte separada leva os mesmos atributos. O botão fica inativo se a feição tiver uma parte só.</p>
+</section>
+
+<section id="sobrepostas">
+<h2>Separar feições sobrepostas</h2>
+<p>Troca dois polígonos sobrepostos da mesma camada por três: a parte só do primeiro, a parte só do segundo e a área comum. No exemplo, separa a área de preservação permanente (APP) e a área de uso comum de um lote.</p>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Prepare as camadas: o rio, a APP, que é o <a href="geoprocessamento.html#buffer">buffer</a> do rio, e o lote.</li>
+    <li>Selecione a camada da APP. Mantenha o dedo sobre a APP, ou clique com o botão direito, e escolha <span class="icone icone-clone" aria-hidden="true"></span> <strong>Copiar feição</strong>.</li>
+    <li>Selecione a camada do lote e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>.</li>
+    <li>Toque no lote, fora da APP, para selecioná-lo.</li>
+    <li>Toque em <span class="icone icone-separar-sobrepostas" aria-hidden="true"></span> <strong>Separar feições sobrepostas</strong> e depois na APP. O aviso mostra as três áreas.</li>
+    <li>Toque na parte da APP que ficou fora do lote e em <span class="icone icone-trash-can" aria-hidden="true"></span> <strong>Excluir</strong>.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>As partes ficam sem nome e sem atributos: preencha-os na <a href="tabela.html">tabela</a>. Para ver as áreas no mapa, ligue <span class="icone icone-tape" aria-hidden="true"></span> <a href="rotulos.html">Rotular medidas</a>.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-sobrepostas.mp4" poster="../videos/emimap-sobrepostas.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Separar a APP e o uso comum de um lote (lote fictício)"></video><figcaption>Separar a APP e o uso comum de um lote (lote fictício)</figcaption></figure>
+</div>
+<p class="nota atencao">O exemplo mede 30 m a partir da linha do rio. Na lei, a faixa conta da borda da calha do leito regular, e os 30 m valem para cursos d'água de menos de 10 m de largura (<a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12651.htm">Lei 12.651/2012</a>, art. 4º, I). Confira o caso real antes de usar a área.</p>
+</section>
+
+<section id="excluir">
+<h2>Excluir vértices e feições</h2>
+<h3>Um vértice</h3>
+<ol class="passos">
+    <li>Com a camada em edição, toque na feição.</li>
+    <li>Toque em <span class="icone icone-delete-vertex" aria-hidden="true"></span> <strong>Excluir vértice</strong>.</li>
+    <li>Toque em cada vértice que quer apagar.</li>
+    <li>Para terminar, escolha outra ferramenta.</li>
+</ol>
+<p>O polígono precisa manter 3 vértices, e a linha, 2.</p>
+<h3>Uma feição</h3>
+<ol class="passos">
+    <li>Com a camada em edição, toque na feição.</li>
+    <li>Toque em <span class="icone icone-trash-can" aria-hidden="true"></span> <strong>Excluir</strong>.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+</section>
+
+<section id="desfazer">
+<h2>Desfazer e Refazer</h2>
+<p><span class="icone icone-rotate-left" aria-hidden="true"></span> <strong>Desfazer</strong> e <span class="icone icone-rotate-right" aria-hidden="true"></span> <strong>Refazer</strong> valem para tudo o que foi feito desde que a edição começou. No teclado, use <kbd>Ctrl</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd>.</p>
+</section>
+
+<p class="proximo"><a href="gps.html">← GPS e trilha</a><a href="geoprocessamento.html">Ferramentas de Geoprocessamento →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Textos e responsável · EMILayout · Guia do usuário</title>
+    <meta name="description" content="Logotipo, cabeçalho, dados, fontes, notas e assinatura.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMILayout</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">Textos e responsável</h1>
+        <p class="resumo">Logotipo, cabeçalho, dados, fontes, notas e assinatura.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html">Imagens de satélite</a></li>
+    <li><a href="composicoes.html">Composições e outras fontes</a></li>
+    <li><a href="textos.html" aria-current="page">Textos e responsável</a>
+        <ul>
+            <li><a href="#logotipo">Logotipo Institucional</a></li>
+            <li><a href="#cabecalho">Cabeçalho e Dados</a></li>
+            <li><a href="#fontes">Fontes de Dados Cartográficos</a></li>
+            <li><a href="#notas">Notas do Mapa</a></li>
+            <li><a href="#responsavel">Responsável</a></li>
+        </ul></li>
+    <li><a href="decoracoes.html">Decorações do Mapa</a></li>
+    <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="logotipo">
+<h2>Logotipo Institucional</h2>
+<ol class="passos">
+    <li>Em <strong>5. Logotipo Institucional</strong>, escolha na galeria ou carregue um arquivo PNG, JPG ou SVG.</li>
+    <li>Clique em <strong>Adicionar logomarca</strong>.</li>
+</ol>
+<p>O tamanho vem do bloco de logotipos do modelo. Use só logotipos que você tem autorização para usar.</p>
+</section>
+
+<section id="cabecalho">
+<h2>Cabeçalho e Dados</h2>
+<ol class="passos">
+    <li>Em <strong>6. Cabeçalho</strong>, digite o texto do timbre e o título. No título, a 1ª linha é o título e as demais, o subtítulo.</li>
+    <li>Em <strong>7. Dados</strong>, escolha o dado, como Nome ou Processo nº.</li>
+    <li>Preencha o valor e clique em <strong>Adicionar</strong>.</li>
+</ol>
+<figure><video src="../videos/emilayout-cabecalho.mp4" poster="../videos/emilayout-cabecalho.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Preencher o título e um dado do layout"></video><figcaption>Preencher o título e um dado do layout</figcaption></figure>
+</section>
+
+<section id="fontes">
+<h2>Fontes de Dados Cartográficos</h2>
+<p>Em <strong>9. Fontes de Dados Cartográficos</strong>, escolha ou digite a fonte e clique em <strong>Adicionar fonte</strong>. As fontes das imagens entram sozinhas.</p>
+</section>
+
+<section id="notas">
+<h2>Notas do Mapa</h2>
+<p>Em <strong>10. Notas do Mapa</strong>, escolha o item e digite o texto. O cartão fica inativo se o modelo não tiver o bloco Notas.</p>
+</section>
+
+<section id="responsavel">
+<h2>Responsável</h2>
+<ol class="passos">
+    <li>Em <strong>11. Responsável</strong>, informe a localização e a data.</li>
+    <li>Digite o nome e o cargo e clique em <strong>Adicionar Responsável</strong>.</li>
+    <li>Repita para outras pessoas. As setas mudam a ordem.</li>
+</ol>
+</section>
+
+<p class="proximo"><a href="composicoes.html">← Composições e outras fontes</a><a href="decoracoes.html">Decorações do Mapa →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

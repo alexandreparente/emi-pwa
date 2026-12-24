@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotos · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Carregar, ordenar, ocultar e consultar os dados das fotos.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Fotos</h1>
+        <p class="resumo">Carregar, ordenar, ocultar e consultar os dados das fotos.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html" aria-current="page">Fotos</a>
+        <ul>
+            <li><a href="#selecionar">Selecionar arquivos, pasta ou .zip</a></li>
+            <li><a href="#android">Fotos no Android</a></li>
+            <li><a href="#ordenar">Ordenar, ocultar e remover</a></li>
+            <li><a href="#dados">Exibir dados da imagem</a></li>
+        </ul></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="selecionar">
+<h2>Selecionar arquivos, pasta ou .zip</h2>
+<ol class="passos">
+    <li>Clique em <strong>Selecionar Arquivos</strong> (JPEG ou .zip) ou em <strong>Selecionar Pasta</strong>. Se preferir, arraste as fotos para a janela.</li>
+    <li>Para usar também as fotos das pastas internas, deixe marcado <strong>Incluir imagens das subpastas</strong>.</li>
+</ol>
+<p>As fotos entram por pasta, em ordem alfabética.</p>
+</section>
+
+<section id="android">
+<h2>Fotos no Android</h2>
+<p>No Android, o navegador retira a localização e o nome original das fotos da galeria. O arquivo .zip evita isso.</p>
+<ol class="passos">
+    <li>No app Arquivos, selecione as fotos.</li>
+    <li>Toque em ⋮ e em <strong>Compactar</strong>.</li>
+    <li>No EMIPhoto, toque em <strong>Selecionar Arquivos</strong> e escolha o .zip.</li>
+</ol>
+</section>
+
+<section id="ordenar">
+<h2>Ordenar, ocultar e remover</h2>
+<ul>
+    <li><strong>Ordenar:</strong> arraste a foto na lista ou use as setas.</li>
+    <li><strong>Ocultar:</strong> clique em <span class="icone icone-eye" aria-hidden="true"></span>. A foto sai do relatório, mas continua na lista.</li>
+    <li><strong>Remover:</strong> clique em <span class="icone icone-trash-can" aria-hidden="true"></span>. <strong>Limpar imagens</strong> remove todas.</li>
+</ul>
+</section>
+
+<section id="dados">
+<h2>Exibir dados da imagem</h2>
+<ol class="passos">
+    <li>Clique em uma foto da lista.</li>
+    <li>Clique em <strong>Exibir dados da imagem</strong> para ver a posição, a altitude, o azimute, a data e o equipamento.</li>
+</ol>
+<figure><img src="../imagens/emiphoto-dados.webp" width="1920" height="1200" loading="lazy" alt="Painel com os dados de GPS, altitude, data e câmera da foto selecionada"><figcaption>Dados lidos da foto selecionada.</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="index.html">← Início</a><a href="pagina.html">Página, seções e tema →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

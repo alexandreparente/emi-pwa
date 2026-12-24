@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Ajustar a impressão e cadastrar itens próprios.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Configurações</h1>
+        <p class="resumo">Ajustar a impressão e cadastrar itens próprios.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html" aria-current="page">Configurações</a>
+        <ul>
+            <li><a href="#compressao">Compressão das imagens</a></li>
+            <li><a href="#temas">Temas e logotipos</a></li>
+            <li><a href="#mapas">Mapas base</a></li>
+            <li><a href="#pessoas">Equipe, cargos e timbres</a></li>
+        </ul></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="compressao">
+<h2>Compressão das imagens</h2>
+<p>Em <strong>Configurações > Geral</strong>, escolha entre a qualidade das fotos e o tamanho do PDF. O padrão é a compressão média, de 150 dpi. Na mesma aba ficam as dicas e os <a href="../index.html#complementos">complementos</a>.</p>
+<figure class="janela"><img src="../imagens/emiphoto-config.webp" width="1240" height="1135" loading="lazy" alt="Aba Geral das Configurações do EMIPhoto, com compressão das imagens, dicas e complementos"><figcaption>Configurações > Geral.</figcaption></figure>
+</section>
+
+<section id="temas">
+<h2>Temas e logotipos</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Aba</th><th scope="col">Para que serve</th></tr></thead>
+<tbody>
+<tr><td>Temas</td><td>Criar, importar e exportar temas e escolher o padrão.</td></tr>
+<tr><td>Logotipos</td><td>Pôr logotipos SVG na galeria.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="mapas">
+<h2>Mapas base</h2>
+<ol class="passos">
+    <li>Em <strong>Configurações > Mapas base</strong>, informe o nome e o endereço dos blocos, com <code>{z}</code>, <code>{x}</code> e <code>{y}</code>.</li>
+    <li>Preencha o crédito, que sai no relatório, e clique em <strong>Adicionar</strong>.</li>
+</ol>
+<p>O endereço precisa começar com https, e o servidor precisa permitir acesso entre sites (CORS). Respeite os termos de uso dele.</p>
+</section>
+
+<section id="pessoas">
+<h2>Equipe, cargos e timbres</h2>
+<p>Guarde os nomes, os cargos e os textos de timbre que usa com frequência. Eles aparecem como sugestão em <strong>5. Cabeçalho</strong> e em <strong>8. Responsável</strong>.</p>
+<p>Os itens com cadeado vêm com o aplicativo e não mudam. Para alterar um item seu, clique nele na lista.</p>
+</section>
+
+<p class="proximo"><a href="pdf.html">← Responsável, PDF e definições</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

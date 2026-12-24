@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Relatórios fotográficos em PDF, com os dados de GPS e EXIF das fotos e mapas de localização.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">EMIPhoto</h1>
+        <p class="resumo">Relatórios fotográficos em PDF, com os dados de GPS e EXIF das fotos e mapas de localização. Versão 0.5.1.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html" aria-current="page">Início</a>
+        <ul>
+            <li><a href="#inicio">Montar um relatório</a></li>
+            <li><a href="#paginas">Funções do EMIPhoto</a></li>
+            <li><a href="#tela">Conhecer a tela</a></li>
+            <li><a href="#problemas">Solução de problemas</a></li>
+        </ul></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="inicio">
+<h2>Montar um relatório</h2>
+<ol class="passos">
+    <li>Em <strong>1. Carregamento de Imagens</strong>, <a href="fotos.html">selecione as fotos</a>.</li>
+    <li>Em <strong>3. Configurações da página</strong>, escolha quantas imagens vão em cada página.</li>
+    <li>Preencha o <a href="cabecalho.html">cabeçalho</a> e escolha os dados que aparecem em cada foto.</li>
+    <li>Marque os <a href="mapas.html">mapas de localização</a>, se quiser.</li>
+    <li>Clique em <span class="icone icone-print" aria-hidden="true"></span> <strong>Imprimir</strong> e <a href="pdf.html">salve como PDF</a>.</li>
+</ol>
+<figure><video src="../videos/emiphoto-relatorio.mp4" poster="../videos/emiphoto-relatorio.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Montar um relatório fotográfico"></video><figcaption>Montar um relatório fotográfico</figcaption></figure>
+</section>
+
+<section id="paginas">
+<h2>Funções do EMIPhoto</h2>
+<div class="cartoes paginas">
+<a class="cartao" href="fotos.html"><strong>Fotos</strong>Carregar, ordenar, ocultar e consultar os dados das fotos.</a>
+<a class="cartao" href="pagina.html"><strong>Página, seções e tema</strong>Definir a disposição das fotos e a divisão do relatório.</a>
+<a class="cartao" href="cabecalho.html"><strong>Cabeçalho e descrição</strong>Logotipo, timbre, título, dados do processo e o texto de cada foto.</a>
+<a class="cartao" href="mapas.html"><strong>Mapas de localização</strong>Mostrar no relatório onde as fotos foram tiradas. Os mapas precisam de internet.</a>
+<a class="cartao" href="pdf.html"><strong>Responsável, PDF e definições</strong>Assinar, gerar o arquivo final e guardar o trabalho.</a>
+<a class="cartao" href="configuracoes.html"><strong>Configurações</strong>Ajustar a impressão e cadastrar itens próprios.</a>
+</div>
+</section>
+
+<section id="tela">
+<h2>Conhecer a tela</h2>
+<p>À esquerda ficam os cartões numerados, na ordem do trabalho. À direita, a prévia do relatório, que muda na hora. Os cartões ficam inativos até você carregar as fotos.</p>
+<ul>
+    <li><strong>Zoom:</strong> use os botões ou <kbd>Ctrl</kbd> e a roda do mouse. <strong>Ajustar</strong> enquadra a página.</li>
+    <li><strong>Rodapé:</strong> Salvar e Imprimir.</li>
+</ul>
+<figure><img src="../imagens/emiphoto-geral.webp" width="1920" height="1200" loading="lazy" alt="EMIPhoto com a lista de imagens à esquerda e a prévia do relatório com quatro fotos à direita"><figcaption>Lista de imagens e prévia do relatório.</figcaption></figure>
+</section>
+
+<section id="problemas">
+<h2>Solução de problemas</h2>
+<dl>
+<dt>A foto não aparece no mapa</dt><dd>Ela não tem GPS. Confira em <strong>Exibir dados da imagem</strong>. No celular, veja <a href="fotos.html#android">Fotos no Android</a>.</dd>
+<dt>Os cartões do painel estão inativos</dt><dd>Carregue as fotos primeiro.</dd>
+<dt>O PDF ficou muito grande</dt><dd>Aumente a compressão em <strong>Configurações > Geral</strong>.</dd>
+<dt>Fotos sumiram depois de carregar definições</dt><dd>As fotos que o arquivo não cita ficam ocultas. Clique em <span class="icone icone-eye" aria-hidden="true"></span> na lista para mostrar.</dd>
+<dt>O mapa não carrega</dt><dd>Verifique a internet. Um servidor próprio precisa permitir acesso entre sites (CORS).</dd>
+</dl>
+</section>
+
+<p class="proximo"><span></span><a href="fotos.html">Fotos →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

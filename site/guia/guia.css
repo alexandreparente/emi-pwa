@@ -47,10 +47,7 @@ figure { margin: 18px 0; }
 figure img, figure video { display: block; width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); }
 figure.janela { max-width: 620px; }
 figcaption { font-size: .87rem; color: var(--suave); margin-top: 6px; }
-.demos { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; margin: 18px 0; }
-.demos figure { margin: 0; flex: 1 1 420px; min-width: 0; }
 figure.celular { flex: 0 1 250px; max-width: 250px; margin: 18px 0; }
-.demos figure.celular { flex: 0 1 230px; margin: 0; }
 figure.celular video, figure.celular img { border: 6px solid #1b1b1b; border-radius: 20px; }
 
 .tabela { overflow-x: auto; margin: 0 0 14px; }
@@ -88,3 +85,17 @@ footer { max-width: 1240px; margin: 0 auto; padding: 22px 24px; border-top: 1px 
 .icone-delete-vertex { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); }
 .icone-separar-sobrepostas { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); }
 .icone-vector-line { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); }
+.icone-virar { -webkit-mask-image: url("../emimap/assets/icons/rota/virar.svg"); mask-image: url("../emimap/assets/icons/rota/virar.svg"); }
+.icone-entrar { -webkit-mask-image: url("../emimap/assets/icons/rota/entrar.svg"); mask-image: url("../emimap/assets/icons/rota/entrar.svg"); }
+.icone-inverter { -webkit-mask-image: url("../emimap/assets/icons/rota/inverter.svg"); mask-image: url("../emimap/assets/icons/rota/inverter.svg"); }
+
+/* páginas por ferramenta: o menu lateral traz as páginas do aplicativo e, na atual, as seções dela */
+.indice ul ul { border: 0; margin: 0 0 6px; }
+.indice ul ul a { padding-left: 26px; font-size: .92em; color: var(--suave); }
+.indice a[aria-current] { border-left-color: var(--azul); color: var(--azul-escuro); font-weight: 700; }
+.lado { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 28px; align-items: start; }
+.lado figure.celular { margin: 0; }
+.cartoes.paginas { gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.cartoes.paginas .cartao { padding: 14px 16px; font-size: .92rem; line-height: 1.45; }
+.cartoes.paginas .cartao strong { margin: 0 0 2px; font-size: 1.02rem; }
+@media (max-width: 700px) { .lado { grid-template-columns: minmax(0, 1fr); gap: 14px; } }

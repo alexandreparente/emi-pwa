@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF, GeoPDF e definições · EMILayout · Guia do usuário</title>
+    <meta name="description" content="Gerar o arquivo final e guardar o trabalho para continuar depois.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMILayout</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">PDF, GeoPDF e definições</h1>
+        <p class="resumo">Gerar o arquivo final e guardar o trabalho para continuar depois.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html">Imagens de satélite</a></li>
+    <li><a href="composicoes.html">Composições e outras fontes</a></li>
+    <li><a href="textos.html">Textos e responsável</a></li>
+    <li><a href="decoracoes.html">Decorações do Mapa</a></li>
+    <li><a href="pdf.html" aria-current="page">PDF, GeoPDF e definições</a>
+        <ul>
+            <li><a href="#imprimir">Imprimir em PDF</a></li>
+            <li><a href="#geopdf">Georreferenciar PDF</a></li>
+            <li><a href="#definicoes">Salvar e carregar definições</a></li>
+        </ul></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="imprimir">
+<h2>Imprimir em PDF</h2>
+<ol class="passos">
+    <li>Clique em <span class="icone icone-print" aria-hidden="true"></span> <strong>Imprimir</strong>.</li>
+    <li>Escolha o destino <strong>Salvar como PDF</strong>, com margens <strong>Nenhuma</strong> e escala <strong>100%</strong>.</li>
+    <li>Salve o arquivo.</li>
+</ol>
+</section>
+
+<section id="geopdf">
+<h2>Georreferenciar PDF</h2>
+<p>O GeoPDF leva o georreferenciamento dentro do arquivo e abre na posição certa no QGIS e no <a href="../emimap/imagens.html#geopdf">EMIMap</a>.</p>
+<ol class="passos">
+    <li><a href="#imprimir">Imprima o layout em PDF</a>.</li>
+    <li>Clique em <strong>GeoPDF</strong>.</li>
+    <li>Escolha o PDF impresso e clique em <strong>Georreferenciar</strong>. O aplicativo baixa um arquivo com o final <code>-geopdf.pdf</code>.</li>
+</ol>
+<figure class="janela"><img src="../imagens/emilayout-geopdf.webp" width="1177" height="608" loading="lazy" alt="Janela Georreferenciar PDF, com as instruções de impressão e o campo para escolher o PDF"><figcaption>Janela Georreferenciar PDF.</figcaption></figure>
+</section>
+
+<section id="definicoes">
+<h2>Salvar e carregar definições</h2>
+<ol class="passos">
+    <li>Clique em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> para gravar um arquivo .json com as camadas, os textos e as imagens escolhidas.</li>
+    <li>Para retomar, clique em <strong>Carregar definições salvas</strong>, em <strong>1. Dados Vetoriais</strong>.</li>
+</ol>
+<p>As imagens de satélite são baixadas de novo. O GeoTIFF próprio não vai no arquivo.</p>
+</section>
+
+<p class="proximo"><a href="decoracoes.html">← Decorações do Mapa</a><a href="configuracoes.html">Configurações →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

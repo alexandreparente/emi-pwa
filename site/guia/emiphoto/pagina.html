@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página, seções e tema · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Definir a disposição das fotos e a divisão do relatório.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Página, seções e tema</h1>
+        <p class="resumo">Definir a disposição das fotos e a divisão do relatório.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html" aria-current="page">Página, seções e tema</a>
+        <ul>
+            <li><a href="#orientacao">Orientação e imagens por página</a></li>
+            <li><a href="#enquadramento">Enquadramento e espaçamento</a></li>
+            <li><a href="#secoes">Dividir o relatório em seções</a></li>
+            <li><a href="#tema">Tema de cores</a></li>
+        </ul></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="orientacao">
+<h2>Orientação e imagens por página</h2>
+<ol class="passos">
+    <li>Em <strong>3. Configurações da página</strong>, escolha A4 retrato ou paisagem.</li>
+    <li>Escolha as <strong>Imagens por página</strong>, de 1 a 6, pelo número de colunas e linhas.</li>
+</ol>
+<figure><img src="../imagens/emiphoto-pagina.webp" width="1920" height="1200" loading="lazy" alt="Cartão Configurações da página, com orientação, imagens por página, enquadramento e opções de seção"><figcaption>Cartão 3. Configurações da página.</figcaption></figure>
+</section>
+
+<section id="enquadramento">
+<h2>Enquadramento e espaçamento</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Enquadramento</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td>Imagem inteira</td><td>A foto aparece toda, sem cortes.</td></tr>
+<tr><td>Preencher o quadro</td><td>A foto ocupa todo o quadro e pode ser cortada.</td></tr>
+<tr><td>Ajustar o quadro</td><td>A altura do quadro acompanha a foto.</td></tr>
+</tbody></table></div>
+<p>Em <strong>Espaçamento entre as imagens</strong>, ajuste a distância em milímetros.</p>
+</section>
+
+<section id="secoes">
+<h2>Dividir o relatório em seções</h2>
+<ol class="passos">
+    <li>Organize as fotos em pastas e carregue a pasta principal.</li>
+    <li>Marque <strong>Exibir títulos de seção</strong>.</li>
+    <li>Marque <strong>Agrupar imagens por subpasta</strong>. Cada pasta vira uma seção, em página nova.</li>
+</ol>
+<ul>
+    <li><strong>Numerar seções</strong> numera os títulos (1., 2., 2.1.).</li>
+    <li><strong>Numerar imagens</strong> numera as fotos (Foto 01, Foto 02).</li>
+    <li><strong>Reiniciar numeração das imagens</strong> recomeça a contagem em cada seção.</li>
+</ul>
+</section>
+
+<section id="tema">
+<h2>Tema de cores</h2>
+<p>Em <strong>2. Estilo Visual e Cores</strong>, escolha o tema. As cores dos mapas acompanham. Para criar um tema, abra <strong>Configurações > Temas</strong> e clique em <strong>Criar</strong>.</p>
+</section>
+
+<p class="proximo"><a href="fotos.html">← Fotos</a><a href="cabecalho.html">Cabeçalho e descrição →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

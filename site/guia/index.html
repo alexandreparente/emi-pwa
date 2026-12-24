@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guia do usuário · Guia do usuário</title>
-    <meta name="description" content="O que cada aplicativo faz e como fazer, passo a passo, com vídeos curtos de demonstração.">
+    <title>Início · Guia do usuário</title>
+    <meta name="description" content="Guia do usuário do EMILayout, do EMIPhoto e do EMIMap, passo a passo, com vídeos curtos.">
     <link rel="icon" type="image/svg+xml" href="../emilayout/assets/icons/icon.svg">
     <link rel="stylesheet" href="../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
     <link rel="stylesheet" href="guia.css">
@@ -17,16 +17,16 @@
         <p class="trilha"><a href="../index.html">Página inicial</a> › Guia do usuário</p>
         <h1>Guia do usuário</h1>
         <p class="resumo">O que cada aplicativo faz e como fazer, passo a passo, com vídeos curtos de demonstração.</p>
-        <nav class="abas" aria-label="Guia do usuário"><a href="index.html" aria-current="page">Início</a><a href="emilayout.html">EMILayout</a><a href="emiphoto.html">EMIPhoto</a><a href="emimap.html">EMIMap</a></nav>
+        <nav class="abas" aria-label="Aplicativos"><a href="index.html" aria-current="page">Início</a><a href="emilayout/index.html">EMILayout</a><a href="emiphoto/index.html">EMIPhoto</a><a href="emimap/index.html">EMIMap</a></nav>
     </div>
 </header>
 
 <div class="corpo sem-indice">
 <main id="conteudo">
 <div class="cartoes">
-<a class="cartao" href="emilayout.html"><img src="../emilayout/assets/icons/icon.svg" alt=""><strong>EMILayout</strong>Montar cartas-imagem a partir de um KML, com imagens de satélite, e gerar PDF e GeoPDF.</a>
-<a class="cartao" href="emiphoto.html"><img src="../emiphoto/assets/icons/icon.svg" alt=""><strong>EMIPhoto</strong>Montar relatórios fotográficos com os dados de GPS das fotos e mapas de localização.</a>
-<a class="cartao" href="emimap.html"><img src="../emimap/assets/icons/icon.svg" alt=""><strong>EMIMap</strong>Ver a posição no mapa, desenhar e editar áreas, medir, traçar rotas e exportar.</a>
+<a class="cartao" href="emilayout/index.html"><img src="../emilayout/assets/icons/icon.svg" alt=""><strong>EMILayout</strong>Montar cartas-imagem a partir de um arquivo vetorial, com imagens de satélite, e gerar PDF e GeoPDF.</a>
+<a class="cartao" href="emiphoto/index.html"><img src="../emiphoto/assets/icons/icon.svg" alt=""><strong>EMIPhoto</strong>Montar relatórios fotográficos com os dados de GPS das fotos e mapas de localização.</a>
+<a class="cartao" href="emimap/index.html"><img src="../emimap/assets/icons/icon.svg" alt=""><strong>EMIMap</strong>Ver a posição no mapa, desenhar e editar áreas, medir, traçar rotas e exportar.</a>
 </div>
 <section id="abrir">
 <h2>Abrir e instalar</h2>
@@ -40,13 +40,14 @@
 
 <section id="telas">
 <h2>Tela grande e tela pequena</h2>
-<p>As funções são as mesmas. No celular, muda a disposição:</p>
+<p>As funções são as mesmas. Na tela pequena, muda a disposição:</p>
 <ul>
-    <li>O painel fica recolhido. Toque em <span class="icone icone-bars" aria-hidden="true"></span> para abrir e na seta para fechar.</li>
-    <li>Os botões do rodapé e do topo aparecem só com o ícone.</li>
+    <li>O painel fica recolhido. Toque em <span class="icone icone-bars" aria-hidden="true"></span> para abrir e em <span class="icone icone-arrow-left" aria-hidden="true"></span> para fechar.</li>
+    <li>Os botões do rodapé e do topo podem aparecer só com o ícone.</li>
     <li>No EMIMap, a barra de zoom fica no meio da base do mapa.</li>
+    <li>No lugar do botão direito do mouse, mantenha o dedo sobre a feição.</li>
 </ul>
-<p>Os vídeos em formato de celular mostram os mesmos passos na tela pequena.</p>
+<p>Os vídeos do EMIMap mostram a tela do celular, e os do EMILayout e do EMIPhoto, a tela do computador. Os vídeos não têm som e são curtos, quase todos com até 20 segundos.</p>
 </section>
 
 <section id="trabalho">
@@ -55,15 +56,25 @@
 <thead><tr><th scope="col">Aplicativo</th><th scope="col">O que fica guardado</th></tr></thead>
 <tbody>
 <tr><td>EMILayout e EMIPhoto</td><td>O trabalho aberto não fica guardado sozinho. Use <strong>Salvar</strong> para gravar um arquivo .json de definições e <strong>Carregar definições salvas</strong> para retomar, inclusive em outro computador.</td></tr>
-<tr><td>EMIMap</td><td>As camadas salvas e a trilha ficam no navegador e voltam ao abrir. Para levar a outro aparelho, use <strong>Exportar</strong>.</td></tr>
+<tr><td>EMIMap</td><td>As camadas salvas e a trilha ficam no navegador e voltam ao abrir. Para levar a outro aparelho, use <a href="emimap/exportar.html">Exportar</a>.</td></tr>
 <tr><td>Todos</td><td>Os itens cadastrados em Configurações ficam no navegador, neste site.</td></tr>
 </tbody></table></div>
 <p class="nota atencao">Limpar os dados do site no navegador apaga o que está guardado. Exporte ou salve o que for importante.</p>
 </section>
 
+<section id="complementos">
+<h2>Complementos</h2>
+<p>Um complemento é um pacote .zip que acrescenta itens às listas do aplicativo, como logotipos, temas e mapas base.</p>
+<ol class="passos">
+    <li>Abra <strong>Configurações > Geral</strong>.</li>
+    <li>Em <strong>Complementos</strong>, clique em <strong>Instalar complementos</strong> e escolha o arquivo .zip.</li>
+    <li>Para remover, clique em <span class="icone icone-trash-can" aria-hidden="true"></span> na lista <strong>Complementos instalados</strong>.</li>
+</ol>
+</section>
+
 <section id="privacidade">
 <h2>Privacidade</h2>
-<p>Arquivos, fotos, camadas e posição são processados no próprio aparelho e não são enviados a servidores. A internet serve para baixar o aplicativo, os mapas base e as imagens de satélite.</p>
+<p>Arquivos, fotos, camadas e posição são processados no próprio aparelho e não são enviados a servidores. A internet serve para baixar o aplicativo, os mapas base e as imagens de satélite. Esses servidores recebem o pedido da área que está no mapa.</p>
 </section>
 
 <section id="ajuda">
@@ -78,6 +89,5 @@
     Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
     <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
 </footer>
-
 </body>
 </html>

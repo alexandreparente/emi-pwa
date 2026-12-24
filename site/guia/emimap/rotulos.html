@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rótulos · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Mostrar no mapa o nome e as medidas de cada feição.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Rótulos</h1>
+        <p class="resumo">Mostrar no mapa o nome e as medidas de cada feição.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html" aria-current="page">Rótulos</a>
+        <ul>
+            <li><a href="#mostrar">Rótulos das feições e Rotular medidas</a></li>
+            <li><a href="#fonte">Medidas e tamanho da fonte</a></li>
+        </ul></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="mostrar">
+<h2>Rótulos das feições e Rotular medidas</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada na lista.</li>
+    <li>Toque em <span class="icone icone-tag" aria-hidden="true"></span> <strong>Rótulos</strong>.</li>
+    <li>Toque em <span class="icone icone-tags" aria-hidden="true"></span> <strong>Rótulos das feições</strong> para mostrar o nome.</li>
+    <li>Toque em <span class="icone icone-tape" aria-hidden="true"></span> <strong>Rotular medidas</strong> para mostrar área, comprimento ou coordenadas.</li>
+</ol>
+<p>Cada camada guarda o seu estado. Para mostrar outra coluna no lugar do nome, mude <strong>Rótulo</strong> nas <a href="camadas.html#propriedades">propriedades da camada</a>.</p>
+<p>Só aparecem os rótulos que cabem na tela: aproxime o mapa para ver os demais.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-rotulos.mp4" poster="../videos/emimap-rotulos.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Mostrar nomes e medidas e aumentar a fonte da área"></video><figcaption>Mostrar nomes e medidas e aumentar a fonte da área</figcaption></figure>
+</div>
+</section>
+
+<section id="fonte">
+<h2>Medidas e tamanho da fonte</h2>
+<ol class="passos">
+    <li>Abra <strong>Configurações > Rótulos</strong>.</li>
+    <li>Marque as medidas de cada tipo: no polígono, área, perímetro, lados e vértices; na linha, comprimento, segmentos e vértices; no ponto, número e coordenadas.</li>
+    <li>Ajuste o <strong>Tamanho da fonte</strong> de cada uma, de 8 a 32 pixels.</li>
+</ol>
+<figure class="janela"><img src="../imagens/emimap-rotulos.webp" width="1240" height="1315" loading="lazy" alt="Aba Rótulos das Configurações do EMIMap, com as medidas de polígono, linha e ponto e o tamanho da fonte de cada uma"><figcaption>Configurações > Rótulos.</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="geoprocessamento.html">← Ferramentas de Geoprocessamento</a><a href="tabela.html">Tabela e consulta →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

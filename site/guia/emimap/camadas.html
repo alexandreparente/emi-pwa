@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camadas · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Carregar arquivos, criar camadas e mudar a aparência.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Camadas</h1>
+        <p class="resumo">Carregar arquivos, criar camadas e mudar a aparência.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html" aria-current="page">Camadas</a>
+        <ul>
+            <li><a href="#carregar">Carregar camadas</a></li>
+            <li><a href="#nova">Nova camada</a></li>
+            <li><a href="#flatgeobuf">FlatGeobuf: camadas grandes</a></li>
+            <li><a href="#lista">Mostrar, ordenar, enquadrar e remover</a></li>
+            <li><a href="#propriedades">Propriedades da camada</a></li>
+        </ul></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="carregar">
+<h2>Carregar camadas</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Formato</th><th scope="col">Como entra</th></tr></thead>
+<tbody>
+<tr><td>KML, KMZ, GeoJSON, GPKG</td><td>Camada vetorial, com os atributos do arquivo. Pode ser editada.</td></tr>
+<tr><td>FlatGeobuf (.fgb)</td><td>Camada só de consulta, para <a href="#flatgeobuf">arquivos grandes</a>.</td></tr>
+<tr><td>GeoPDF e GeoTIFF</td><td><a href="imagens.html">Camada de imagem</a>, abaixo das vetoriais.</td></tr>
+</tbody></table></div>
+<ol class="passos">
+    <li>No painel, toque em <strong>Carregar camadas</strong> ou, na caixa de ferramentas, em <span class="icone icone-circle-plus" aria-hidden="true"></span> e <span class="icone icone-folder-open" aria-hidden="true"></span> <strong>Abrir arquivo</strong>.</li>
+    <li>Escolha um ou mais arquivos.</li>
+    <li>A camada entra na lista. Toque em <span class="icone icone-expand" aria-hidden="true"></span> para ir até ela.</li>
+</ol>
+<p>Um arquivo com polígonos, linhas e pontos vira uma camada mista.</p>
+</section>
+
+<section id="nova">
+<h2>Nova camada</h2>
+<ol class="passos">
+    <li>Toque em <span class="icone icone-circle-plus" aria-hidden="true"></span> <strong>Adicionar camada</strong> e em <span class="icone icone-file-circle-plus" aria-hidden="true"></span> <strong>Nova camada</strong>.</li>
+    <li>Informe o nome e o tipo: polígono, linha ou ponto.</li>
+    <li>Toque em <strong>OK</strong>. A camada vai para o topo da lista, já em edição.</li>
+</ol>
+<p>Para desenhar nela, veja <a href="edicao.html#desenhar">Desenhar polígono, linha e ponto</a>.</p>
+</section>
+
+<section id="flatgeobuf">
+<h2>FlatGeobuf: camadas grandes</h2>
+<p>Serve para arquivos grandes, como o Cadastro Ambiental Rural (CAR) de um estado. O aplicativo lê só a área que está na tela, e o arquivo fica no aparelho para uso sem internet.</p>
+<ul>
+    <li>A camada não se edita. Para corrigir uma feição, copie-a com <a href="geoprocessamento.html#selecao">Criar camada da seleção</a>.</li>
+    <li>A pesquisa procura no arquivo inteiro: digite e tecle Enter.</li>
+    <li>A tabela, os rótulos, o buffer e a exportação usam só as feições da área visível.</li>
+</ul>
+<p class="nota">O arquivo precisa ter índice espacial. No QGIS, exporte a camada no formato FlatGeobuf: o índice vem ligado.</p>
+</section>
+
+<section id="lista">
+<h2>Mostrar, ordenar, enquadrar e remover</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Botão</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><span class="icone icone-eye" aria-hidden="true"></span> Olho</td><td>Mostra ou oculta a camada.</td></tr>
+<tr><td>Setas</td><td>Mudam a ordem. A camada de cima fica por cima no mapa.</td></tr>
+<tr><td><span class="icone icone-expand" aria-hidden="true"></span> Enquadrar</td><td>Leva o mapa até a camada.</td></tr>
+<tr><td><span class="icone icone-tools" aria-hidden="true"></span> Propriedades</td><td>Abre nome, cores e traço.</td></tr>
+<tr><td><span class="icone icone-trash-can" aria-hidden="true"></span> Remover</td><td>Tira a camada do aplicativo. O arquivo original não muda.</td></tr>
+</tbody></table></div>
+<p>A camada em edição não pode ser ocultada.</p>
+</section>
+
+<section id="propriedades">
+<h2>Propriedades da camada</h2>
+<ol class="passos">
+    <li>Na lista, toque em <span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades</strong>.</li>
+    <li>Mude o nome, a cor e a transparência. Com 100%, fica só o contorno.</li>
+    <li>Ajuste a largura e o padrão do traço ou o tamanho do ponto.</li>
+    <li>Em <strong>Rótulo</strong>, escolha a coluna que aparece no mapa.</li>
+    <li>Toque em <strong>OK</strong>.</li>
+</ol>
+<figure class="janela"><img src="../imagens/emimap-propriedades.webp" width="921" height="864" loading="lazy" alt="Janela Propriedades da camada, com nome, cor, transparência, traço e rótulo"><figcaption>Propriedades da camada.</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="index.html">← Início</a><a href="imagens.html">Imagens: GeoPDF e GeoTIFF →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

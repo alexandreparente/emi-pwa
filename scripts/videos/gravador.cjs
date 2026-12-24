@@ -134,6 +134,14 @@ async function abrir({ app, tela = 'grande', gps }) {
             await page.mouse.click(...p, { button: 'right' });
             await espera(400);
         },
+        /** Arrasta de um ponto da tela a outro, com o botão (ou o dedo) apertado */
+        async arrastar(de, para, ms = 800) {
+            await G.ir(de, 550);
+            await page.evaluate(() => __gv.clique(700));
+            await page.mouse.down(); await espera(250);
+            await G.ir(para, ms); await espera(150);
+            await page.mouse.up(); await espera(350);
+        },
         async digitar(sel, texto) { await page.fill(sel, ''); await page.locator(sel).pressSequentially(texto, { delay: 110 }); },
         /** Escolhe um item de uma lista suspensa do app pelo valor */
         async escolher(id, valor) {

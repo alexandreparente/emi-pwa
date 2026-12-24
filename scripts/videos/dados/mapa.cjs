@@ -78,6 +78,12 @@ async function doisLotes(G) {
 }
 /** Mostra a escolha da camada na lista: abre o painel, toca no nome e fecha */
 async function selecionar(G, n) { await G.painel(); await G.clicar(nome(n)); await G.painel(); }
+/** Feições guardadas da camada (GeoJSON), para conferir geometria e atributos; null se ela não existir */
+const dados = (G, n) => G.page.evaluate(async n => {
+    const { state } = await import(new URL('js/nucleo/aplicativo-estado.js', document.baseURI).href);
+    const c = state.camadas.find(c => c.nome === n);
+    return c ? JSON.parse(JSON.stringify({ tipo: c.tipo, campos: c.campos, imagem: c.imagem && { formato: c.imagem.formato, recorte: c.imagem.recorte }, feicoes: c.feicoes || [] })) : null;
+}, n);
 /** Texto da camada na lista ("Áreas 3 feições"), para conferir o resultado; termina a edição, que esconde a contagem */
 async function feicoes(G, n) {
     await G.page.evaluate(() => { if (/Camada em edição/.test(document.querySelector('.camada-item').parentElement.textContent)) document.getElementById('ferr-editar').click(); });
@@ -88,4 +94,4 @@ async function feicoes(G, n) {
     }, n);
 }
 
-module.exports = { arquivo, estrada, areas, pontosLote, pontosLotes, item, nome, carregar, marcar, vista, areasEstrada, loteApp, doisLotes, selecionar, feicoes };
+module.exports = { arquivo, estrada, areas, pontosLote, pontosLotes, item, nome, carregar, marcar, vista, areasEstrada, loteApp, doisLotes, selecionar, feicoes, dados, estilo };

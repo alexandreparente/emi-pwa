@@ -32,7 +32,7 @@ Precisa de: Google Chrome, `ffmpeg` e `ffprobe` instalados, e internet (mapa de 
 | Cursor | Círculo amarelo e, na tela grande, a seta. Um anel azul marca o clique; o toque longo tem anel mais demorado. |
 | Legendas | A primeira é o título. Depois, uma por passo, numerada, com o nome exato do botão. A última começa com "Pronto:". |
 | Texto | "Toque em" no EMIMap, "Clique em" nos outros. Uma linha só, sem cobrir o botão do passo. |
-| Dados | Os de `dados/`, sempre os mesmos. Lotes e áreas fictícios; nenhum dado de pessoa ou de processo real; sem marca de órgão público. |
+| Dados | Os de `dados/`, sempre os mesmos. O `carta-imagem.pdf` é uma folha do EMILayout, com imagem Sentinel-2 (Copernicus). Lotes e áreas fictícios; nenhum dado de pessoa ou de processo real; sem marca de órgão público. |
 | Espera | Só se corta a espera da internet (`cortar` e `voltar`), e a legenda do vídeo na página avisa. |
 
 ## Roteiro
@@ -44,7 +44,7 @@ module.exports = {
     pagina: 'emimap/edicao.html#dividir',      // onde aparece no guia
     resultado: 'a camada passa de 3 para 4 feições',
     preparar: G => ...,                        // fora do vídeo: carrega os dados e a vista
-    async gravar(G) { ... },                   // os passos: G.legenda, G.clicar, G.digitar, G.escolher, G.segurar
+    async gravar(G) { ... },                   // os passos: G.legenda, G.clicar, G.digitar, G.escolher, G.segurar, G.arrastar
     conferir: G => ...                         // null se o resultado está certo; senão, o que foi encontrado
 };
 ```

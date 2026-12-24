@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rota sem internet · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Traçar o caminho até um endereço ou um ponto do mapa, com a rede de ruas guardada no aparelho.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Rota sem internet</h1>
+        <p class="resumo">Traçar o caminho até um endereço ou um ponto do mapa, com a rede de ruas guardada no aparelho.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html" aria-current="page">Rota sem internet</a>
+        <ul>
+            <li><a href="#rede">Carregar a rede de ruas</a></li>
+            <li><a href="#enderecos">Cadastrar endereços</a></li>
+            <li><a href="#tracar">Traçar rota</a></li>
+            <li><a href="#camada">Criar camada da rota</a></li>
+        </ul></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="rede">
+<h2>Carregar a rede de ruas</h2>
+<ol class="passos">
+    <li>Com internet, baixe o arquivo do seu estado na <a href="../../index.html#rotas-offline">lista de arquivos de rotas</a>.</li>
+    <li>Abra <strong>Configurações > Rotas</strong> e toque em <strong>Carregar rede (.efrb)</strong>.</li>
+    <li>Escolha o arquivo. Ele fica guardado no navegador.</li>
+</ol>
+</section>
+
+<section id="enderecos">
+<h2>Cadastrar endereços</h2>
+<ol class="passos">
+    <li>Em <strong>Configurações > Rotas</strong>, vá até <strong>Endereços</strong>.</li>
+    <li>Digite o nome e a coordenada, em graus decimais, ou toque em <strong>Usar minha posição</strong>.</li>
+    <li>Toque em <strong>Adicionar</strong>.</li>
+</ol>
+</section>
+
+<section id="tracar">
+<h2>Traçar rota</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Abra o seletor <span class="icone icone-magnifying-glass" aria-hidden="true"></span> da barra de pesquisa e escolha <span class="icone icone-virar" aria-hidden="true"></span> <strong>Traçar rota</strong>.</li>
+    <li>A origem começa em <strong>Meu local</strong>. Toque nela para trocar.</li>
+    <li>Em <strong>Destino</strong>, escolha um endereço ou <strong>Marcar no mapa</strong>.</li>
+    <li>Toque em <span class="icone icone-entrar" aria-hidden="true"></span> se a rota não aparecer sozinha. Veja a distância e o tempo estimado.</li>
+</ol>
+<p><span class="icone icone-inverter" aria-hidden="true"></span> troca a origem e o destino. <span class="icone icone-xmark" aria-hidden="true"></span> fecha a rota.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-rota.mp4" poster="../videos/emimap-rota.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Traçar uma rota até um endereço cadastrado"></video><figcaption>Traçar uma rota até um endereço cadastrado</figcaption></figure>
+</div>
+<p class="nota atencao">A rota segue o que está no OpenStreetMap. Estradas de terra e porteiras podem faltar ou estar erradas, e o tempo é uma estimativa.</p>
+</section>
+
+<section id="camada">
+<h2>Criar camada da rota</h2>
+<p>Com a rota no mapa, toque em <strong>Criar camada</strong>. A rota entra na camada de linhas <strong>Rotas</strong>, com a distância e o tempo na tabela, e pode ser <a href="exportar.html">exportada</a>.</p>
+</section>
+
+<p class="proximo"><a href="tabela.html">← Tabela e consulta</a><a href="calculos.html">Cálculos e unidades →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

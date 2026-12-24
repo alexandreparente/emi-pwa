@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMIMap · Guia do usuário</title>
+    <meta name="description" content="Mapa de campo: posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">EMIMap</h1>
+        <p class="resumo">Mapa de campo: posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet. Versão 0.6.0.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html" aria-current="page">Início</a>
+        <ul>
+            <li><a href="#inicio">Início rápido</a></li>
+            <li><a href="#paginas">Ferramentas do EMIMap</a></li>
+            <li><a href="#tela">Conhecer a tela</a></li>
+            <li><a href="#problemas">Solução de problemas</a></li>
+        </ul></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="inicio">
+<h2>Início rápido</h2>
+<ol class="passos">
+    <li>Carregue um arquivo em <strong>Carregar camadas</strong> ou crie uma <a href="camadas.html#nova">camada nova</a>.</li>
+    <li>Toque no nome da camada, na lista, para selecioná-la. As ferramentas agem sobre a camada selecionada.</li>
+    <li>Ligue o <strong>GPS</strong> para ver a sua posição.</li>
+    <li>Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> para desenhar ou corrigir, e em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> para gravar.</li>
+    <li>Use <strong>Exportar</strong> para levar a camada a outro programa.</li>
+</ol>
+</section>
+
+<section id="paginas">
+<h2>Ferramentas do EMIMap</h2>
+<div class="cartoes paginas">
+<a class="cartao" href="camadas.html"><strong>Camadas</strong>Carregar arquivos, criar camadas e mudar a aparência.</a>
+<a class="cartao" href="imagens.html"><strong>Imagens: GeoPDF e GeoTIFF</strong>Ver mapas em PDF e ortofotos sobre o mapa base, também sem internet.</a>
+<a class="cartao" href="gps.html"><strong>GPS e trilha</strong>Ver a sua posição no mapa e gravar o caminho percorrido.</a>
+<a class="cartao" href="edicao.html"><strong>Ferramentas de Edição</strong>Desenhar, corrigir, copiar, dividir, mesclar, separar e excluir feições.</a>
+<a class="cartao" href="geoprocessamento.html"><strong>Ferramentas de Geoprocessamento</strong>Criar camadas novas a partir de outra: buffer, centroide, caixa delimitadora e mais.</a>
+<a class="cartao" href="rotulos.html"><strong>Rótulos</strong>Mostrar no mapa o nome e as medidas de cada feição.</a>
+<a class="cartao" href="tabela.html"><strong>Tabela e consulta</strong>Ver e preencher atributos, filtrar, pesquisar e consultar feições.</a>
+<a class="cartao" href="rota.html"><strong>Rota sem internet</strong>Traçar o caminho até um endereço ou um ponto do mapa, com a rede de ruas guardada no aparelho.</a>
+<a class="cartao" href="calculos.html"><strong>Cálculos e unidades</strong>Como a área, o comprimento e o buffer são calculados e como aparecem na tela.</a>
+<a class="cartao" href="mapa-base.html"><strong>Mapa base</strong>Trocar o mapa de fundo e preparar o uso sem internet.</a>
+<a class="cartao" href="exportar.html"><strong>Exportar</strong>Levar camadas e trilhas para outro programa ou aparelho.</a>
+</div>
+</section>
+
+<section id="tela">
+<h2>Conhecer a tela</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Parte</th><th scope="col">O que tem</th></tr></thead>
+<tbody>
+<tr><td>Painel, à esquerda</td><td>As abas <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Camadas</strong>, <span class="icone icone-table" aria-hidden="true"></span> <strong>Tabela</strong> e <span class="icone icone-circle-info" aria-hidden="true"></span> <strong>Identificar feição</strong>. No celular, <span class="icone icone-bars" aria-hidden="true"></span> abre o painel.</td></tr>
+<tr><td>Barra de pesquisa, no topo</td><td>O nome da camada selecionada, a pesquisa e a rota.</td></tr>
+<tr><td>Caixa de ferramentas, à direita</td><td>Adicionar camada, selecionar, editar, ferramentas, trilha e rótulos. As ferramentas de edição aparecem ao tocar em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</td></tr>
+<tr><td>Barra de zoom</td><td>Aproximar, afastar, <strong>Ajustar</strong> à camada e <span class="icone icone-location-crosshairs" aria-hidden="true"></span> <strong>Minha posição</strong>.</td></tr>
+<tr><td>Rodapé</td><td><strong>Exportar</strong> e a chave do <strong>GPS</strong>.</td></tr>
+</tbody></table></div>
+<figure><img src="../imagens/emimap-geral.webp" width="1920" height="1200" loading="lazy" alt="EMIMap com a lista de camadas à esquerda, três áreas com nome e medida no mapa e a caixa de ferramentas à direita"><figcaption>EMIMap na tela grande.</figcaption></figure>
+</section>
+
+<section id="problemas">
+<h2>Solução de problemas</h2>
+<dl>
+<dt>Tocar em uma feição não faz nada</dt><dd>Ligue <span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong> e confira se a camada da feição é a selecionada na lista.</dd>
+<dt>Um botão está inativo</dt><dd>Selecione antes uma camada na lista. Dividir, mesclar e separar pedem também uma feição selecionada.</dd>
+<dt>O GPS não liga</dt><dd>Permita a localização no navegador e ligue a localização do aparelho.</dd>
+<dt>Uma camada não pode ser editada</dt><dd>FlatGeobuf e imagens são só de consulta. No FlatGeobuf, abra o menu da feição e use <a href="geoprocessamento.html#selecao">Criar camada da seleção</a>.</dd>
+<dt>A rota não é calculada</dt><dd>A origem e o destino precisam estar na mesma rede de ruas carregada. Veja <a href="rota.html">Rota sem internet</a>.</dd>
+<dt>Nem todos os rótulos aparecem</dt><dd>Aproxime o mapa: só aparecem os que cabem na tela.</dd>
+<dt>O mapa de fundo sumiu</dt><dd>Ele precisa de internet. Veja <a href="mapa-base.html">Mapa base</a> para usar em campo sem conexão.</dd>
+</dl>
+</section>
+
+<p class="proximo"><span></span><a href="camadas.html">Camadas →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+/* Guia do usuário: a mesma identidade da página inicial (site/index.html), com o índice lateral.
+   Os ícones dos botões vêm do icone.css do próprio aplicativo montado (../emimap/base/...). */
+:root { --azul: #1351b4; --azul-escuro: #0c326f; --texto: #1b1b1b; --suave: #555; --fundo: #f8f8f8; --borda: #dcdcdc; --claro: #e6eefa; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.6; }
+a { color: var(--azul); }
+:focus-visible { outline: 3px solid #c2850c; outline-offset: 2px; }
+.pular { position: absolute; left: -9999px; }
+.pular:focus { left: 12px; top: 12px; z-index: 2; background: #fff; padding: 8px 14px; border-radius: 6px; }
+
+header { background: var(--azul-escuro); color: #fff; padding: 28px 24px 0; }
+header .conteudo { max-width: 1240px; margin: 0 auto; }
+header .trilha { margin: 0 0 6px; font-size: .92rem; }
+header .trilha a { color: #fff; }
+header h1 { margin: 0 0 6px; font-size: 1.9rem; line-height: 1.2; display: flex; align-items: center; gap: 14px; }
+header h1 img { width: 44px; height: 44px; }
+header p.resumo { margin: 0; max-width: 760px; opacity: .92; }
+.abas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 22px; }
+.abas a { padding: 10px 18px; border-radius: 8px 8px 0 0; color: #fff; text-decoration: none; font-weight: 600; }
+.abas a:hover { background: rgba(255, 255, 255, .14); }
+.abas a[aria-current] { background: var(--fundo); color: var(--azul-escuro); }
+
+.corpo { max-width: 1240px; margin: 0 auto; padding: 28px 24px 40px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; align-items: start; }
+.corpo.sem-indice { grid-template-columns: minmax(0, 1fr); max-width: 1040px; }
+.indice { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; font-size: .94rem; }
+.indice summary { font-weight: 700; color: var(--azul-escuro); cursor: pointer; padding: 4px 0 8px; }
+.indice ul { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--borda); }
+.indice a { display: block; padding: 5px 12px; margin-left: -2px; border-left: 2px solid transparent; text-decoration: none; color: var(--texto); line-height: 1.35; }
+.indice a:hover, .indice a:focus-visible { border-left-color: var(--azul); color: var(--azul); background: var(--claro); }
+
+section { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 26px 28px; margin: 0 0 26px; }
+h2 { margin: 0 0 10px; font-size: 1.4rem; line-height: 1.25; }
+h3 { margin: 26px 0 8px; font-size: 1.1rem; color: var(--azul-escuro); }
+section p { margin: 0 0 12px; }
+ol, ul { margin: 0 0 14px; padding-left: 1.4em; }
+li + li { margin-top: 6px; }
+ol.passos { list-style: none; counter-reset: p; padding: 0; }
+ol.passos > li { counter-increment: p; position: relative; padding-left: 40px; min-height: 28px; }
+ol.passos > li + li { margin-top: 10px; }
+ol.passos > li::before { content: counter(p); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--azul); color: #fff; font-weight: 700; font-size: .88rem; }
+section .icone { color: var(--azul); vertical-align: -.15em; margin: 0 2px; }
+kbd { border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: var(--fundo); font-size: .88em; }
+
+figure { margin: 18px 0; }
+figure img, figure video { display: block; width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); }
+figure.janela { max-width: 620px; }
+figcaption { font-size: .87rem; color: var(--suave); margin-top: 6px; }
+figure.celular { flex: 0 1 250px; max-width: 250px; margin: 18px 0; }
+figure.celular video, figure.celular img { border: 6px solid #1b1b1b; border-radius: 20px; }
+
+.tabela { overflow-x: auto; margin: 0 0 14px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--borda); }
+th { background: var(--claro); color: var(--azul-escuro); }
+td:first-child { white-space: nowrap; font-weight: 600; }
+.nota { padding: 12px 16px; border-radius: 8px; background: var(--claro); border-left: 6px solid var(--azul); margin: 0 0 14px; }
+.nota.atencao { background: #fff5c2; border-left-color: #ffcd07; }
+dt { font-weight: 700; margin-top: 14px; }
+dd { margin: 2px 0 0; }
+
+.cartoes { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); margin: 0 0 26px; }
+.cartao { display: block; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 22px; text-decoration: none; color: var(--texto); }
+.cartao:hover, .cartao:focus-visible { border-color: var(--azul); background: var(--claro); }
+.cartao img { width: 44px; height: 44px; }
+.cartao strong { display: block; font-size: 1.2rem; margin: 8px 0 4px; color: var(--azul-escuro); }
+.botao { display: inline-flex; align-items: center; padding: 9px 20px; border-radius: 100em; font-weight: 600; text-decoration: none; background: var(--azul); color: #fff; }
+.botao:hover, .botao:focus-visible { background: var(--azul-escuro); }
+.proximo { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+footer { max-width: 1240px; margin: 0 auto; padding: 22px 24px; border-top: 1px solid var(--borda); font-size: .9rem; color: var(--suave); }
+
+@media (max-width: 860px) {
+    .corpo { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px 16px 32px; }
+    .indice { position: static; max-height: none; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 16px; }
+    section { padding: 20px; }
+    header { padding: 22px 16px 0; }
+    header h1 { font-size: 1.5rem; }
+    .abas a { padding: 9px 12px; font-size: .94rem; }
+    td:first-child { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ícones de ferramentas que só o EMIMap tem (ficam no app.css dele, não no CSS comum) */
+.icone-delete-vertex { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); }
+.icone-separar-sobrepostas { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); }
+.icone-vector-line { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); }
+.icone-virar { -webkit-mask-image: url("../emimap/assets/icons/rota/virar.svg"); mask-image: url("../emimap/assets/icons/rota/virar.svg"); }
+.icone-entrar { -webkit-mask-image: url("../emimap/assets/icons/rota/entrar.svg"); mask-image: url("../emimap/assets/icons/rota/entrar.svg"); }
+.icone-inverter { -webkit-mask-image: url("../emimap/assets/icons/rota/inverter.svg"); mask-image: url("../emimap/assets/icons/rota/inverter.svg"); }
+
+/* páginas por ferramenta: o menu lateral traz as páginas do aplicativo e, na atual, as seções dela */
+.indice ul ul { border: 0; margin: 0 0 6px; }
+.indice ul ul a { padding-left: 26px; font-size: .92em; color: var(--suave); }
+.indice a[aria-current] { border-left-color: var(--azul); color: var(--azul-escuro); font-weight: 700; }
+.lado { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 28px; align-items: start; }
+.lado figure.celular { margin: 0; }
+.cartoes.paginas { gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.cartoes.paginas .cartao { padding: 14px 16px; font-size: .92rem; line-height: 1.45; }
+.cartoes.paginas .cartao strong { margin: 0 0 2px; font-size: 1.02rem; }
+@media (max-width: 700px) { .lado { grid-template-columns: minmax(0, 1fr); gap: 14px; } }

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imagens: GeoPDF e GeoTIFF · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Ver mapas em PDF e ortofotos sobre o mapa base, também sem internet.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Imagens: GeoPDF e GeoTIFF</h1>
+        <p class="resumo">Ver mapas em PDF e ortofotos sobre o mapa base, também sem internet.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html" aria-current="page">Imagens: GeoPDF e GeoTIFF</a>
+        <ul>
+            <li><a href="#geopdf">GeoPDF</a></li>
+            <li><a href="#geotiff">GeoTIFF</a></li>
+            <li><a href="#uso">Ordem e uso sem internet</a></li>
+        </ul></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="geopdf">
+<h2>GeoPDF</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Toque em <strong>Carregar camadas</strong> e escolha o arquivo .pdf.</li>
+    <li>Se o PDF tiver mais de um mapa georreferenciado, escolha qual posiciona a folha.</li>
+    <li>Para esconder margens e legenda, abra <span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades</strong> e, em <strong>Mostrar</strong>, escolha <strong>Só o mapa</strong>.</li>
+</ol>
+<p>Funcionam os GeoPDF gerados pelo <a href="../emilayout/pdf.html#geopdf">EMILayout</a>, pelo QGIS e pelo GDAL. O formato antigo da TerraGo e o PDF sem georreferência são recusados, com um aviso.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-geopdf.mp4" poster="../videos/emimap-geopdf.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Folha gerada no EMILayout sobre o mapa base"></video><figcaption>Folha gerada no EMILayout sobre o mapa base</figcaption></figure>
+</div>
+<p class="nota">A folha pode aparecer um pouco girada. O PDF costuma estar em UTM, e o norte do mapa base é um pouco diferente.</p>
+</section>
+
+<section id="geotiff">
+<h2>GeoTIFF</h2>
+<ol class="passos">
+    <li>Toque em <strong>Carregar camadas</strong> e escolha a imagem .tif.</li>
+    <li>Em <span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades</strong>, ajuste a transparência.</li>
+</ol>
+<p>Ortofotos grandes abrem melhor no formato COG, que traz vários níveis de detalhe: o aplicativo lê só o necessário para o zoom.</p>
+</section>
+
+<section id="uso">
+<h2>Ordem e uso sem internet</h2>
+<ul>
+    <li>As imagens ficam sempre abaixo das camadas vetoriais e acima do mapa base. As setas mudam a ordem entre elas.</li>
+    <li>O arquivo fica guardado no navegador e volta ao abrir o aplicativo, mesmo sem internet.</li>
+    <li>Imagens não se editam, não têm tabela e não se exportam.</li>
+</ul>
+</section>
+
+<p class="proximo"><a href="camadas.html">← Camadas</a><a href="gps.html">GPS e trilha →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

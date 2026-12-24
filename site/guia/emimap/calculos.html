@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculos e unidades · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Como a área, o comprimento e o buffer são calculados e como aparecem na tela.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Cálculos e unidades</h1>
+        <p class="resumo">Como a área, o comprimento e o buffer são calculados e como aparecem na tela.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html" aria-current="page">Cálculos e unidades</a>
+        <ul>
+            <li><a href="#medidas">Área, comprimento e perímetro</a></li>
+            <li><a href="#buffer-centroide">Projeção do buffer e função do centroide</a></li>
+            <li><a href="#unidades">Unidades e casas decimais</a></li>
+        </ul></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="medidas">
+<h2>Área, comprimento e perímetro</h2>
+<p>Escolha o método em <strong>Configurações > Cálculos</strong>.</p>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Medida</th><th scope="col">Padrão</th><th scope="col">Outras opções</th></tr></thead>
+<tbody>
+<tr><td>Área</td><td>Planimétrica, em SIRGAS 2000 / Brasil Albers</td><td>UTM, outra projeção ou geodésica</td></tr>
+<tr><td>Comprimento e perímetro</td><td>Geodésicos, em SIRGAS 2000</td><td>WGS 84 ou planimétricos</td></tr>
+</tbody></table></div>
+<p>A medida <strong>geodésica</strong> é feita sobre o elipsoide, sem projeção. A <strong>planimétrica</strong> é feita no plano de uma projeção: informe a mesma do memorial ou do outro programa para comparar resultados.</p>
+<figure class="janela"><img src="../imagens/emimap-calculos.webp" width="1240" height="1315" loading="lazy" alt="Aba Cálculos das Configurações do EMIMap, com método e sistema de projeção da área, do comprimento e do buffer"><figcaption>Configurações > Cálculos.</figcaption></figure>
+</section>
+
+<section id="buffer-centroide">
+<h2>Projeção do buffer e função do centroide</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Cálculo</th><th scope="col">Padrão</th><th scope="col">Outras opções</th></tr></thead>
+<tbody>
+<tr><td>Buffer</td><td>SIRGAS 2000 / Azimutal Equidistante, centrada em cada feição</td><td>UTM ou outra projeção</td></tr>
+<tr><td>Centroide</td><td>Ponto na superfície, sempre dentro do polígono</td><td>Centroide, o centro de massa, que pode cair fora</td></tr>
+</tbody></table></div>
+<p><strong>Restaurar padrões</strong> desfaz as mudanças da aba.</p>
+</section>
+
+<section id="unidades">
+<h2>Unidades e casas decimais</h2>
+<ol class="passos">
+    <li>Abra <strong>Configurações > Unidades</strong>.</li>
+    <li>Escolha graus decimais ou graus, minutos e segundos.</li>
+    <li>Escolha hectares ou metros quadrados, e metros, quilômetros ou automática.</li>
+    <li>Ajuste as <strong>Casas decimais</strong> de cada uma, de 0 a 9.</li>
+</ol>
+<p>Isso muda só o que aparece na tela. <strong>Copiar coordenada</strong> e a exportação não mudam.</p>
+<figure class="janela"><img src="../imagens/emimap-unidades.webp" width="1240" height="575" loading="lazy" alt="Aba Unidades das Configurações do EMIMap, com unidades e casas decimais"><figcaption>Configurações > Unidades.</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="rota.html">← Rota sem internet</a><a href="mapa-base.html">Mapa base →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

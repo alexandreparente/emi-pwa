@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imagens de satélite · EMILayout · Guia do usuário</title>
+    <meta name="description" content="Buscar cenas em catálogos STAC e colocá-las nos mapas do layout.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMILayout</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">Imagens de satélite</h1>
+        <p class="resumo">Buscar cenas em catálogos STAC e colocá-las nos mapas do layout.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html" aria-current="page">Imagens de satélite</a>
+        <ul>
+            <li><a href="#buscar">Buscar imagens (STAC)</a></li>
+            <li><a href="#cena">Escolher a cena e os recursos</a></li>
+            <li><a href="#ordem">Ordem das imagens nos mapas</a></li>
+            <li><a href="#download">Download</a></li>
+        </ul></li>
+    <li><a href="composicoes.html">Composições e outras fontes</a></li>
+    <li><a href="textos.html">Textos e responsável</a></li>
+    <li><a href="decoracoes.html">Decorações do Mapa</a></li>
+    <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="buscar">
+<h2>Buscar imagens (STAC)</h2>
+<p>Os catálogos são o INPE Brazil Data Cube, o AWS Earth Search e o Microsoft Planetary Computer.</p>
+<ol class="passos">
+    <li>Carregue antes a área, em <strong>1. Dados Vetoriais</strong>.</li>
+    <li>Em <strong>4. Imagens</strong>, deixe o provedor em <strong>Catálogo de imagens STAC</strong>.</li>
+    <li>Escolha o catálogo, a coleção, o período e o limite de nuvens.</li>
+    <li>Clique em <strong>Buscar imagens</strong>.</li>
+</ol>
+<figure><video src="../videos/emilayout-imagens.mp4" poster="../videos/emilayout-imagens.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Buscar e adicionar uma imagem Sentinel-2 (a espera da internet foi cortada)"></video><figcaption>Buscar e adicionar uma imagem Sentinel-2 (a espera da internet foi cortada)</figcaption></figure>
+</section>
+
+<section id="cena">
+<h2>Escolher a cena e os recursos</h2>
+<ol class="passos">
+    <li>Na janela <strong>Imagens encontradas</strong>, clique em uma miniatura. O contorno vermelho mostra o enquadramento do mapa.</li>
+    <li>Marque o que quer usar: uma imagem do provedor, uma <a href="composicoes.html">composição ou um índice</a>.</li>
+    <li>Clique em <strong>Adicionar</strong>. A janela continua aberta para outras imagens.</li>
+</ol>
+<figure class="janela"><img src="../imagens/emilayout-stac.webp" width="1240" height="1065" loading="lazy" alt="Janela Imagens encontradas, com a cena selecionada, a lista de índices e o carrossel de miniaturas"><figcaption>Imagens encontradas: a cena, os recursos e as miniaturas.</figcaption></figure>
+</section>
+
+<section id="ordem">
+<h2>Ordem das imagens nos mapas</h2>
+<p>A 1ª imagem da lista vai para o mapa 1 do modelo, a 2ª para o mapa 2, e assim por diante. As setas trocam as imagens de mapa. A lista aceita até 10 imagens, e as que passam do número de mapas ficam guardadas fora do layout.</p>
+</section>
+
+<section id="download">
+<h2>Download</h2>
+<ol class="passos">
+    <li>Na janela <strong>Imagens encontradas</strong>, marque os recursos.</li>
+    <li>Clique em <strong>Download</strong> e escolha onde salvar.</li>
+</ol>
+<p>Os arquivos são os originais do provedor, sem recorte, e podem ser grandes.</p>
+</section>
+
+<p class="proximo"><a href="modelo.html">← Modelo, escala e tema</a><a href="composicoes.html">Composições e outras fontes →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

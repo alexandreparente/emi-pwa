@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa base · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Trocar o mapa de fundo e preparar o uso sem internet.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Mapa base</h1>
+        <p class="resumo">Trocar o mapa de fundo e preparar o uso sem internet.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html" aria-current="page">Mapa base</a>
+        <ul>
+            <li><a href="#trocar">Trocar o mapa base</a></li>
+            <li><a href="#xyz">Servidor XYZ</a></li>
+            <li><a href="#pmtiles">Arquivo PMTiles</a></li>
+            <li><a href="#ladrilhos">Guardar os ladrilhos vistos</a></li>
+        </ul></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="trocar">
+<h2>Trocar o mapa base</h2>
+<ol class="passos">
+    <li>Abra <strong>Configurações > Mapa base</strong>.</li>
+    <li>Toque em um mapa da lista. A troca é imediata e fica guardada.</li>
+</ol>
+<p>O padrão é o OpenStreetMap. Os mapas com cadeado vêm com o aplicativo e não se excluem.</p>
+<figure class="janela"><img src="../imagens/emimap-mapabase.webp" width="1240" height="1315" loading="lazy" alt="Aba Mapa base das Configurações do EMIMap, com o cadastro de servidor XYZ e a lista de mapas"><figcaption>Configurações > Mapa base.</figcaption></figure>
+</section>
+
+<section id="xyz">
+<h2>Servidor XYZ</h2>
+<ol class="passos">
+    <li>Em <strong>Tipo</strong>, escolha <strong>Servidor XYZ</strong>.</li>
+    <li>Informe o nome, o endereço dos blocos, com <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, e a atribuição.</li>
+    <li>Toque em <strong>Adicionar</strong>. O mapa novo entra em uso.</li>
+</ol>
+<p>O endereço precisa começar com https, e o servidor precisa permitir acesso entre sites (CORS). Respeite os termos de uso dele.</p>
+</section>
+
+<section id="pmtiles">
+<h2>Arquivo PMTiles</h2>
+<ol class="passos">
+    <li>Em <strong>Tipo</strong>, escolha <strong>Arquivo PMTiles</strong>.</li>
+    <li>Toque em <strong>Escolher arquivo</strong> e indique um .pmtiles de imagem.</li>
+    <li>Informe o nome e toque em <strong>Adicionar</strong>.</li>
+</ol>
+<p>O arquivo fica no aparelho e funciona sem internet. O PMTiles vetorial não é aceito.</p>
+</section>
+
+<section id="ladrilhos">
+<h2>Guardar os ladrilhos vistos</h2>
+<ol class="passos">
+    <li>Em <strong>Uso sem internet</strong>, marque <strong>Guardar os ladrilhos vistos</strong>.</li>
+    <li>Escolha o tamanho máximo.</li>
+    <li>Ainda com internet, percorra no mapa a área de trabalho, nos níveis de zoom que vai usar.</li>
+</ol>
+<p>Sem conexão, o mapa usa essas cópias. Passado o limite, saem as mais antigas. <strong>Limpar</strong> apaga todas.</p>
+</section>
+
+<p class="proximo"><a href="calculos.html">← Cálculos e unidades</a><a href="exportar.html">Exportar →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

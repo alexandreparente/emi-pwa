@@ -17,6 +17,7 @@
     "ordenar": "node scripts/ordenar-itens.mjs",
     "roadgraph": "node scripts/atualizar-roadgraph.mjs",
     "site": "node scripts/montar.mjs --site",
+    "videos": "node scripts/videos/gravar.cjs",
     "apk": "node scripts/montar-apk.mjs",
     "apk:photo": "node scripts/montar-apk.mjs photo",
     "apk:layout": "node scripts/montar-apk.mjs layout",

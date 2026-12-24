@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramentas de Geoprocessamento · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Criar camadas novas a partir de outra: buffer, centroide, caixa delimitadora e mais.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Ferramentas de Geoprocessamento</h1>
+        <p class="resumo">Criar camadas novas a partir de outra: buffer, centroide, caixa delimitadora e mais.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html" aria-current="page">Ferramentas de Geoprocessamento</a>
+        <ul>
+            <li><a href="#abrir">Abrir as ferramentas</a></li>
+            <li><a href="#selecao">Criar camada da seleção</a></li>
+            <li><a href="#centroide">Centroide</a></li>
+            <li><a href="#buffer">Buffer</a></li>
+            <li><a href="#duplicar">Duplicar a camada</a></li>
+            <li><a href="#mesclar-camadas">Mesclar camadas</a></li>
+            <li><a href="#caixa">Caixa delimitadora</a></li>
+        </ul></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html">Tabela e consulta</a></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="abrir">
+<h2>Abrir as ferramentas</h2>
+<p>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong>, na caixa de ferramentas. Cada uma cria uma camada nova, e a original não muda. Não é preciso editar a camada.</p>
+</section>
+
+<section id="selecao">
+<h2>Criar camada da seleção</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada na lista e ligue <span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong>.</li>
+    <li>Toque na feição.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Criar camada da seleção</strong>.</li>
+</ol>
+<p>A cópia leva os atributos. É o modo de editar uma feição de uma camada <a href="camadas.html#flatgeobuf">FlatGeobuf</a>. A opção está também no <a href="tabela.html#contexto">menu de contexto</a>.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-camada-selecao.mp4" poster="../videos/emimap-camada-selecao.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Criar uma camada só com a Área 3"></video><figcaption>Criar uma camada só com a Área 3</figcaption></figure>
+</div>
+</section>
+
+<section id="centroide">
+<h2>Centroide</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione na lista uma camada de polígonos.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-circle-dot" aria-hidden="true"></span> <strong>Centroide</strong>.</li>
+</ol>
+<p>Cada polígono dá um ponto, com os atributos da feição. No padrão, o ponto fica sempre dentro do polígono. Para usar o centro de massa, veja <a href="calculos.html#buffer-centroide">a função do centroide</a>.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-centroide.mp4" poster="../videos/emimap-centroide.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Um ponto para cada área"></video><figcaption>Um ponto para cada área</figcaption></figure>
+</div>
+</section>
+
+<section id="buffer">
+<h2>Buffer</h2>
+<p>O buffer é a faixa até uma distância em volta de cada feição.</p>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada na lista.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-bacon" aria-hidden="true"></span> <strong>Buffer</strong>.</li>
+    <li>Informe a distância, em metros.</li>
+    <li>Na camada de linhas, escolha o lado: <strong>Esquerda</strong>, <strong>Direita</strong> ou <strong>Ambos</strong>.</li>
+    <li>Toque em <strong>OK</strong>.</li>
+</ol>
+<p>O lado é o de quem percorre a linha no sentido em que ela foi desenhada. O resultado leva os atributos da feição e a distância, na coluna <code>distancia_m</code>.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-buffer.mp4" poster="../videos/emimap-buffer.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Buffer de um lado da linha"></video><figcaption>Buffer de um lado da linha</figcaption></figure>
+</div>
+</section>
+
+<section id="duplicar">
+<h2>Duplicar a camada</h2>
+<ol class="passos">
+    <li>Selecione a camada na lista.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-copy" aria-hidden="true"></span> <strong>Duplicar a camada</strong>.</li>
+</ol>
+<p>A cópia leva as feições, os atributos, o estilo, os rótulos e o filtro. Use antes de uma edição que você talvez queira descartar.</p>
+</section>
+
+<section id="mesclar-camadas">
+<h2>Mesclar camadas</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione na lista a primeira camada.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-object-group" aria-hidden="true"></span> <strong>Mesclar camadas</strong>.</li>
+    <li>Escolha a outra camada, do mesmo tipo, e toque em <strong>OK</strong>.</li>
+</ol>
+<p>A camada nova reúne as feições e as colunas das duas. Para juntar duas feições em uma, use <a href="edicao.html#mesclar">Mesclar feições</a>.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-mesclar-camadas.mp4" poster="../videos/emimap-mesclar-camadas.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Juntar as camadas Norte e Sul"></video><figcaption>Juntar as camadas Norte e Sul</figcaption></figure>
+</div>
+</section>
+
+<section id="caixa">
+<h2>Caixa delimitadora</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione na lista uma camada de polígonos ou de linhas.</li>
+    <li>Toque em <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Ferramentas</strong> e em <span class="icone icone-border-none" aria-hidden="true"></span> <strong>Caixa delimitadora</strong>.</li>
+</ol>
+<p>Cada feição dá o menor retângulo, de lados norte-sul e leste-oeste, que a contém.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-caixa.mp4" poster="../videos/emimap-caixa.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Um retângulo para cada área"></video><figcaption>Um retângulo para cada área</figcaption></figure>
+</div>
+</section>
+
+<p class="proximo"><a href="edicao.html">← Ferramentas de Edição</a><a href="rotulos.html">Rótulos →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

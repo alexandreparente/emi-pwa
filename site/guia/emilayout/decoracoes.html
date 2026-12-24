@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decorações do Mapa · EMILayout · Guia do usuário</title>
+    <meta name="description" content="Seta de norte, escala gráfica, grade e moldura.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMILayout</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">Decorações do Mapa</h1>
+        <p class="resumo">Seta de norte, escala gráfica, grade e moldura.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html">Imagens de satélite</a></li>
+    <li><a href="composicoes.html">Composições e outras fontes</a></li>
+    <li><a href="textos.html">Textos e responsável</a></li>
+    <li><a href="decoracoes.html" aria-current="page">Decorações do Mapa</a>
+        <ul>
+            <li><a href="#norte">Seta de norte</a></li>
+            <li><a href="#escala-grafica">Escala gráfica</a></li>
+            <li><a href="#grade">Grade e moldura</a></li>
+        </ul></li>
+    <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="norte">
+<h2>Seta de norte</h2>
+<ol class="passos">
+    <li>Em <strong>8. Decorações do Mapa</strong>, clique em <strong>Galeria de setas</strong> e escolha uma.</li>
+    <li>Para usar uma seta sua, clique em <strong>Carregar Seta</strong> e escolha um arquivo SVG.</li>
+</ol>
+<figure><video src="../videos/emilayout-decoracoes.mp4" poster="../videos/emilayout-decoracoes.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Trocar a seta de norte, a escala gráfica, a grade e a moldura"></video><figcaption>Trocar a seta de norte, a escala gráfica, a grade e a moldura</figcaption></figure>
+</section>
+
+<section id="escala-grafica">
+<h2>Escala gráfica</h2>
+<p>Escolha o desenho em <strong>Modelo da escala gráfica</strong>. <strong>Subdivisões da primeira unidade</strong> acrescenta divisões menores à esquerda.</p>
+</section>
+
+<section id="grade">
+<h2>Grade e moldura</h2>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Opção</th><th scope="col">Tipos</th></tr></thead>
+<tbody>
+<tr><td>Grade</td><td>Sólida, tracejada ou cruz</td></tr>
+<tr><td>Moldura</td><td>Zebra, náutica, marcas de tique internas ou externas</td></tr>
+</tbody></table></div>
+<p>Marque <strong>Aplicar decoração no mapa de localização</strong> para usar a mesma grade e a mesma moldura nos mapas pequenos.</p>
+</section>
+
+<p class="proximo"><a href="textos.html">← Textos e responsável</a><a href="pdf.html">PDF, GeoPDF e definições →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

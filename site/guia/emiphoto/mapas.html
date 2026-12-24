@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapas de localização · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Mostrar no relatório onde as fotos foram tiradas. Os mapas precisam de internet.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Mapas de localização</h1>
+        <p class="resumo">Mostrar no relatório onde as fotos foram tiradas. Os mapas precisam de internet.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html" aria-current="page">Mapas de localização</a>
+        <ul>
+            <li><a href="#geral">Mapa geral de localização</a></li>
+            <li><a href="#secao">Mapa de localização da seção</a></li>
+            <li><a href="#imagem">Mapa de localização na imagem</a></li>
+            <li><a href="#mapa-base">Mapa base</a></li>
+            <li><a href="#kml">Camadas de sobreposição (KML)</a></li>
+        </ul></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="geral">
+<h2>Mapa geral de localização</h2>
+<p>Cria uma página no início, com a posição geral das fotos e o contorno dos mapas das seções. Marque a opção em <strong>7. Mapa de Localização</strong> e ajuste o nível de zoom.</p>
+<figure><img src="../imagens/emiphoto-mapa.webp" width="1920" height="1200" loading="lazy" alt="Relatório com a página do mapa geral de localização"><figcaption>Mapa geral, com o enquadramento do mapa da seção.</figcaption></figure>
+</section>
+
+<section id="secao">
+<h2>Mapa de localização da seção</h2>
+<ol class="passos">
+    <li>Em <strong>7. Mapa de Localização</strong>, marque <strong>Mapa de localização da seção</strong>.</li>
+    <li>Ajuste o nível de zoom.</li>
+</ol>
+<p>Cada seção ganha uma página de mapa, com as fotos numeradas. Fotos no mesmo lugar são afastadas e ligadas ao ponto real por uma linha.</p>
+<figure><video src="../videos/emiphoto-mapa.mp4" poster="../videos/emiphoto-mapa.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Incluir o mapa de localização da seção"></video><figcaption>Incluir o mapa de localização da seção</figcaption></figure>
+</section>
+
+<section id="imagem">
+<h2>Mapa de localização na imagem</h2>
+<ol class="passos">
+    <li>Marque <strong>Mapa de localização na imagem</strong>.</li>
+    <li>Escolha a posição, o tamanho e o zoom do mapa.</li>
+</ol>
+<figure><img src="../imagens/emiphoto-mapa-imagem.webp" width="1920" height="1200" loading="lazy" alt="Relatório com um mapa pequeno no canto de cada uma das quatro fotos"><figcaption>Mapa pequeno no canto de cada foto.</figcaption></figure>
+<p>Com <strong>Azimute</strong> marcado em <strong>6. Conteúdo do Texto</strong>, a marca da foto ganha uma seta na direção em que ela foi tirada, quando a foto traz esse dado.</p>
+</section>
+
+<section id="mapa-base">
+<h2>Mapa base</h2>
+<p>Escolha o fundo em <strong>Mapa base</strong>. O crédito dele sai no relatório. Para usar outro servidor, cadastre-o em <strong>Configurações > Mapas base</strong>.</p>
+</section>
+
+<section id="kml">
+<h2>Camadas de sobreposição (KML)</h2>
+<ol class="passos">
+    <li>Em <strong>Camadas de sobreposição</strong>, clique em <strong>Carregar KML</strong>.</li>
+    <li>Escolha um ou mais arquivos .kml.</li>
+</ol>
+<p>Pontos, linhas e polígonos aparecem sobre os mapas, nas cores do tema.</p>
+</section>
+
+<p class="proximo"><a href="cabecalho.html">← Cabeçalho e descrição</a><a href="pdf.html">Responsável, PDF e definições →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

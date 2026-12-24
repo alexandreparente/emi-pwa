@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsável, PDF e definições · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Assinar, gerar o arquivo final e guardar o trabalho.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Responsável, PDF e definições</h1>
+        <p class="resumo">Assinar, gerar o arquivo final e guardar o trabalho.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html">Cabeçalho e descrição</a></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html" aria-current="page">Responsável, PDF e definições</a>
+        <ul>
+            <li><a href="#responsavel">Responsável</a></li>
+            <li><a href="#imprimir">Imprimir em PDF</a></li>
+            <li><a href="#definicoes">Salvar e carregar definições</a></li>
+        </ul></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="responsavel">
+<h2>Responsável</h2>
+<ol class="passos">
+    <li>Em <strong>8. Responsável</strong>, informe a localização e a data.</li>
+    <li>Digite o nome e o cargo e clique em <strong>Adicionar Responsável</strong>.</li>
+</ol>
+<p>Os responsáveis saem na última página do relatório.</p>
+</section>
+
+<section id="imprimir">
+<h2>Imprimir em PDF</h2>
+<ol class="passos">
+    <li>Clique em <span class="icone icone-print" aria-hidden="true"></span> <strong>Imprimir</strong>.</li>
+    <li>Escolha o destino <strong>Salvar como PDF</strong>, tamanho A4, com margens <strong>Nenhuma</strong>.</li>
+    <li>Salve o arquivo.</li>
+</ol>
+</section>
+
+<section id="definicoes">
+<h2>Salvar e carregar definições</h2>
+<ol class="passos">
+    <li>Clique em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> para gravar um arquivo .json com as configurações, a ordem das fotos e as descrições editadas.</li>
+    <li>Para retomar, carregue primeiro as fotos.</li>
+    <li>Depois, clique em <strong>Carregar definições salvas</strong>, em <strong>1. Carregamento de Imagens</strong>.</li>
+</ol>
+<p class="nota atencao">As fotos não vão dentro do arquivo. Guarde-as com ele.</p>
+<figure><video src="../videos/emiphoto-definicoes.mp4" poster="../videos/emiphoto-definicoes.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Salvar, abrir o aplicativo de novo e retomar o relatório"></video><figcaption>Salvar, abrir o aplicativo de novo e retomar o relatório</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="mapas.html">← Mapas de localização</a><a href="configuracoes.html">Configurações →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

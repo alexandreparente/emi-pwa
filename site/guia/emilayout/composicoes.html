@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composições e outras fontes · EMILayout · Guia do usuário</title>
+    <meta name="description" content="Combinar bandas, calcular índices, comparar datas e usar mapa base ou arquivo próprio.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMILayout</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">Composições e outras fontes</h1>
+        <p class="resumo">Combinar bandas, calcular índices, comparar datas e usar mapa base ou arquivo próprio.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html">Imagens de satélite</a></li>
+    <li><a href="composicoes.html" aria-current="page">Composições e outras fontes</a>
+        <ul>
+            <li><a href="#indices">Composições e índices</a></li>
+            <li><a href="#diferenca">Diferença de duas datas</a></li>
+            <li><a href="#xyz">XYZ (mapa base)</a></li>
+            <li><a href="#arquivo">Imagem / ortofotografia (arquivo)</a></li>
+        </ul></li>
+    <li><a href="textos.html">Textos e responsável</a></li>
+    <li><a href="decoracoes.html">Decorações do Mapa</a></li>
+    <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="indices">
+<h2>Composições e índices</h2>
+<p>Uma <strong>composição</strong> combina três bandas em cores, como a falsa cor. Um <strong>índice</strong>, como o NDVI, sai de um cálculo entre bandas. O aplicativo faz as duas coisas a partir da cena escolhida.</p>
+<ol class="passos">
+    <li>Na janela <strong>Imagens encontradas</strong>, abra <strong>Composições</strong> ou <strong>Índices</strong>.</li>
+    <li>Marque o que quer e clique em <strong>Adicionar</strong>.</li>
+</ol>
+<p>Para cadastrar outra combinação, use <strong>Configurações > Composições</strong>: informe as bandas ou a fórmula e, no índice, a rampa de cores e os valores mínimo e máximo.</p>
+<figure class="janela"><img src="../imagens/emilayout-config.webp" width="1240" height="962" loading="lazy" alt="Aba Composições das Configurações do EMILayout, com o formulário e a lista de composições"><figcaption>Configurações > Composições.</figcaption></figure>
+</section>
+
+<section id="diferenca">
+<h2>Diferença de duas datas</h2>
+<ol class="passos">
+    <li>Adicione duas imagens do mesmo índice (NDVI, NBR, NBR2 ou MIRBI), de datas diferentes.</li>
+    <li>Deixe uma logo abaixo da outra na lista.</li>
+    <li>Clique na corrente azul. As duas viram uma só imagem, com o valor de antes menos o de depois.</li>
+</ol>
+<p>Clique de novo na corrente para separá-las.</p>
+<figure><video src="../videos/emilayout-diferenca.mp4" poster="../videos/emilayout-diferenca.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Diferença do NDVI entre maio e setembro (a espera da internet foi cortada)"></video><figcaption>Diferença do NDVI entre maio e setembro (a espera da internet foi cortada)</figcaption></figure>
+</section>
+
+<section id="xyz">
+<h2>XYZ (mapa base)</h2>
+<ol class="passos">
+    <li>Em <strong>4. Imagens</strong>, mude o provedor para <strong>XYZ (mapa base)</strong>.</li>
+    <li>Escolha o mapa, como o OpenStreetMap, e clique em <strong>Adicionar</strong>.</li>
+</ol>
+<figure><video src="../videos/emilayout-xyz.mp4" poster="../videos/emilayout-xyz.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Pôr o OpenStreetMap no layout (a espera da internet foi cortada)"></video><figcaption>Pôr o OpenStreetMap no layout (a espera da internet foi cortada)</figcaption></figure>
+</section>
+
+<section id="arquivo">
+<h2>Imagem / ortofotografia (arquivo)</h2>
+<ol class="passos">
+    <li>Em <strong>4. Imagens</strong>, mude o provedor para <strong>Imagem / ortofotografia (arquivo)</strong>.</li>
+    <li>Carregue um GeoTIFF georreferenciado.</li>
+</ol>
+<p class="nota atencao">O arquivo não vai para as definições salvas. Carregue-o de novo ao reabrir o layout.</p>
+</section>
+
+<p class="proximo"><a href="imagens.html">← Imagens de satélite</a><a href="textos.html">Textos e responsável →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

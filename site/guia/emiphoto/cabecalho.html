@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabeçalho e descrição · EMIPhoto · Guia do usuário</title>
+    <meta name="description" content="Logotipo, timbre, título, dados do processo e o texto de cada foto.">
+    <link rel="icon" type="image/svg+xml" href="../../emiphoto/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIPhoto</a></p>
+        <h1><img src="../../emiphoto/assets/icons/icon.svg" alt="">Cabeçalho e descrição</h1>
+        <p class="resumo">Logotipo, timbre, título, dados do processo e o texto de cada foto.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html" aria-current="page">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIPhoto"><details class="indice" open><summary>Páginas do EMIPhoto</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="fotos.html">Fotos</a></li>
+    <li><a href="pagina.html">Página, seções e tema</a></li>
+    <li><a href="cabecalho.html" aria-current="page">Cabeçalho e descrição</a>
+        <ul>
+            <li><a href="#logotipo">Logotipo Institucional</a></li>
+            <li><a href="#timbre">Timbre, título e dados do processo</a></li>
+            <li><a href="#conteudo-texto">Conteúdo do Texto</a></li>
+            <li><a href="#editar">Editar e restaurar descrições</a></li>
+        </ul></li>
+    <li><a href="mapas.html">Mapas de localização</a></li>
+    <li><a href="pdf.html">Responsável, PDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="logotipo">
+<h2>Logotipo Institucional</h2>
+<ol class="passos">
+    <li>Em <strong>4. Logotipo Institucional</strong>, escolha na galeria ou carregue um arquivo PNG, JPG ou SVG.</li>
+    <li>Escolha o alinhamento e clique em <strong>Adicionar logomarca</strong>.</li>
+    <li>Ajuste o tamanho, que vale para todos os logotipos.</li>
+</ol>
+<p>Com um logotipo à esquerda e outro à direita, o timbre fica entre os dois. Use só logotipos que você tem autorização para usar.</p>
+</section>
+
+<section id="timbre">
+<h2>Timbre, título e dados do processo</h2>
+<ol class="passos">
+    <li>Em <strong>5. Cabeçalho</strong>, digite o texto do timbre, o título e os dados do processo.</li>
+    <li>Para cada um, escolha se sai só na primeira página ou em todas.</li>
+    <li>Escolha o alinhamento.</li>
+</ol>
+</section>
+
+<section id="conteudo-texto">
+<h2>Conteúdo do Texto</h2>
+<ol class="passos">
+    <li>Em <strong>6. Conteúdo do Texto</strong>, marque o que acompanha cada foto: altitude, azimute, coordenadas GPS, data e hora, equipamento ou nome do arquivo.</li>
+    <li>Escolha o formato de cada item, como graus decimais ou graus, minutos e segundos.</li>
+</ol>
+<figure><img src="../imagens/emiphoto-conteudo.webp" width="1920" height="1200" loading="lazy" alt="Cartão Conteúdo do Texto com coordenadas GPS e data e hora marcadas"><figcaption>Cartão 6. Conteúdo do Texto.</figcaption></figure>
+</section>
+
+<section id="editar">
+<h2>Editar e restaurar descrições</h2>
+<ol class="passos">
+    <li>Na prévia, clique na descrição de uma foto, no título de uma seção ou no texto de um mapa.</li>
+    <li>Digite o novo texto.</li>
+</ol>
+<p>O título de uma seção muda em todas as páginas dela. <strong>Restaurar descrições editadas</strong> desfaz todas as edições.</p>
+<figure><video src="../videos/emiphoto-descricao.mp4" poster="../videos/emiphoto-descricao.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Escrever na descrição de uma foto"></video><figcaption>Escrever na descrição de uma foto</figcaption></figure>
+</section>
+
+<p class="proximo"><a href="pagina.html">← Página, seções e tema</a><a href="mapas.html">Mapas de localização →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabela e consulta · EMIMap · Guia do usuário</title>
+    <meta name="description" content="Ver e preencher atributos, filtrar, pesquisar e consultar feições.">
+    <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Tabela e consulta</h1>
+        <p class="resumo">Ver e preencher atributos, filtrar, pesquisar e consultar feições.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMIMap"><details class="indice" open><summary>Páginas do EMIMap</summary><ul>
+    <li><a href="index.html">Início</a></li>
+    <li><a href="camadas.html">Camadas</a></li>
+    <li><a href="imagens.html">Imagens: GeoPDF e GeoTIFF</a></li>
+    <li><a href="gps.html">GPS e trilha</a></li>
+    <li><a href="edicao.html">Ferramentas de Edição</a></li>
+    <li><a href="geoprocessamento.html">Ferramentas de Geoprocessamento</a></li>
+    <li><a href="rotulos.html">Rótulos</a></li>
+    <li><a href="tabela.html" aria-current="page">Tabela e consulta</a>
+        <ul>
+            <li><a href="#atributos">Tabela de atributos</a></li>
+            <li><a href="#identificar">Identificar feição</a></li>
+            <li><a href="#coluna">Criar coluna e preencher</a></li>
+            <li><a href="#filtro">Filtro</a></li>
+            <li><a href="#pesquisa">Buscar na camada</a></li>
+            <li><a href="#contexto">Menu de contexto</a></li>
+        </ul></li>
+    <li><a href="rota.html">Rota sem internet</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
+    <li><a href="mapa-base.html">Mapa base</a></li>
+    <li><a href="exportar.html">Exportar</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="atributos">
+<h2>Tabela de atributos</h2>
+<ol class="passos">
+    <li>Selecione a camada na lista e abra a aba <span class="icone icone-table" aria-hidden="true"></span> <strong>Tabela de atributos</strong>.</li>
+    <li>Toque em uma linha para destacar a feição no mapa e em <span class="icone icone-expand" aria-hidden="true"></span> para ir até ela.</li>
+    <li>Para mudar valores, toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>, digite nas células e toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p>A área, o perímetro e o comprimento são calculados e não se editam. Camadas grandes aparecem em páginas de 100 linhas.</p>
+<figure><img src="../imagens/emimap-tabela.webp" width="1920" height="1200" loading="lazy" alt="Tabela de atributos com duas áreas, à esquerda, e as mesmas áreas no mapa"><figcaption>Tabela de atributos, com o filtro ligado.</figcaption></figure>
+</section>
+
+<section id="identificar">
+<h2>Identificar feição</h2>
+<ol class="passos">
+    <li>Selecione a camada na lista e ligue <span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong>.</li>
+    <li>Toque na feição.</li>
+    <li>Abra a aba <span class="icone icone-circle-info" aria-hidden="true"></span> <strong>Identificar feição</strong> para ver os campos e as medidas.</li>
+    <li>Para mudar um valor, toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e depois em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<figure><img src="../imagens/emimap-identificar.webp" width="1920" height="1200" loading="lazy" alt="Painel Identificar feição, com nome, uso, ano, área e perímetro da área selecionada em vermelho no mapa"><figcaption>Identificar feição.</figcaption></figure>
+</section>
+
+<section id="coluna">
+<h2>Criar coluna e preencher</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada e abra a aba <span class="icone icone-table" aria-hidden="true"></span> <strong>Tabela de atributos</strong>.</li>
+    <li>Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e em <span class="icone icone-table-columns" aria-hidden="true"></span> <strong>Criar coluna</strong>.</li>
+    <li>Dê o nome e escolha texto ou número.</li>
+    <li>Preencha as células.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+</ol>
+<p><strong>Criar coluna</strong> só fica ativo com a camada em edição. A coluna vai para a exportação.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-coluna.mp4" poster="../videos/emimap-coluna.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Criar a coluna vistoria e preencher duas feições"></video><figcaption>Criar a coluna vistoria e preencher duas feições</figcaption></figure>
+</div>
+</section>
+
+<section id="filtro">
+<h2>Filtro</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Na tabela, toque em <span class="icone icone-filter" aria-hidden="true"></span> <strong>Filtro</strong>.</li>
+    <li>Escolha a coluna, a regra e o valor e toque em <strong>Adicionar</strong>.</li>
+    <li>Para combinar regras, escolha <strong>E</strong> ou <strong>OU</strong> antes de adicionar a próxima.</li>
+    <li>Toque em <strong>Fechar</strong>. Só as feições que atendem às regras aparecem.</li>
+    <li>Para ver tudo de novo, desligue <strong>Filtro ligado</strong>.</li>
+</ol>
+<p>O filtro vale para a tabela, o mapa, os rótulos e a pesquisa. A exportação leva a camada inteira.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-filtro.mp4" poster="../videos/emimap-filtro.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Mostrar só as áreas de mata"></video><figcaption>Mostrar só as áreas de mata</figcaption></figure>
+</div>
+</section>
+
+<section id="pesquisa">
+<h2>Buscar na camada</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>Selecione a camada na lista.</li>
+    <li>Toque no nome dela, na barra do topo do mapa, e digite.</li>
+    <li>Escolha um resultado. O mapa vai até a feição e mostra os campos.</li>
+</ol>
+<p>A pesquisa vale para todas as colunas, sem diferenciar acentos nem maiúsculas.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-pesquisa.mp4" poster="../videos/emimap-pesquisa.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Buscar a área de pastagem"></video><figcaption>Buscar a área de pastagem</figcaption></figure>
+</div>
+</section>
+
+<section id="contexto">
+<h2>Menu de contexto</h2>
+<p>Clique com o botão direito em uma feição da camada selecionada ou mantenha o dedo sobre ela.</p>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Opção</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td>Propriedades</td><td>Mostra as medidas, o método de cálculo e o centroide.</td></tr>
+<tr><td>Copiar coordenada</td><td>Copia a coordenada do ponto ou do lugar tocado. Funciona em qualquer lugar do mapa.</td></tr>
+<tr><td>Copiar feição</td><td>Guarda a geometria para <a href="edicao.html#copiar-colar">colar em outra camada</a>.</td></tr>
+<tr><td>Criar centroide, buffer ou camada da seleção</td><td>Atalhos das <a href="geoprocessamento.html">ferramentas de geoprocessamento</a>.</td></tr>
+<tr><td>Excluir feição</td><td>Aparece só na camada em edição.</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="proximo"><a href="rotulos.html">← Rótulos</a><a href="rota.html">Rota sem internet →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- Guia do usuário (GitHub Pages). scripts/montar.mjs --site copia a pasta para dist/site/guia/; os ícones vêm do app montado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMILayout · Guia do usuário</title>
+    <meta name="description" content="Layouts cartográficos e cartas-imagem em PDF e GeoPDF, a partir de arquivos vetoriais e imagens de satélite.">
+    <link rel="icon" type="image/svg+xml" href="../../emilayout/assets/icons/icon.svg">
+    <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="../guia.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header>
+    <div class="conteudo">
+        <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a></p>
+        <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">EMILayout</h1>
+        <p class="resumo">Layouts cartográficos e cartas-imagem em PDF e GeoPDF, a partir de arquivos vetoriais e imagens de satélite. Versão 0.5.2.</p>
+        <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
+    </div>
+</header>
+
+<div class="corpo">
+<nav aria-label="Páginas do EMILayout"><details class="indice" open><summary>Páginas do EMILayout</summary><ul>
+    <li><a href="index.html" aria-current="page">Início</a>
+        <ul>
+            <li><a href="#inicio">Montar um layout</a></li>
+            <li><a href="#paginas">Funções do EMILayout</a></li>
+            <li><a href="#tela">Conhecer a tela</a></li>
+            <li><a href="#problemas">Solução de problemas</a></li>
+        </ul></li>
+    <li><a href="camadas.html">Camadas e legenda</a></li>
+    <li><a href="modelo.html">Modelo, escala e tema</a></li>
+    <li><a href="imagens.html">Imagens de satélite</a></li>
+    <li><a href="composicoes.html">Composições e outras fontes</a></li>
+    <li><a href="textos.html">Textos e responsável</a></li>
+    <li><a href="decoracoes.html">Decorações do Mapa</a></li>
+    <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="configuracoes.html">Configurações</a></li>
+</ul></details></nav>
+<main id="conteudo">
+<section id="inicio">
+<h2>Montar um layout</h2>
+<ol class="passos">
+    <li>Em <strong>1. Dados Vetoriais</strong>, carregue o arquivo da área.</li>
+    <li>Em <strong>2. Estilo Visual e Cores</strong>, escolha o tema.</li>
+    <li>Em <strong>3. Configurações do Layout</strong>, escolha o modelo. A escala é calculada automaticamente.</li>
+    <li>Em <strong>4. Imagens</strong>, adicione uma <a href="imagens.html">imagem de satélite</a> ou um <a href="composicoes.html#xyz">mapa base</a>.</li>
+    <li>Preencha o <a href="textos.html">cabeçalho, os dados e o responsável</a>.</li>
+    <li>Clique em <span class="icone icone-print" aria-hidden="true"></span> <strong>Imprimir</strong> e <a href="pdf.html">salve como PDF</a>.</li>
+</ol>
+<figure><video src="../videos/emilayout-camadas.mp4" poster="../videos/emilayout-camadas.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Montar um layout: carregar a área, escolher o tema e o modelo"></video><figcaption>Montar um layout: carregar a área, escolher o tema e o modelo</figcaption></figure>
+</section>
+
+<section id="paginas">
+<h2>Funções do EMILayout</h2>
+<div class="cartoes paginas">
+<a class="cartao" href="camadas.html"><strong>Camadas e legenda</strong>Carregar os dados vetoriais e definir como aparecem no mapa e na legenda.</a>
+<a class="cartao" href="modelo.html"><strong>Modelo, escala e tema</strong>Escolher a disposição da folha, a escala e a aparência.</a>
+<a class="cartao" href="imagens.html"><strong>Imagens de satélite</strong>Buscar cenas em catálogos STAC e colocá-las nos mapas do layout.</a>
+<a class="cartao" href="composicoes.html"><strong>Composições e outras fontes</strong>Combinar bandas, calcular índices, comparar datas e usar mapa base ou arquivo próprio.</a>
+<a class="cartao" href="textos.html"><strong>Textos e responsável</strong>Logotipo, cabeçalho, dados, fontes, notas e assinatura.</a>
+<a class="cartao" href="decoracoes.html"><strong>Decorações do Mapa</strong>Seta de norte, escala gráfica, grade e moldura.</a>
+<a class="cartao" href="pdf.html"><strong>PDF, GeoPDF e definições</strong>Gerar o arquivo final e guardar o trabalho para continuar depois.</a>
+<a class="cartao" href="configuracoes.html"><strong>Configurações</strong>Cadastrar itens próprios, que se somam aos do aplicativo.</a>
+</div>
+</section>
+
+<section id="tela">
+<h2>Conhecer a tela</h2>
+<p>À esquerda ficam os cartões numerados, na ordem do trabalho. À direita, a prévia da folha, que muda na hora.</p>
+<ul>
+    <li><strong>Zoom:</strong> use os botões ou <kbd>Ctrl</kbd> e a roda do mouse. <strong>Ajustar</strong> enquadra a página.</li>
+    <li><strong>Mover:</strong> clique na folha e arraste.</li>
+    <li><strong>Rodapé:</strong> Salvar, Imprimir e GeoPDF.</li>
+</ul>
+<figure><img src="../imagens/emilayout-geral.webp" width="1920" height="1200" loading="lazy" alt="EMILayout com o painel de imagens à esquerda e, à direita, a prévia de uma carta-imagem com cor natural e NDVI"><figcaption>Painel de controle e prévia do layout.</figcaption></figure>
+</section>
+
+<section id="problemas">
+<h2>Solução de problemas</h2>
+<dl>
+<dt>A busca não encontra imagens</dt><dd>Aumente o período e o limite de nuvens e confira a coleção.</dd>
+<dt>O mapa fica com o aviso "sem imagem de fundo"</dt><dd>Nenhuma imagem foi adicionada para aquele mapa. Veja <a href="imagens.html">Imagens de satélite</a>.</dd>
+<dt>Uma imagem da lista não aparece no layout</dt><dd>O modelo tem menos mapas que imagens. Suba a imagem com as setas ou escolha outro modelo.</dd>
+<dt>Um bloco aparece com contorno vermelho tracejado</dt><dd>O texto não coube no bloco. Encurte o texto, escolha outro modelo ou aumente o bloco no <a href="modelo.html#criar">editor de modelos</a>.</dd>
+<dt>O GeoPDF é recusado</dt><dd>Imprima de novo com margens <strong>Nenhuma</strong> e escala <strong>100%</strong>, e use esse PDF.</dd>
+</dl>
+</section>
+
+<p class="proximo"><span></span><a href="camadas.html">Camadas e legenda →</a></p>
+</main>
+</div>
+
+<footer>
+    Código-fonte: <a href="https://github.com/alexandreparente/emi-pwa">github.com/alexandreparente/emi-pwa</a> ·
+    <a href="https://github.com/alexandreparente/emi-pwa/issues">Relatar um problema</a>
+</footer>
+<script>if (matchMedia("(max-width: 860px)").matches) document.querySelector(".indice").open = false;</script>
+</body>
+</html>

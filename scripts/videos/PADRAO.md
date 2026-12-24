@@ -17,7 +17,7 @@ resultado for o esperado, se o aplicativo não der erro e se a duração couber 
 salva a tela do momento da falha.
 
 Precisa de: Google Chrome, `ffmpeg` e `ffprobe` instalados, e internet (mapa de fundo; catálogo de imagens no
-`emilayout-imagens`). O `emimap-rota` usa a rede da Paraíba, `dist/efrb/PB-offroad-*.efrb`, que não está no Git.
+`emilayout-imagens` e no `emilayout-diferenca`). O `emimap-rota` usa a rede da Paraíba, `dist/efrb/PB-offroad-*.efrb`, que não está no Git.
 
 ## Regras
 
@@ -33,7 +33,7 @@ Precisa de: Google Chrome, `ffmpeg` e `ffprobe` instalados, e internet (mapa de 
 | Legendas | A primeira é o título. Depois, uma por passo, numerada, com o nome exato do botão. A última começa com "Pronto:". |
 | Texto | "Toque em" no EMIMap, "Clique em" nos outros. Uma linha só, sem cobrir o botão do passo. |
 | Dados | Os de `dados/`, sempre os mesmos. O `carta-imagem.pdf` é uma folha do EMILayout, com imagem Sentinel-2 (Copernicus). Lotes e áreas fictícios; nenhum dado de pessoa ou de processo real; sem marca de órgão público. |
-| Espera | Só se corta a espera da internet (`cortar` e `voltar`), e a legenda do vídeo na página avisa. |
+| Espera | Só se corta a espera da internet (`cortar` e `voltar`) ou de abrir o aplicativo de novo (`reabrir`). No primeiro caso, a legenda do vídeo na página avisa. |
 
 ## Roteiro
 
@@ -44,7 +44,7 @@ module.exports = {
     pagina: 'emimap/edicao.html#dividir',      // onde aparece no guia
     resultado: 'a camada passa de 3 para 4 feições',
     preparar: G => ...,                        // fora do vídeo: carrega os dados e a vista
-    async gravar(G) { ... },                   // os passos: G.legenda, G.clicar, G.digitar, G.escolher, G.segurar, G.arrastar
+    async gravar(G) { ... },                   // os passos: G.legenda, G.clicar, G.digitar, G.escolher, G.segurar, G.arrastar, G.reabrir
     conferir: G => ...                         // null se o resultado está certo; senão, o que foi encontrado
 };
 ```

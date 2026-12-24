@@ -166,6 +166,18 @@ async function abrir({ app, tela = 'grande', gps }) {
             const p = __mapa.latLngToContainerPoint([y, x]), r = __mapa.getContainer().getBoundingClientRect();
             return [r.x + p.x, r.y + p.y];
         }, [lon, lat]),
+        /** Recarrega o aplicativo, vazio, como quem o abre de novo; a espera sai do vídeo */
+        async reabrir(legenda) {
+            G.cortar();
+            await page.reload();
+            await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+            await espera(1200);
+            await page.evaluate(injetar, pequena);
+            await page.evaluate(([x, y]) => __gv.ir(x, y, 1), pos);
+            await G.legenda(legenda);
+            await espera(300);
+            G.voltar();
+        },
         /** Tira do vídeo o que passar entre cortar() e voltar(): só para espera da internet, e a legenda da figura avisa */
         cortar() { inicioCorte = agora(); },
         voltar() { cortes.push([inicioCorte, agora()]); inicioCorte = null; },

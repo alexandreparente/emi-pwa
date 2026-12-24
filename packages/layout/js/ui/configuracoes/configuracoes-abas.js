@@ -96,7 +96,7 @@ montarConfiguracoes({
             id: 'providers', rotulo: 'XYZ',
             blocos: [
                 { estrela: 'o <strong>mapa base XYZ padrão</strong>, selecionado ao abrir o aplicativo. Só um pode ser o padrão.' },
-                { nota: 'Servidores de mapas por blocos para uso como mapa base. O uso no layout ainda não está disponível.' },
+                { nota: 'Servidores de mapas por blocos para uso como mapa base. Para pôr um deles no layout, escolha o provedor XYZ em 4. Imagens.' },
                 { campo: { id: 'settings-provider-name', rotulo: 'Nome do mapa base', dica: 'Ex.: Minha instituição — Ruas', max: 60 } },
                 { campo: { id: 'settings-provider-url', rotulo: 'Endereço dos blocos', dica: 'https://servidor/{z}/{x}/{y}.png', attrs: { spellcheck: 'false' } } },
                 { campo: { id: 'settings-provider-credit', rotulo: 'Crédito do mapa (aparece na legenda)', dica: '© Contribuidores do mapa', max: 120 } },

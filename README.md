@@ -32,21 +32,23 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 - Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.
 - Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.
 
-### EMIMap (versão inicial)
+### EMIMap
 
-Mapa de campo para o celular e o computador: posição do GPS, camadas e edição de polígonos.
+Mapa de campo para o celular e o computador: posição do GPS, camadas, desenho e edição de feições, medidas e rotas sem internet.
 
 **Acesse:** https://alexandreparente.github.io/emi-pwa/emimap/app.html
 
 ![EMIMap: polígono em edição sobre ortofoto, com a ferramenta Dividir e o painel Identificar feição](site/capturas/emimap.webp)
 
-- Mostra a posição do GPS (graus e UTM, com a precisão), grava a trilha (com a tela acesa) e coleta polígonos, linhas e pontos pela média das leituras em cada vértice; leituras piores que 15 m são descartadas.
-- Sobrepõe ao mapa base (OpenStreetMap ou um mapa base cadastrado em Configurações) camadas KML, KMZ, GeoJSON e GPKG, e GeoPDF e GeoTIFF como camadas de imagem, com visibilidade, ordem e opacidade.
-- Seleciona polígonos e mostra a área (Albers, a mesma conta do EMILayout), o perímetro geodésico e o ponto na superfície.
-- Desenha e edita polígonos, linhas e pontos: vértices (mover, inserir e apagar), **divisão de um polígono por uma linha** (por exemplo, entre dois proprietários), união de vizinhos, desfazer e refazer, proprietário e observação; buffer em metros de qualquer feição (pela tabela de atributos ou pelo menu de contexto).
-- Guarda o trabalho no navegador e exporta em GeoJSON e KML (com área e perímetro) e a trilha em GPX, tudo em WGS84.
+- Mostra a posição do GPS (graus e UTM, com a precisão), segue o deslocamento e grava a trilha com a tela acesa; leituras piores que 15 m não entram na trilha.
+- Carrega camadas KML, KMZ, GeoJSON e GPKG, que podem ser editadas; FlatGeobuf, só para consulta, em arquivos grandes; e GeoPDF e GeoTIFF como camadas de imagem.
+- Desenha e edita polígonos, linhas e pontos, com aderência a vértices e bordas e, se ligada, à posição do GPS; **divide**, mescla e separa feições, com desfazer e refazer.
+- Cria camadas novas a partir de outra: buffer (na linha, de um ou dos dois lados), centroide e caixa delimitadora.
+- Mede área, perímetro e comprimento pelo método e nas unidades escolhidos em Configurações (Cálculos e Unidades).
+- Mostra a tabela de atributos, com colunas próprias, filtro e pesquisa, e rótulos com o nome e as medidas das feições.
+- Usa como mapa base o OpenStreetMap, um servidor XYZ cadastrado ou, sem internet, um arquivo PMTiles de imagem; também pode guardar no aparelho os ladrilhos já vistos.
+- Guarda o trabalho no navegador e exporta em GeoJSON e KML (com área, perímetro e comprimento) e a trilha em GPX, tudo em WGS84.
 - **Rota sem internet (protótipo):** o seletor da barra de pesquisa (🔍▾) troca Buscar na camada por Traçar rota, calculada no próprio aparelho, a pé, de bicicleta, de carro, moto ou caminhão, sobre uma rede de ruas do OpenStreetMap (arquivo `.efrb`, gerado com o [roadgraph-router](https://github.com/danieljvsa/roadgraph-router)). Origem no GPS, num endereço cadastrado ou num ponto tocado no mapa; destino num endereço ou num ponto do mapa; distância e tempo, e a rota vira camada de linha. A rede e os endereços se cadastram em Configurações > Rotas. Como gerar a rede: [`packages/map/vendor/roadgraph-router/LEIAME.md`](packages/map/vendor/roadgraph-router/LEIAME.md).
-- Ainda não tem: mapa base sem internet.
 
 ## Como usar
 

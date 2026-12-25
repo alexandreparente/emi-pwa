@@ -1,4 +1,5 @@
-import { COR_RE, PADROES, TRANSP_PADRAO, transpValida, larguraValida, tamanhoValido, corNova, padraoInicial, padraoValido, tiposDeFeicoes } from './estilo.js';
+import { larguraValida, tamanhoValido, corNova } from './estilo.js';
+import { COR_RE, PADROES, TRANSP_PADRAO, transpValida, padraoInicial, padraoValido, tiposDeFeicoes } from '#nucleo/vector/estilo-camada.js';
 import { semAcento } from '../util/texto.js';
 
 /**

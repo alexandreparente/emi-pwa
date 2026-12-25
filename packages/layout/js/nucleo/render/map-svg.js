@@ -1,6 +1,7 @@
-import { esc, n3 } from '../util/texto.js';
+import { esc } from '../util/texto.js';
+import { n3 } from '#nucleo/util/numeros.js';
 import { gridTicks } from '../geo/scale.js';
-import { estiloSvg, pontoSvg } from '../camadas/estilo.js';
+import { estiloSvg, pontoSvg } from '#nucleo/vector/estilo-camada.js';
 import { gradeSvg, molduraSvg, folgaRotulos } from './moldura.js';
 import { reconciliar } from '../camadas/camadas-ordem.js';
 import { estiloFixaDe } from '../camadas/estilo-fixas.js';

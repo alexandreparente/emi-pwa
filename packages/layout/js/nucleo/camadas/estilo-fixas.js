@@ -1,4 +1,5 @@
-import { COR_RE, TRANSP_PADRAO, estiloDe, larguraValida, tamanhoValido, transpValida, padraoValido } from './estilo.js';
+import { estiloDe, larguraValida, tamanhoValido } from './estilo.js';
+import { COR_RE, TRANSP_PADRAO, transpValida, padraoValido } from '#nucleo/vector/estilo-camada.js';
 
 /**
  * Camadas FIXAS (Centróide, Vértices e Limites municipais; ver camadas-ordem.js) com o MESMO modelo de estilo das camadas de

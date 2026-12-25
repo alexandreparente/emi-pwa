@@ -1,4 +1,4 @@
-import { PADROES } from '../nucleo/camadas/estilo.js';
+import { PADROES } from '#nucleo/vector/estilo-camada.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { esc } from '../nucleo/util/texto.js';
 

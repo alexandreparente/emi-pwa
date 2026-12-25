@@ -8,7 +8,7 @@
  * Ids: o de cada camada de arquivo (novoIdArquivo) e, nas fixas, '@centroide', '@vertices' e '@municipios'.
  */
 
-import { simboloSvg } from './estilo.js';
+import { simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { estiloFixaDe, tipoFixa } from './estilo-fixas.js';
 
 export const FIXAS = [

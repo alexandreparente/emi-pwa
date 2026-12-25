@@ -7,7 +7,8 @@ import { chooseScale, frameBox, intervaloGrade } from '../geo/scale.js';
 import { fromUtm } from '#nucleo/geo/utm.js';
 import { molduras as molduraDe_ } from './blocos-geom.js';
 import { medidaDaCamada } from '../util/dados-auto.js';
-import { estiloDe, idxEstilo, tiposDeFeicoes, tipoDe } from '../camadas/estilo.js';
+import { estiloDe, idxEstilo } from '../camadas/estilo.js';
+import { tiposDeFeicoes, tipoDe } from '#nucleo/vector/estilo-camada.js';
 import { reconciliar } from '../camadas/camadas-ordem.js';
 
 const MIN_VAO_PONTOS = 1000;   // m

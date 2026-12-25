@@ -115,7 +115,7 @@ export function parseGeoJson(text, fileName = 'GeoJSON') {
     return out;
 }
 
-/** Escolhe o leitor pelo nome do arquivo */
+/** Escolhe o leitor pelo nome do arquivo (o GeoJSON e o GPKG também aceitam o objeto já montado) */
 export function parseVector(text, fileName) {
     const ext = (fileName.split('.').pop() || '').toLowerCase();
     if (ext === 'kml' || ext === 'kmz') return parseKml(text, fileName.replace(/\.[^.]+$/, ''));
@@ -131,8 +131,11 @@ export function parseVector(text, fileName) {
  */
 export async function readVectorFile(file, carregarGeopackage) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
-    const text = ext === 'kmz' ? await kmlFromKmz(await file.arrayBuffer())
-        : ext === 'gpkg' ? JSON.stringify(gpkgParaGeoJson(await file.arrayBuffer(), await carregarGeopackage()))
-        : await file.text();
+    if (ext === 'gpkg') {
+        // as feições saem do objeto, sem reler o texto: numa camada grande, reler era a etapa mais lenta da abertura
+        const geojson = gpkgParaGeoJson(await file.arrayBuffer(), await carregarGeopackage());
+        return { text: JSON.stringify(geojson), features: parseVector(geojson, file.name) };
+    }
+    const text = ext === 'kmz' ? await kmlFromKmz(await file.arrayBuffer()) : await file.text();
     return { text, features: parseVector(text, file.name) };
 }

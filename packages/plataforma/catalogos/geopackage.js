@@ -20,6 +20,6 @@ export function carregarGeopackage() {
         carregarScript(VENDOR + 'sqljs/sql-asm-memory-growth.js').then(() => globalThis.initSqlJs()),
         import(VENDOR + 'ol-wkb/ol-wkb.min.js'),
     ]).then(([SQL, { WKB, GeoJSON }]) => ({ SQL, WKB, GeoJSON }))
-        .catch(() => { promessa = null; throw new Error('não foi possível carregar a biblioteca de GeoPackage. Abra o aplicativo com internet por alguns instantes para usar sem ela.'); });
+        .catch(() => { promessa = null; throw new Error('não foi possível carregar a biblioteca de GeoPackage'); });
     return promessa;
 }

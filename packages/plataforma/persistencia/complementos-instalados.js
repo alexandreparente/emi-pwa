@@ -1,3 +1,4 @@
+import { SUFIXO_DEV } from '#nucleo/util/edicao.js';
 /**
  * Complementos instalados (Configurações > Geral): os arquivos de cada complemento (nucleo/util/complementos-pacote.js) ficam no Cache
  * Storage do navegador, no endereço que teriam em itens_addons/<nome>/ deste aplicativo. O service worker (sw.js) soma o que
@@ -5,7 +6,7 @@
  * a pasta dele; remover apaga a pasta. Cada aplicativo tem os seus.
  * Recebe: [{ nome, arquivos: [{ caminho, tipo, bytes }] }]. Devolve: os complementos instalados, [{ nome, arquivos, pastas }].
  */
-export const CACHE_COMPLEMENTOS = 'emi-complementos';   // o mesmo nome em sw.js
+export const CACHE_COMPLEMENTOS = 'emi-complementos' + SUFIXO_DEV;   // o mesmo nome em sw.js
 
 // este módulo está em js/persistencia/: a pasta do aplicativo fica dois níveis acima
 const BASE = new URL('../../../itens_addons/', import.meta.url).href;

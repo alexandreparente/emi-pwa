@@ -1,3 +1,5 @@
+import { SUFIXO_DEV } from '#nucleo/util/edicao.js';
+
 /**
  * Armazenamento do usuário no navegador (IndexedDB): um banco "emi", com um valor por chave. Os dois aplicativos ficam no
  * mesmo site e usam chaves com o nome do aplicativo (emilayout.*, emiphoto.*).
@@ -10,7 +12,7 @@
  * Na primeira abertura pede ao navegador armazenamento persistente (`navigator.storage.persist`), para os itens do
  * usuário não serem apagados quando o disco ficar cheio. O arquivo de definições continua sendo a cópia de segurança.
  */
-const BANCO = 'emi', LOJA = 'valores';
+const BANCO = 'emi' + SUFIXO_DEV, LOJA = 'valores';
 let banco = null;
 
 function abrir() {

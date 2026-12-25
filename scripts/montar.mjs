@@ -12,6 +12,8 @@
  *   node scripts/montar.mjs layout     monta só o layout
  *   node scripts/montar.mjs --site     monta também dist/site, o que vai ao GitHub Pages: site/ (página inicial) e cada
  *                                      app em dist/site/emi<app>, sem testes, documentação nem README
+ *   node scripts/montar.mjs --dev      monta só dist/site/dev/emi<app>: a versão de desenvolvimento, publicada ao lado da atual, com
+ *                                      identificação própria no manifesto e dados à parte no navegador (nucleo/util/edicao.js)
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -39,7 +41,8 @@ const SO_DESENVOLVIMENTO = /^(tests|docs)([\\/]|$)|^(README\.md|package\.json)$/
 const FORA_DA_LISTA = /\.(md|txt|wasm)$|(^|[\\/])(LICENSE[^\\/]*|AUTHORS)$|^sw\.js$/;
 
 const args = process.argv.slice(2);
-const site = args.includes('--site');
+const dev = args.includes('--dev'), site = dev || args.includes('--site');
+const VERSAO_DEV = '0.7-dev';
 const apps = args.filter(a => !a.startsWith('--'));
 const todos = fs.readdirSync(PACOTES).filter(n => fs.existsSync(path.join(PACOTES, n, 'manifest.webmanifest')));
 for (const a of apps) if (!todos.includes(a)) { console.error(`app desconhecido: ${a} (opções: ${todos.join(', ')})`); process.exit(1); }
@@ -113,6 +116,14 @@ function semBibliotecasNaoUsadas(app, tudo) {
     return new Map([...tudo].filter(([f]) => { const p = f.split(path.sep).join('/'); return !naoUsada(p) && !importaNaoUsada(p); }));
 }
 
+/** Manifesto da versão de desenvolvimento: sem id próprio, o navegador a instalaria por cima da publicada */
+function manifestoDev(app) {
+    const m = JSON.parse(fs.readFileSync(path.join(PACOTES, app, 'manifest.webmanifest'), 'utf8'));
+    const arquivo = path.join(DIST, nomeApp(app) + '-dev.webmanifest');
+    fs.writeFileSync(arquivo, JSON.stringify({ ...m, id: 'dev/' + m.id, name: m.name + ' (dev)', short_name: m.short_name + ' dev', version: VERSAO_DEV }, null, 2) + '\n');
+    return arquivo;
+}
+
 /** Monta o app em dist/emi<app>; com --site, também em dist/site/emi<app>, sem os arquivos de desenvolvimento */
 function montar(app, comum) {
     const proprio = arquivosDe(app);
@@ -125,8 +136,10 @@ function montar(app, comum) {
     console.log(`${app}: ${tudo.size - proprio.size} arquivos compartilhados + ${proprio.size} próprios -> ${path.relative(RAIZ, saida)}`);
     if (site) {
         const publicado = new Map([...tudo].filter(([f]) => !SO_DESENVOLVIMENTO.test(f)));
-        copiar(publicado, path.join(SITE, nomeApp(app)));
-        gravarLista(publicado, path.join(SITE, nomeApp(app)));
+        const pasta = path.join(SITE, dev ? 'dev' : '', nomeApp(app));
+        if (dev) publicado.set('manifest.webmanifest', manifestoDev(app));
+        copiar(publicado, pasta);
+        gravarLista(publicado, pasta);
     }
 }
 
@@ -134,7 +147,7 @@ const comum = arquivosComuns();
 conferirIsolamento(comum);
 if (site) {
     fs.rmSync(SITE, { recursive: true, force: true });
-    copiar(arquivosDe('../site'), SITE);
+    if (!dev) copiar(arquivosDe('../site'), SITE);
 }
 for (const app of apps.length ? apps : todos) montar(app, comum);
 if (site) console.log(`site: ${path.relative(RAIZ, SITE)} (página inicial + ${(apps.length ? apps : todos).map(nomeApp).join(', ')})`);

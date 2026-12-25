@@ -22,7 +22,7 @@ import { ARQUIVOS } from './arquivos-do-app.js';   // gerado na montagem (script
  */
 const ESCOPO = self.registration.scope;
 const CACHE = 'emi-' + new URL(ESCOPO).pathname;
-const COMPLEMENTOS = 'emi-complementos';   // o mesmo nome em persistencia/complementos-instalados.js
+const COMPLEMENTOS = 'emi-complementos' + (/\/dev\/emi[a-z]+\/$/.test(ESCOPO) ? '-dev' : '');   // o mesmo nome em persistencia/complementos-instalados.js e nucleo/util/edicao.js
 const ITENS = new URL('itens/', ESCOPO).href;
 const ADDONS = new URL('itens_addons/', ESCOPO).href;
 

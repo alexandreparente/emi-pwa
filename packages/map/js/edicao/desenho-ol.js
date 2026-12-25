@@ -40,6 +40,14 @@ const meiosDe = (g) => trechos(g).flatMap(({ pontos, fechado }) => pontos.flatMa
     return q ? [[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]] : [];
 }));
 
+/** Os vértices ficam, em média, a mais de ESPACO_VERTICE px uns dos outros? (pela caixa da geometria: longe, milhares de círculos
+ *  sobrepostos só escondem a feição e deixam o mapa lento) */
+const ESPACO_VERTICE = 8;
+function cabemVertices(g, resolucao) {
+    const [o, s, l, n] = g.getExtent();
+    return 2 * (l - o + n - s) / resolucao >= ESPACO_VERTICE * g.getFlatCoordinates().length / g.getStride();
+}
+
 export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRecusar, estiloInerte }) {
     const { ol } = mapa, pref = () => state.preferencias.desenho;
     const feicoes = new Collection(), selecionadas = new Collection(), atraem = new Collection();
@@ -52,14 +60,14 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
     const estilo = (o) => { const k = JSON.stringify(o); if (!guardados.has(k)) guardados.set(k, mapa.estilo(o)); return guardados.get(k); };
     function pontos(lista, o) { const e = estilo(o).clone(); e.setGeometry(new MultiPoint(lista)); e.setZIndex(2); return e; }
     const alca = (radius, fillColor, borda) => ({ color: fillColor, borda, weight: 2, radius });
-    function estiloDaFeicao(f) {
+    function estiloDaFeicao(f, resolucao) {
         if (inerte) return estilo(estiloInerte());
         const g = f.getGeometry(), tipo = g.getType(), ehLinha = /Line/.test(tipo), ehPonto = /Point/.test(tipo), sel = f === selecionada(), destaque = sel || f === alvo;
         const cor = destaque ? pref().corSelecao : alvo ? CINZA : pref().cor;
         const base = estilo({ color: cor, weight: ehPonto ? 2 : (destaque ? 3 : 2) + (ehLinha ? 1 : 0), fillOpacity: destaque ? 0.2 : alvo ? 0.08 : 0.25, radius: 7, borda: ehPonto ? BRANCO : cor });
         if (ferramenta === 'vertice' && f === alvo) return [base, pontos(verticesDe(g), alca(7, BRANCO, VERMELHO))];
-        // nas simples, os vértices à vista em toda a camada em edição
-        if (!sel || ferramenta !== 'selecionar') return tipo === 'Polygon' || tipo === 'LineString' ? [base, pontos(verticesDe(g), alca(4, BRANCO, pref().cor))] : base;
+        // nas simples, os vértices à vista em toda a camada em edição, se há espaço para eles
+        if (!sel || ferramenta !== 'selecionar') return (tipo === 'Polygon' || tipo === 'LineString') && cabemVertices(g, resolucao) ? [base, pontos(verticesDe(g), alca(4, BRANCO, pref().cor))] : base;
         return [base, pontos(meiosDe(g), alca(4, pref().corSelecao, BRANCO)), pontos(verticesDe(g), alca(6, BRANCO, pref().corSelecao))];
     }
     const camada = new VectorLayer({ source: new VectorSource({ features: feicoes }), style: estiloDaFeicao, zIndex: 600, properties: { nome: 'desenho' }, updateWhileInteracting: true, updateWhileAnimating: true });

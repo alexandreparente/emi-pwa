@@ -99,7 +99,7 @@ async function mapaPronto(page) {
             },
         });
         const daCamada = (c) => c.getSource().getFeatures().flatMap(f => {
-            const e = f.getStyle() || c.getStyle(), lista = [typeof e === 'function' ? e(f, 1) : e].flat().filter(Boolean);
+            const e = f.getStyle() || c.getStyle(), lista = [typeof e === 'function' ? e(f, m.ol.getView().getResolution()) : e].flat().filter(Boolean);
             return lista.flatMap((x, i) => {
                 const g = x.getGeometryFunction()(f), ponto = /Point/.test(g.getType()), im = x.getImage();
                 if (ponto && !im) return [];

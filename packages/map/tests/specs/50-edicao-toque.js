@@ -44,6 +44,14 @@ module.exports = {
         await quadro();
         const inicio = await geometrias();
 
+        // vértices das não selecionadas: à vista de perto; de longe, sem espaço entre eles, não
+        const circulos = () => page.evaluate(() => __formas('desenho').filter(p => p.apoio).length);
+        afirmar.igual(await circulos(), 4, 'vértices do Lote à vista');
+        await page.evaluate(() => window.__mapaTeste.setView([-15.796, -47.8955], 9));
+        afirmar.igual(await circulos(), 0, 'de longe, sem os vértices');
+        await page.evaluate(() => window.__mapaTeste.setView([-15.796, -47.8955], 15));
+        await quadro();
+
         // multipolígono: um toque numa parte seleciona a feição inteira; mover um vértice de uma parte não muda a outra
         await tocar([-47.893, -15.792]);
         afirmar.ok(await page.evaluate(() => __formas('desenho').filter(p => p.selecionada && p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#e52207').length === 8), 'os 8 vértices das duas partes à vista');

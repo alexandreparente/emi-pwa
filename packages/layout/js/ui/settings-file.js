@@ -12,7 +12,7 @@ import { state } from '../nucleo/aplicativo-estado.js';
 export function coletar() {
     return {
         app: 'emilayout',
-        modeloId: state.modeloId, escala: state.escala || 0, enquadramentos: state.enquadramentos, escalas: state.escalas, ...describeTema(),
+        modeloId: state.modeloId, escala: state.escala || 0, enquadramentos: state.enquadramentos, mapasJuntos: state.mapasJuntos, escalas: state.escalas, ...describeTema(),
         dados: state.dados, titulo: state.titulo, timbre: state.timbre, cabecalho: state.cabecalho,
         respList: state.respList, respLocal: state.respLocal, respData: state.respData, logos: describeLogos(state.logos || []), ...describeEscala(state), ...describeDecoracoes(state), ...describeLegendaColunas(state), norte: describeNorte(state.norte), dadosAuto: state.dadosAuto, titulosBloco: state.titulosBloco || {}, fontesLista: state.fontesLista || [], arquivos: state.arquivos.map(descreverCamada), ordemCamadas: state.ordem || [], municipiosVisivel: state.municipiosVisivel !== false, estiloFixas: limparEstilos(state.estiloFixas),
         colecoes: state.stac.colecoes, notas: state.notas || {},

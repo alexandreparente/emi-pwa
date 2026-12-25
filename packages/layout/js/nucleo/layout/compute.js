@@ -12,16 +12,20 @@ import { reconciliar } from '../camadas/camadas-ordem.js';
 
 const MIN_VAO_PONTOS = 1000;   // m
 
+export const TODOS_OS_MAPAS = '*';
+/** O enquadramento automático `a` é o mesmo que `b` (zona, hemisfério e centro, com folga de 1 m)? */
+export const mesmaBase = (a, b) => a.zona === b.zona && a.sul === b.sul && a.centro.every((v, i) => Math.abs(v - b.centro[i]) < 1);
+
 /**
  * Centro (UTM) de um mapa: o escolhido ao mover o mapa (ui/ajuste-mapa.js) ou o automático. O escolhido vale enquanto o
  * automático for o mesmo de quando se moveu o mapa: com outra camada principal, em outro lugar, volta o automático.
+ * O centro de TODOS_OS_MAPAS (mapas movidos juntos) vale para os mapas sem centro próprio, também os de outro modelo.
  * @param {Object<string, {centro:number[], base:{zona:number, sul:boolean, centro:number[]}}>} enquadramentos por id do bloco Mapa
  * @param {{zona:number, sul:boolean, centro:number[]}} base enquadramento automático atual
  */
 export function centroDoMapa(enquadramentos, id, base) {
-    const a = enquadramentos && enquadramentos[id];
-    const vale = a && a.base.zona === base.zona && a.base.sul === base.sul && a.base.centro.every((v, i) => Math.abs(v - base.centro[i]) < 1);
-    return vale ? a.centro : base.centro;
+    const a = enquadramentos && (enquadramentos[id] || enquadramentos[TODOS_OS_MAPAS]);
+    return a && mesmaBase(a.base, base) ? a.centro : base.centro;
 }
 
 /** Enquadramentos de um arquivo de definições: só os bem formados */

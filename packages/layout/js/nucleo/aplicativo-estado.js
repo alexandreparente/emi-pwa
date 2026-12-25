@@ -10,8 +10,10 @@ export const state = {
     modelos: [], modelosOficiais: [], modelo: null, modeloId: '', escala: 0, tema: 'minimalista-pb',
     arquivos: [], ordem: [], municipiosVisivel: true, estiloFixas: {}, malhaMapa: null, dados: [], dadosOficiais: [], titulo: '', timbre: '', cabecalho: 'primeira',
     norte: null, dadosAuto: { centroide: false, municipio: false }, titulosBloco: {}, fontesLista: [], escalaModelo: 'alternada', escalasGraficas: { lista: [], padrao: 'alternada' }, escalaSubdiv: 0, compressao: 'medium', reamostragem: 'vizinho', dicas: false, escalas: [], respList: [], respLocal: '', respData: '', logos: [], logoPending: null, fonteStacOficiais: [], composicoesOficiais: [], rampasCores: [], bandasEquivalentes: {}, legendasOficiais: [], fontesOficiais: [], 
-    /** Centro escolhido de cada mapa: { [id do bloco]: { centro, base } } (ui/ajuste-mapa.js, layout/compute.js) */
+    /** Centro escolhido dos mapas: { [id do bloco, ou '*' para todos]: { centro, base } } (ui/ajuste-mapa.js, layout/compute.js) */
     enquadramentos: {},
+    /** Ao mover um mapa, os outros vão junto? */
+    mapasJuntos: true,
     imagens: [], notas: {}, doc: null, agora: null,
     stac: { fonteId: '', fontes: [], colecoes: [], resultados: [] }
 };

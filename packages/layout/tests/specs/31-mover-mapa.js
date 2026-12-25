@@ -1,5 +1,5 @@
 /* Mover os mapas do layout (js/ui/ajuste-mapa.js): arrastar desloca o centro na medida exata da escala, sem mudá-la; Salvar guarda, Cancelar
- * e Centralizar desfazem; cada mapa tem o seu centro; o GeoPDF e as definições seguem o que foi salvo; com outra camada principal, em
+ * e Centralizar desfazem; com a corrente ligada (padrão) os mapas se movem juntos, desligada cada um tem o seu centro; o GeoPDF e as definições seguem o que foi salvo; com outra camada principal, em
  * outro lugar, volta o automático. */
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -14,6 +14,7 @@ module.exports = {
         afirmar.igual(centroDoMapa(salvo, 'outro', base), base.centro, 'outro mapa: automático');
         afirmar.igual(centroDoMapa(salvo, 'm', { ...base, centro: [500050, 9000000] }), [500050, 9000000], 'camada principal em outro lugar: automático');
         afirmar.igual(limparEnquadramentos({ ...salvo, x: { centro: ['a', 1], base }, y: null }), salvo, 'definições: só os bem formados');
+        afirmar.igual([centroDoMapa({ '*': salvo.m }, 'qualquer', base), centroDoMapa({ '*': salvo.m, a: { centro: [1, 2], base } }, 'a', base)], [[500100, 9000200], [1, 2]], 'centro de todos; o próprio do mapa vale antes');
         afirmar.igual([limparEnquadramentos(undefined), limparEnquadramentos([1])], [{}, {}], 'definições sem enquadramentos');
 
         const { page, erros } = await abrir(ctx, { kml: 'area.kml' });
@@ -41,10 +42,34 @@ module.exports = {
         afirmar.igual(await page.locator('.mapa-barra').count(), 0, 'arrastar a página não abre o ajuste');
         await page.locator(sel).scrollIntoViewIfNeeded();
         await page.click(sel);
-        afirmar.igual(await page.$$eval('.mapa-barra button', bs => bs.map(b => b.title)), ['Mover o mapa', 'Centralizar', 'Cancelar', 'Salvar'], 'barra sem zoom');
+        afirmar.igual(await page.$$eval('.mapa-barra button', bs => bs.map(b => b.title)), ['Mover o mapa', 'Mover todos os mapas juntos', 'Mover só este mapa', 'Centralizar', 'Cancelar', 'Salvar'], 'barra sem zoom');
         afirmar.ok(await page.isDisabled('#report-print-btn'), 'imprimir espera o ajuste');
 
-        // cancelar: nada muda
+        const corrente = () => page.$$eval('.mapa-barra button', bs => bs.slice(1, 3).map(b => b.getAttribute('aria-pressed')));
+        afirmar.igual(await corrente(), ['true', 'false'], 'corrente ligada por padrão');
+
+        // corrente ligada: todos os mapas no mesmo centro; dá para arrastar por qualquer um
+        const meio = (q) => [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2].map(v => Math.round(v * 100) / 100);
+        const desenho2 = () => page.evaluate(s => document.querySelector(s + ' svg.mp').innerHTML.replace(/clip[a-z0-9]+/g, ''), `.bk-mapa[data-bloco="${m2.id}"]`);
+        const d2 = await desenho2();
+        await arrastar(60, 40);
+        afirmar.ok(await desenho2() !== d2, 'o outro mapa acompanha o arraste');
+        await botao('Salvar'); await esperarRender(page, 600);
+        const juntos = await doc();
+        afirmar.ok(JSON.stringify(juntos.mapas[0].q) !== JSON.stringify(m1.q), 'mapa movido');
+        juntos.mapas.forEach(m => afirmar.igual(meio(m.q), meio(juntos.mapas[0].q), 'mesmo centro: ' + m.id));
+
+        // desligar a corrente vale ao salvar; cancelar a mantém ligada
+        await page.click(sel); await botao('Mover só este mapa');
+        afirmar.igual(await corrente(), ['false', 'true'], 'corrente desligada');
+        await botao('Cancelar'); await page.click(sel);
+        afirmar.igual(await corrente(), ['true', 'false'], 'cancelar volta a corrente');
+        await botao('Centralizar'); await botao('Mover só este mapa'); await botao('Salvar'); await esperarRender(page, 600);
+        afirmar.igual((await doc()).mapas.map(m => m.q), antes.mapas.map(m => m.q), 'todos centralizados');
+        await page.click(sel);
+        afirmar.igual(await corrente(), ['false', 'true'], 'a escolha fica guardada');
+
+        // daqui em diante, separados. cancelar: nada muda
         const desenho = await contorno();
         await arrastar(60, 40);
         afirmar.ok(await contorno() !== desenho, 'o desenho acompanha o arraste');
@@ -90,10 +115,19 @@ module.exports = {
         await esperarRender(page);
         afirmar.igual((await doc()).mapas[0].q, q3, 'definições reabertas: mesmo quadro');
 
+        afirmar.igual((await doc()).mapas[1].q, m2.q, 'o outro mapa continua no lugar dele');
+        afirmar.igual(await page.evaluate(() => window.__emilayout.st.mapasJuntos), false, 'corrente nas definições');
+
+        // religar a corrente leva os outros para o centro deste
+        await page.locator(sel).scrollIntoViewIfNeeded();
+        await page.click(sel); await botao('Mover todos os mapas juntos'); await botao('Salvar'); await esperarRender(page, 600);
+        const religados = await doc();
+        religados.mapas.forEach(m => afirmar.igual(meio(m.q), meio(q3), 'religados no centro do mapa em ajuste: ' + m.id));
+
         // centralizar
         await page.locator(sel).scrollIntoViewIfNeeded();
         await page.click(sel); await botao('Centralizar'); await botao('Salvar'); await esperarRender(page, 600);
-        afirmar.igual((await doc()).mapas[0].q, m1.q, 'centralizar: o quadro automático');
+        afirmar.igual((await doc()).mapas.map(m => m.q), antes.mapas.map(m => m.q), 'centralizar: os quadros automáticos');
         afirmar.igual(await page.evaluate(() => window.__emilayout.st.enquadramentos), {}, 'sem ajuste guardado');
         afirmar.semErros(erros);
         await page.close();

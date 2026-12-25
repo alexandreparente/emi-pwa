@@ -45,7 +45,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         state.titulo = j.titulo || '';
         state.timbre = j.timbre || ''; state.cabecalho = j.cabecalho === 'todas' ? 'todas' : 'primeira';
         state.arquivos = []; state.escala = state.escalas.includes(j.escala) ? j.escala : 0;
-        state.enquadramentos = limparEnquadramentos(j.enquadramentos);
+        state.enquadramentos = limparEnquadramentos(j.enquadramentos); state.mapasJuntos = j.mapasJuntos !== false;
         (j.arquivos || []).forEach(a => {
             try {
                 const features = parseVector(a.text, a.file);

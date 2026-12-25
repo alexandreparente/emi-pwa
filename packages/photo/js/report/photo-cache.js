@@ -42,11 +42,11 @@ export async function ensureEntries(files, isStale) {
 }
 
 /** Gera (ou descarta) o quadro do mapa da foto como imagem separada em e.mp */
-async function updateMapPanel(e, wanted, mapColors, camadas) {
+async function updateMapPanel(e, wanted, mapColors) {
     let panel = null;
     if (wanted) {
         await ensureMapFor(e.exif);
-        const cv = renderMapPanel(e.exif, mapColors, camadas);
+        const cv = renderMapPanel(e.exif, mapColors);
         if (cv) {
             const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
             if (blob) panel = { url: URL.createObjectURL(blob) };
@@ -61,14 +61,12 @@ async function updateMapPanel(e, wanted, mapColors, camadas) {
  * sobre a foto. Fotos sem GPS (com mapa ligado e sem compressão) ficam como estão.
  * Com mapOverlay (foto cortada para preencher o quadro), o mapa não é gravado na foto: vira uma imagem
  * separada (e.mp) que a página posiciona sobre a área visível, para não ser cortado junto com a foto.
- * camadasDe(foto): camadas de sobreposição do mapa daquela foto, conforme a seção dela (mapas/kml.js), ou null.
  * @returns {Promise<{ok: boolean, origBytes: number, compBytes: number}>}
  */
-export async function processPhotos(files, { level, mapOn, mapOverlay, mapSig, mapColors, camadasDe, cap, tagBase, isStale, onProgress }) {
+export async function processPhotos(files, { level, mapOn, mapOverlay, mapSig, mapColors, cap, tagBase, isStale, onProgress }) {
     let origBytes = 0, compBytes = 0, n = 0;
+    const tag = tagBase + '|' + cap + '|' + mapSig;
     for (const f of files) {
-        const camadas = mapOn ? camadasDe(f) : null;
-        const tag = [tagBase, cap, mapSig, camadas ? camadas.sig : ''].join('|');
         const e = reportCache.get(fileKey(f));
         n++;
         if (!e.c || e.c.tag !== tag) {
@@ -77,7 +75,7 @@ export async function processPhotos(files, { level, mapOn, mapOverlay, mapSig, m
             try {
                 const hasGps = e.exif.latitude != null && e.exif.longitude != null;
                 const bake = mapOn && hasGps && !mapOverlay;
-                await updateMapPanel(e, mapOn && hasGps && mapOverlay, mapColors, camadas);
+                await updateMapPanel(e, mapOn && hasGps && mapOverlay, mapColors);
                 if (!level && !bake) throw 'skip';
                 const im = await loadImage(e.url);
                 const k = Math.min(1, cap / Math.max(im.naturalWidth, im.naturalHeight));
@@ -90,7 +88,7 @@ export async function processPhotos(files, { level, mapOn, mapOverlay, mapSig, m
                 if (bake) {
                     await ensureMapFor(e.exif);
                     hasMap = mapCanvasCache.has(mapKeyOf(e.exif));
-                    if (hasMap) drawMapOverlay(ctx, cv.width, cv.height, e.exif, mapColors, camadas);
+                    if (hasMap) drawMapOverlay(ctx, cv.width, cv.height, e.exif, mapColors);
                 }
                 const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', level ? level.q : 0.92));
                 if (blob && (hasMap || blob.size < f.size)) c = { tag, url: URL.createObjectURL(blob), size: blob.size };

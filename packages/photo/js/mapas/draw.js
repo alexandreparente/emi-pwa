@@ -81,15 +81,15 @@ function drawPointMarkers(ctx, pts, r, colors, labels, heads) {
 }
 
 /** Desenha o quadro do mapa (miniatura, KML, borda e círculo da foto) com o canto superior esquerdo em (x, y) e lado sz */
-function drawMapPanel(ctx, x, y, sz, exif, colors, m, camadas) {
+function drawMapPanel(ctx, x, y, sz, exif, colors, m) {
     const col = colors.marker;
     ctx.save();
     ctx.drawImage(m.canvas, x, y, sz, sz);
-    if (camadas) {
+    if (state.kmlData) {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, sz, sz); ctx.clip();
         ctx.translate(x, y); ctx.scale(sz / m.canvas.width, sz / m.canvas.height);
-        const pintar = pintorDeCamadas(camadas.features, m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
+        const pintar = pintorDeCamadas(state.kmlData.features, m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
         pintar(ctx, m.vista);
         pintar.fim();
         ctx.restore();
@@ -102,8 +102,8 @@ function drawMapPanel(ctx, x, y, sz, exif, colors, m, camadas) {
     drawMapMarker(ctx, x + m.pts[0].x / m.canvas.width * sz, y + m.pts[0].y / m.canvas.height * sz, Math.max(4, sz * 0.045), col, null, hd);
 }
 
-/** Desenha a miniatura do mapa sobre a foto, com o círculo de localização no centro; `camadas`: as da seção da foto (mapas/kml.js) */
-export function drawMapOverlay(ctx, w, h, exif, colors, camadas) {
+/** Desenha a miniatura do mapa sobre a foto, com o círculo de localização no centro */
+export function drawMapOverlay(ctx, w, h, exif, colors) {
     if (!mapEnabled() || !exif || exif.latitude == null || exif.longitude == null) return;
     const m = mapCanvasCache.get(mapKeyOf(exif));
     if (!m) return;
@@ -113,20 +113,20 @@ export function drawMapOverlay(ctx, w, h, exif, colors, camadas) {
     const parts = pos.split('-');
     const x = parts[1] === 'left' ? mg : (parts[1] === 'right' ? w - sz - mg : Math.round((w - sz) / 2));
     const y = parts[0] === 'top' ? mg : h - sz - mg;
-    drawMapPanel(ctx, x, y, sz, exif, colors, m, camadas);
+    drawMapPanel(ctx, x, y, sz, exif, colors, m);
 }
 
 /**
  * Quadro do mapa como imagem própria (quadrado de px × px), para ser posicionado pela página sobre a
  * área visível da foto. Devolve null se o mapa da foto ainda não estiver pronto.
  */
-export function renderMapPanel(exif, colors, camadas, px = 512) {
+export function renderMapPanel(exif, colors, px = 512) {
     if (!mapEnabled() || !exif || exif.latitude == null || exif.longitude == null) return null;
     const m = mapCanvasCache.get(mapKeyOf(exif));
     if (!m) return null;
     const cv = document.createElement('canvas');
     cv.width = cv.height = px;
-    drawMapPanel(cv.getContext('2d'), 0, 0, px, exif, colors, m, camadas);
+    drawMapPanel(cv.getContext('2d'), 0, 0, px, exif, colors, m);
     return cv;
 }
 
@@ -134,8 +134,8 @@ export function renderMapPanel(exif, colors, camadas, px = 512) {
  * Prepara o que vai sobre o mapa base (camadas, quadros das seções ou círculos das fotos), para desenhar quantas vezes for preciso.
  * @returns {{(ctx: CanvasRenderingContext2D, vista: {lat:number, lon:number, z:number}): void, fim: () => void}}  fim: solta a memória
  */
-export function pintorDoMapa({ points, W, H, labels, frames, heads, colors, camadas: conjunto = state.kmlData }) {
-    const camadas = conjunto && pintorDeCamadas(conjunto.features, W, H, colors);
+export function pintorDoMapa({ points, W, H, labels, frames, heads, colors }) {
+    const camadas = state.kmlData && pintorDeCamadas(state.kmlData.features, W, H, colors);
     const quadros = frames && pintorDeQuadros(frames, W, H, colors);
     const mr = labels ? Math.max(10, W * 0.013) : Math.max(4, W * 0.009);
     const pintar = (ctx, vista) => {

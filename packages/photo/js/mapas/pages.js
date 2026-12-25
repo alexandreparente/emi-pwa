@@ -1,4 +1,5 @@
 import { showHeadingCheck } from '../ui/elementos.js';
+import { mapKmlSig } from './controls.js';
 import { overviewCanvas } from './draw.js';
 import { CHAVE_GERAL, vistaDoMapa } from './enquadramentos.js';
 import { areaDaVista } from '../nucleo/geo/geo.js';
@@ -18,8 +19,8 @@ const SEM_MAPA = 'Não foi possível carregar o mapa. Verifique a internet e o m
 
 /** Desenha um mapa (ou o tira do cache) e devolve o que a página e o ajuste (ajuste.js) usam; mapa = { chave, conteudo, vista, pontos, area } */
 async function imagemDoMapa(mapa, count) {
-    const { points, W, H, labels, frames, heads, colors, camadas } = mapa.conteudo;
-    const sig = JSON.stringify([points, W, H, labels, frames, heads, mapa.vista, colorsSig(colors), camadas && camadas.sig, sourceSig()]);
+    const { points, W, H, labels, frames, heads, colors } = mapa.conteudo;
+    const sig = JSON.stringify([points, W, H, labels, frames, heads, mapa.vista, colorsSig(colors), mapKmlSig(), sourceSig()]);
     let url = mapPageCache.get(sig);
     if (url === undefined) {
         const r = await overviewCanvas(mapa.conteudo, mapa.vista);
@@ -33,29 +34,29 @@ async function imagemDoMapa(mapa, count) {
     return { url, count, msg: url ? '' : SEM_MAPA, mapa };
 }
 
-/** Coordenadas das fotos; sem nenhuma, os cantos das camadas do mapa */
-const lugares = (exifs, camadas) => {
+/** Coordenadas das fotos; sem nenhuma, os cantos das camadas carregadas */
+const lugares = (exifs) => {
     const pts = exifs.filter(comGps).map(x => [x.latitude, x.longitude]);
-    return pts.length ? pts : (camadas ? camadas.bounds : []);
+    return pts.length ? pts : (state.kmlData ? state.kmlData.bounds : []);
 };
 const comGps = (x) => x && x.latitude != null && x.longitude != null;
 
 /** Área (cantos NO e SE) do mapa de uma seção, para o mapa geral; null sem coordenadas */
-export function quadroDaSecao(titulo, exifs, W, H, camadas) {
-    const pontos = lugares(exifs, camadas);
+export function quadroDaSecao(titulo, exifs, W, H) {
+    const pontos = lugares(exifs);
     return pontos.length ? { title: titulo, ...areaDaVista(vistaDoMapa(titulo, pontos, W, H), W, H) } : null;
 }
 
-/** Imagem do mapa geral: somente o enquadramento dos mapas de seção (sem os pontos das fotos), com todas as camadas */
+/** Imagem do mapa geral: somente o enquadramento dos mapas de seção (sem os pontos das fotos) */
 export async function overviewFramesInfo(frames, exifs, W, H, colors) {
     if (!frames.length) return { url: null, msg: 'Nenhuma foto com coordenadas GPS.', count: 0 };
-    const pontos = lugares(exifs, state.kmlData), area = frames.flatMap(f => [f.nw, f.se]);
+    const pontos = lugares(exifs), area = frames.flatMap(f => [f.nw, f.se]);
     return imagemDoMapa({ chave: CHAVE_GERAL, pontos, area, vista: vistaDoMapa(CHAVE_GERAL, pontos, W, H, area),
-        conteudo: { points: [], W, H, labels: null, frames, heads: null, colors, camadas: state.kmlData } }, frames.length);
+        conteudo: { points: [], W, H, labels: null, frames, heads: null, colors } }, frames.length);
 }
 
-/** Imagem de uma página de mapa de seção, com as fotos numeradas e as camadas da seção (mapas/kml.js) */
-export async function mapPageInfo(titulo, exifs, W, H, nums, colors, camadas) {
+/** Imagem de uma página de mapa de seção, com as fotos numeradas e o KML */
+export async function mapPageInfo(titulo, exifs, W, H, nums, colors) {
     const points = [], labels = [], heads = [];
     const useHd = showHeadingCheck.checked;   // opção "Azimute": o símbolo aponta a direção da foto
     exifs.forEach((x, i) => {
@@ -64,8 +65,8 @@ export async function mapPageInfo(titulo, exifs, W, H, nums, colors, camadas) {
         labels.push(nums ? nums[i] : null);
         heads.push(useHd && x.heading != null && !isNaN(x.heading) ? x.heading : null);
     });
-    const pontos = lugares(exifs, camadas);
+    const pontos = lugares(exifs);
     if (!pontos.length) return { url: null, msg: semGps(exifs), count: 0 };
     return imagemDoMapa({ chave: titulo, pontos, area: pontos, vista: vistaDoMapa(titulo, pontos, W, H),
-        conteudo: { points, W, H, labels: nums ? labels : null, frames: null, heads, colors, camadas } }, points.length);
+        conteudo: { points, W, H, labels: nums ? labels : null, frames: null, heads, colors } }, points.length);
 }

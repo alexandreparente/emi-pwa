@@ -1,7 +1,6 @@
 import { rpInfo, rpPageStyle, rpPages, rpPrint, rpView } from '../ui/elementos.js';
-import { mapEnabled, mapSettings } from '../mapas/controls.js';
+import { mapEnabled, mapKmlSig, mapSettings } from '../mapas/controls.js';
 import { mapColorsOf } from '../mapas/draw.js';
-import { camadasDaSecao } from '../mapas/kml.js';
 import { colorsSig, mapPageInfo, overviewFramesInfo, quadroDaSecao } from '../mapas/pages.js';
 import { sourceSig } from '../catalogos/provedores.js';
 import { fileKey, fotosVisiveis } from '../nucleo/fotos/order.js';
@@ -49,13 +48,6 @@ export async function renderReport() {
     rpPages.style.setProperty('--pw', W + 'mm');
     rpPages.style.setProperty('--ph', (H - 0.6) + 'mm');
 
-    // Seções e numeração
-    const groups = groupFiles(files, opts.sections);
-    const nums = numberPhotos(groups, opts.restart);
-    state.rotulosFotos = rotulosDasFotos(groups, opts.numbering ? nums : null);
-    bus.emit('fotos-rotuladas');   // a lista do card 1 mostra a seção e o número de cada foto; a de camadas, as seções
-    const camadasDe = (titulo) => camadasDaSecao(opts.sections ? titulo : null);
-
     // Compressão e mapa sobreposto às fotos
     const mapOn = mapEnabled();
     const mapOverlay = mapOn && opts.fit === 'cover';
@@ -63,14 +55,14 @@ export async function renderReport() {
     if (mapOn) {
         const ms = mapSettings();
         // Com a foto cortada (preencher o quadro) o mapa é uma imagem à parte: posição e tamanho não mudam a foto
-        mapSig = [mapOverlay ? 'ov' : ms.pos + '|' + ms.size, colorsSig(mapColors), sourceSig(),
+        mapSig = [mapOverlay ? 'ov' : ms.pos + '|' + ms.size, colorsSig(mapColors), sourceSig(), mapKmlSig(),
             document.getElementById('map-zoom-photo').value, document.getElementById('show-heading').checked].join('|');
     }
     let origBytes = 0, compBytes = 0;
     if (opts.compress || mapOn) {
         const cap = opts.compress ? Math.round(Math.max((W - 20) / cols, (H - 45) / rows) * opts.compress.dpi / 25.4) : Infinity;
         const r = await processPhotos(files, {
-            level: opts.compress, mapOn, mapOverlay, mapSig, mapColors, camadasDe: (f) => camadasDe(state.rotulosFotos.get(fileKey(f)).secao), cap, tagBase: opts.compressKey, isStale: stale,
+            level: opts.compress, mapOn, mapOverlay, mapSig, mapColors, cap, tagBase: opts.compressKey, isStale: stale,
             onProgress: (n, t) => { rpInfo.textContent = 'Comprimindo imagens… ' + n + '/' + t; }
         });
         if (!r.ok) return;
@@ -78,9 +70,13 @@ export async function renderReport() {
         compBytes = r.compBytes;
     }
 
-    // Mapas das páginas
+    // Seções, numeração e mapas das páginas
     const exifOf = (f) => reportCache.get(fileKey(f)).exif;
     const mapW = 1200, mapH = Math.round(1200 * (H - 62) / (W - 20));
+    const groups = groupFiles(files, opts.sections);
+    const nums = numberPhotos(groups, opts.restart);
+    state.rotulosFotos = rotulosDasFotos(groups, opts.numbering ? nums : null);
+    bus.emit('fotos-rotuladas');   // a lista do card 1 mostra a seção e o número de cada foto
     const numsOf = (fs) => (opts.numbering ? fs.map(f => nums.get(fileKey(f))) : null);
 
     let overviewInfo = null;
@@ -88,7 +84,7 @@ export async function renderReport() {
         rpInfo.textContent = 'Carregando mapa geral…';
         const frames = [];
         (opts.sections ? groups : [{ title: '', files }]).forEach(g => {
-            const quadro = quadroDaSecao(g.title, g.files.map(exifOf), mapW, mapH, camadasDe(g.title));
+            const quadro = quadroDaSecao(g.title, g.files.map(exifOf), mapW, mapH);
             if (quadro) frames.push(quadro);
         });
         overviewInfo = await overviewFramesInfo(frames, files.map(exifOf), mapW, mapH, mapColors);
@@ -98,7 +94,7 @@ export async function renderReport() {
         for (const g of groups) {
             if (!g.title && opts.sections) continue;
             rpInfo.textContent = 'Carregando mapa' + (g.title ? ' da seção ' + g.title : '') + '…';
-            g.mapInfo = await mapPageInfo(g.title, g.files.map(exifOf), mapW, mapH, numsOf(g.files), mapColors, camadasDe(g.title));
+            g.mapInfo = await mapPageInfo(g.title, g.files.map(exifOf), mapW, mapH, numsOf(g.files), mapColors);
             if (stale()) return;
         }
     }

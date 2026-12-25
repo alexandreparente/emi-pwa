@@ -37,8 +37,7 @@ function describeUserItems(values) {
 export function collectSettings() {
     const values = {};
     document.querySelectorAll('input, select, textarea').forEach(el => {
-        // os campos dentro das listas (seção de cada camada) são gravados com o item da lista
-        if (!el.id || el.type === 'file' || el.type === 'button' || isDsControl(el) || el.closest('dialog, .queue-items')) return;
+        if (!el.id || el.type === 'file' || el.type === 'button' || isDsControl(el) || el.closest('dialog')) return;
         values[el.id] = el.type === 'checkbox' ? el.checked : el.value;
     });
     return {
@@ -49,7 +48,7 @@ export function collectSettings() {
         userItems: describeUserItems(values),
         logos: describeLogos(state.logos),
         responsibles: state.respList,
-        kml: kmlLayers.map(l => ({ file: l.file, text: l.text, secao: l.secao })),
+        kml: kmlLayers.map(l => ({ file: l.file, text: l.text })),
         photos: fotosVisiveis(state.batchFiles, state.ocultas).map(f => ({ key: fileKey(f), path: f.webkitRelativePath || f.name })),
         manualOrder: state.queueManualOrder,
         descEdits: Object.fromEntries(descEdits),
@@ -85,7 +84,7 @@ async function applySettings(obj) {
         renderRespList();
         kmlLayers.length = 0;
         (obj.kml || []).forEach(k => {
-            try { kmlLayers.push({ ...criarCamada(k.file, k.text), secao: String(k.secao || '') }); }
+            try { kmlLayers.push(criarCamada(k.file, k.text)); }
             catch (err) { showToast('Camada ignorada (' + k.file + '): ' + err.message, 'aviso'); }
         });
         rebuildKml();

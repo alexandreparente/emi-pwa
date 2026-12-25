@@ -9,6 +9,21 @@
     color: var(--ui-texto-fraco);
 }
 
+/* Altura da lista de imagens: cresce com as imagens até 10 linhas; a rolagem começa na 11ª (as outras listas seguem o limite comum) */
+.queue-container:has(> #queue-list) {
+    max-height: none;
+}
+
+#queue-list {
+    --linha-altura: 44px;
+    max-height: calc(var(--linha-altura) * 10);
+}
+
+#queue-list .queue-item {
+    flex: none;
+    height: var(--linha-altura);
+}
+
 /* Telemetria EXIF / XMP em tempo real */
 .telemetry-grid {
     display: grid;

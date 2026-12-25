@@ -1,6 +1,7 @@
 import { onMapChange } from './controls.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { parseVector, readVectorFile } from '#nucleo/vector/readers.js';
+import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
@@ -14,7 +15,7 @@ export function criarCamada(file, text, features = parseVector(text, file)) {
     return { file, text, data: { name: file.replace(/\.[^.]+$/, ''), features, bounds: [[minLa, minLo], [maxLa, maxLo]], sig: file + ':' + text.length + ':' + Date.now() } };
 }
 
-/** Camadas carregadas (KML, KMZ, GeoJSON); state.kmlData reúne todas para o desenho e o enquadramento */
+/** Camadas carregadas (KML, KMZ, GeoJSON, GPKG); state.kmlData reúne todas para o desenho e o enquadramento */
 export const kmlLayers = [];
 
 export function rebuildKml() {
@@ -62,7 +63,7 @@ export function initKml() {
         const files = Array.from(e.target.files);
         for (const file of files) {
             try {
-                const { text, features } = await readVectorFile(file);
+                const { text, features } = await readVectorFile(file, carregarGeopackage);
                 kmlLayers.push(criarCamada(file.name, text, features));
             } catch (err) {
                 showToast('Não foi possível ler ' + file.name + ': ' + err.message, 'erro');

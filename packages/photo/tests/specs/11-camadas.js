@@ -10,7 +10,7 @@ const KML = '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><D
 const UTM = { type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:EPSG::31985' } }, features: [{ type: 'Feature', properties: { nome: 'L' }, geometry: { type: 'LineString', coordinates: [[290000, 9220000], [291000, 9221000]] } }] };
 
 module.exports = {
-    nome: 'Camadas de sobreposição: KML, KMZ e GeoJSON pelo leitor compartilhado, cores do tema, definições, arquivo recusado',
+    nome: 'Camadas de sobreposição: KML, KMZ, GeoJSON e GPKG pelo leitor compartilhado, cores do tema, definições, arquivo recusado',
     async run(ctx) {
         const { page, erros } = await abrir(ctx);
         // ladrilho branco: sem mapa base, o app não desenha as camadas
@@ -27,6 +27,26 @@ module.exports = {
         afirmar.ok(Math.abs(c[2].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[2].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[2].bounds));
         afirmar.ok(/vazio\.kml/.test(await page.evaluate(() => document.getElementById('toast').innerText)), 'aviso do arquivo sem geometria');
         afirmar.igual(await page.textContent('#kml-count-label'), 'Camadas (3)', 'lista');
+
+        // GeoPackage de um ponto, feito aqui com o mesmo sql.js
+        const gpkg = await page.evaluate(async () => {
+            const { SQL } = await (await import('./base/plataforma/catalogos/geopackage.js')).carregarGeopackage();
+            const db = new SQL.Database(), wkb = new Uint8Array(21), v = new DataView(wkb.buffer);
+            v.setUint8(0, 1); v.setUint32(1, 1, true); v.setFloat64(5, -34.95, true); v.setFloat64(13, -7.05, true);
+            const g = new Uint8Array([0x47, 0x50, 0, 1, 0xe6, 0x10, 0, 0, ...wkb]);
+            db.run(`CREATE TABLE gpkg_contents (table_name TEXT, data_type TEXT, identifier TEXT, srs_id INTEGER);
+                CREATE TABLE gpkg_geometry_columns (table_name TEXT, column_name TEXT, geometry_type_name TEXT, srs_id INTEGER, z INTEGER, m INTEGER);
+                CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT, srs_id INTEGER, organization TEXT, organization_coordsys_id INTEGER, definition TEXT);
+                INSERT INTO gpkg_spatial_ref_sys VALUES ('WGS 84', 4326, 'EPSG', 4326, '');
+                INSERT INTO gpkg_contents VALUES ('pontos', 'features', 'pontos', 4326); INSERT INTO gpkg_geometry_columns VALUES ('pontos', 'geom', 'POINT', 4326, 0, 0);
+                CREATE TABLE pontos (fid INTEGER PRIMARY KEY, geom BLOB, nome TEXT)`);
+            db.run('INSERT INTO pontos VALUES (1, ?, ?)', [g, 'G1']);
+            return [...db.export()];
+        });
+        await enviar('campo.gpkg', Buffer.from(gpkg));
+        await page.waitForFunction(() => document.getElementById('kml-count-label').textContent === 'Camadas (4)');
+        const d = (await camadas())[3];
+        afirmar.igual([d.nome, d.tipos, d.bounds[0]], ['campo', ['point:G1'], [-7.05, -34.95]], 'GeoPackage');
 
         // as definições guardam nome e texto: a camada volta igual
         afirmar.ok(await page.evaluate(async () => {

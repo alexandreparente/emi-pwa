@@ -1,5 +1,6 @@
 # Publica o site no GitHub Pages a cada push na main (ou pelo botão "Run workflow"):
 # monta dist/site (página inicial + emilayout/ + emiphoto/ + emimap/, sem testes) com scripts/montar.mjs --site e o envia ao Pages.
+# Junto vai o branch 0.7-dev, em dev/emi<app>; depois de um push nele, use "Run workflow" na main.
 # No GitHub: Settings > Pages > Build and deployment > Source = "GitHub Actions".
 name: Publicar no GitHub Pages
 
@@ -28,6 +29,20 @@ jobs:
           node-version: 22
       - name: Montar o site
         run: node scripts/montar.mjs --site
+      # versão de desenvolvimento, em dev/emi<app>, ao lado da publicada; se falhar, o site sai sem ela
+      - name: Baixar a versão de desenvolvimento
+        id: dev
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: 0.7-dev
+          path: dev-fonte
+      - name: Montar a versão de desenvolvimento
+        if: steps.dev.outcome == 'success'
+        continue-on-error: true
+        run: |
+          node dev-fonte/scripts/montar.mjs --dev
+          mv dev-fonte/dist/site/dev dist/site/dev
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

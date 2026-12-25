@@ -1,6 +1,6 @@
 import { describeLogos, restoreLogos } from '#modulos/logotipos/logo.js';
 import { onMapChange } from '../mapas/controls.js';
-import { kmlLayers, parseKml, rebuildKml, renderKmlList } from '../mapas/kml.js';
+import { criarCamada, kmlLayers, rebuildKml, renderKmlList } from '../mapas/kml.js';
 import { fileKey, fotosForaDe, fotosVisiveis } from '../nucleo/fotos/order.js';
 import { applyPendingOrder, updateQueueUI } from '../fotos/queue.js';
 import { clearAllEdits, descEdits, mapCapEdits, titleEdits } from '../report/editable.js';
@@ -84,8 +84,8 @@ async function applySettings(obj) {
         renderRespList();
         kmlLayers.length = 0;
         (obj.kml || []).forEach(k => {
-            try { kmlLayers.push({ file: k.file, text: k.text, data: parseKml(k.text, k.file) }); }
-            catch (err) { showToast('KML ignorado (' + k.file + '): ' + err.message, 'aviso'); }
+            try { kmlLayers.push(criarCamada(k.file, k.text)); }
+            catch (err) { showToast('Camada ignorada (' + k.file + '): ' + err.message, 'aviso'); }
         });
         rebuildKml();
         renderKmlList();

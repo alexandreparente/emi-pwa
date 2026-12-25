@@ -28,7 +28,7 @@ Aplicativo para elaboração de relatórios fotográficos com informações de l
 
 - Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.
 - Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.
-- Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML.
+- Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML, KMZ e GeoJSON.
 - Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.
 - Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.
 

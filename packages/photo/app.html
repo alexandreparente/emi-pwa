@@ -517,9 +517,9 @@
 <h3 class="section-title" data-show-when="map-overview report-sec-maps map-check">Camadas de sobreposição</h3>
 <div class="dropzone-grid is-single" data-show-when="map-overview report-sec-maps map-check">
 <label class="drop-btn">
-<span class="drop-btn-title">Carregar KML (sobrepor ao mapa)</span>
-<span class="drop-btn-sub">Pontos, linhas e polígonos do arquivo .kml</span>
-<input accept=".kml,application/vnd.google-earth.kml+xml,text/xml" id="kml-upload" multiple="" hidden="" type="file"/>
+<span class="drop-btn-title">Carregar camadas (sobrepor ao mapa)</span>
+<span class="drop-btn-sub">Pontos, linhas e polígonos: KML, KMZ ou GeoJSON</span>
+<input accept=".kml,.kmz,.geojson,.json" id="kml-upload" multiple="" hidden="" type="file"/>
 </label>
 </div>
 <div class="queue-container" data-show-when="map-overview report-sec-maps map-check">
@@ -675,11 +675,11 @@
 </ul>
 </section>
 <section>
-<h3>Mapas e KML</h3>
+<h3>Mapas e camadas</h3>
 <ul>
 <li><strong>Mapa geral de localização:</strong> primeira página, com a localização geral das imagens e o enquadramento dos mapas das seções. <strong>Mapa de localização da seção:</strong> uma página de mapa com as imagens numeradas no início de cada seção (ou uma só, sem seções). <strong>Mapa de localização na imagem:</strong> mapa sobreposto a cada imagem, com posição, tamanho e zoom configuráveis.</li>
 <li>Com "Azimute" marcado, o símbolo da imagem ganha uma seta externa apontando a direção. Imagens no mesmo local são afastadas e ligadas ao ponto real por uma linha.</li>
-<li>Carregue um ou mais arquivos .kml em "Camadas de sobreposição" para desenhar pontos, linhas e polígonos sobre os mapas, nas cores do tema (cor da tabela e do texto).</li>
+<li>Carregue um ou mais arquivos KML, KMZ ou GeoJSON em "Camadas de sobreposição" para desenhar pontos, linhas e polígonos sobre os mapas, nas cores do tema (cor da tabela e do texto).</li>
 <li>Os mapas exigem internet. Escolha o provedor em "Mapa base" (a lista vem de <code>itens/provedores/provedores.json</code>). O servidor precisa permitir acesso entre sites (CORS). O crédito do provedor aparece na legenda do relatório e os mapas da Esri o exigem. Para usar outro servidor de blocos, cadastre-o em <strong>Configurações &gt; Mapas base</strong>, como descrito abaixo.</li>
 <li><strong>Mapa base próprio:</strong> em <strong>Configurações &gt; Mapas base</strong>, informe o nome, cole o modelo do servidor de blocos, trocando a posição do zoom, da coluna e da linha pelos marcadores <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, e preencha o crédito do mapa, que aparece na legenda do relatório. O marcador <code>{s}</code> é opcional e vira a, b ou c. O endereço precisa começar com <code>https://</code> e servir blocos de 256 px no esquema XYZ (linha contada de cima para baixo, como o OpenStreetMap). O servidor precisa permitir acesso entre sites (CORS). O mapa entra na lista "Mapa base", marcado com *. Se o servidor falhar, o app usa o mapa padrão da lista.</li>
 <li>Exemplos de modelo: <code>https://tile.openstreetmap.org/{z}/{x}/{y}.png</code>; <code>https://{s}.tile.exemplo.org/{z}/{x}/{y}.png</code>; <code>https://mapas.minha-instituicao.gov.br/tiles/{z}/{x}/{y}.png</code> (servidor próprio). Servidores de terceiros que exigem chave ou conta não funcionam sem ela. Use só fontes cujos termos permitam baixar blocos e imprimi-los em relatório: o usuário responde pelos termos do servidor que informar.</li>
@@ -689,7 +689,7 @@
 <h3>Responsáveis e arquivo de definições</h3>
 <ul>
 <li><strong>8. Responsável</strong> cria a última página, com localização e data à direita (por exemplo, "Brasília, 17 de outubro de 2026") e o nome e o cargo de cada responsável centralizados.</li>
-<li><strong>Salvar</strong> grava em um .json as configurações, o logotipo, as camadas KML, os responsáveis, a ordem das imagens e as descrições editadas. Para reutilizar, carregue as imagens e use <strong>Carregar definições salvas</strong> (card 1): a ordem salva é reaplicada e as imagens que o arquivo não cita ficam ocultas. Na lista de imagens, o olho oculta a imagem (ela sai do relatório) ou volta a exibi-la. Os botões de arquivo e pasta e o arrastar aceitam só imagens.</li>
+<li><strong>Salvar</strong> grava em um .json as configurações, o logotipo, as camadas de sobreposição, os responsáveis, a ordem das imagens e as descrições editadas. Para reutilizar, carregue as imagens e use <strong>Carregar definições salvas</strong> (card 1): a ordem salva é reaplicada e as imagens que o arquivo não cita ficam ocultas. Na lista de imagens, o olho oculta a imagem (ela sai do relatório) ou volta a exibi-la. Os botões de arquivo e pasta e o arrastar aceitam só imagens.</li>
 </ul>
 </section>
 <section>
@@ -717,7 +717,7 @@
 <section>
 <h3>Privacidade</h3>
 <p>As imagens são processadas no seu navegador e não são enviadas a nenhum servidor. Apenas os blocos de mapa são baixados da internet.</p>
-<p class="help-footer" data-version="EMIPhoto {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.">EMIPhoto 0.5.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.</p>
+<p class="help-footer" data-version="EMIPhoto {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · OpenLayers (BSD-2) e proj4js (MIT) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.">EMIPhoto 0.5.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Baseado em Geotag &amp; EXIF Studio, de Kuriakin Toscan (MIT License) · OpenLayers (BSD-2) e proj4js (MIT) · Logotipos de órgãos públicos só devem ser usados com autorização do órgão.</p>
 </section>
 </div>
 </div>
@@ -744,7 +744,8 @@
 <div class="content"><span class="message-body">Notificação</span></div>
 </div>
 
-    <!-- Biblioteca EXIF (script clássico: expõe o objeto global EXIF) e aplicação (módulos ES) -->
+    <!-- Bibliotecas (scripts clássicos, objetos globais EXIF e proj4, este para o GeoJSON com crs) e aplicação (módulos ES) -->
+    <script defer src="base/nucleo/vendor/proj4/proj4.js"></script>
     <script defer src="vendor/exif-js/exif.js"></script>
     <!-- GovBR-DS 3.7.0 (JS dos componentes: expõe o objeto global "core"; o app instancia os br-select em js/ui/br-select.js) -->
     <script defer src="base/interface/vendor/govbr-ds/core.min.js"></script>

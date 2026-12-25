@@ -1,0 +1,49 @@
+/* Camadas de sobreposição: KML (com estilo próprio, que não vale: as cores são as do tema), KMZ e GeoJSON (também em UTM, com crs) pelo
+ * leitor compartilhado; nome da camada pelo arquivo; o que as definições guardam (nome e texto) volta igual; arquivo sem geometria,
+ * recusado com aviso; o desenho no mapa, com a cor do tema. */
+const { afirmar, abrir, montarZip } = require('../lib');
+
+const ANEL = [[-35, -7], [-34.9, -7], [-34.9, -7.1], [-35, -7]];
+const KML = '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Documento</name><Style id="s"><PolyStyle><color>ff00ff00</color></PolyStyle></Style><Folder>'
+    + `<Placemark><name>Lote</name><styleUrl>#s</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${ANEL.map(c => c.join()).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`
+    + '<Placemark><name>P1</name><Point><coordinates>-34.95,-7.05</coordinates></Point></Placemark></Folder></Document></kml>';
+const UTM = { type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:EPSG::31985' } }, features: [{ type: 'Feature', properties: { nome: 'L' }, geometry: { type: 'LineString', coordinates: [[290000, 9220000], [291000, 9221000]] } }] };
+
+module.exports = {
+    nome: 'Camadas de sobreposição: KML, KMZ e GeoJSON pelo leitor compartilhado, cores do tema, definições, arquivo recusado',
+    async run(ctx) {
+        const { page, erros } = await abrir(ctx);
+        // ladrilho branco: sem mapa base, o app não desenha as camadas
+        await page.route(u => u.hostname !== '127.0.0.1', r => r.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#fff"/></svg>' }));
+        const enviar = async (nome, buffer) => { await page.setInputFiles('#kml-upload', { name: nome, mimeType: 'application/octet-stream', buffer }); await page.waitForTimeout(400); };
+        const camadas = () => page.evaluate(async () => (await import('./js/mapas/kml.js')).kmlLayers.map(l => ({ file: l.file, nome: l.data.name, tipos: l.data.features.map(f => f.kind + ':' + f.name), bounds: l.data.bounds })));
+        await enviar('area.kml', Buffer.from(KML));
+        await enviar('area.kmz', montarZip([{ nome: 'doc.kml', dados: KML, deflate: true }]));
+        await enviar('trecho.geojson', Buffer.from(JSON.stringify(UTM)));
+        await enviar('vazio.kml', Buffer.from('<kml></kml>'));
+        const c = await camadas();
+        afirmar.igual(c.map(x => [x.nome, x.tipos]), [['area', ['poly:Lote', 'point:P1']], ['area', ['poly:Lote', 'point:P1']], ['trecho', ['line:L']]], 'camadas lidas; a vazia, não');
+        afirmar.igual(c[0].bounds, [[-7.1, -35], [-7, -34.9]], 'extensão');
+        afirmar.ok(Math.abs(c[2].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[2].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[2].bounds));
+        afirmar.ok(/vazio\.kml/.test(await page.evaluate(() => document.getElementById('toast').innerText)), 'aviso do arquivo sem geometria');
+        afirmar.igual(await page.textContent('#kml-count-label'), 'Camadas (3)', 'lista');
+
+        // as definições guardam nome e texto: a camada volta igual
+        afirmar.ok(await page.evaluate(async () => {
+            const { criarCamada, kmlLayers } = await import('./js/mapas/kml.js');
+            return kmlLayers.every(l => JSON.stringify(criarCamada(l.file, l.text).data.features) === JSON.stringify(l.data.features));
+        }), 'relidas do texto guardado, iguais');
+        // o desenho: a cor do tema (vermelho aqui), e não o verde do arquivo
+        const cores = await page.evaluate(async () => {
+            const { overviewCanvas } = await import('./js/mapas/draw.js');
+            const r = await overviewCanvas([], 400, 400, 11, [], [], [], { marker: { fill: '#ff0000', stroke: '#ffffff' }, overlay: { line: '#ff0000', fill: 'rgba(255, 0, 0, 0.25)' } });
+            const cv = r.canvas || r, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+            let vermelhos = 0, verdes = 0;
+            for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] < 60 && d[i + 3] > 200) vermelhos++; if (d[i + 1] > 200 && d[i] < 60) verdes++; }
+            return { vermelhos, verdes };
+        });
+        afirmar.ok(cores.vermelhos > 200 && cores.verdes === 0, 'nas cores do tema: ' + JSON.stringify(cores));
+        afirmar.semErros(erros);
+        await page.close();
+    },
+};

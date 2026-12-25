@@ -137,14 +137,14 @@ function drawKml(ctx, z, ox, oy, W, colors) {
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     state.kmlData.features.forEach(f => {
-        if (f.type === 'poly') {
+        if (f.kind === 'poly') {
             ctx.beginPath();
             f.rings.forEach(r => { trace(r); ctx.closePath(); });
             ctx.fillStyle = ov.fill;
             ctx.fill('evenodd');
             stroke2();
-        } else if (f.type === 'line') {
-            ctx.beginPath(); trace(f.c); stroke2();
+        } else if (f.kind === 'line') {
+            ctx.beginPath(); trace(f.coords); stroke2();
         } else {
             const q = P(f.c), r = lw * 2.4;
             ctx.beginPath();

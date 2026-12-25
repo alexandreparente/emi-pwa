@@ -17,7 +17,7 @@ import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/
  *     aoEditar(campo)        o usuário mexeu num campo comum (opcional)
  *     aoFechar()             (opcional)
  *   });
- *   janela.abrir({ nome, tipo, estilo, padroes: { cor, largura, tamanho }, resumo, salvar })
+ *   janela.abrir({ nome, tipo, estilo, padroes: { cor, largura, tamanho }, salvar })
  *     tipo     'poligono' | 'linha' | 'ponto' | 'misto' | 'imagem' (só nome e transparência)
  *     estilo   { padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }; vazio em cor, largura e tamanho = o de `padroes`; em preenchimento = a cor do traço
  *     salvar   ({ nome, ...estilo }) => texto do erro, ou nada para fechar
@@ -35,7 +35,6 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <button aria-label="Fechar" class="br-button close circle" id="camada-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="br-modal-body">
-<p class="report-info" id="camada-resumo"></p>
 <div class="br-input small"><label for="camada-nome">${rotuloNome}</label><input autocomplete="off" id="camada-nome" maxlength="${maxNome}" type="text"></div>
 <div class="prop-camada-estilo" id="camada-estilo">
 <div class="select-field" id="camada-padrao-bloco"><label for="camada-padrao">Padrão do traço</label><select data-br-select id="camada-padrao"></select></div>
@@ -68,7 +67,7 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     dlg.innerHTML = marcacao(medidas, maxNome, rotuloNome);
     document.body.append(dlg);
     const $ = (n) => byId('camada-' + n);
-    if (antes) { antes.hidden = false; $('resumo').after(antes); }
+    if (antes) { antes.hidden = false; $('nome').parentElement.before(antes); }
     if (depois) { depois.hidden = false; $('estilo').after(depois); }
 
     initSelects(dlg);
@@ -102,10 +101,7 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     function previa() {
         if (aberta.tipo === 'imagem') return;
         const formas = aberta.tipo === 'misto' ? ['poligono', 'linha', 'ponto'] : [aberta.tipo];
-        const nome = document.createElement('span');
-        nome.textContent = atual.nome || 'Sem nome';
         $('previa').innerHTML = formas.map(t => simboloSvg(resolver(atual, t), t, { largura: '48px', altura: '24px' })).join('');
-        $('previa').append(nome);
     }
 
     function preencher(valores) {
@@ -154,11 +150,9 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[type="text"]') && !e.target.closest('.br-select, .br-combobox')) { e.preventDefault(); salvar(); } });
 
     return {
-        abrir({ nome, tipo, estilo, padroes, resumo = '', salvar: aoSalvar }) {
+        abrir({ nome, tipo, estilo, padroes, salvar: aoSalvar }) {
             aberta = { tipo, padroes, salvar: aoSalvar };
             atual = { nome, ...Object.fromEntries(ESTILO.map(k => [k, estilo[k] ?? ''])) };
-            $('resumo').textContent = resumo;
-            $('resumo').hidden = !resumo;
             $('erro').hidden = true;
             coresAtivas(true);
             preencher({});

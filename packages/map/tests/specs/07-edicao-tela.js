@@ -147,7 +147,7 @@ module.exports = {
         // propriedades da camada (ferramenta da lista): nome, padrão, cor, largura, preenchimento e transparência
         await page.click('.camada-item[data-camada] .queue-item-edit');
         await page.waitForSelector('#camada-dialog[open]');
-        afirmar.ok(await page.isHidden('#camada-resumo') && await page.isHidden('#camada-tamanho-bloco') && await page.isHidden('#camada-ponto-bloco') && await page.isVisible('#camada-transp-campo') && await page.isVisible('#camada-previa'), 'janela da camada de polígonos (com a prévia do estilo)');
+        afirmar.ok(!(await page.$('#camada-resumo')) && await page.isHidden('#camada-tamanho-bloco') && await page.isHidden('#camada-ponto-bloco') && await page.isVisible('#camada-transp-campo') && await page.isVisible('#camada-previa'), 'janela da camada de polígonos (com a prévia do estilo)');
         await page.fill('#camada-nome', 'Lotes A');
         await page.fill('#camada-cor', '#00ff00');
         const nomesCampos = await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim()));

@@ -145,7 +145,6 @@ export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover,
         janela.abrir({
             nome: c.nome, tipo, estilo: c,
             padroes: { cor: COR_PRINCIPAL, largura: tipo === 'ponto' ? LARGURA_PONTO : estiloDe({}, idxAlvo()).largura, tamanho: TAMANHO_PONTO },
-            resumo: c.fixa ? `Camada fixa · ${fixaDe(id).info}` : `${c.file} · ${rotuloTipos(t)} · ${feicoes(c.features.length)}`,
             salvar
         });
     }

@@ -4,6 +4,7 @@
  * (packages/nucleo/util/bus.js -> dist/emi<app>/base/nucleo/util/bus.js), que o import map do app.html chama de #nucleo/
  * (docs/adr/0009); as exceções ficam na raiz do app (destinoNoApp, em scripts/lib/imports.mjs). Um mesmo caminho em
  * dois pacotes (compartilhados ou o app) é erro: nada é sobrescrito.
+ * Das bibliotecas compartilhadas (nucleo/vendor), cada app recebe só as que usa (scripts/lib/bibliotecas.mjs).
  * Única peça gerada: arquivos-do-app.js, a lista do que o service worker (sw.js) baixa na instalação (ADR-0010).
  * Pacotes compartilhados: os de COMPARTILHADOS (docs/ARQUITETURA.md). Um app é toda pasta de packages/ com manifest.webmanifest.
  *
@@ -16,6 +17,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bibliotecasUsadas } from './lib/bibliotecas.mjs';
 import { importsLocais, resolver, destinoNoApp, LISTA_DE_ARQUIVOS } from './lib/imports.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,16 +102,27 @@ function gravarLista(arquivos, saida) {
         + JSON.stringify(Object.fromEntries(lista), null, 1) + ';\n');
 }
 
+/** Os arquivos do app (destino -> origem) sem as pastas de base/nucleo/vendor/ que ele não usa; biblioteca que falta é erro */
+function semBibliotecasNaoUsadas(app, tudo) {
+    const posix = new Map([...tudo].map(([f, origem]) => [f.split(path.sep).join('/'), origem]));
+    const { usadas, erros } = bibliotecasUsadas(new Set(posix.keys()), (f) => fs.readFileSync(posix.get(f), 'utf8'));
+    if (erros.length) throw new Error(`${app}: bibliotecas compartilhadas:\n  ${erros.join('\n  ')}`);
+    return new Map([...tudo].filter(([f]) => {
+        const pasta = /^base\/nucleo\/vendor\/([^/]+)\//.exec(f.split(path.sep).join('/'));
+        return !pasta || usadas.has(pasta[1]);
+    }));
+}
+
 /** Monta o app em dist/emi<app>; com --site, também em dist/site/emi<app>, sem os arquivos de desenvolvimento */
 function montar(app, comum) {
     const proprio = arquivosDe(app);
     const colisoes = [...proprio.keys()].filter(f => comum.has(f));
     if (colisoes.length) throw new Error(`${app}: arquivos que também existem nos pacotes compartilhados (apague um dos dois):\n  ${colisoes.join('\n  ')}`);
-    const tudo = new Map([...comum, ...proprio]);
+    const tudo = semBibliotecasNaoUsadas(app, new Map([...comum, ...proprio]));
     const saida = path.join(DIST, nomeApp(app));
     copiar(tudo, saida);
     gravarLista(tudo, saida);
-    console.log(`${app}: ${comum.size} arquivos compartilhados + ${proprio.size} próprios -> ${path.relative(RAIZ, saida)}`);
+    console.log(`${app}: ${tudo.size - proprio.size} arquivos compartilhados + ${proprio.size} próprios -> ${path.relative(RAIZ, saida)}`);
     if (site) {
         const publicado = new Map([...tudo].filter(([f]) => !SO_DESENVOLVIMENTO.test(f)));
         copiar(publicado, path.join(SITE, nomeApp(app)));

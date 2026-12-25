@@ -1,14 +1,12 @@
 import { mapEnabled } from './controls.js';
-import { blocosDoMapa, mapWorldPx } from '../nucleo/geo/geo.js';
+import { mapWorldPx } from '../nucleo/geo/geo.js';
+import { desenharBase } from './mapa-ol.js';
 import { providerOf, sourceOrder, sourceSig } from '../catalogos/provedores.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
-/** Blocos (tiles) já carregados, por URL */
 /** Aviso de falha de rede já exibido? */
 let mapWarned = false;
-
-const mapTileCache = new Map();
 
 /** Miniaturas de mapa prontas, por coordenada: { canvas, pts } */
 export const mapCanvasCache = new Map();
@@ -20,26 +18,6 @@ function mapProviderOrder() {
     const all = sourceOrder();
     const good = all.filter(k => !mapBad.has(k));
     return good.length ? good : all;
-}
-
-function loadMapTile(pk, z, x, y) {
-    const n = Math.pow(2, z);
-    if (y < 0 || y >= n) return Promise.resolve(null);
-    const provider = providerOf(pk);
-    if (!provider) return Promise.resolve(null);
-    const url = provider.url(z, ((x % n) + n) % n, y);
-    if (!mapTileCache.has(url)) {
-        // crossOrigin: o bloco entra no canvas sem bloquear a exportação (o servidor precisa permitir CORS)
-        mapTileCache.set(url, new Promise(res => {
-            const im = new Image();
-            im.crossOrigin = 'anonymous';
-            const t = setTimeout(() => res(null), 10000);
-            im.onload = () => { clearTimeout(t); res(im); };
-            im.onerror = () => { clearTimeout(t); res(null); };
-            im.src = url;
-        }).then(v => { if (!v) mapTileCache.delete(url); return v; }));
-    }
-    return mapTileCache.get(url);
 }
 
 /**
@@ -61,8 +39,6 @@ export async function buildMapCanvas(points, W, H, zoom, centerBox) {
         cx = c.x; cy = c.y;
     }
     const ox = cx - W / 2, oy = cy - H / 2;
-    // Blocos do nível inteiro mais próximo (acima), redimensionados para o zoom fracionário
-    const grade = blocosDoMapa(cx, cy, W, H, z);
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -70,11 +46,10 @@ export async function buildMapCanvas(points, W, H, zoom, centerBox) {
     ctx.fillRect(0, 0, W, H);
     let ok = false, used = null;
     for (const pk of mapProviderOrder()) {
-        const tiles = await Promise.all(grade.blocos.map(b => loadMapTile(pk, grade.z, b.x, b.y).then(im => ({ im, b }))));
-        tiles.forEach(t => {
-            if (t.im) { ok = true; ctx.drawImage(t.im, t.b.px, t.b.py, grade.lado + 0.6, grade.lado + 0.6); }
-        });
-        if (ok) { used = pk; break; }
+        const provedor = providerOf(pk), base = document.createElement('canvas');
+        base.width = W; base.height = H;
+        ok = !!provedor && await desenharBase(base, { cx, cy, z }, provedor);
+        if (ok) { used = pk; ctx.drawImage(base, 0, 0); break; }
         mapBad.add(pk);
     }
     if (!ok) mapBad.clear();

@@ -1,6 +1,7 @@
 import { showHeadingCheck } from '../ui/elementos.js';
 import { mapEnabled, mapSettings } from './controls.js';
-import { layoutMarkers, mapWorldPx } from '../nucleo/geo/geo.js';
+import { layoutMarkers } from '../nucleo/geo/geo.js';
+import { desenharCamadas, desenharQuadros } from './mapa-ol.js';
 import { buildMapCanvas, mapCanvasCache, mapKeyOf } from './tiles.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { hexToRGBA } from '../nucleo/util/cor-formato.js';
@@ -79,6 +80,9 @@ function drawPointMarkers(ctx, pts, r, colors, labels, heads) {
     items.sort((a, b) => a.i - b.i).forEach(q => drawMapMarker(ctx, q.x, q.y, r, col, labels ? labels[q.i] : null, heads ? heads[q.i] : null));
 }
 
+/** Centro e zoom de um mapa montado (tiles.js) */
+const vistaDe = (m) => ({ cx: m.ox + m.canvas.width / 2, cy: m.oy + m.canvas.height / 2, z: m.z });
+
 /** Desenha o quadro do mapa (miniatura, KML, borda e círculo da foto) com o canto superior esquerdo em (x, y) e lado sz */
 function drawMapPanel(ctx, x, y, sz, exif, colors, m) {
     const col = colors.marker;
@@ -88,7 +92,7 @@ function drawMapPanel(ctx, x, y, sz, exif, colors, m) {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, sz, sz); ctx.clip();
         ctx.translate(x, y); ctx.scale(sz / m.canvas.width, sz / m.canvas.height);
-        drawKml(ctx, m.z, m.ox, m.oy, m.canvas.width, colors);
+        desenharCamadas(ctx, state.kmlData.features, vistaDe(m), m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
         ctx.restore();
     }
     ctx.lineWidth = Math.max(2, sz * 0.015);
@@ -127,75 +131,13 @@ export function renderMapPanel(exif, colors, px = 512) {
     return cv;
 }
 
-function drawKml(ctx, z, ox, oy, W, colors) {
-    const col = colors.marker, ov = colors.overlay;
-    const lw = Math.max(2, W * 0.0035);
-    const P = (c) => { const q = mapWorldPx(c[0], c[1], z); return [q.x - ox, q.y - oy]; };
-    const trace = (arr) => arr.forEach((c, i) => { const q = P(c); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
-    const alt = ov.line.toLowerCase() === col.stroke.toLowerCase() ? col.fill : col.stroke;   // cor de contraste (rótulos)
-    const stroke2 = () => { ctx.lineWidth = lw; ctx.strokeStyle = ov.line; ctx.stroke(); };   // linha simples
-    ctx.save();
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    state.kmlData.features.forEach(f => {
-        if (f.kind === 'poly') {
-            ctx.beginPath();
-            f.rings.forEach(r => { trace(r); ctx.closePath(); });
-            ctx.fillStyle = ov.fill;
-            ctx.fill('evenodd');
-            stroke2();
-        } else if (f.kind === 'line') {
-            ctx.beginPath(); trace(f.coords); stroke2();
-        } else {
-            const q = P(f.c), r = lw * 2.4;
-            ctx.beginPath();
-            ctx.moveTo(q[0], q[1] - r); ctx.lineTo(q[0] + r, q[1]); ctx.lineTo(q[0], q[1] + r); ctx.lineTo(q[0] - r, q[1]); ctx.closePath();
-            ctx.fillStyle = ov.line; ctx.fill();
-            ctx.lineWidth = lw * 0.7; ctx.strokeStyle = alt; ctx.stroke();
-            if (f.name) {
-                ctx.font = 'bold ' + Math.max(10, Math.round(W * 0.011)) + 'px sans-serif';
-                ctx.textBaseline = 'middle';
-                ctx.lineWidth = 3; ctx.strokeStyle = alt;
-                ctx.strokeText(f.name, q[0] + r + 4, q[1]);
-                ctx.fillStyle = ov.line; ctx.fillText(f.name, q[0] + r + 4, q[1]);
-            }
-        }
-    });
-    ctx.restore();
-}
-
-/** Desenha os retângulos de enquadramento dos mapas de seção, com o nome da seção */
-function drawFrames(ctx, frames, z, ox, oy, W, colors) {
-    const col = colors.marker, ov = colors.overlay;
-    const lw = Math.max(2, W * 0.0035);
-    const alt = ov.line.toLowerCase() === col.stroke.toLowerCase() ? col.fill : col.stroke;
-    ctx.save();
-    ctx.lineJoin = 'round';
-    frames.forEach(f => {
-        const a = mapWorldPx(f.nw[0], f.nw[1], z), b = mapWorldPx(f.se[0], f.se[1], z);
-        const x = a.x - ox, y = a.y - oy, w = b.x - a.x, h = b.y - a.y;
-        ctx.fillStyle = ov.fill;
-        ctx.fillRect(x, y, w, h);
-        ctx.lineWidth = lw; ctx.strokeStyle = ov.line; ctx.strokeRect(x, y, w, h);
-        if (f.title) {
-            ctx.font = 'bold ' + Math.max(12, Math.round(W * 0.016)) + 'px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'top';
-            ctx.lineWidth = 4; ctx.strokeStyle = alt;
-            ctx.strokeText(f.title, x + lw * 3, y + lw * 3);
-            ctx.fillStyle = ov.line;
-            ctx.fillText(f.title, x + lw * 3, y + lw * 3);
-        }
-    });
-    ctx.restore();
-}
-
 /** Mapa geral: todos os pontos enquadrados, cada um marcado por um círculo */
 export async function overviewCanvas(points, W, H, zoom, labels, frames, heads, colors) {
     const m = await buildMapCanvas(points, W, H, zoom, true);
     const ctx = m.canvas.getContext('2d');
-    if (state.kmlData && m.ok) drawKml(ctx, m.z, m.ox, m.oy, W, colors);
+    if (state.kmlData && m.ok) desenharCamadas(ctx, state.kmlData.features, vistaDe(m), W, H, colors);
     if (frames) {
-        if (m.ok) drawFrames(ctx, frames, m.z, m.ox, m.oy, W, colors);
+        if (m.ok) desenharQuadros(ctx, frames, vistaDe(m), W, H, colors);
     } else {
         const mr = labels ? Math.max(10, W * 0.013) : Math.max(4, W * 0.009);
         drawPointMarkers(ctx, m.pts, mr, colors, labels, heads);

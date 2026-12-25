@@ -11,7 +11,7 @@ const carregarScript = (src) => new Promise((ok, erro) => {
     const s = document.createElement('script');
     s.src = src;
     s.onload = ok;
-    s.onerror = () => { s.remove(); erro(new Error('arquivo não encontrado')); };
+    s.onerror = () => erro(new Error('script não carregado'));
     document.head.appendChild(s);
 });
 
@@ -19,7 +19,6 @@ export function carregarGeopackage() {
     promessa = promessa || Promise.all([
         carregarScript(VENDOR + 'sqljs/sql-asm-memory-growth.js').then(() => globalThis.initSqlJs()),
         import(VENDOR + 'ol-wkb/ol-wkb.min.js'),
-    ]).then(([SQL, { WKB, GeoJSON }]) => ({ SQL, WKB, GeoJSON }))
-        .catch(() => { promessa = null; throw new Error('não foi possível carregar a biblioteca de GeoPackage'); });
+    ]).then(([SQL, { WKB, GeoJSON }]) => ({ SQL, WKB, GeoJSON }));
     return promessa;
 }

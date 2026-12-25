@@ -1,12 +1,12 @@
-/* Exportação (Node): uma camada em GeoJSON e KML com atributos e medidas (multipolígono na camada de polígonos; lidos de volta
+/* Exportação (Node; KML e GPX no navegador, pelo OpenLayers): uma camada em GeoJSON e KML com atributos e medidas (multipolígono na camada de polígonos; lidos de volta
  * pelos leitores do app), a trilha como camada de linha e em GPX; regras das camadas (tipo, nome livre) e das colunas criadas na tabela. */
 const { afirmar, modulo, libsGeopackage, leitorKml } = require('../lib');
 
 module.exports = {
     nome: 'Exportação: camada em GeoJSON e KML (multi), com nome, observação, área e perímetro; trilha em GPX com trechos',
     async run(ctx) {
-        const { ler: parseKml, fechar } = await leitorKml(ctx);
-        const { paraGeoJson, paraKml, paraGpx, trechosTrilha } = await modulo('js/nucleo/exportar-regras.js');
+        const { ler: parseKml, paraKml, paraGpx, fechar } = await leitorKml(ctx);
+        const { paraGeoJson, trechosTrilha } = await modulo('js/nucleo/exportar-regras.js');
         const { aceita, tipoDasFeicoes, nomeUnico, camadaDaTrilha, nomeColuna, valorColuna, sanearCampos, propriedadesDe, colunasDe, camadaDaLeitura } = await modulo('js/nucleo/camadas-regras.js');
         const { parseGeoJson } = await modulo('base/nucleo/vector/readers.js');
         const { deAlbers, paraAlbers } = await modulo('base/nucleo/geo/geometria.js');
@@ -46,7 +46,7 @@ module.exports = {
         const pc = JSON.parse(paraGeoJson(comColuna)).features[0].properties;
         afirmar.igual(Object.keys(pc), ['nome', 'observacao', 'lote', 'dono', 'area_ha', 'area_m2', 'perimetro_m'], 'GeoJSON com as colunas criadas');
         afirmar.igual([pc.lote, pc.dono], [7, ''], 'valores das colunas criadas');
-        afirmar.ok(paraKml(comColuna).includes('<Data name="lote"><value>7</value></Data>'), 'KML com a coluna criada');
+        afirmar.ok((await paraKml(comColuna)).includes('<Data name="lote"><value>7</value></Data>'), 'KML com a coluna criada');
 
         const gj = JSON.parse(paraGeoJson(lotes));
         afirmar.igual(gj.name, 'Lotes', 'nome da camada no GeoJSON');
@@ -68,11 +68,11 @@ module.exports = {
         afirmar.igual(gt.features[0].geometry.type, 'MultiLineString', 'trilha com dois trechos');
         afirmar.igual(parseGeoJson(gt).length, 2, 'a trilha é lida de volta em 2 linhas');
 
-        const kml = paraKml(misto);
+        const kml = await paraKml(misto);
         const lidas = await parseKml(kml);
         afirmar.igual(lidas.map(f => f.kind), ['poly', 'line', 'point'], 'o KML é lido de volta');
         afirmar.ok(lidas[1].name === 'Linha 1' && lidas[2].name === 'Ponto 1' && lidas[0].name === 'Polígono 1', 'nome padrão: tipo e número');
-        const kl = paraKml(lotes);
+        const kl = await paraKml(lotes);
         afirmar.igual((await parseKml(kl))[0].name, 'João & Maria <Sítio>', 'nome do polígono no KML (com escape)');
         afirmar.ok(kl.includes('<MultiGeometry><Polygon>') && kl.includes('<Data name="area_ha"><value>2</value></Data>'), 'multipolígono e área no ExtendedData');
 
@@ -105,17 +105,26 @@ module.exports = {
             [[{ nome: 'cd_mun', tipo: 'numero' }, { nome: 'nm_mun', tipo: 'texto' }, { nome: 'area_km2', tipo: 'numero' }], ['Barro', 'Barroquinha']], 'GPKG: colunas e Nome da 1ª coluna de texto');
         // o que o app exporta volta com as mesmas colunas (as medidas não viram colunas: são calculadas)
         const comColunas = { nome: 'Lotes', tipo: 'poligono', campos: [{ nome: 'dono', tipo: 'texto' }], feicoes: [{ type: 'Feature', properties: { nome: 'L1', observacao: 'obs', dono: 'Ana' }, geometry: { type: 'Polygon', coordinates: [anel] } }] };
-        for (const [fmt, ler] of [['GeoJSON', (c) => parseGeoJson(paraGeoJson(c))], ['KML', (c) => parseKml(paraKml(c))]]) {
+        for (const [fmt, ler] of [['GeoJSON', (c) => parseGeoJson(paraGeoJson(c))], ['KML', async (c) => parseKml(await paraKml(c))]]) {
             lida = camadaDaLeitura(await ler(comColunas));
             afirmar.igual([lida.campos, lida.feicoes[0].properties], [[{ nome: 'dono', tipo: 'texto' }], { nome: 'L1', observacao: 'obs', dono: 'Ana' }], `${fmt} exportado e lido de volta`);
         }
 
-        await fechar();
+        // colunas com nome de campo do KML (address, open, visibility) continuam colunas, na ordem da tabela
+        const colunas = ['zona', 'visibility', 'open', 'address'], comReservados = { nome: 'P', tipo: 'ponto', campos: colunas.map(nome => ({ nome, tipo: 'texto' })),
+            feicoes: [{ type: 'Feature', properties: { nome: 'P1', observacao: '', zona: 'Z & <1>', visibility: 'não', open: 'sim', address: 'Rua A' }, geometry: { type: 'Point', coordinates: [-34.9, -7.1] } }] };
+        const kr = await paraKml(comReservados);
+        afirmar.igual([...kr.matchAll(/<Data name="(\w+)"/g)].map(m => m[1]).filter(n => colunas.includes(n)), colunas, 'ordem das colunas no KML');
+        afirmar.ok(!/<(visibility|open|address)>/.test(kr), 'colunas não viram campos do KML');
+        afirmar.igual((await parseKml(kr))[0].attrs.zona, 'Z & <1>', 'valor com escape');
 
-        const gpx = paraGpx(trilha);
+        const gpx = await paraGpx(trilha);
+        const gpxZero = await paraGpx([{ lat: -7, lon: -35, alt: 12, t: t0 }, { lat: -7.1, lon: -35, alt: 0, t: t0 + 1000 }, { lat: -7.2, lon: -35, t: t0 + 2000 }]);
+        afirmar.igual((gpxZero.match(/<ele>[^<]*/g) || []).join(), '<ele>12,<ele>0', 'altitude 0 gravada; a ausente não repete a anterior');
+        await fechar();
         afirmar.igual((gpx.match(/<trkseg>/g) || []).length, 2, 'dois trechos no GPX');
         afirmar.igual((gpx.match(/<trkpt /g) || []).length, 4, 'quatro pontos');
-        afirmar.ok(gpx.includes('<ele>10</ele>') && gpx.includes('<time>2026-12-04T12:00:00.000Z</time>'), 'altitude e hora');
+        afirmar.ok(gpx.includes('<ele>10</ele>') && gpx.includes('<time>2026-12-04T12:00:00Z</time>'), 'altitude e hora');
         afirmar.ok(!/<trkpt lat="-7.1002" lon="-34.9001"><ele>/.test(gpx), 'ponto sem altitude não leva <ele>');
     }
 };

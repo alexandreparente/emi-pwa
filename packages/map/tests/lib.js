@@ -132,6 +132,7 @@ module.exports.mapaPronto = mapaPronto;
 async function leitorKml(ctx) {
     const page = await ctx.browser.newPage();
     await page.goto(ctx.url + '/app.html');
-    return { ler: (texto) => page.evaluate(async (t) => (await import('./base/nucleo/vector/readers.js')).parseKml(t), texto), fechar: () => page.close() };
+    const gravar = (qual) => (...dados) => page.evaluate(async ([q, d]) => (await import('./js/exportar/gravar-kml-gpx.js'))[q](...d), [qual, dados]);
+    return { paraKml: gravar('paraKml'), paraGpx: gravar('paraGpx'), ler: (texto) => page.evaluate(async (t) => (await import('./base/nucleo/vector/readers.js')).parseKml(t), texto), fechar: () => page.close() };
 }
 module.exports.leitorKml = leitorKml;

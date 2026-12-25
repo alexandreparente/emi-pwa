@@ -1,4 +1,4 @@
-# OpenLayers 10.11.0: leitor de KML
+# OpenLayers 10.11.0: leitura e gravação de KML
 
 Só o formato `ol/format/KML` do OpenLayers (https://openlayers.org/, licença BSD-2-Clause em `LICENSE.md`), com o que ele importa
 do próprio OpenLayers, num módulo ES que exporta `KML`. Não entra nenhuma outra biblioteca no arquivo.
@@ -10,4 +10,5 @@ vez, ao atualizar a versão, e não é etapa de build do projeto (ADR-0001). Par
     echo "export { default as KML } from 'ol/format/KML.js';" > entrada.js
     npx esbuild entrada.js --bundle --format=esm --minify --legal-comments=inline --outfile=ol-kml.min.js
 
-Uso: os arquivos KML e KMZ do EMIMap e do EMILayout (`nucleo/vector/readers.js`).
+Uso: a leitura dos arquivos KML e KMZ nos três apps (`nucleo/vector/readers.js`) e a gravação de KML no EMIMap
+(`js/exportar/gravar-kml-gpx.js`).

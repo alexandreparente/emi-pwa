@@ -31,3 +31,6 @@ export { render as reprojetarImagem } from 'ol/reproj.js';
 export { default as Triangulation } from 'ol/reproj/Triangulation.js';
 export { default as Projection } from 'ol/proj/Projection.js';
 export { addCoordinateTransforms, get as obterProjecao } from 'ol/proj.js';
+export { default as GeometryCollection } from 'ol/geom/GeometryCollection.js';
+export { default as MultiLineString } from 'ol/geom/MultiLineString.js';
+export { default as GPX } from 'ol/format/GPX.js';

@@ -1,8 +1,8 @@
 # OpenLayers 10.11.0: mapa, camadas e edição
 
-Mapa, camadas de ladrilhos e vetoriais, GeoJSON, desenho, edição, seleção, aderência e reprojeção de imagens do OpenLayers (https://openlayers.org/, licença
-BSD-2-Clause em `LICENSE.md`), num módulo ES. Entram junto a rbush 4 (MIT, `LICENSE-rbush`) e a quickselect 3 (ISC,
-`LICENSE-quickselect`), das quais o OpenLayers depende.
+Mapa, camadas de ladrilhos e vetoriais, GeoJSON, desenho, edição, seleção, aderência, reprojeção de imagens e gravação de GPX do
+OpenLayers (https://openlayers.org/, licença BSD-2-Clause em `LICENSE.md`), num módulo ES. Entram junto a rbush 4 (MIT,
+`LICENSE-rbush`) e a quickselect 3 (ISC, `LICENSE-quickselect`), das quais o OpenLayers depende.
 
 - `ol.min.js`: gerado de `entrada.txt`, a lista do que é exportado;
 - `ol.css`: `ol.css` do pacote npm, sem alterações.

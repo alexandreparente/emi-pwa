@@ -153,6 +153,17 @@ function reprojetar(g, conv) {
     return { type: g.type, coordinates: f(g.coordinates, nivel) };
 }
 
+/**
+ * A definição não diz como levar o datum ao WGS 84, e ele não é um dos modernos (elipsoide GRS80 ou WGS 84, a menos de
+ * poucos metros)? É o caso da WKT que o QGIS e o GDAL gravam para um datum antigo, sem TOWGS84: o proj4 converteria sem
+ * deslocar, e a camada sairia dezenas de metros fora do lugar, sem aviso.
+ */
+function datumSemTransformacao(proj4, def) {
+    const p = proj4.Proj(def), SEM_DATUM = 5;                       // PJD_NODATUM do proj4js
+    const moderno = Math.abs(p.a - 6378137) < 0.01 && Math.abs(p.b - 6356752.314) < 0.01;
+    return !!p.datum && p.datum.datum_type === SEM_DATUM && !moderno;
+}
+
 /** Lê um GeoPackage (ArrayBuffer) e devolve um FeatureCollection GeoJSON (WGS84/SIRGAS, [lon, lat]), com as colunas da tabela nas propriedades */
 export function gpkgParaGeoJson(buf) {
     const db = new Sqlite(buf);
@@ -166,16 +177,19 @@ export function gpkgParaGeoJson(buf) {
     if (srsT) { const c = colunasDoSql(srsT.sql); srsLinhas = db.linhas(srsT.rootpage, c.cols, c.alias); }
     const conversores = new Map();
     // todo sistema passa pelo proj4, também os geográficos (SIRGAS 2000, SAD69…): a definição conhecida pelo código
-    // (nucleo/raster/crs.js) ou, sem ela, a do próprio arquivo (WKT de gpkg_spatial_ref_sys); srs 0 e -1: sem sistema
+    // (nucleo/raster/crs.js) ou, sem ela, a do próprio arquivo (WKT de gpkg_spatial_ref_sys); srs 0 e -1: sem sistema.
+    // O srs_id é um número do arquivo: o código EPSG é o da organização, quando ela é a EPSG
     const conversor = (srs) => {
         if (srs <= 0) return null;
         if (conversores.has(srs)) return conversores.get(srs);
         const reg = srsLinhas.find(r => r.srs_id === srs);
-        const def = defEpsg(srs) || (reg && reg.definition && reg.definition !== 'undefined' ? reg.definition : null);
+        const epsg = reg && /^epsg$/i.test(reg.organization || '') ? reg.organization_coordsys_id : srs;
+        const def = defEpsg(epsg) || (reg && reg.definition && reg.definition !== 'undefined' ? reg.definition : null);
         if (!def) throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').');
         if (!globalThis.proj4) throw new Error('Biblioteca proj4 não carregada.');
-        let conv;
-        try { const pr = globalThis.proj4(def, DEF_GEO); conv = (c) => pr.forward(c); } catch (e) { throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').'); }
+        let conv, semDatum = false;
+        try { semDatum = datumSemTransformacao(globalThis.proj4, def); const pr = globalThis.proj4(def, DEF_GEO); conv = (c) => pr.forward(c); } catch (e) { throw new Error('Sistema de coordenadas do GeoPackage não reconhecido (EPSG:' + srs + ').'); }
+        if (semDatum) throw new Error(`O sistema de coordenadas do GeoPackage (${(reg && reg.srs_name) || 'EPSG:' + srs}) usa um datum sem transformação conhecida para o SIRGAS 2000. Converta a camada para SIRGAS 2000 e carregue de novo.`);
         conversores.set(srs, conv); return conv;
     };
     const features = [];

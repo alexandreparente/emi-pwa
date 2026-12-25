@@ -5,6 +5,8 @@
  * outro programa, avisa e sai com erro. Não suba outro servidor (python -m http.server etc.).
  *   node scripts/servir.mjs            porta 8000
  *   node scripts/servir.mjs 8080       outra porta
+ *   node scripts/servir.mjs --dev      mostra os endereços da versão de desenvolvimento (npm run servir-dev monta antes), em
+ *                                      /site/dev/: mesmo servidor e mesma porta, com dados à parte (nucleo/util/edicao.js)
  * Imprime só os endereços localhost dos apps montados em dist/. */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -15,14 +17,17 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(RAIZ, 'dist');
 const { servir, ASSINATURA } = createRequire(import.meta.url)(path.join(RAIZ, 'packages/testes/tests/servidor.cjs'));
-const porta = Number(process.argv[2] || 8000);
+const args = process.argv.slice(2), dev = args.includes('--dev');
+const pedida = args.find(a => a !== '--dev'), porta = Number(pedida || 8000);
+/** Pasta dos apps dentro de dist/ */
+const PASTA = dev ? 'site/dev/' : '';
 
-if (!Number.isInteger(porta) || porta < 1 || porta > 65535) { console.error(`porta inválida: ${process.argv[2]}`); process.exit(1); }
-if (!fs.existsSync(DIST)) { console.error('dist/ não existe: rode antes node scripts/montar.mjs (ou npm run servir)'); process.exit(1); }
+if (!Number.isInteger(porta) || porta < 1 || porta > 65535) { console.error(`porta inválida: ${pedida}`); process.exit(1); }
+if (!fs.existsSync(path.join(DIST, PASTA))) { console.error(`dist/${PASTA} não existe: rode antes npm run ${dev ? 'servir-dev' : 'servir'}`); process.exit(1); }
 
 const enderecos = () => {
-    const apps = fs.readdirSync(DIST).filter(n => fs.existsSync(path.join(DIST, n, 'app.html')));
-    return apps.map(a => `http://localhost:${porta}/${a}/app.html`).join('\n');
+    const apps = fs.readdirSync(path.join(DIST, PASTA)).filter(n => fs.existsSync(path.join(DIST, PASTA, n, 'app.html')));
+    return apps.map(a => `http://localhost:${porta}/${PASTA}${a}/app.html`).join('\n');
 };
 
 /** A porta ocupada responde com a assinatura deste servidor? */

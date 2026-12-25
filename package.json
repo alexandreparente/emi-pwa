@@ -25,7 +25,8 @@
     "aab:photo": "node scripts/montar-apk.mjs photo --release",
     "aab:layout": "node scripts/montar-apk.mjs layout --release",
     "aab:map": "node scripts/montar-apk.mjs map --release",
-    "servir": "node scripts/montar.mjs && node scripts/servir.mjs"
+    "servir": "node scripts/montar.mjs && node scripts/servir.mjs",
+    "servir-dev": "node scripts/montar.mjs --dev && node scripts/servir.mjs --dev"
   },
   "devDependencies": {
     "playwright": "1.66.0"

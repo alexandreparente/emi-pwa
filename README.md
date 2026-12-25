@@ -126,6 +126,7 @@ Na raiz do repositório:
 |---|---|
 | `npm run montar` | Monta `dist/emilayout`, `dist/emiphoto` e `dist/emimap`. Para montar apenas um, use `node scripts/montar.mjs layout`, `photo` ou `map`. |
 | `npm run servir` | Monta e disponibiliza `dist/` em `http://localhost:8000` (só nesta máquina, 127.0.0.1, sem cache), com os aplicativos em `/emilayout/app.html`, `/emiphoto/app.html` e `/emimap/app.html`. Se o servidor já estiver rodando, só mostra os endereços. |
+| `npm run servir-dev` | O mesmo para a versão de desenvolvimento, em `/site/dev/emilayout/app.html`, `/site/dev/emiphoto/app.html` e `/site/dev/emimap/app.html`, com a identificação "(dev)" e os dados separados dos da versão comum, como na publicada em `dev/`. Refaz `dist/site`. |
 | `npm test` | Monta e executa os testes dos três aplicativos: primeiro os sem navegador, depois os de ponta a ponta. Mostra só as falhas e um resumo por aplicativo. |
 | `npm run test:estatico` | Só os testes sem navegador dos três aplicativos (cerca de 1 s). |
 | `npm run test:layout`, `npm run test:photo` e `npm run test:map` | Monta e executa os testes do respectivo aplicativo. |

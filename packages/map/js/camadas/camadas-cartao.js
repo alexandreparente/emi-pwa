@@ -1,4 +1,5 @@
 import { readVectorFile } from '#nucleo/vector/readers.js';
+import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
@@ -504,7 +505,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             if (FORMATO(arq.name)) { await carregarImagem(arq); continue; }
             if (ehFgb(arq.name)) { await carregarConsulta(arq); continue; }
             try {
-                const { features } = await readVectorFile(arq);
+                const { features } = await readVectorFile(arq, carregarGeopackage);
                 const { feicoes, campos } = camadaDaLeitura(features);
                 if (!feicoes.length) { notify(`${arq.name}: nenhuma feição.`, 'erro'); continue; }
                 novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, ''), [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', visivel: true, cor: '', campos, feicoes });

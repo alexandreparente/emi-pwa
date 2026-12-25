@@ -109,7 +109,7 @@ Regras:
 ### Casos de borda
 - **F01-CB01** Arquivo sem pontos/linhas/polígonos: erro "não tem pontos, linhas ou polígonos".
 - **F01-CB02** KMZ sem `.kml` interno, ZIP corrompido ou compressão não suportada: erro específico por arquivo; os demais arquivos selecionados continuam sendo lidos.
-- **F01-CB03** GPKG sem tabela de geometrias, com texto UTF-16 ou com SRS que o proj4 não resolve: erro explicando o motivo.
+- **F01-CB03** GPKG sem tabela de geometrias, com geometria curva, com SRS que o proj4 não resolve ou com datum sem transformação conhecida: erro explicando o motivo.
 - **F01-CB04** Vários arquivos selecionados de uma vez, com um inválido: os válidos entram; o inválido gera erro individual.
 - **F01-CB05** Anel de polígono com poucos pontos distintos, polígono com furo fora do contorno, furos que se cruzam: recusados (F01-CA03).
 - **F01-CB06** MultiGeometry/MultiPolygon: cada parte vira uma feição (a contagem do aviso conta as partes).

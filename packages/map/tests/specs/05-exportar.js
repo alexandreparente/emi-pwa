@@ -1,6 +1,6 @@
 /* Exportação (Node): uma camada em GeoJSON e KML com atributos e medidas (multipolígono na camada de polígonos; lidos de volta
  * pelos leitores do app), a trilha como camada de linha e em GPX; regras das camadas (tipo, nome livre) e das colunas criadas na tabela. */
-const { afirmar, modulo } = require('../lib');
+const { afirmar, modulo, libsGeopackage } = require('../lib');
 
 module.exports = {
     nome: 'Exportação: camada em GeoJSON e KML (multi), com nome, observação, área e perímetro; trilha em GPX com trechos',
@@ -99,7 +99,7 @@ module.exports = {
         // GeoPackage (fixtures/municipios.gpkg, gerado pelo ogr2ogr): as colunas da tabela, sem a geometria e o fid
         const { gpkgParaGeoJson } = await modulo('base/nucleo/vector/gpkg.js');
         const buf = require('fs').readFileSync(require('path').join(__dirname, '..', 'fixtures', 'municipios.gpkg'));
-        lida = camadaDaLeitura(parseGeoJson(gpkgParaGeoJson(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length))));
+        lida = camadaDaLeitura(parseGeoJson(gpkgParaGeoJson(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length), await libsGeopackage())));
         afirmar.igual([lida.campos, lida.feicoes.map(f => f.properties.nome)],
             [[{ nome: 'cd_mun', tipo: 'numero' }, { nome: 'nm_mun', tipo: 'texto' }, { nome: 'area_km2', tipo: 'numero' }], ['Barro', 'Barroquinha']], 'GPKG: colunas e Nome da 1ª coluna de texto');
         // o que o app exporta volta com as mesmas colunas (as medidas não viram colunas: são calculadas)

@@ -94,7 +94,7 @@ Os aplicativos são desenvolvidos em JavaScript com módulos ES, sem bundler ou 
 
 ```text
 packages/
-  nucleo/          regras e cálculos comuns, sem tela, rede nem armazenamento (e proj4, jsts, geotiff, pdf-lib)
+  nucleo/          regras e cálculos comuns, sem tela, rede nem armazenamento (e proj4, jsts, geotiff, pdf-lib, sqljs, ol-wkb)
   plataforma/      leitura de itens/, dados do usuário, service worker
   interface/       componentes sobre o GovBR-DS, CSS e ícones
   modulos/         telas comuns: Configurações, editores, equipe, logotipos, ajuda
@@ -200,6 +200,8 @@ As bibliotecas de terceiros estão disponíveis em `vendor/`, cada uma sob a sua
 - [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)
 - [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0; desenho dos GeoPDF no EMIMap)
 - [proj4js](https://github.com/proj4js/proj4js) (MIT)
+- [sql.js](https://github.com/sql-js/sql.js) (MIT; leitura do banco dos GeoPackage)
+- [OpenLayers](https://openlayers.org/) (BSD-2; só o leitor de WKB, das geometrias dos GeoPackage)
 - [GeographicLib](https://geographiclib.sourceforge.io/) (MIT; geodésicas e área elipsoidal no EMIMap)
 - [roadgraph-router](https://github.com/danieljvsa/roadgraph-router) (MIT; rotas sem internet no EMIMap)
 - [topojson-client](https://github.com/topojson/topojson-client) (ISC)

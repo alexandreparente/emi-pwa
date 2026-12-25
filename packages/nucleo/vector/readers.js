@@ -126,11 +126,13 @@ export function parseVector(text, fileName) {
 /**
  * Lê um File (KML, KMZ, GeoJSON ou GPKG) e devolve o texto vetorial e as feições. No KMZ o texto devolvido
  * é o do .kml de dentro e no GPKG é o GeoJSON convertido (é ele que as definições gravam).
+ * @param {File} file
+ * @param {() => Promise<object>} carregarGeopackage bibliotecas do GPKG, pedidas só para ele (plataforma/catalogos/geopackage.js)
  */
-export async function readVectorFile(file) {
+export async function readVectorFile(file, carregarGeopackage) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const text = ext === 'kmz' ? await kmlFromKmz(await file.arrayBuffer())
-        : ext === 'gpkg' ? JSON.stringify(gpkgParaGeoJson(await file.arrayBuffer()))
+        : ext === 'gpkg' ? JSON.stringify(gpkgParaGeoJson(await file.arrayBuffer(), await carregarGeopackage()))
         : await file.text();
     return { text, features: parseVector(text, file.name) };
 }

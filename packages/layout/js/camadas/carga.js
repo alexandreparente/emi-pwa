@@ -1,5 +1,6 @@
 import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { readVectorFile } from '#nucleo/vector/readers.js';
+import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 import { arranjar } from '../persistencia/padroes.js';
@@ -60,7 +61,7 @@ export function initCarga({ agendar, camadas, dados }) {
         let n = 0;
         for (const f of files) {
             try {
-                const { text, features } = await readVectorFile(f);
+                const { text, features } = await readVectorFile(f, carregarGeopackage);
                 // camada com polígono inválido (contorno que se cruza, furo fora etc.): avisa e não carrega
                 const invalida = textoInvalidez(validarFeicoes(features));
                 if (invalida) throw new Error(invalida + ' A camada não foi carregada.');

@@ -52,6 +52,16 @@ async function modulo(rel) {
 }
 module.exports.modulo = modulo;
 
+/** Bibliotecas do GeoPackage no Node, as mesmas que o app carrega (plataforma/catalogos/geopackage.js) */
+async function libsGeopackage() {
+    const { pathToFileURL } = require('url'), VENDOR = path.join(RAIZ, 'base/nucleo/vendor');
+    const { WKB, GeoJSON } = await import(pathToFileURL(path.join(VENDOR, 'ol-wkb/ol-wkb.min.js')).href);
+    const m = { exports: {} };   // script clássico: em Node, exporta por module.exports (o app montado é "type": "module")
+    require('vm').runInThisContext('(function (module, exports, require, __filename, __dirname) {' + fs.readFileSync(path.join(VENDOR, 'sqljs/sql-asm-memory-growth.js'), 'utf8') + '\n})')(m, m.exports, require, path.join(VENDOR, 'sqljs/x.js'), path.join(VENDOR, 'sqljs'));
+    return { SQL: await m.exports(), WKB, GeoJSON };
+}
+module.exports.libsGeopackage = libsGeopackage;
+
 /** Liga Selecionar (o botão liga e desliga: só toca se estiver desligado; ao entrar na edição, o app já pode tê-lo ligado) */
 async function ligarSelecionar(page) {
     if (!(await page.$('#ferr-selecionar.ativa'))) await page.click('#ferr-selecionar');

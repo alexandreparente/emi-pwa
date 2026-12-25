@@ -14,6 +14,8 @@ const PDFLib = (() => {
     new Function('self', fs.readFileSync(path.join(RAIZ, 'base/nucleo/vendor/pdf-lib/pdf-lib.min.js'), 'utf8')).call(alvo, alvo);
     return alvo.PDFLib;
 })();
+/** proj4 no objeto global, como no navegador: as coordenadas UTM (nucleo/geo/utm.js) são dele */
+require('vm').runInThisContext(fs.readFileSync(path.join(RAIZ, 'base/nucleo/vendor/proj4/proj4.js'), 'utf8'));
 const PT = 72 / 25.4;
 
 /** Plano de exemplo: A3 paisagem, zona 23 Sul, mapa principal na página 1 e um segundo mapa na página 2 */

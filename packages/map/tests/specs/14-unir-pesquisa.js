@@ -4,7 +4,7 @@
  * multipolígono (uma linha da tabela, área somada), que se seleciona no mapa, se divide, se separa e tem Excluir vértice ativo,
  * se salva e volta à edição; ao abrir de novo, a primeira camada vem selecionada; os avisos ficam pequenos no canto do
  * mapa, sem receber cliques (o erro, em vermelho); em tela pequena, a pesquisa cabe entre o ☰ e a caixa de ferramentas. */
-const { afirmar, ligarSelecionar, aba } = require('../lib');
+const { afirmar, ligarSelecionar, aba, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
@@ -84,7 +84,7 @@ module.exports = {
         // os dois lotes, embaixo (o da esquerda é o Lote 1); o sítio, em cima
         const pts = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            const ps = [...document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`)].map(p => p.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
+            const ps = [...__formas(`camada-${state.camadas[0].id}`)].map(p => p.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
             ps.sort((a, b) => a[1] - b[1]);
             const [l1, l2] = ps.slice(1).sort((a, b) => a[0] - b[0]);
             const m = document.getElementById('mapa').getBoundingClientRect();
@@ -103,7 +103,7 @@ module.exports = {
         afirmar.igual(e.rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'separados viram um multipolígono, no lugar do primeiro, com os atributos dele');
         afirmar.ok(/^Multipolígono: [\d,]+ ha/.test(await toast()), 'aviso da união: ' + await toast());
         const sel = () => page.evaluate(() => ({ dividir: document.getElementById('ferr-dividir').disabled, unir: document.getElementById('ferr-unir').disabled, vertice: document.getElementById('ferr-vertice').disabled,
-            separar: document.getElementById('ferr-separar').disabled, vermelho: Math.min(1, [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#e52207').length),
+            separar: document.getElementById('ferr-separar').disabled, vermelho: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#e52207').length),
             linhas: document.querySelectorAll('#tabela-corpo tr').length }));
         afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, vermelho: 1, linhas: 0 }, 'o multipolígono fica selecionado (em vermelho): Unir, Dividir, Separar e Excluir vértice ativos');
         await tocar(pts.fora);
@@ -122,7 +122,7 @@ module.exports = {
         afirmar.igual((await estado()).feicoes, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'salvo na camada');
         await page.click('#ferr-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
+        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return __formas(`camada-${state.camadas[0].id}`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
         afirmar.ok(/\(2 partes\)/.test(await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas[0].feicoes[0].geometry.coordinates.length === 2 ? '(2 partes)' : '';
@@ -130,6 +130,7 @@ module.exports = {
 
         // ao abrir de novo: a primeira camada vem selecionada (pesquisa e Editar já valem nela); o multipolígono volta à edição
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.waitForTimeout(400);
         afirmar.ok((await estado()).sel && await page.evaluate(() => document.querySelector('.camada-item').classList.contains('active') && document.getElementById('pesquisa-nome').textContent === 'lotes' && !document.getElementById('ferr-editar').disabled),

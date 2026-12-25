@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="base/interface/vendor/govbr-ds/components/header.min.css">
     <link rel="stylesheet" href="base/interface/vendor/govbr-ds/components/footer.min.css">
     <link rel="stylesheet" href="base/interface/vendor/govbr-ds/rawline.css">
-    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/ol/ol.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/icone/icone.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/select/select.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/cor/cor.css">
@@ -429,7 +429,7 @@
 <section>
 <h3>Privacidade</h3>
 <p>A posição, os arquivos e as camadas ficam no seu aparelho; nada é enviado a servidor. Só os blocos do mapa base são baixados da internet.</p>
-<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.6.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · Leaflet (BSD-2), Terra Draw (MIT), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
+<p class="help-footer" data-version="EMIMap {v} · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · OpenLayers (BSD-2), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap">EMIMap 0.6.1 · Desenvolvido por Alexandre Parente Lima · GNU GPL 3.0 ou posterior · OpenLayers (BSD-2), JSTS (EDL 1.0), proj4js (MIT), GeographicLib (MIT) e PDF.js (Apache 2.0) · Mapa © colaboradores do OpenStreetMap</p>
 </section>
 </div>
 </div>
@@ -683,14 +683,11 @@
 <div class="content"><span class="message-body">Notificação</span></div>
 </div>
 
-    <!-- Bibliotecas (scripts clássicos, objetos globais L, proj4, jsts, terraDraw e terraDrawLeafletAdapter) e aplicação (módulos ES) -->
-    <script src="vendor/leaflet/leaflet.js"></script>
+    <!-- Bibliotecas (scripts clássicos, objetos globais proj4 e jsts) e aplicação (módulos ES) -->
     <script src="base/nucleo/vendor/proj4/proj4.js"></script>
     <script src="base/nucleo/vendor/geotiff/geotiff.js"></script>
     <script src="base/nucleo/vendor/jsts/jsts.min.js"></script>
     <script src="base/nucleo/vendor/geographiclib/geographiclib-geodesic.min.js"></script>
-    <script src="vendor/terra-draw/terra-draw.umd.js"></script>
-    <script src="vendor/terra-draw/terra-draw-leaflet-adapter.umd.js"></script>
     <script defer src="base/interface/vendor/govbr-ds/core.min.js"></script>
     <script type="module" src="js/ui/configuracoes/configuracoes-abas.js"></script>
     <script type="module" src="js/main.js"></script>

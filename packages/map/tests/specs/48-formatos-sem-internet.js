@@ -3,7 +3,7 @@
  * rede de ruas, e a PDF.js desenha as imagens que pedem decodificador à parte: JPEG 2000 e CCITT (fixtures/imagem-*.pdf, um
  * quadrado de 64 × 64 com o canto superior esquerdo de outra cor). */
 const fs = require('fs'), path = require('path');
-const { afirmar, escolher, servir } = require('../lib');
+const { afirmar, escolher, servir, mapaPronto } = require('../lib');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
 module.exports = {
@@ -15,13 +15,14 @@ module.exports = {
             await contexto.route(/tile\.openstreetmap\.org/, r => r.abort());
             const page = await contexto.newPage(), erros = [];
             page.on('pageerror', e => erros.push(e.message));
-            const pronto = async () => { await page.waitForSelector('.leaflet-container'); await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0); };
+            const pronto = async () => { await mapaPronto(page); await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0); };
             await page.goto(srv.url + '/app.html'); await pronto();
             await page.evaluate(() => navigator.serviceWorker.ready);   // instalado: o aplicativo inteiro na cópia
             afirmar.igual(await page.evaluate(() => ['initSqlJs', 'flatgeobuf', 'pmtiles', 'PDFLib'].filter(n => n in globalThis)), [], 'as bibliotecas não executam na abertura');
 
             srv.fechar(); ligado = false;
-            await page.reload(); await pronto();
+            await page.reload();
+        await mapaPronto(page); await pronto();
             afirmar.ok(await page.evaluate(() => fetch('nao-existe').then(() => false, () => true)), 'servidor desligado');
 
             const n = (q) => page.waitForFunction((q) => document.querySelectorAll('.camada-item').length === q, q, { timeout: 15000 });

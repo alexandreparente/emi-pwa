@@ -14,7 +14,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', { name: 'q.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [quadrado] })) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        const r = await page.evaluate(() => { const b = document.querySelector('[class*=leaflet-camada-] path').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+        const r = await page.evaluate(() => { const b = __formas('camada-')[0].getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
         const meio = [r.x + r.w / 2, r.y + r.h / 2], vertice = [r.x + 0.5, r.y + r.h - 0.5], lado = [r.x + 0.5, r.y + r.h / 2];
         await ligarSelecionar(page);
         await page.mouse.click(...meio);   // selecionada fora da edição, no caminho do Leaflet
@@ -22,7 +22,7 @@ module.exports = {
         afirmar.ok(await page.evaluate(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.feicaoAtual), 'feição selecionada antes de Editar');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
-        const cursor = async (pt) => { await page.mouse.move(...pt, { steps: 4 }); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.querySelector('.leaflet-container')).cursor); };
+        const cursor = async (pt) => { await page.mouse.move(...pt, { steps: 4 }); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.getElementById('mapa')).cursor); };
         afirmar.igual(await cursor(meio), 'pointer', 'sobre a feição, a mão de apontar (como fora da edição)');
         afirmar.igual(await cursor(vertice), 'move', 'sobre o vértice, o cursor de mover');
         afirmar.igual(await cursor(lado), 'crosshair', 'sobre o ponto do meio, a cruz');

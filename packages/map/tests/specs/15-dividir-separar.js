@@ -59,7 +59,7 @@ module.exports = {
         // centros das três partes, da esquerda para a direita: o Leaflet desenha o multipolígono num só caminho (painel das
         // múltiplas); as partes têm 0,004° de largura, com 0,002° entre elas (centros a 1/8, 1/2 e 7/8 da largura)
         const partes = () => page.evaluate(() => {
-            const ps = [...document.querySelectorAll('.leaflet-desenho-multi-pane path')].map(p => p.getBoundingClientRect());
+            const ps = [...__formas('multiplas')].map(p => p.getBoundingClientRect());
             if (ps.length !== 1) return [];
             const r = ps[0];
             return [1 / 8, 1 / 2, 7 / 8].map(f => [r.x + r.width * f, r.y + r.height / 2, r.height]);
@@ -116,7 +116,7 @@ module.exports = {
         await page.waitForTimeout(500);
         await ligarSelecionar(page);
         // a multilinha num só caminho: a parte de baixo (-15,80) fica na base do retângulo dele
-        const linhas = await page.evaluate(() => [...document.querySelectorAll('.leaflet-desenho-multi-pane path')].map(p => p.getBoundingClientRect()));
+        const linhas = await page.evaluate(() => [...__formas('multiplas')].map(p => p.getBoundingClientRect()));
         afirmar.igual(linhas.length, 1, 'a multilinha aparece (um caminho)');
         const [lx, ly, lw] = [linhas[0].x, linhas[0].bottom, linhas[0].width];
         await tocar([lx + lw / 2, ly]);
@@ -141,10 +141,10 @@ module.exports = {
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
         await ligarSelecionar(page);
-        const caminho = await page.evaluate(() => { const r = document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+        const caminho = await page.evaluate(() => { const r = __formas('multiplas')[0].getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
         const bx = caminho.x + caminho.w * 0.8, by = caminho.y + caminho.h / 2;   // centro da parte da direita
         await tocar([bx, by]);
-        afirmar.ok(await ativo('ferr-dividir') && await page.evaluate(() => document.querySelectorAll('.leaflet-desenho-multi-pane path').length) === 0,
+        afirmar.ok(await ativo('ferr-dividir') && await page.evaluate(() => __formas('multiplas').length) === 0,
             'multipolígono selecionado pela parte a cortar: as partes estão no desenho (explodidas) e Dividir ativo');
         const antes = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry.coordinates[0]);
         await page.click('#ferr-dividir');

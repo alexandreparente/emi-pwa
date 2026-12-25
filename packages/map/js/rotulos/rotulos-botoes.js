@@ -21,7 +21,7 @@ import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/apli
  * feições à vista e grandes o bastante na tela (rótulo: 40 px; área e perímetro: 60 px; lado ou segmento: 70 px; vértices a
  * 20 px um do outro), até MAXIMO rótulos.
  * O tamanho da fonte é o de Configurações > Rótulos (preferencias.rotulosFonte). O texto tem contorno branco (app.css, .rotulo-mapa) e não recebe cliques.
- * Recebe: o mapa Leaflet. Devolve: nada.
+ * Recebe: o mapa (mapa/mapa-ol.js). Devolve: nada.
  */
 const MIN_NOME = 40, MIN_AREA = 60, MIN_SEGMENTO = 70, MIN_VERTICE = 20, MAXIMO = 400;
 /** Linha de um rótulo no tamanho dela (px, preferencias.rotulosFonte) */
@@ -29,17 +29,15 @@ const comFonte = (px, html) => `<span style="font-size:${px}px">${html}</span>`;
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function iniciarRotulos(mapa) {
-    mapa.createPane('rotulos').style.zIndex = '650';
-    const grupo = L.layerGroup().addTo(mapa);
+    let marcas = [];
     const bRotulos = byId('ferr-rotulos'), bMedidas = byId('ferr-medidas');
     let quadro = 0;
 
     function rotulo([lat, lon], html, classe = '') {
-        grupo.addLayer(L.marker([lat, lon], { pane: 'rotulos', interactive: false, keyboard: false,
-            icon: L.divIcon({ className: 'rotulo-mapa ' + classe, html: `<span>${html}</span>`, iconSize: [0, 0] }) }));
+        marcas.push(mapa.marca([lon, lat], `<span>${html}</span>`, 'rotulo-mapa ' + classe));
     }
 
-    const tela = ([lon, lat]) => mapa.latLngToContainerPoint([lat, lon]);
+    const tela = mapa.tela, entre = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
     /** Caixa da geometria na tela (px) */
     function caixa(coords) {
@@ -59,10 +57,11 @@ export function iniciarRotulos(mapa) {
 
     function desenhar() {
         quadro = 0;
-        grupo.clearLayers();
+        marcas.forEach(mapa.tirarMarca);
+        marcas = [];
         const camadas = porCamada();
         if (!camadas.length) return;
-        const t = mapa.getSize(), pref = state.preferencias, nenhuma = { poligono: {}, linha: {}, ponto: {} };
+        const t = mapa.tamanho(), pref = state.preferencias, nenhuma = { poligono: {}, linha: {}, ponto: {} };
         const fontes = pref.rotulosFonte;
         let op = nenhuma;
         let n = 0;
@@ -73,7 +72,7 @@ export function iniciarRotulos(mapa) {
         function segmentos(coords, px) {
             for (let i = 1; i < coords.length && cabe(); i++) {
                 const a = coords[i - 1], b = coords[i], pa = tela(a), pb = tela(b);
-                if (pa.distanceTo(pb) < MIN_SEGMENTO) continue;
+                if (entre(pa, pb) < MIN_SEGMENTO) continue;
                 const meio = [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2];
                 if (!naTela(tela([meio[1], meio[0]]))) continue;
                 rotulo(meio, comFonte(px, distancia(medidor().distancia([a[1], a[0]], [b[1], b[0]]))), 'rotulo-segmento');
@@ -86,7 +85,7 @@ export function iniciarRotulos(mapa) {
             let antes = null;
             for (let i = 0; i < lista.length && cabe(); i++) {
                 const p = tela(lista[i]);
-                if (!naTela(p) || (antes && p.distanceTo(antes) < MIN_VERTICE)) continue;
+                if (!naTela(p) || (antes && entre(p, antes) < MIN_VERTICE)) continue;
                 rotulo([lista[i][1], lista[i][0]], comFonte(px, String(i + 1)), 'rotulo-vertice');
                 antes = p;
                 n++;
@@ -169,7 +168,7 @@ export function iniciarRotulos(mapa) {
     }
     bRotulos.addEventListener('click', () => alternar('rotulos'));
     bMedidas.addEventListener('click', () => alternar('medidas'));
-    mapa.on('moveend zoomend', agendar);
+    mapa.ao('moveend', agendar);
     ['camadas', 'rascunho', 'edicao', 'preferencias'].forEach(ev => bus.on(ev, agendar));
     ['camadas', 'selecionada', 'edicao'].forEach(ev => bus.on(ev, atualizarBotoes));
     atualizarBotoes();

@@ -1,5 +1,5 @@
 /**
- * Coordenadas com no máximo 9 casas decimais (≈ 0,1 mm), a precisão que o desenho (Terra Draw) aceita; os arquivos
+ * Coordenadas com no máximo 9 casas decimais (≈ 0,1 mm), a precisão que o desenho guarda; os arquivos
  * carregados podem ter mais. Recebe e devolve uma geometria GeoJSON (cópia): Point, LineString, Polygon, MultiLineString
  * e MultiPolygon.
  */

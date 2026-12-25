@@ -34,8 +34,12 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
     const detalhe = byId('rota-detalhe'), perfisEl = byId('rota-perfis'), status = byId('rota-status');
     const resultado = byId('rota-resultado'), resumo = byId('rota-resumo');
 
-    mapa.createPane('rota').style.zIndex = '630';
-    const desenho = L.layerGroup().addTo(mapa);
+    const desenho = mapa.camada({ nome: 'rota', z: 630 }).getSource();
+    const ESTILOS = { fundo: mapa.estilo({ color: '#ffffff', weight: 8, opacity: 0.9, fillOpacity: null }), rota: mapa.estilo({ color: COR_ROTA, weight: 5, opacity: 0.95, fillOpacity: null }),
+        ligacao: mapa.estilo({ color: COR_ROTA, weight: 2, dashArray: '4 6', fillOpacity: null }) };
+    let marcas = [];
+    /** Linha [[lon, lat], …] no desenho da rota */
+    function linha(coordinates, estilo) { const f = mapa.ler({ type: 'LineString', coordinates }); f.setStyle(estilo); desenho.addFeature(f); }
 
     const novoLocal = () => ({ texto: 'Meu local', tipo: 'local', ponto: null });
     const vazio = () => ({ texto: '', tipo: null, ponto: null });
@@ -93,28 +97,27 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
 
     // --- mapa
     function desenhar() {
-        desenho.clearLayers();
+        desenho.clear();
+        marcas.forEach(mapa.tirarMarca);
+        marcas = [];
         if (!aberto) return;
         if (rota) {
-            const g = rota.geometry.coordinates.map(([x, y]) => [y, x]);
-            L.polyline(g, { pane: 'rota', color: '#ffffff', weight: 8, opacity: 0.9, interactive: false }).addTo(desenho);
-            L.polyline(g, { pane: 'rota', color: COR_ROTA, weight: 5, opacity: 0.95, interactive: false, className: 'rota-linha' }).addTo(desenho);
+            linha(rota.geometry.coordinates, ESTILOS.fundo);
+            linha(rota.geometry.coordinates, ESTILOS.rota);
             [[rota.de, rota.originSnap], [rota.para, rota.destinationSnap]].forEach(([p, s]) => {
-                if (p && s && s.distanceMeters > 1) L.polyline([[p.lat, p.lng], [s.point.lat, s.point.lng]], { pane: 'rota', color: COR_ROTA, weight: 2, dashArray: '4 6', interactive: false }).addTo(desenho);
+                if (p && s && s.distanceMeters > 1) linha([[p.lng, p.lat], [s.point.lng, s.point.lat]], ESTILOS.ligacao);
             });
         }
         const pontos = { origem: rota ? rota.de : campos.origem.ponto, destino: rota ? rota.para : campos.destino.ponto };
         [['origem', 'A'], ['destino', 'B']].forEach(([qual, letra]) => {
             const p = pontos[qual];
-            if (!p) return;
-            L.marker([p.lat, p.lng], { pane: 'rota', interactive: false, keyboard: false,
-                icon: L.divIcon({ className: 'rota-marca rota-marca-' + qual, html: `<span>${letra}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(desenho);
+            if (p) marcas.push(mapa.marca([p.lng, p.lat], `<span>${letra}</span>`, 'rota-marca rota-marca-' + qual));
         });
     }
 
     function marcar(qual) {
         marcando = qual;
-        mapa.getContainer().classList.toggle('rota-marcando', !!qual);
+        mapa.elemento.classList.toggle('rota-marcando', !!qual);
         if (qual) {
             if (state.ferramenta !== 'pan') definirFerramenta('pan');
             lista.esconder();
@@ -123,9 +126,9 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         }
     }
     bus.on('ferramenta', (nome) => { if (nome !== 'pan' && marcando) { marcar(null); mostrarStatus(''); } });
-    mapa.on('click', (e) => {
+    mapa.ao('toque', ({ lonlat }) => {
         if (!aberto || !marcando) return;
-        const qual = marcando, p = { lat: e.latlng.lat, lng: e.latlng.lng };
+        const qual = marcando, p = { lat: lonlat[1], lng: lonlat[0] };
         marcar(null);
         mostrarStatus('');
         definir(qual, { texto: 'Ponto no mapa: ' + textoCoordenada(p.lat, p.lng, state.preferencias.coordenadas, state.preferencias.casas[state.preferencias.coordenadas]), tipo: 'mapa', ponto: p });
@@ -272,11 +275,10 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
     bus.on('gps', () => { if (aberto && esperandoGps && state.gps) calcular(); });
 
     function enquadrar() {
-        const b = L.latLngBounds(rota.geometry.coordinates.map(([x, y]) => [y, x]));
-        b.extend([rota.de.lat, rota.de.lng]).extend([rota.para.lat, rota.para.lng]);
+        const b = mapa.caixaDe([...rota.geometry.coordinates, [rota.de.lng, rota.de.lat], [rota.para.lng, rota.para.lat]]);
         // a barra de pesquisa e a caixa de ferramentas cobrem o mapa: a rota fica no espaço que sobra
-        const m = mapa.getContainer().getBoundingClientRect(), barra = byId('pesquisa').getBoundingClientRect(), caixa = byId('caixa-ferramentas').getBoundingClientRect();
-        mapa.fitBounds(b, { paddingTopLeft: [24, Math.max(24, barra.bottom - m.top + 16)], paddingBottomRight: [Math.max(24, m.right - caixa.left + 16), 72], maxZoom: 17 });
+        const m = mapa.elemento.getBoundingClientRect(), barra = byId('pesquisa').getBoundingClientRect(), caixa = byId('caixa-ferramentas').getBoundingClientRect();
+        mapa.enquadrar(b, { padding: [Math.max(24, barra.bottom - m.top + 16), Math.max(24, m.right - caixa.left + 16), 72, 24], maxZoom: 17 });
     }
 
     byId('rota-camada').addEventListener('click', () => {

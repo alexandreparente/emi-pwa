@@ -1,3 +1,4 @@
+import { Circle } from '../../vendor/ol/ol.min.js';
 import { leituraBoa, PRECISAO_MAX } from '../nucleo/gps/leituras.js';
 import { textoCoordenada, textoUtm } from '../nucleo/geo/textos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
@@ -16,14 +17,20 @@ import { bus, state } from '../nucleo/aplicativo-estado.js';
  * o GPS pausa, e volta ao reaparecer. No mapa, a posição (ícone location-crosshairs) e o círculo da precisão; a dica do
  * switch traz a precisão, a coordenada em graus e em UTM e a trilha. Cada leitura vai ao bus ('gps'); a última boa
  * (até 15 m) fica em state.gps.
- * Recebe: o mapa Leaflet e notify. Devolve: { ligar, ligado, definirTextoTrilha, atualizarDica } para a trilha.
+ * Recebe: o mapa (mapa/mapa-ol.js) e notify. Devolve: { ligar, ligado, definirTextoTrilha, atualizarDica } para a trilha.
  */
 export function criarPosicao(mapa, notify) {
-    mapa.createPane('gps').style.zIndex = '640';
-    const circulo = L.circle([0, 0], { pane: 'gps', radius: 1, color: '#1351b4', weight: 1, fillOpacity: 0.12, interactive: false });
-    // a posição: o ícone location-crosshairs (Font Awesome), centrado no ponto, em azul com contorno branco (app.css)
-    const ponto = L.marker([0, 0], { pane: 'gps', interactive: false, keyboard: false,
-        icon: L.divIcon({ className: 'marca-gps', html: '<span aria-hidden="true" class="icone icone-location-crosshairs"></span>', iconSize: [30, 30], iconAnchor: [15, 15] }) });
+    const camadaPrecisao = mapa.camada({ nome: 'gps', z: 640, estilo: mapa.estilo({ color: '#1351b4', weight: 1, fillOpacity: 0.12 }) });
+    const circulo = mapa.ler({ type: 'Point', coordinates: [0, 0] });
+    let ponto = null;   // a posição: o ícone location-crosshairs (Font Awesome), centrado no ponto, em azul com contorno branco (app.css)
+    const tirarPosicao = () => { camadaPrecisao.getSource().clear(); if (ponto) mapa.tirarMarca(ponto); ponto = null; };
+    function mostrarPosicao({ lat, lon, precisao }) {
+        // no Web Mercator, o metro do mapa cresce com a latitude
+        circulo.setGeometry(new Circle(mapa.coordenada([lon, lat]), precisao / Math.cos(lat * Math.PI / 180)));
+        if (ponto) { ponto.setPosition(mapa.coordenada([lon, lat])); return; }
+        camadaPrecisao.getSource().addFeature(circulo);
+        ponto = mapa.marca([lon, lat], '<span aria-hidden="true" class="icone icone-location-crosshairs"></span>', 'marca-gps');
+    }
     const botao = byId('mapa-posicao'), chave = byId('gps-switch'), caixa = chave.closest('.gps-chave');
     let vigia = null, ultima = null, seguir = false, pausado = false, aproximarNaPrimeira = false;
     let textoTrilha = () => '';
@@ -51,8 +58,7 @@ export function criarPosicao(mapa, notify) {
         const c = pos.coords;
         ultima = { lat: c.latitude, lon: c.longitude, precisao: c.accuracy, alt: Number.isFinite(c.altitude) ? c.altitude : null, t: pos.timestamp || Date.now() };
         if (leituraBoa(ultima)) state.gps = ultima;
-        circulo.setLatLng([ultima.lat, ultima.lon]).setRadius(ultima.precisao).addTo(mapa);
-        ponto.setLatLng([ultima.lat, ultima.lon]).addTo(mapa);
+        mostrarPosicao(ultima);
         if (seguir) { centrar(aproximarNaPrimeira); aproximarNaPrimeira = false; }
         bus.emit('gps', ultima);
         dica();
@@ -76,16 +82,12 @@ export function criarPosicao(mapa, notify) {
         botao.title = seguir ? 'Seguindo a posição' : 'Minha posição';
     }
 
-    let animando = false;   // o próprio app move o mapa (seguir): não conta como arrasto
-    let ampliando = false;  // zoom em curso (botões, roda, pinça): a leitura não o interrompe
-    mapa.on('zoomstart', () => { ampliando = true; });
-    mapa.on('zoomend', () => { ampliando = false; });
-    /** Centra o mapa na posição, no zoom atual (o do usuário); `aproximar`: ao começar a seguir, no mínimo o 17 */
+    /** Centra o mapa na posição, no zoom atual (o do usuário); `aproximar`: ao começar a seguir, no mínimo o 17. Com o mapa em
+     *  movimento (zoom dos botões, da roda ou da pinça), a leitura não o interrompe */
     function centrar(aproximar = false) {
-        if (!ultima || ampliando) return;
-        animando = true;
-        mapa.setView([ultima.lat, ultima.lon], aproximar ? Math.max(mapa.getZoom(), 17) : mapa.getZoom());
-        animando = false;
+        const vista = mapa.ol.getView();
+        if (!ultima || (!aproximar && (vista.getAnimating() || vista.getInteracting()))) return;
+        mapa.centrar([ultima.lat, ultima.lon], aproximar ? Math.max(mapa.zoom(), 17) : undefined);
     }
 
     function vigiar() {
@@ -105,7 +107,7 @@ export function criarPosicao(mapa, notify) {
     function desligar() {
         if (vigia !== null) navigator.geolocation.clearWatch(vigia);
         vigia = null; ultima = null; state.gps = null; seguir = false; pausado = false;
-        mapa.removeLayer(circulo); mapa.removeLayer(ponto);
+        tirarPosicao();
         marcar();
         bus.emit('gps-desligado');
         dica();
@@ -131,8 +133,8 @@ export function criarPosicao(mapa, notify) {
         marcar();
     });
     // arrastar o mapa ou Ajustar (bus 'parar-seguir') para de seguir; o zoom não (o mapa continua centrado na posição)
-    const pararDeSeguir = () => { if (seguir && !animando) { seguir = false; marcar(); } };
-    mapa.on('dragstart', pararDeSeguir);
+    const pararDeSeguir = () => { if (seguir) { seguir = false; marcar(); } };
+    mapa.ao('arrasto', pararDeSeguir);
     bus.on('parar-seguir', pararDeSeguir);
     // página oculta: pausa o GPS (economiza bateria); visível de novo: retoma
     document.addEventListener('visibilitychange', () => {

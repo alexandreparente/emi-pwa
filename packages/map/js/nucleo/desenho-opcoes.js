@@ -1,10 +1,10 @@
 /**
  * Opções do desenho na edição (Configurações > Desenho, preferencias.desenho), com o padrão de cada uma. Usado pelo estado
  * inicial, pelas preferências e pela edição (edicao/edicao-camada.js).
- *   aderencia: ao traçar ou marcar, o ponto adere ao vértice ou à borda mais próxima das feições da camada (Terra Draw,
+ *   aderencia: ao traçar ou marcar, o ponto adere ao vértice ou à borda mais próxima das feições da camada (OpenLayers,
  *              snapping) e ao vértice já traçado da própria feição; padrão, ligada
- *   distancia: a distância de toque, em pixels (Terra Draw, pointerDistance): até onde o toque alcança um vértice, uma
- *              feição, o ponto de fechamento ou o ponto de aderência; uma de DISTANCIAS; padrão, 40 (o do Terra Draw)
+ *   distancia: a distância de toque, em pixels (OpenLayers, Snap e Draw): até onde o toque alcança um vértice, uma
+ *              feição, o ponto de fechamento ou o ponto de aderência; uma de DISTANCIAS; padrão, 40
  *   cor:       a cor das feições da camada em edição (#rrggbb); padrão, laranja
  *   corSelecao: a cor da feição selecionada na edição (e da escolhida em Dividir e Mesclar); padrão, vermelho
  *   aderenciaGps: o ponto adere também à posição do GPS (edicao/aderencia-gps.js); padrão, desligada

@@ -8,7 +8,7 @@ import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Menu de contexto do mapa: botão direito ou, na tela de toque, tocar e manter o dedo (evento 'contextmenu' do Leaflet).
+ * Menu de contexto do mapa: botão direito ou, na tela de toque, tocar e manter o dedo (evento 'contexto' de mapa/mapa-ol.js).
  * As opções de feição valem só para a camada selecionada na lista (a ativa; a em edição, como está no desenho): a feição sob
  * o ponto é procurada só nela. Fora dela (outra camada, ou nenhuma feição), o menu tem só Copiar coordenada daqui.
  *  - Propriedades: janela com a camada, o tipo, as medidas (área em Albers e perímetro geodésico; comprimento; coordenada) e
@@ -24,7 +24,7 @@ import { bus, camadaPorId, medidor, state } from '../nucleo/aplicativo-estado.js
  *    Excluir vértice fica na caixa de ferramentas.
  * Na caixa de ferramentas, Copiar feição e Criar camada da seleção fazem o mesmo com a feição selecionada da camada
  * selecionada (inativos sem ela).
- * Recebe: o mapa Leaflet e notify(texto). Devolve: nada.
+ * Recebe: o mapa (mapa/mapa-ol.js) e notify(texto). Devolve: nada.
  */
 const ALCANCE = 12;   // px do toque até uma linha ou um ponto
 
@@ -40,11 +40,11 @@ export function iniciarContexto(mapa, notify) {
     menu.setAttribute('role', 'menu');
     menu.hidden = true;
     document.body.append(menu);
-    const tela = ([lon, lat]) => mapa.latLngToContainerPoint([lat, lon]);
+    const tela = mapa.tela;
 
     /** A geometria está sob o ponto da tela p ([lon, lat] em ll)? */
     function toca(g, p, ll) {
-        if (g.type === 'Point') return tela(g.coordinates).distanceTo(p) <= ALCANCE;
+        if (g.type === 'Point') { const q = tela(g.coordinates); return Math.hypot(q.x - p.x, q.y - p.y) <= ALCANCE; }
         if (tipoDaGeometria(g.type) === 'linha') return partesDe(g).some(l => l.coordinates.some((c, i) => i > 0 && distSegmento(p, tela(l.coordinates[i - 1]), tela(c)) <= ALCANCE));
         try { return contemPonto(g, ll); } catch { return false; }
     }
@@ -97,29 +97,28 @@ export function iniciarContexto(mapa, notify) {
         menu.querySelector('.br-item').focus({ preventScroll: true });
     }
 
-    mapa.on('contextmenu', (e) => {
-        const p = e.containerPoint, ll = [e.latlng.lng, e.latlng.lat];
+    mapa.ao('contexto', ({ pixel, lonlat: ll, original: ev }) => {
+        const p = { x: pixel[0], y: pixel[1] };
         const achada = procurar(p, ll);
         const itens = [];
         if (achada) {
             const { feicao: f, editavel } = achada;
             const m = medir(f.geometry, medidor());
             itens.push({ rotulo: 'Propriedades', icone: 'circle-info', fn: () => propriedades(achada) });
-            const [lat, lon] = m.tipo === 'ponto' ? m.ponto : [e.latlng.lat, e.latlng.lng];
+            const [lat, lon] = m.tipo === 'ponto' ? m.ponto : [ll[1], ll[0]];
             itens.push({ rotulo: m.tipo === 'ponto' ? 'Copiar coordenada do ponto' : 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(lat, lon) });
             itens.push({ rotulo: 'Copiar feição', icone: 'clone', fn: () => copiarFeicao(f) });
             if (m.tipo === 'poligono') itens.push({ rotulo: 'Criar centroide', icone: 'circle-dot', fn: () => bus.emit('pedir-centroides', achada.camada) });
             itens.push({ rotulo: 'Criar buffer', icone: 'bacon', fn: () => bus.emit('pedir-buffer', achada.camada) });
             itens.push({ rotulo: 'Criar camada da seleção', icone: 'layer-group', fn: () => bus.emit('criar-camada-da-feicao', achada.camada, f) });
             if (editavel) itens.push({ rotulo: 'Excluir feição', icone: 'trash-can', perigo: true, fn: () => bus.emit('excluir-feicao', f.id) });
-        } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(e.latlng.lat, e.latlng.lng) });
-        const ev = e.originalEvent;
+        } else itens.push({ rotulo: 'Copiar coordenada daqui', icone: 'copy', fn: () => copiar(ll[1], ll[0]) });
         abrir(itens, ev.clientX, ev.clientY);
     });
 
     document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target)) fechar(); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) fechar(); });
-    mapa.on('movestart zoomstart', fechar);
+    mapa.ao('movestart', fechar);
     window.addEventListener('resize', fechar);
 
     // --- janela Propriedades

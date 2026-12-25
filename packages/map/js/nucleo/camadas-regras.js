@@ -233,8 +233,8 @@ export function estiloDe(c) {
     };
 }
 
-/** Opções de caminho do Leaflet para o estilo da camada (o tracejado acompanha a espessura) */
-export function opcoesLeaflet(c) {
+/** Traço, preenchimento e raio do ponto no estilo da camada, para o mapa (mapa/mapa-ol.js) e a prévia (o tracejado acompanha a espessura) */
+export function opcoesDoEstilo(c) {
     const e = estiloDe(c), w = e.espessura;
     const dash = e.traco === 'tracejado' ? `${w * 4} ${w * 3}` : e.traco === 'pontilhado' ? `0.1 ${w * 2.5}` : null;
     return { color: e.cor, weight: w, dashArray: dash, lineCap: e.traco === 'pontilhado' ? 'round' : 'butt', fillColor: e.cor, fillOpacity: (100 - e.transparencia) / 100, radius: e.raio };

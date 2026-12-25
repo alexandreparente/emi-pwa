@@ -1,7 +1,7 @@
 /* Aderência à posição do GPS (Chromium, GPS simulado; Configurações > Desenho, desligada por padrão): ligada, o ponto
  * traçado e o vértice arrastado perto da marca caem na coordenada da leitura; não atrai com a opção desligada, com o GPS
  * desligado, com a leitura antiga ou com precisão pior que 15 m; entre a marca e um vértice, vale o mais próximo. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, mapaPronto } = require('../lib');
 
 const GPS = { latitude: -15.8, longitude: -47.9 };
 // quadrado de ~270 m com o vértice de baixo à esquerda a leste da posição
@@ -16,16 +16,14 @@ module.exports = {
         const erros = [];
         page.on('pageerror', e => erros.push(e.message));
         await page.addInitScript(() => {
-            let l;
-            Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: (v) => { l = v; if (v && v.Map) v.Map.addInitHook(function () { window.__mapaTeste = this; }); } });
             const agora = Date.now;
             window.__adianta = 0;
             Date.now = () => agora() + window.__adianta;
         });
         await page.route(/tile\.openstreetmap\.org/, r => r.abort());
         await page.goto(ctx.url + '/app.html');
-        await page.waitForSelector('.leaflet-container');
-        const tela = (lon, lat) => page.evaluate(([x, y]) => { const m = window.__mapaTeste, p = m.latLngToContainerPoint([y, x]), r = m.getContainer().getBoundingClientRect(); return [r.x + p.x, r.y + p.y]; }, [lon, lat]);
+        await mapaPronto(page);
+        const tela = (lon, lat) => page.evaluate(([x, y]) => window.__mapaTeste.tela(x, y), [lon, lat]);
         const rascunho = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho.map(f => f.geometry));
         const igual = (p, q) => Math.abs(p[0] - q[0]) < 1e-9 && Math.abs(p[1] - q[1]) < 1e-9;
         const opcao = async () => {
@@ -43,7 +41,7 @@ module.exports = {
         // camada de pontos em edição, com o GPS ligado
         await carregar('pontos', { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'P' }, geometry: { type: 'Point', coordinates: [-47.8985, -15.7985] } }] }, 1);
         await page.click('#mapa-posicao');
-        await page.waitForFunction(() => document.querySelector('.leaflet-gps-pane .marca-gps') && window.__mapaTeste.getZoom() >= 17);
+        await page.waitForFunction(() => document.querySelector('.marca-gps') && window.__mapaTeste.getZoom() >= 17);
         await page.click('.camada-item[data-camada] .queue-item-name');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
@@ -83,7 +81,7 @@ module.exports = {
         await page.click('label[for="gps-switch"]');
         afirmar.ok(!igual(await tracar(), POS), 'GPS desligado não atrai');
         await page.click('label[for="gps-switch"]');
-        await page.waitForSelector('.leaflet-gps-pane .marca-gps');
+        await page.waitForSelector('.marca-gps');
         afirmar.ok(igual(await tracar(), POS), 'GPS ligado de novo volta a atrair');
 
         // um ponto da camada a 30 px da marca: entre os dois, vale o mais próximo do toque

@@ -40,7 +40,7 @@ module.exports = {
         const m = await page.evaluate(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
         const A = [m.x - 100, m.y - 100], B = [m.x + 100, m.y + 100], C = [m.x + 100, m.y - 100], D = [m.x - 100, m.y + 100];
         for (const p of [A, B, C]) { await page.mouse.click(...p); await page.waitForTimeout(150); }
-        const pontos = await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#ff7a00').length);
+        const pontos = await page.evaluate(() => [...__formas()].filter(p => p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#ff7a00').length);
         afirmar.ok(pontos >= 3, `círculo em cada vértice traçado (${pontos})`);
         await page.mouse.move(...D); await page.waitForTimeout(150);
         await page.mouse.click(...D); await page.waitForTimeout(300);

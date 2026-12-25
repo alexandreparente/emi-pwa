@@ -2,7 +2,7 @@
    O que é comum aos aplicativos (cabeçalho, barra lateral, barra flutuante, janelas) está nos CSS do compartilhado. */
 
 /* ÁREA DO MAPA: o mapa ocupa tudo; a barra flutuante (viewport-toolbar, viewer.css) e os painéis ficam por cima.
-   isolation: os painéis internos do Leaflet (z-index 400+) ficam dentro do mapa, abaixo da barra e dos painéis. */
+   isolation: as camadas internas do OpenLayers ficam dentro do mapa, abaixo da barra e dos painéis. */
 .mapa-area {
     flex: 1;
     min-width: 0;
@@ -16,6 +16,11 @@
     inset: 0;
     isolation: isolate;
     z-index: 0;
+    cursor: grab;
+}
+
+.mapa:active {
+    cursor: grabbing;
 }
 
 .mapa .aviso {
@@ -799,7 +804,17 @@
     filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 2px var(--ui-superficie));
 }
 
-.marca-gps .icone { width: 26px; height: 26px; }
+.marca-gps .icone { width: 26px; height: 26px; transform: translate(-50%, -50%); }
+
+/* ponto do erro de um polígono inválido (js/edicao/edicao-camada.js): um anel centrado nele */
+.marca-erro-geometria > span {
+    display: block;
+    width: 25px;
+    height: 25px;
+    border: 3px solid var(--ui-perigo);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
 
 /* ícone da ferramenta Excluir vértice (assets/icons/ferramentas/delete-vertex.svg) */
 .icone-delete-vertex {
@@ -866,7 +881,7 @@
     }
 
     /* a atribuição do mapa vai para a esquerda: a caixa, que desce até perto da base do mapa, não a cobre */
-    .mapa .leaflet-bottom.leaflet-right {
+    .mapa .ol-attribution {
         right: auto;
         left: 0;
     }
@@ -977,12 +992,6 @@
 
 .tabela-atributos[hidden] {
     display: none;
-}
-
-/* camadas que não respondem ao toque (js/camadas/: com o Pan, e com Selecionar as que não são a selecionada na lista); o
-   Leaflet põe pointer-events nos traços interativos, então a regra precisa chegar a eles */
-.camada-inerte .leaflet-interactive {
-    pointer-events: none !important;
 }
 
 /* Tipo da camada nova (Adicionar camada): radio do DS, as três opções numa linha, com alvo de toque confortável */
@@ -1166,12 +1175,12 @@
 }
 
 /* edição, nas ferramentas que esperam o toque numa feição (Mesclar, Separar, Separar sobrepostas, Excluir vértice;
-   edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada do Leaflet */
-.leaflet-container.escolher-feicao:not(.leaflet-dragging) {
+   edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada */
+.mapa.escolher-feicao:not(:active) {
     cursor: pointer;
 }
 
-.leaflet-container.rota-marcando {
+.mapa.rota-marcando {
     cursor: crosshair;
 }
 

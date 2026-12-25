@@ -3,7 +3,7 @@
  * filtrada" e o botão fica azul, com a dica "Filtro ligado: N regras"; E e OU na ordem; desligar mostra todas e guarda as
  * regras; apagar a última regra desliga e inativa o switch; o filtro volta ao recarregar; em edição o botão fica inativo, o
  * filtro continua e a feição mudada que não passa sai do mapa ao salvar, com aviso, sem sair da camada. */
-const { afirmar, aba, escolher } = require('../lib');
+const { afirmar, aba, escolher, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y) => ({ type: 'Polygon', coordinates: [[[x, y], [x + 0.001, y], [x + 0.001, y + 0.001], [x, y + 0.001], [x, y]]] });
@@ -18,7 +18,7 @@ module.exports = {
         const estado = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0], b = document.getElementById('tabela-filtro');
-            return { linhas: [...document.querySelectorAll('#tabela-corpo .tabela-linha')].length, mapa: document.querySelectorAll(`.leaflet-camada-${c.id}-pane path`).length,
+            return { linhas: [...document.querySelectorAll('#tabela-corpo .tabela-linha')].length, mapa: __formas(`camada-${c.id}`).length,
                 resumo: document.getElementById('tabela-pagina').innerText, lista: document.querySelector('.camada-item[data-camada] .queue-item-name').parentElement.innerText,
                 azul: b.classList.contains('ativa'), dica: b.title, inativo: b.disabled, total: c.feicoes.length };
         });
@@ -100,6 +100,7 @@ module.exports = {
         await page.click('#filtro-dialog [data-fechar].br-button.primary');
         await page.waitForTimeout(400);
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.click('.camada-item[data-camada] .queue-item-name');
         await aba(page, 'tabela');

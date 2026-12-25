@@ -63,7 +63,7 @@ export function criarMotor(mapa, notify) {
     // --- aba Rotas de Configurações
     const msg = (texto, erro) => mensagem('rotas-msg', texto, erro);
     const tamanho = (b) => b < 1048576 ? `${formatNumberPt(Math.max(1, Math.round(b / 1024)))} kB` : `${formatNumberPt(b / 1048576, 1)} MB`;
-    const area = L.layerGroup().addTo(mapa);
+    const area = mapa.camada({ nome: 'area-rede', z: 580, estilo: mapa.estilo({ color: COR_AREA, weight: 1.5, dashArray: '6 6', fillOpacity: null }) }).getSource();
     let apagarArea = 0;
 
     function mostrarArea(r) {
@@ -71,11 +71,12 @@ export function criarMotor(mapa, notify) {
         if (!c) return;
         const dlg = byId('settings-dialog');
         if (dlg && dlg.open) dlg.close();
-        area.clearLayers();
-        L.rectangle([[c.minLat, c.minLng], [c.maxLat, c.maxLng]], { color: COR_AREA, weight: 1.5, dashArray: '6 6', fill: false, interactive: false, className: 'rota-area' }).addTo(area);
-        mapa.fitBounds([[c.minLat, c.minLng], [c.maxLat, c.maxLng]], { padding: [24, 24] });
+        area.clear();
+        const { minLng: o, minLat: sul, maxLng: l, maxLat: n } = c;
+        area.addFeature(mapa.ler({ type: 'Polygon', coordinates: [[[o, sul], [l, sul], [l, n], [o, n], [o, sul]]] }));
+        mapa.enquadrar([o, sul, l, n], { padding: 24 });
         clearTimeout(apagarArea);
-        apagarArea = setTimeout(() => area.clearLayers(), 8000);
+        apagarArea = setTimeout(() => area.clear(), 8000);
     }
 
     function desenharAba() {

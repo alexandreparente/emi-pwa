@@ -1,6 +1,6 @@
 import { readVectorFile } from '#nucleo/vector/readers.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
-import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesLeaflet, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
+import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
@@ -30,22 +30,24 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *    total do arquivo; enquadrar vai aos limites dele; a pesquisa procura no arquivo inteiro (bus 'mostrar-feicao-consulta').
  *  - Cada linha: o quadrado com a cor da camada (na imagem, o ícone de imagem) antes do nome; olho, subir, descer, enquadrar, propriedades (ícone de ferramentas: janela com nome, cor e largura do traço, padrão do traço, transparência do preenchimento
  *    e raio do ponto) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
- *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa Leaflet: quem a desenha é a edição.
+ *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa: quem a desenha é a edição.
  *  - Filtro da camada (nucleo/filtro-regras.js; o diálogo é o da tabela de atributos, bus 'filtro-camada'): com ele ligado,
  *    só as feições que passam vão para o mapa (e para o toque), e a lista diz "N de M feições · filtrada".
  *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
- *  - Cada camada tem um painel Leaflet próprio (a de cima fica por cima). Tudo é guardado no navegador a cada mudança.
+ *  - Cada camada é uma camada do OpenLayers (a de cima fica por cima). Tudo é guardado no navegador a cada mudança.
  *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
- *    camadas, e todas com Selecionar desligado, não respondem ao toque (o painel delas fica com .camada-inerte). Trocar a camada selecionada
- *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona (Terra Draw).
+ *    camadas, e todas com Selecionar desligado, não respondem ao toque. Trocar a camada selecionada
+ *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona.
  * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
- * Recebe: o mapa Leaflet, as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
+ * Recebe: o mapa (mapa/mapa-ol.js), as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
 const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
 const COR_ATUAL = '#e52207';
+/** Distância (px) do toque ao traço ou ao ponto que ainda escolhe a feição */
+const ALCANCE = 5;
 const ehImagem = (c) => c.tipo === 'imagem';
 const FORMATO = (nome) => (/\.pdf$/i.test(nome) ? 'pdf' : /\.tiff?$/i.test(nome) ? 'tif' : null);
 const ehFgb = (nome) => /\.fgb$/i.test(nome);
@@ -53,7 +55,7 @@ const ehFgb = (nome) => /\.fgb$/i.test(nome);
 export function iniciarCamadas(mapa, guardadas, notify) {
     const lista = byId('camadas-lista'), contagem = byId('camadas-contagem');
     const vazio = lista.querySelector('.queue-empty-msg');
-    /** Desenho Leaflet de cada camada: id → { painel, grupo, itens (camada Leaflet de cada feição, na ordem) } */
+    /** Desenho de cada camada no mapa: id → { grupo (camada do OpenLayers), itens (feição do mapa de cada feição, na ordem), e, na imagem, fonte e refazer } */
     const vistas = new Map();
     let detalheTrilha = null;
     state.camadas = guardadas;
@@ -73,8 +75,14 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             }).then(fonte => {
                 v.fonte = fonte;
                 let avisou = false;
-                v.grupo = criarCamadaImagem(fonte, { pane: v.painel, opacity: 1, aoErro: (e) => { if (!avisou) { avisou = true; notify(`"${c.nome}": ${e.message}`, 'erro'); } } });
-                if (vistas.get(c.id) === v) { desenhar(c); mostrarLista(); }
+                const { camada, refazer } = criarCamadaImagem(fonte, { aoErro: (e) => { if (!avisou) { avisou = true; notify(`"${c.nome}": ${e.message}`, 'erro'); } } });
+                if (vistas.get(c.id) !== v) return fonte;   // removida enquanto abria
+                Object.assign(v, { grupo: camada, refazer });
+                camada.set('nome', 'camada-' + c.id);
+                mapa.ol.addLayer(camada);
+                ordenar();
+                desenhar(c);
+                mostrarLista();
                 return fonte;
             }).catch(e => { v.erro = e.message; notify(`"${c.nome}": ${e.message}`, 'erro'); mostrarLista(); });
         }
@@ -83,52 +91,23 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         v.grupo.setOpacity((100 - e.transparencia) / 100);
         if (v.fonte.formato === 'pdf' && v.fonte.recorte !== (c.imagem.recorte || 'folha')) {
             v.fonte.recorte = c.imagem.recorte || 'folha';
-            v.grupo.options.bounds = v.fonte.limites();
-            v.grupo.redraw();
+            v.refazer();
         }
-        if (c.visivel && !mapa.hasLayer(v.grupo)) v.grupo.addTo(mapa);
-        if (!c.visivel && mapa.hasLayer(v.grupo)) mapa.removeLayer(v.grupo);
+        v.grupo.setVisible(c.visivel);
     }
 
-    /** (Re)desenha uma camada no painel dela; a camada em edição e a oculta ficam fora do mapa */
+    /** (Re)desenha uma camada; a camada em edição e a oculta ficam fora do mapa */
     function desenhar(c) {
         let v = vistas.get(c.id);
-        if (ehImagem(c)) {
-            if (!v) {
-                const painel = 'camada-' + c.id;
-                if (!mapa.getPane(painel)) mapa.createPane(painel);
-                v = { painel };
-                vistas.set(c.id, v);
-            }
-            desenharImagem(c, v);
-            return;
-        }
-        if (!v) {
-            const painel = 'camada-' + c.id;
-            if (!mapa.getPane(painel)) mapa.createPane(painel);
-            v = { painel, grupo: L.featureGroup() };
-            vistas.set(c.id, v);
-        }
-        v.grupo.clearLayers();
-        v.itens = [];   // camada Leaflet de cada feição, pela posição na camada (a que o filtro tira fica vazia)
-        const estilo = { ...opcoesLeaflet(c), pane: v.painel };
-        const passa = criterioDe(c), posicoes = [];
-        const visiveis = c.feicoes.filter((f, i) => passa(f) && posicoes.push(i));
-        let k = 0;
-        L.geoJSON({ type: 'FeatureCollection', features: visiveis }, {
-            style: () => estilo,
-            pointToLayer: (f, ll) => L.circleMarker(ll, { ...estilo, dashArray: null, fillOpacity: 0.85 }),
-            onEachFeature: (f, camada) => {
-                const i = posicoes[k++];
-                v.itens[i] = camada;
-                camada.on('click', () => escolher(c, i));
-            },
-        }).addTo(v.grupo);
+        if (!v) vistas.set(c.id, v = ehImagem(c) ? {} : { grupo: mapa.camada({ nome: 'camada-' + c.id }) });
+        if (ehImagem(c)) { desenharImagem(c, v); return; }
+        const passa = criterioDe(c);   // a feição que o filtro tira fica sem item
+        v.itens = c.feicoes.map((f, i) => (passa(f) ? mapa.ler(f.geometry, { indice: i }) : undefined));
+        v.grupo.getSource().clear(true);
+        v.grupo.getSource().addFeatures(v.itens.filter(Boolean));
+        v.grupo.setStyle(mapa.estilo(opcoesDoEstilo(c)));
+        v.grupo.setVisible(c.visivel && state.editando !== c.id);
         destacarAtual();
-        interatividade();
-        const noMapa = c.visivel && state.editando !== c.id;
-        if (noMapa && !mapa.hasLayer(v.grupo)) v.grupo.addTo(mapa);
-        if (!noMapa && mapa.hasLayer(v.grupo)) mapa.removeLayer(v.grupo);
         if (c.consulta) {   // camada de consulta: lê a área visível na primeira vez e ao voltar a aparecer
             v.leitor = v.leitor || criarLeitor(mapa, c, lida, (t) => { if (!v.erro) notify(`"${c.nome}": ${t}`, 'erro'); v.erro = t; mostrarLista(); });
             if (c.visivel && !v.lida) { v.lida = true; v.leitor.atualizar(); }
@@ -145,71 +124,65 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         bus.emit('camadas', state.camadas);
     }
     let espera = 0;
-    mapa.on('moveend', () => {
+    mapa.ao('moveend', () => {
         clearTimeout(espera);
         espera = setTimeout(() => state.camadas.forEach(c => { const v = c.consulta && vistas.get(c.id); if (v && v.leitor) v.leitor.atualizar(); }), 100);
     });
 
-    /** Feição tocada no mapa com a ferramenta Selecionar: vira a atual, se é da camada selecionada na lista */
-    let tocouFeicao = false;
-    function escolher(c, i) {
-        if (state.ferramenta !== 'selecionar' || c.id !== state.selecionada) return;
-        tocouFeicao = true;
-        state.feicaoAtual = { camada: c.id, chave: i };
+    /** Feição da camada selecionada na lista sob o ponto da tela (px), ou undefined; só ela responde ao toque, e só com Selecionar.
+     *  A camada em edição é a edição que seleciona */
+    function sobOPonto(pixel) {
+        const v = state.ferramenta === 'selecionar' && state.selecionada !== state.editando && vistas.get(state.selecionada);
+        return v && v.itens ? mapa.ol.forEachFeatureAtPixel(pixel, f => f, { layerFilter: l => l === v.grupo, hitTolerance: ALCANCE }) : undefined;
+    }
+    /** Toque com Selecionar: a feição vira a atual; fora das feições, tira a escolha */
+    mapa.ao('toque', ({ pixel }) => {
+        const f = sobOPonto(pixel), a = state.feicaoAtual;
+        if (!f && (state.ferramenta !== 'selecionar' || !a || a.camada === state.editando)) return;
+        state.feicaoAtual = f ? { camada: state.selecionada, chave: f.get('indice') } : null;
         bus.emit('feicao-atual', state.feicaoAtual);
-    }
-    /** Toque no mapa fora das feições, com Selecionar e fora da edição: tira a escolha */
-    mapa.on('click', () => {
-        const tocou = tocouFeicao;
-        tocouFeicao = false;
-        const a = state.feicaoAtual;
-        if (tocou || state.ferramenta !== 'selecionar' || !a || a.camada === state.editando) return;
-        state.feicaoAtual = null;
-        bus.emit('feicao-atual', null);
     });
-    /** Só a camada selecionada responde ao toque, e só com Selecionar */
-    function interatividade() {
-        state.camadas.forEach(c => {
-            const v = vistas.get(c.id);
-            if (v && v.grupo) mapa.getPane(v.painel).classList.toggle('camada-inerte', !(state.ferramenta === 'selecionar' && c.id === state.selecionada));
-        });
-    }
+    // a mão de apontar sobre a feição que se escolhe (na camada em edição, o cursor é da edição)
+    mapa.ol.on('pointermove', (e) => {
+        if (e.dragging || (state.editando && state.selecionada === state.editando)) return;
+        mapa.elemento.style.cursor = sobOPonto(e.pixel) ? 'pointer' : '';
+    });
 
-    /** Destaca a feição atual (fora da edição) e devolve as outras ao estilo da camada */
+    /** Destaca a feição atual (fora da edição) e devolve a anterior ao estilo da camada */
     let destacada = null;
     function destacarAtual() {
-        if (destacada) { const { camada, item } = destacada; item.setStyle(camada); destacada = null; }
+        if (destacada) { destacada.setStyle(undefined); destacada = null; }
         const a = state.feicaoAtual, c = a && camadaPorId(a.camada), v = c && vistas.get(c.id);
-        const item = v && a.camada !== state.editando && v.itens[a.chave];
+        const item = v && v.itens && a.camada !== state.editando && v.itens[a.chave];
         if (!item) return;
-        const o = opcoesLeaflet(c);
-        destacada = { item, camada: item instanceof L.CircleMarker ? { ...o, dashArray: null, fillOpacity: 0.85 } : o };
-        item.setStyle({ color: COR_ATUAL, fillColor: COR_ATUAL, weight: o.weight + 2 });
-        item.bringToFront();
+        const o = opcoesDoEstilo(c), estilo = mapa.estilo({ ...o, color: COR_ATUAL, fillColor: COR_ATUAL, borda: COR_ATUAL, weight: o.weight + 2 });
+        estilo.setZIndex(1);   // por cima das outras da camada
+        item.setStyle(estilo);
+        destacada = item;
     }
 
-    /** z-index dos painéis pela posição na lista (o primeiro, por cima), abaixo da trilha (590) e do desenho (600+); as imagens,
+    /** Ordem no mapa pela posição na lista (o primeiro, por cima), abaixo da trilha (590) e do desenho (600+); as imagens,
      * entre o mapa base (200) e as camadas vetoriais (410+) */
     function ordenar() {
         const n = state.camadas.length;
-        state.camadas.forEach((c, i) => { mapa.getPane(vistas.get(c.id).painel).style.zIndex = String((ehImagem(c) ? 300 : 410) + n - i); });
+        state.camadas.forEach((c, i) => { const { grupo } = vistas.get(c.id); if (grupo) grupo.setZIndex((ehImagem(c) ? 300 : 410) + n - i); });
     }
 
     function enquadrarImagem(c) {
         const v = vistas.get(c.id);
-        if (v && v.fonte) mapa.fitBounds(v.fonte.limites(), { padding: [24, 24] });
-        else if (v && v.abrindo) v.abrindo.then(f => { if (f) mapa.fitBounds(f.limites(), { padding: [24, 24] }); });
+        if (v && v.fonte) mapa.enquadrar(v.fonte.limites(), { padding: 24 });
+        else if (v && v.abrindo) v.abrindo.then(f => { if (f) mapa.enquadrar(f.limites(), { padding: 24 }); });
     }
 
     function enquadrarConsulta(c) {
         const l = c.consulta.limites;
-        if (l) mapa.fitBounds([[l[1], l[0]], [l[3], l[2]]], { padding: [24, 24], maxZoom: 18 });
+        if (l) mapa.enquadrar(l, { padding: 24, maxZoom: 18 });
         else notify('O arquivo da camada não diz os limites dela.', 'aviso');
     }
 
     function enquadrar(feicoes) {
-        const b = L.geoJSON({ type: 'FeatureCollection', features: feicoes }).getBounds();
-        if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
+        const b = mapa.limitesDe(feicoes);
+        if (b) mapa.enquadrar(b, { padding: 24, maxZoom: 18 });
         else notify('A camada está vazia.', 'aviso');
     }
 
@@ -218,7 +191,6 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         state.selecionada = id;
         if (state.feicaoAtual && state.feicaoAtual.camada !== id) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
         mostrarLista();
-        interatividade();
         bus.emit('selecionada', id);
     }
 
@@ -233,7 +205,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (r !== 'sim') return;
         if (state.editando === c.id) bus.emit('encerrar-edicao');
         const v = vistas.get(c.id);
-        if (v) { if (v.grupo) mapa.removeLayer(v.grupo); vistas.delete(c.id); }
+        if (v) { if (v.grupo) mapa.ol.removeLayer(v.grupo); vistas.delete(c.id); }
         if (ehImagem(c)) apagarArquivo(c.imagem.arquivo).catch(() => {});
         if (c.consulta) apagarArquivo(c.consulta.arquivo).catch(() => {});
         state.camadas.splice(state.camadas.indexOf(c), 1);
@@ -338,8 +310,8 @@ export function iniciarCamadas(mapa, guardadas, notify) {
                 mostrarLista();
             }),
             botao('expand', 'Enquadrar', () => {
-                const b = L.latLngBounds(state.trilha.map(p => [p.lat, p.lon]));
-                if (b.isValid()) mapa.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
+                const b = mapa.caixaDe(state.trilha.map(p => [p.lon, p.lat]));
+                if (b) mapa.enquadrar(b, { padding: 24, maxZoom: 18 });
             }),
             botao('trash-can', 'Apagar', async () => {
                 const r = await perguntar({
@@ -418,7 +390,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
      * numa casa de 64 × 48; o quadro se alarga na camada mista) */
     function previa() {
         if (ehImagem(editada)) return;
-        const o = opcoesLeaflet({ ...lerCampos() }), t = editada.tipo, partes = [];
+        const o = opcoesDoEstilo({ ...lerCampos() }), t = editada.tipo, partes = [];
         const traco = `stroke="${o.color}" stroke-width="${o.weight}" stroke-linecap="${o.lineCap}"${o.dashArray ? ` stroke-dasharray="${o.dashArray}"` : ''}`;
         const x = () => 4 + partes.length * 64;
         if (t === 'poligono' || t === 'misto') partes.push(`<rect x="${x() + 6}" y="8" width="52" height="32" fill="${o.color}" fill-opacity="${o.fillOpacity}" ${traco}/>`);
@@ -560,9 +532,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             const c = { id: novoId(), nome: nomeUnico(nome, state.camadas), tipo: 'imagem', origem: 'arquivo', visivel: true, cor: '', transparencia: 0, campos: [], feicoes: [], imagem };
             imagem.arquivo = c.id;
             await guardarArquivo(c.id, arq).catch(e => notify(`${arq.name}: não foi possível guardar no navegador (${e.message}); a imagem vale só até fechar o aplicativo.`, 'erro'));
-            const painel = 'camada-' + c.id;
-            if (!mapa.getPane(painel)) mapa.createPane(painel);
-            vistas.set(c.id, { painel, arquivo: arq });
+            vistas.set(c.id, { arquivo: arq });
             adicionar(c, false);
             enquadrarImagem(c);
         } catch (err) { notify(`${arq.name}: ${err.message}`, 'erro'); }
@@ -580,7 +550,6 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     /** Pedido de seleção vindo de fora da lista (main.js, ao abrir: a primeira camada) */
     bus.on('selecionar-camada', (id) => { if (camadaPorId(id)) selecionar(id); });
     bus.on('feicao-atual', destacarAtual);
-    bus.on('ferramenta', interatividade);
     /** Botões Rótulos e Rotular medidas: liga ou desliga na camada (rotulos | medidas) e guarda */
     bus.on('alternar-rotulos', (id, chave) => {
         const c = camadaPorId(id);
@@ -604,8 +573,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         mudou();
     });
     bus.on('enquadrar-feicao', (f) => {
-        const b = L.geoJSON(f).getBounds();
-        if (b.isValid()) mapa.fitBounds(b, { padding: [48, 48], maxZoom: 18 });
+        mapa.enquadrar(mapa.limitesDe([f]), { padding: 48, maxZoom: 18 });
     });
     bus.on('trilha', () => {
         if (temTrilha() !== !!detalheTrilha) mostrarLista();

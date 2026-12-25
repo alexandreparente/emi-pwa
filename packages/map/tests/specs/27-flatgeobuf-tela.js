@@ -5,7 +5,7 @@
  * escolhida, com o mapa nela; volta ao recarregar (o arquivo guardado no aparelho); o arquivo sem índice espacial é recusado;
  * remover apaga o arquivo guardado. */
 const path = require('path');
-const { afirmar, aba } = require('../lib');
+const { afirmar, aba, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -13,16 +13,12 @@ const FIX = path.join(__dirname, '..', 'fixtures');
 module.exports = {
     nome: 'FlatGeobuf: camada de consulta, só a área visível, Editar inativo ("Apenas consulta"), pesquisa no arquivo inteiro, recarregar, remover',
     async run(ctx) {
-        const gancho = (p) => p.addInitScript(() => {
-            let l;
-            Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: (v) => { l = v; if (v && v.Map) v.Map.addInitHook(function () { window.__mapaTeste = this; }); } });
-        });
-        const { page, erros } = await abrirMapa(ctx, 1400, 850, { antes: gancho });
+        const { page, erros } = await abrirMapa(ctx, 1400, 850);
         await page.route(/tile\.openstreetmap\.org/, r => r.abort());
         const estado = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0], a = state.feicaoAtual;
-            return c ? { n: c.feicoes.length, desenhadas: document.querySelectorAll(`.leaflet-camada-${c.id}-pane path`).length, total: c.consulta && c.consulta.total,
+            return c ? { n: c.feicoes.length, desenhadas: __formas(`camada-${c.id}`).length, total: c.consulta && c.consulta.total,
                 atual: a && a.camada === c.id && c.feicoes[a.chave] ? c.feicoes[a.chave].properties.cod_imovel : null } : null;
         });
         const irPara = async (lat, lon, z) => {
@@ -90,7 +86,8 @@ module.exports = {
 
         // recarregar: o arquivo guardado abre de novo
         await page.reload();
-        await page.waitForFunction(() => !!window.__mapaTeste && document.querySelectorAll('.camada-item').length === 1);
+        await mapaPronto(page);
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await irPara(-15.7, -47.8, 15);
         await page.waitForFunction(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].feicoes.length > 0, null, { timeout: 5000 });
         e = await estado();

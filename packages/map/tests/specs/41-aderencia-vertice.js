@@ -12,7 +12,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', { name: 'q.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [quadrado(-47.95, 'A'), quadrado(-47.88, 'B')] })) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        const [a, b] = await page.evaluate(() => [...document.querySelectorAll('[class*=leaflet-camada-] path')].map(p => { const r = p.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }).sort((p, q) => p.x - q.x));
+        const [a, b] = await page.evaluate(() => [...__formas('camada-')].map(p => { const r = p.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }).sort((p, q) => p.x - q.x));
         await page.click('.camada-item[data-camada] .queue-item-name');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');

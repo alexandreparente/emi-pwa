@@ -24,6 +24,7 @@ async function abrir(ctx, { largura = 1600, altura = 1000 } = {}) {
     const erros = coletarErros(page);
     await page.goto(ctx.url + '/app.html');
     await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0, null, { timeout: 15000 });
+    await mapaPronto(page);
     return { page, erros };
 }
 
@@ -73,3 +74,55 @@ async function aba(page, nome) {
     await page.click(`.painel-aba[data-parte="${nome}"]`);
 }
 module.exports.aba = aba;
+
+/**
+ * O mapa pronto e, na página, o que os testes consultam dele (o OpenLayers desenha em canvas: não há um elemento por feição):
+ *   __formas(nome?)  as formas desenhadas pelas camadas visíveis, com getAttribute('stroke' | 'stroke-width' | 'stroke-dasharray' | 'fill' | 'fill-opacity') e
+ *                    getBoundingClientRect(). nome: o da camada do mapa ('camada-<id>', 'desenho', 'rota', ...); 'camada-': as da
+ *                    lista; 'multiplas': as feições múltiplas do desenho não selecionadas; 'vertices-excluir': os vértices marcados
+ *   __camada(nome), __base()   a camada do mapa com aquele nome e a do mapa base;  __pixel(camada, x, y) → [r, g, b, a] da imagem dela
+ *                    naquele ponto da página, ou null
+ *   __mapaTeste      { getZoom, getCenter, setView, tela } em latitude e longitude
+ */
+async function mapaPronto(page) {
+    await page.waitForSelector('#mapa .ol-viewport');
+    await page.evaluate(async () => {
+        const { mapaAberto: m } = await import('./js/mapa/mapa.js');
+        const hex = (c) => { const n = c && /rgba?\((\d+), (\d+), (\d+)/.exec(c); return n ? '#' + n.slice(1).map(v => Number(v).toString(16).padStart(2, '0')).join('') : null; };
+        const forma = (g, traco, preenche, raio) => ({
+            geometria: g,
+            getAttribute: (a) => (a === 'stroke' ? hex(traco && traco.getColor()) : a === 'fill' ? hex(preenche && preenche.getColor()) : a === 'stroke-width' ? traco && String(traco.getWidth())
+                : a === 'fill-opacity' ? preenche && preenche.getColor().replace(/.*, (.*)\)/, '$1') : a === 'stroke-dasharray' && traco && traco.getLineDash() ? traco.getLineDash().join(' ') : null),
+            getBoundingClientRect() {
+                const [o, s, l, n] = g.getExtent(), a = m.tela(m.emGraus([o, n])), b = m.tela(m.emGraus([l, s])), r = m.elemento.getBoundingClientRect();
+                return new DOMRect(r.x + a.x - raio, r.y + a.y - raio, b.x - a.x + 2 * raio, b.y - a.y + 2 * raio);
+            },
+        });
+        const daCamada = (c) => c.getSource().getFeatures().flatMap(f => {
+            const e = f.getStyle() || c.getStyle(), lista = [typeof e === 'function' ? e(f, 1) : e].flat().filter(Boolean);
+            return lista.flatMap((x, i) => {
+                const g = x.getGeometryFunction()(f), ponto = /Point/.test(g.getType()), im = x.getImage();
+                if (ponto && !im) return [];
+                const alvos = ponto && i > 0 && g.getPoints ? g.getPoints() : [g];
+                return alvos.map(y => Object.assign(forma(y, ponto ? im.getStroke() : x.getStroke(), ponto ? im.getFill() : x.getFill(), ponto ? im.getRadius() : 0), { feicao: f, apoio: i > 0, selecionada: lista.length > 1 }));
+            });
+        });
+        window.__formas = (nome = '') => {
+            const vetoriais = m.ol.getAllLayers().filter(c => c.getSource() && c.getSource().getFeatures && c.getVisible());
+            const de = (n) => vetoriais.filter(c => (c.get('nome') || '').startsWith(n)).flatMap(daCamada);
+            if (nome === 'multiplas') return de('desenho').filter(x => /Multi/.test(x.feicao.getGeometry().getType()) && !x.selecionada);
+            if (nome === 'vertices-excluir') return de('desenho').filter(x => x.apoio && x.getAttribute('stroke') === '#e52207' && x.getAttribute('fill') === '#ffffff');
+            const tracados = nome ? [] : m.ol.getInteractions().getArray().filter(i => i.finishDrawing).flatMap(i => daCamada(i.getOverlay()));
+            return [...de(nome), ...tracados];
+        };
+        window.__camada = (nome) => m.ol.getAllLayers().find(c => c.get('nome') === nome);
+        window.__base = () => m.ol.getAllLayers().find(c => !c.get('nome'));
+        window.__pixel = (camada, x, y) => { const r = m.elemento.getBoundingClientRect(), d = camada && camada.getData([x - r.x, y - r.y]); return d ? [...d] : null; };
+        window.__mapaTeste = {
+            getZoom: () => m.zoom(), setView: (c, z) => m.centrar(c, z),
+            getCenter: () => { const [lng, lat] = m.emGraus(m.ol.getView().getCenter()); return { lat, lng }; },
+            tela: (lon, lat) => { const p = m.tela([lon, lat]), r = m.elemento.getBoundingClientRect(); return [r.x + p.x, r.y + p.y]; },
+        };
+    });
+}
+module.exports.mapaPronto = mapaPronto;

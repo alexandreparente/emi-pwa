@@ -30,7 +30,7 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
  * da imagem ou da trilha); Traçar rota vale sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
  * Esc volta ao início (no modo rota, com a lista de sugestões aberta, primeiro fecha a lista).
- * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa Leaflet, a posição do GPS (gps/posicao.js) e notify.
+ * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa (mapa/mapa-ol.js), a posição do GPS (gps/posicao.js) e notify.
  * Devolve: nada.
  */
 const LIMITE = 50;
@@ -167,12 +167,9 @@ export function iniciarPesquisa(mapa, posicao, notify) {
             state.feicaoAtual = { camada: a.c.id, chave };
             bus.emit('feicao-atual', state.feicaoAtual);
         }
-        const b = L.geoJSON(a.f).getBounds();
-        if (b.isValid()) {
-            const z = Math.max(mapa.getZoom(), 16);
-            if (a.f.geometry.type === 'Point') mapa.setView(b.getCenter(), z);
-            else mapa.fitBounds(b, { padding: [48, 48], maxZoom: z });
-        }
+        const z = Math.max(mapa.zoom(), 16), g = a.f.geometry;
+        if (g.type === 'Point') mapa.centrar([g.coordinates[1], g.coordinates[0]], z);
+        else mapa.enquadrar(mapa.limitesDe([a.f]), { padding: 48, maxZoom: z });
         const bIdentificar = byId('identificar-abrir');
         if (!bIdentificar.disabled && bIdentificar.getAttribute('aria-pressed') !== 'true') bIdentificar.click();
         lista.esconder();

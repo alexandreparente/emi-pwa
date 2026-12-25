@@ -11,12 +11,11 @@ import { bus, medidor, state } from '../nucleo/aplicativo-estado.js';
  * (nucleo/gps/leituras.js), desenha a linha no mapa e guarda no navegador. Enquanto grava, pede ao navegador que mantenha a tela
  * acesa (Wake Lock) e pede de novo quando a página volta a ficar visível. Cada retomada começa um trecho novo (inicio: true).
  * A trilha aparece na lista de camadas (camadas/), que a mostra ou oculta (bus 'trilha-visivel') e apaga (bus 'limpar-trilha').
- * Recebe: o mapa Leaflet, a posição (posicao.js), a trilha guardada e notify. Devolve: nada.
+ * Recebe: o mapa (mapa/mapa-ol.js), a posição (posicao.js), a trilha guardada e notify. Devolve: nada.
  */
 export function iniciarTrilha(mapa, posicao, guardada, notify) {
-    mapa.createPane('trilha').style.zIndex = '590';
-    const linhas = L.layerGroup().addTo(mapa);
-    bus.on('trilha-visivel', (v) => { if (v) linhas.addTo(mapa); else mapa.removeLayer(linhas); });
+    const linhas = mapa.camada({ nome: 'trilha', z: 590, estilo: mapa.estilo({ color: COR_TRILHA, weight: 4, opacity: 0.85, fillOpacity: null }) });
+    bus.on('trilha-visivel', (v) => linhas.setVisible(v));
     const botao = byId('ferr-trilha');
     let tela = null, gravar = 0, novoTrecho = true;
     state.trilha = guardada;
@@ -24,8 +23,8 @@ export function iniciarTrilha(mapa, posicao, guardada, notify) {
     const trechos = () => trechosTrilha(state.trilha).map(t => t.map(p => [p.lat, p.lon]));
 
     function desenhar() {
-        linhas.clearLayers();
-        trechos().forEach(t => L.polyline(t, { pane: 'trilha', color: COR_TRILHA, weight: 4, opacity: 0.85, interactive: false }).addTo(linhas));
+        linhas.getSource().clear();
+        linhas.getSource().addFeatures(trechosTrilha(state.trilha).map(t => mapa.ler({ type: 'LineString', coordinates: t.map(p => [p.lon, p.lat]) })));
     }
 
     function texto() {

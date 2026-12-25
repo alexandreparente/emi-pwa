@@ -18,7 +18,7 @@ module.exports = {
             const f = state.rascunho.find(x => x.geometry.type === 'Polygon');
             return f ? f.geometry.coordinates[0].length - 1 : 0;
         });
-        const marcas = () => page.evaluate(() => [...document.querySelectorAll('.leaflet-vertices-excluir-pane path')].map(p => {
+        const marcas = () => page.evaluate(() => [...__formas('vertices-excluir')].map(p => {
             const r = p.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2];
         }));
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
@@ -38,7 +38,7 @@ module.exports = {
         afirmar.ok(await page.isDisabled('#ferr-vertice'), 'Excluir vértice inativo sem feição selecionada');
 
         // seleciona tocando perto do vértice A, dentro do polígono
-        const m = await page.evaluate(() => { const r = document.querySelector('.leaflet-container path').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+        const m = await page.evaluate(() => { const r = __formas()[0].getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
         await tocar([m.x + m.w * 0.85, m.y + m.h * 0.6]);
         afirmar.ok(!(await page.isDisabled('#ferr-vertice')), 'Excluir vértice ativo com o polígono selecionado');
         await page.click('#ferr-vertice');

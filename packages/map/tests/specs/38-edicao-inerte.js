@@ -18,7 +18,7 @@ module.exports = {
             const nome = (id) => (state.camadas.find(c => c.id === id) || {}).nome || null;
             return { editando: nome(state.editando), selecionada: nome(state.selecionada), atual: state.feicaoAtual && { camada: nome(state.feicaoAtual.camada), chave: state.feicaoAtual.chave },
                 ferramenta: state.ferramenta, rascunho: state.rascunho.map(f => f.properties.nome), pendente: state.pendente }; });
-        const laranjas = () => page.evaluate((c) => [...document.querySelectorAll('.leaflet-container path')].filter(p => (p.getAttribute('stroke') || '').toLowerCase() === c).length, LARANJA);
+        const laranjas = () => page.evaluate((c) => [...__formas()].filter(p => (p.getAttribute('stroke') || '').toLowerCase() === c).length, LARANJA);
         const visivel = (id) => page.isVisible(id);
         // a azul (embaixo) é grande; a amarela, menor, por cima do meio dela
         await page.setInputFiles('#camadas-arquivo', { name: 'azul.geojson', mimeType: 'application/geo+json', buffer: geo([quadrado(-47.95, -15.85, 0.1, 'Azul 1')]) });
@@ -28,20 +28,20 @@ module.exports = {
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
         const meio = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            const id = state.camadas.find(c => c.nome === 'amarela').id, r = document.querySelector(`.leaflet-camada-${id}-pane path`).getBoundingClientRect();
+            const id = state.camadas.find(c => c.nome === 'amarela').id, r = __formas(`camada-${id}`)[0].getBoundingClientRect();
             return [r.x + r.width / 2, r.y + r.height / 2]; });
 
         // edita a amarela, seleciona a feição e muda um atributo (mudança não salva)
         await page.click('.camada-item[data-camada]:has-text("amarela") .queue-item-name');
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao');
+        afirmar.ok((await laranjas()) > 0, 'em edição, o desenho em laranja');
         await ligarSelecionar(page);
         await page.mouse.click(...meio);
         await page.waitForTimeout(300);
         const sel = (await estado()).atual;
         afirmar.ok(sel && sel.camada === 'amarela', 'feição da amarela selecionada no desenho');
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { nome: 'Amarela mudada' }); });
-        afirmar.ok((await laranjas()) > 0, 'em edição, o desenho em laranja');
 
         // seleciona a azul na lista: a amarela segue em edição, inerte
         await page.click('.camada-item[data-camada]:has-text("azul") .queue-item-name');
@@ -70,7 +70,8 @@ module.exports = {
         e = await estado();
         afirmar.ok(e.atual && e.atual.camada === 'amarela' && e.atual.chave === sel.chave, 'a feição que estava selecionada volta selecionada: ' + JSON.stringify(e.atual));
         afirmar.ok(await visivel('#ferr-salvar') && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
-        afirmar.ok((await laranjas()) > 0, 'o desenho volta ao laranja');
+        // a feição volta selecionada: no vermelho da seleção (o laranja é o das não selecionadas)
+        afirmar.ok(await page.evaluate(() => __formas('desenho').some(p => p.getAttribute('stroke') === '#e52207')), 'o desenho volta às cores da edição');
         await page.keyboard.press('Control+z');
         await page.waitForTimeout(200);
         afirmar.igual((await estado()).rascunho, ['Amarela 1'], 'na amarela, Ctrl+Z desfaz a mudança (o histórico ficou)');

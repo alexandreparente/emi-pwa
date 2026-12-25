@@ -2,7 +2,7 @@
  * a barra flutuante e a janela de Configurações; em tela pequena, a barra lateral se esconde, a caixa fica recolhida (entra pela direita, como a barra lateral) e
  * a barra flutuante desce. */
 const fs = require('fs'), path = require('path');
-const { afirmar, RAIZ } = require('../lib');
+const { afirmar, RAIZ, mapaPronto } = require('../lib');
 
 /** Abre o app numa página nova (navegador limpo: dicas desligadas); { dicas: true } liga Habilitar dicas nesta página */
 async function abrirMapa(ctx, largura, altura, { dicas = false, antes = null } = {}) {
@@ -12,7 +12,7 @@ async function abrirMapa(ctx, largura, altura, { dicas = false, antes = null } =
     page.on('pageerror', e => erros.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|Failed to load resource/.test(m.text())) erros.push(m.text()); });
     await page.goto(ctx.url + '/app.html');
-    await page.waitForSelector('.leaflet-container');
+    await mapaPronto(page);
     await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
     if (dicas) await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); state.preferencias.dicas = true; });
     return { page, erros };
@@ -30,7 +30,7 @@ module.exports = {
             const card = document.querySelector('.caixa-ferramentas'), caixa = card.getBoundingClientRect();
             const botoes = [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.getBoundingClientRect());
             return {
-                zoomLeaflet: !!document.querySelector('.leaflet-control-zoom'), versao: document.querySelector('.brand-sub').textContent,
+                zoomLeaflet: !!document.querySelector('.ol-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
                 direita: (() => { const pq = document.getElementById('pesquisa').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
                     zbb = document.querySelector('.mapa-flutuante .toolbar-btn').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
@@ -76,7 +76,7 @@ module.exports = {
         await page.click('#settings-tab-mapabase');
         const lista = () => page.evaluate(() => ({ itens: [...document.querySelectorAll('#settings-mapabase-list .queue-item')].map(i => i.querySelector('.queue-item-name').textContent + (i.classList.contains('active') ? '*' : '') + (i.classList.contains('is-fixed') ? '🔒' : '')),
             contagem: document.getElementById('settings-mapabase-count').textContent, msg: document.getElementById('settings-mapabase-msg').textContent, base: document.getElementById('mapa').dataset.mapaBase,
-            blocos: document.querySelectorAll('.leaflet-tile-pane .leaflet-layer').length, url: (document.querySelector('.leaflet-tile-pane img') || {}).src || '' }));
+            blocos: __base() ? 1 : 0, url: ((__base() && __base().getSource().getUrls()) || [''])[0] }));
         afirmar.igual((await lista()).itens, ['OpenStreetMap*🔒'], 'aba Mapa base: OpenStreetMap em uso, do aplicativo');
         await page.fill('#settings-mapabase-nome', 'Teste');
         await page.fill('#settings-mapabase-url', 'http://exemplo.org/{z}/{x}/{y}.png');
@@ -87,7 +87,8 @@ module.exports = {
         await page.click('#settings-mapabase-add');
         let l = await lista();
         afirmar.ok(l.itens.join() === 'OpenStreetMap🔒,Teste*' && l.contagem === 'Mapas base (2)' && /^u-/.test(l.base) && l.blocos === 1 && /exemplo\.org\/blocos/.test(l.url), 'cadastrado e em uso; o mapa trocou: ' + JSON.stringify(l));
-        afirmar.ok(await page.evaluate(() => document.querySelector('.leaflet-control-attribution').textContent.includes('© Exemplo')), 'crédito do mapa base cadastrado no mapa');
+        await page.waitForTimeout(100);   // o crédito entra no quadro seguinte
+        afirmar.ok(await page.evaluate(() => document.querySelector('.ol-attribution').textContent.includes('© Exemplo')), 'crédito do mapa base cadastrado no mapa');
         await page.click('#settings-mapabase-list .queue-item:first-child');
         l = await lista();
         afirmar.ok(l.itens.join() === 'OpenStreetMap*🔒,Teste' && l.base === 'osm' && /openstreetmap/.test(l.url), 'tocar no item o põe em uso: ' + JSON.stringify(l));
@@ -211,12 +212,12 @@ module.exports = {
         // posição do GPS no mapa: o ícone location-crosshairs
         const p3 = await ctx.browser.newPage({ viewport: { width: 1000, height: 700 }, permissions: ['geolocation'], geolocation: { latitude: -7.1, longitude: -34.9, accuracy: 5 } });
         await p3.goto(ctx.url + '/app.html');
-        await p3.waitForSelector('.leaflet-container');
+        await mapaPronto(p3);
         const chave = () => p3.evaluate(() => ({ ligado: document.getElementById('gps-switch').checked, dica: (x => x.title || x.dataset.dica || '')(document.querySelector('.gps-chave')),
-            ponto: !!document.querySelector('.leaflet-gps-pane .marca-gps'), trilha: document.getElementById('ferr-trilha').getAttribute('aria-pressed') }));
+            ponto: !!document.querySelector('.marca-gps'), trilha: document.getElementById('ferr-trilha').getAttribute('aria-pressed') }));
         // Minha posição liga o GPS, e o switch liga junto; a precisão fica na dica do switch
         await p3.click('#mapa-posicao');
-        await p3.waitForSelector('.leaflet-gps-pane .marca-gps .icone-location-crosshairs');
+        await p3.waitForSelector('.marca-gps .icone-location-crosshairs');
         let g = await chave();
         afirmar.ok(g.ligado && /^GPS ligado: precisão ±5,0 m\n/.test(g.dica) && /UTM 25S/.test(g.dica), 'Minha posição liga o switch; dica com a precisão: ' + JSON.stringify(g));
         // o switch desliga e liga
@@ -224,7 +225,7 @@ module.exports = {
         g = await chave();
         afirmar.ok(!g.ligado && !g.ponto && g.dica.startsWith('GPS desligado'), 'switch desliga o GPS (some o ponto): ' + JSON.stringify(g));
         await p3.click('label[for="gps-switch"]');
-        await p3.waitForSelector('.leaflet-gps-pane .marca-gps');
+        await p3.waitForSelector('.marca-gps');
         afirmar.ok((await chave()).ligado, 'switch liga o GPS');
         // com a trilha gravando, desligar pergunta antes: Continuar gravando mantém; Desligar o GPS para a trilha
         if (!(await p3.isVisible('#ferr-trilha'))) await p3.click('#ferr-ferramentas');
@@ -249,7 +250,7 @@ module.exports = {
         // permissão negada: o switch volta a desligado e aparece um aviso
         const p4 = await ctx.browser.newPage({ viewport: { width: 1000, height: 700 } });
         await p4.goto(ctx.url + '/app.html');
-        await p4.waitForSelector('.leaflet-container');
+        await mapaPronto(p4);
         await p4.context().clearPermissions();
         await p4.click('label[for="gps-switch"]');
         await p4.waitForFunction(() => !document.getElementById('gps-switch').checked && /permissão/.test(document.body.textContent));
@@ -259,7 +260,7 @@ module.exports = {
         for (const [width, height] of [[1440, 900], [375, 740]]) {
             const p5 = await ctx.browser.newPage({ viewport: { width, height } });
             await p5.goto(ctx.url + '/app.html');
-            await p5.waitForSelector('.leaflet-container');
+            await mapaPronto(p5);
             const f = await p5.evaluate(() => {
                 const e = document.getElementById('exportar-btn').getBoundingClientRect(), s = document.querySelector('.gps-chave').getBoundingClientRect(),
                     r = document.querySelector('.app-footer').getBoundingClientRect();

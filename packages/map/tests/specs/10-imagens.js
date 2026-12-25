@@ -4,7 +4,7 @@
  * recorte "só o mapa", o PDF sem georreferência, a ordem (imagens entre o mapa base e as camadas vetoriais, subir e descer
  * só entre as imagens), a transparência, a volta depois de recarregar (arquivo guardado no navegador) e a remoção. */
 const path = require('path');
-const { afirmar } = require('../lib');
+const { afirmar, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -13,14 +13,8 @@ const GEOJSON = { type: 'FeatureCollection', features: [{ type: 'Feature', prope
 /** Cores ao longo da linha horizontal do centro do mapa, lidas dos blocos (canvas) da camada de imagem `id` */
 const linhaCentral = (page, id) => page.evaluate((id) => {
     const m = document.getElementById('mapa').getBoundingClientRect(), y = m.y + m.height / 2;
-    const blocos = [...document.querySelectorAll(`.leaflet-camada-${id}-pane canvas.bloco-imagem`)].map(c => ({ c, r: c.getBoundingClientRect() }));
-    const pts = [];
-    for (let x = Math.ceil(m.x); x < m.right; x += 2) {
-        const b = blocos.find(({ r }) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
-        if (!b) { pts.push([x, 0, 0, 0, 0]); continue; }
-        const px = Math.floor((x - b.r.left) * b.c.width / b.r.width), py = Math.floor((y - b.r.top) * b.c.height / b.r.height);
-        pts.push([x, ...b.c.getContext('2d').getImageData(px, py, 1, 1).data]);
-    }
+    const camada = __camada('camada-' + id), pts = [];
+    for (let x = Math.ceil(m.x); x < m.right; x += 2) pts.push([x, ...(__pixel(camada, x, y) || [0, 0, 0, 0])]);
     return pts;
 }, id);
 
@@ -50,7 +44,7 @@ module.exports = {
         const camadas = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas.map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, imagem: c.imagem, transparencia: c.transparencia,
-                z: Number((document.querySelector(`.leaflet-camada-${c.id}-pane`) || { style: {} }).style.zIndex) }));
+                z: __camada('camada-' + c.id)?.getZIndex() }));
         });
         const linhas = () => page.$$eval('.camada-item', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
 
@@ -156,11 +150,12 @@ module.exports = {
         await page.fill('#camada-transparencia', '40');
         await page.click('#camada-salvar');
         await page.waitForTimeout(200);
-        const op = await page.evaluate((id) => getComputedStyle(document.querySelector(`.leaflet-camada-${id}-pane .leaflet-layer`)).opacity, tif);
+        const op = await page.evaluate((id) => String(__camada('camada-' + id).getOpacity()), tif);
         afirmar.igual(op, '0.6', 'opacidade da ortofoto');
 
         // recarregar: as imagens voltam do navegador (arquivo guardado), com recorte e transparência
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         cs = await camadas();
         afirmar.ok(cs[1].id === tif && cs[1].transparencia === 40 && cs[2].imagem.recorte === 'mapa', 'camadas de imagem restauradas: ' + JSON.stringify(cs.map(c => [c.nome, c.transparencia])));
@@ -177,7 +172,7 @@ module.exports = {
         const r = await page.evaluate(async (id) => {
             const { lerArquivo } = await import('./js/persistencia/arquivos.js');
             await new Promise(ok => setTimeout(ok, 200));
-            return { arquivo: await lerArquivo(id), blocos: document.querySelectorAll(`.leaflet-camada-${id}-pane canvas`).length };
+            return { arquivo: await lerArquivo(id), blocos: __camada('camada-' + id) ? 1 : 0 };
         }, pdf);
         afirmar.ok(!r.arquivo && r.blocos === 0, 'GeoPDF removido do mapa e do navegador: ' + JSON.stringify(r));
         afirmar.semErros(erros);

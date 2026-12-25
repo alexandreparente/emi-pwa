@@ -31,7 +31,7 @@ module.exports = {
         // pontos da tela: só A, comum (A e B) e C
         const r = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            return [...document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`)].map(p => p.getBoundingClientRect().toJSON());
+            return [...__formas(`camada-${state.camadas[0].id}`)].map(p => p.getBoundingClientRect().toJSON());
         });
         // A e B têm a mesma altura; A começa mais à esquerda; C é o menor
         const [ra, , rc] = r;

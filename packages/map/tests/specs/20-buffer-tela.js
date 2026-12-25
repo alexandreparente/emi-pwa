@@ -62,7 +62,7 @@ module.exports = {
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar"]');
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) .queue-item-name');   // o menu de feição vale para a camada selecionada
         await page.waitForTimeout(500);
-        const r = await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].map(p => p.getBoundingClientRect().toJSON()).find(x => x.width > 0));
+        const r = await page.evaluate(() => [...__formas('camada-')].map(p => p.getBoundingClientRect().toJSON()).find(x => x.width > 0));
         await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2, { button: 'right' });
         await page.click('.menu-contexto .br-item:has-text("Criar buffer")');
         await page.waitForSelector('#buffer-dialog[open]');

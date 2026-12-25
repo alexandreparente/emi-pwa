@@ -35,7 +35,7 @@ module.exports = {
         await page.waitForFunction(async () => (await (await caches.open('emimap-ladrilhos')).keys()).length > 0, null, { timeout: 15000 });
         const guardados = await page.evaluate(async () => (await (await caches.open('emimap-ladrilhos')).keys()).map(r => r.url));
         afirmar.ok(guardados.every(u => u.startsWith('https://tile.openstreetmap.org/')), `${guardados.length} ladrilhos guardados`);
-        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-tile-container img')].some(i => i.src.startsWith('blob:') && i.complete && i.naturalWidth === 1)), 'ladrilhos na tela pela cópia buscada');
+        afirmar.ok(await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return !!__pixel(__base(), m.x + m.width / 2, m.y + m.height / 2); }), 'ladrilhos na tela pela cópia buscada');
 
         // sem rede: o guardado vem da cópia; o que não foi visto falha
         rede = false;

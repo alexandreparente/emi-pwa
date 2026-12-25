@@ -3,7 +3,7 @@
  * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
  * padrão) muda na hora; a da feição selecionada (vermelho por padrão) também muda na hora;
  * Restaurar padrões volta às opções iniciais. */
-const { afirmar } = require('../lib');
+const { afirmar, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
@@ -25,7 +25,7 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', { name: 'q.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [quadrado] })) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        const caixa = () => page.evaluate(() => { const b = document.querySelector('[class*=leaflet-camada-] path').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+        const caixa = () => page.evaluate(() => { const b = __formas('camada-')[0].getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
         let r = await caixa();
         await page.click('.camada-item[data-camada] .queue-item-name');
         await page.click('#ferr-editar');
@@ -43,7 +43,7 @@ module.exports = {
         afirmar.ok(mesmoPonto(com, [-47.95, -15.85]), 'com aderência, o ponto cai no vértice do quadrado: ' + JSON.stringify(com));
 
         // cor da feição em edição: muda na hora (o desenho redesenha)
-        const cores = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.leaflet-container path')].map(p => (p.getAttribute('stroke') || '').toLowerCase()))]);
+        const cores = () => page.evaluate(() => [...new Set([...__formas()].map(p => (p.getAttribute('stroke') || '').toLowerCase()))]);
         afirmar.ok((await cores()).includes('#ff7a00'), 'em edição, laranja por padrão: ' + (await cores()).join());
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
@@ -97,6 +97,7 @@ module.exports = {
         afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#e52207', aderenciaGps: false }, 'aderência ligada e distância de 10 px nas preferências');
         await page.waitForTimeout(300);
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
         afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#e52207', aderenciaGps: false }, 'guardadas ao abrir de novo');

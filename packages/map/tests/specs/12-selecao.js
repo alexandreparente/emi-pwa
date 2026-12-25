@@ -27,7 +27,7 @@ module.exports = {
         /** Pontos na tela: só A (quarto esquerdo), A sob B (meio da sobreposição), só B e fora */
         const pts = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            const r = (nome) => document.querySelector(`.leaflet-camada-${state.camadas.find(c => c.nome === nome).id}-pane path`).getBoundingClientRect();
+            const r = (nome) => __formas(`camada-${state.camadas.find(c => c.nome === nome).id}`)[0].getBoundingClientRect();
             const a = r('quad-a'), b = r('quad-b'), y = a.y + a.height / 2;
             return { soA: [a.x + a.width * 0.2, y], sobreposta: [a.x + a.width * 0.75, y], soB: [b.right - b.width * 0.2, y], fora: [a.x - 60, y] };
         });

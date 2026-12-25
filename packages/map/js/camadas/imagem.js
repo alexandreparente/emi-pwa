@@ -1,3 +1,4 @@
+import { ImageTile, TileLayer, boundingExtent, createXYZ, transformExtent } from '../../vendor/ol/ol.min.js';
 import { abrirTiff, lerRecorte } from '#nucleo/raster/cog.js';
 import { DEF_GEO, DEF_MERCATOR, defDaImagem } from '#nucleo/raster/crs.js';
 import { warpMalha } from '#nucleo/raster/warp.js';
@@ -7,17 +8,17 @@ import { abrirPdf, carregarPdfJs } from '../catalogos/pdfjs.js';
 
 /**
  * Camadas de imagem do EMIMap: GeoTIFF/COG (geotiff.js) e GeoPDF (georreferência pela pdf-lib, desenho pelo PDF.js), postas
- * sobre o mapa base como uma camada de blocos do Leaflet (GridLayer). Cada bloco é desenhado sob demanda, na resolução do
+ * sobre o mapa base como uma camada de ladrilhos do OpenLayers (ImageTile). Cada bloco é desenhado sob demanda, na resolução do
  * zoom: do GeoTIFF sai só o trecho do nível (overview) que basta; do PDF, só o pedaço da página que cai no bloco, desenhado
  * na escala certa (nítido ao aproximar, sem guardar a página inteira em alta resolução). Os dois são reprojetados para o
  * Web Mercator do mapa pela malha esparsa (nucleo/raster/warp.js, proj4). O GeoPDF mostra a folha inteira (margens, legenda),
  * posta e girada pela georreferência do quadro escolhido, ou só o quadro do mapa (recorte).
  *
  *   await lerQuadrosPdf(blob)                 → { quadros, paginas, terrago } (nucleo/geopdf/georref.js)
- *   await abrirFonte(blob, imagem)            → fonte { limites(recorte) → L.LatLngBounds, recorte, desenharBloco(…) }
- *   criarCamadaImagem(fonte, { pane, opacity }) → L.GridLayer
+ *   await abrirFonte(blob, imagem)            → fonte { limites(recorte) → [oeste, sul, leste, norte], recorte, desenharBloco(…) }
+ *   criarCamadaImagem(fonte, { z, aoErro }) → TileLayer
  * `imagem` = { formato: 'pdf' | 'tif', quadro (índice em quadros), recorte: 'folha' | 'mapa' }.
- * Bibliotecas globais: L (Leaflet), proj4, jsts, GeoTIFF; PDFLib e pdfjsLib são carregadas na primeira vez.
+ * Bibliotecas globais: proj4, jsts, GeoTIFF; PDFLib e pdfjsLib são carregadas na primeira vez.
  */
 const TAM = 256;
 /** Lado máximo (px) do pedaço da página desenhado para um bloco: limita a memória no celular */
@@ -35,10 +36,9 @@ export async function lerQuadrosPdf(blob) {
     return lerGeoPdf(PDFLib, new Uint8Array(await blob.arrayBuffer()));
 }
 
-/** Caixa (lat/lon) de um contorno dado por pontos de borda */
+/** Caixa [oeste, sul, leste, norte] de um contorno dado por pontos de borda */
 function caixa(pontosLonLat) {
-    const ok = pontosLonLat.filter(([lon, lat]) => isFinite(lon) && isFinite(lat));
-    return L.latLngBounds(ok.map(([lon, lat]) => [lat, lon]));
+    return boundingExtent(pontosLonLat.filter(([lon, lat]) => isFinite(lon) && isFinite(lat)));
 }
 
 /** Pontos ao longo das bordas de um retângulo [x0, y0, x1, y1] (para a caixa seguir a reprojeção) */
@@ -121,20 +121,25 @@ async function fontePdf(blob, imagem) {
 
 export const abrirFonte = (blob, imagem) => (imagem.formato === 'pdf' ? fontePdf(blob, imagem) : fonteTif(blob));
 
-/** Camada de blocos do Leaflet que pede cada bloco à fonte (em Web Mercator), na densidade da tela */
-export function criarCamadaImagem(fonte, { pane, opacity, aoErro = () => {} }) {
-    const Grade = L.GridLayer.extend({
-        createTile(coords, done) {
-            const bloco = L.DomUtil.create('canvas', 'bloco-imagem');
-            const k = telaDensa(), tam = this.getTileSize();
-            bloco.width = Math.round(tam.x * k); bloco.height = Math.round(tam.y * k);
-            const nw = L.CRS.EPSG3857.project(this._map.unproject(coords.scaleBy(tam), coords.z));
-            const se = L.CRS.EPSG3857.project(this._map.unproject(coords.add([1, 1]).scaleBy(tam), coords.z));
-            fonte.desenharBloco([nw.x, se.y, se.x, nw.y], bloco.width, bloco.height, () => bloco.isConnected)
-                .then(img => { if (img) bloco.getContext('2d').putImageData(img, 0, 0); done(null, bloco); })
-                .catch(e => { aoErro(e); done(null, bloco); });
+const extensao = (fonte) => transformExtent(fonte.limites(), 'EPSG:4326', 'EPSG:3857');
+
+/** Camada do OpenLayers que pede cada bloco à fonte (em Web Mercator), na densidade da tela */
+export function criarCamadaImagem(fonte, { z, aoErro = () => {} }) {
+    const tileGrid = createXYZ({ maxZoom: 24, tileSize: TAM }), lado = Math.round(TAM * telaDensa());
+    const criarFonte = () => new ImageTile({
+        tileGrid, tileSize: lado, transition: 0,
+        async loader(nivel, x, y, { signal }) {
+            const bloco = document.createElement('canvas');
+            bloco.width = bloco.height = lado;
+            try {
+                const img = await fonte.desenharBloco(tileGrid.getTileCoordExtent([nivel, x, y]), lado, lado, () => !signal?.aborted);
+                if (img) bloco.getContext('2d').putImageData(img, 0, 0);
+            } catch (e) { aoErro(e); }
             return bloco;
         },
     });
-    return new Grade({ pane, opacity, tileSize: TAM, bounds: fonte.limites(), keepBuffer: 1, updateWhenZooming: false, maxZoom: 24 });
+    const camada = new TileLayer({ source: criarFonte(), extent: extensao(fonte), zIndex: z });
+    /** O recorte da fonte mudou (folha ou só o mapa): a área e os blocos são outros */
+    const refazer = () => { camada.setExtent(extensao(fonte)); camada.setSource(criarFonte()); };
+    return { camada, refazer };
 }

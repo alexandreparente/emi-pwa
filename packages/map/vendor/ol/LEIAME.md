@@ -14,4 +14,5 @@ repositório, com o `entrada.txt` desta pasta copiado como `entrada.js`:
     npm install ol@10.11.0 esbuild@0.28.2
     npx esbuild entrada.js --bundle --format=esm --minify --legal-comments=inline --outfile=ol.min.js
 
-Uso: só o protótipo de edição com OpenLayers do EMIMap (`prototipo-ol.html`).
+Uso: o mapa do EMIMap (`js/mapa/`), as imagens (`js/camadas/imagem.js`), a posição do GPS (`js/gps/posicao.js`) e a edição
+(`js/edicao/desenho-ol.js`).

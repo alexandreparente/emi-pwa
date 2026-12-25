@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar, aba, escolher } = require('../lib');
+const { afirmar, ligarSelecionar, aba, escolher, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -53,7 +53,7 @@ module.exports = {
         await page.click('#ferr-dividir');
         await page.mouse.click(cx, m.y + 20); await page.waitForTimeout(200);
         await page.mouse.move(cx + 3, m.y + m.h / 2); await page.waitForTimeout(200);
-        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke') === '#e52207' && p.getAttribute('stroke-dasharray') === '8 6')), 'linha de corte tracejada');
+        afirmar.ok(await page.evaluate(() => [...__formas()].some(p => p.getAttribute('stroke') === '#e52207' && p.getAttribute('stroke-dasharray') === '8 6')), 'linha de corte tracejada');
         await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(200);
         await page.mouse.click(cx + 5, m.y + m.h - 20); await page.waitForTimeout(500);
         afirmar.ok((await estado()).n === 2 && (await estado()).ferramenta === 'selecionar', 'dividido em 2, volta a Selecionar');
@@ -63,10 +63,10 @@ module.exports = {
         await page.mouse.click(cx - 100, cy); await page.waitForTimeout(300);
         await page.click('#ferr-unir');
         await page.waitForTimeout(300);
-        const cores = await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].map(p => p.getAttribute('stroke')).filter(c => ['#9e9e9e', '#e52207'].includes(c)).sort());
+        const cores = await page.evaluate(() => [...__formas()].map(p => p.getAttribute('stroke')).filter(c => ['#9e9e9e', '#e52207'].includes(c)).sort());
         afirmar.igual(cores, ['#9e9e9e', '#e52207'], 'em Unir, o polígono escolhido em destaque e o outro acinzentado');
         await page.mouse.click(cx + 100, cy); await page.waitForTimeout(500);
-        afirmar.ok(!(await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].some(p => p.getAttribute('stroke') === '#9e9e9e'))), 'depois de unir, nada acinzentado');
+        afirmar.ok(!(await page.evaluate(() => [...__formas()].some(p => p.getAttribute('stroke') === '#9e9e9e'))), 'depois de unir, nada acinzentado');
         afirmar.igual((await estado()).n, 1, 'unido');
         afirmar.ok(/mesclados: 122,1[78] ha/.test(await toast()), 'a união tem a área original');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(200);
@@ -165,7 +165,7 @@ module.exports = {
         await page.click('#camada-salvar');
         const estilo = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            const c = state.camadas[0], p = document.querySelector(`.leaflet-camada-${c.id}-pane path`);
+            const c = state.camadas[0], p = __formas(`camada-${c.id}`)[0];
             return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
         });
         afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, traco: 'tracejado', transparencia: 60, mapa: ['#00ff00', '4', '16 12', '0.4'] }, 'estilo salvo e aplicado no mapa');
@@ -212,7 +212,8 @@ module.exports = {
         fs.writeFileSync(arq, KML);
         await page.setInputFiles('#camadas-arquivo', arq);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
-        const alvo = await page.evaluate(() => { const r = document.querySelector('[class*="leaflet-camada-"] path').getBoundingClientRect(); return [r.x + r.width / 2 + 20, r.y + r.height / 2 + 20]; });
+        await page.waitForTimeout(100);   // o quadro com o mapa enquadrado
+        const alvo = await page.evaluate(() => { const r = __formas('camada-')[0].getBoundingClientRect(); return [r.x + r.width / 2 + 20, r.y + r.height / 2 + 20]; });
         afirmar.igual(await menu(...alvo), ['Propriedades', 'Copiar coordenada daqui', 'Copiar feição', 'Criar centroide', 'Criar buffer', 'Criar camada da seleção'], 'menu da feição da camada selecionada, fora da edição (com Criar camada da seleção, sem Excluir feição)');
         await itemMenu('Propriedades');
         await page.waitForSelector('.propriedades-dialog[open]');
@@ -254,7 +255,7 @@ module.exports = {
         // guardar e ler de novo; exportar a camada selecionada
         await page.waitForTimeout(300);
         await page.reload();
-        await page.waitForSelector('.leaflet-container');
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length >= 3);
         afirmar.igual((await estado()).camadas, ['fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camadas voltam ao recarregar');
         await page.click('.camada-item[data-camada]:nth-child(3) .queue-item-name');
@@ -278,10 +279,10 @@ module.exports = {
         afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         afirmar.igual((await tabela()).atual, 0, 'linha escolhida = feição atual');
-        afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('[class*="leaflet-camada-"] path')].some(p => p.getAttribute('stroke') === '#e52207')), 'feição atual destacada no mapa');
+        afirmar.ok(await page.evaluate(() => [...__formas('camada-')].some(p => p.getAttribute('stroke') === '#e52207')), 'feição atual destacada no mapa');
         // Enquadrar feição: tocar na linha não move o mapa; o botão (ativo com a feição escolhida) a enquadra
         // (a feição destacada é o caminho vermelho; o tamanho dele na tela mostra o enquadramento)
-        const destaque = () => page.evaluate(() => { const p = [...document.querySelectorAll('[class*="leaflet-camada-"] path')].find(x => x.getAttribute('stroke') === '#e52207');
+        const destaque = () => page.evaluate(() => { const p = [...__formas('camada-')].find(x => x.getAttribute('stroke') === '#e52207');
             const r = p.getBoundingClientRect(); return Math.round(Math.max(r.width, r.height)); });
         await page.focus('#mapa');
         for (let i = 0; i < 4; i++) { await page.keyboard.press('Minus'); await page.waitForTimeout(350); }
@@ -364,7 +365,7 @@ module.exports = {
         // Criar camada da seleção: a feição em edição vai para uma camada nova; a original não muda
         await page.click('#ferr-editar');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
-        const alvoLote = await page.evaluate(() => { const r = [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#ff7a00').map(p => p.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.x + r.width / 2, r.y + r.height / 2]; });
+        const alvoLote = await page.evaluate(() => { const r = [...__formas()].filter(p => p.getAttribute('stroke') === '#ff7a00').map(p => p.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.x + r.width / 2, r.y + r.height / 2]; });
         await menu(...alvoLote);
         await itemMenu('Criar camada da seleção');
         await page.waitForTimeout(300);

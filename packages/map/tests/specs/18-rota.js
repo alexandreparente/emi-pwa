@@ -5,7 +5,7 @@
  * inverter, fechar; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
  * recarregar e calcular de novo com a rede guardada; remover a rede. */
 const path = require('path');
-const { afirmar, modulo, RAIZ } = require('../lib');
+const { afirmar, modulo, RAIZ, mapaPronto } = require('../lib');
 
 const A = { lat: 43.7384, lng: 7.4246 }, B = { lat: 43.7325, lng: 7.4189 };   // o exemplo do roadgraph-router: 1210 m de carro
 
@@ -58,7 +58,7 @@ module.exports = {
         page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|Failed to load resource/.test(m.text())) erros.push(m.text()); });
         const abrir = async () => {
             await page.goto(ctx.url + '/app.html');
-            await page.waitForSelector('.leaflet-container');
+            await mapaPronto(page);
             await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
         };
         await abrir();
@@ -110,7 +110,7 @@ module.exports = {
         await page.keyboard.press('Enter');
         const carro = await esperarResumo('');
         afirmar.ok(/^1,2 km · \d+ min \(carro\)$/.test(carro) && (await estado()).destino === 'Praça', 'do GPS até a Praça, de carro: ' + carro);
-        afirmar.ok(await page.$('.rota-linha') && (await page.$$('.rota-marca')).length === 2, 'rota e marcas A e B no mapa');
+        afirmar.ok(await page.evaluate(() => __formas('rota').length > 0) && (await page.$$('.rota-marca')).length === 2, 'rota e marcas A e B no mapa');
 
         await page.click('.rota-perfil[data-perfil="truck"]');
         const caminhao = await esperarResumo(carro);
@@ -120,7 +120,7 @@ module.exports = {
         await page.waitForSelector('#rota-resultado:not([hidden])');
         await page.click('#pesquisa-limpar');
         e = await estado();
-        afirmar.ok(e.modo === 'inicio' && await page.isVisible('#pesquisa-nome') && !(await page.$('.rota-linha')), '× fecha a rota e volta ao início');
+        afirmar.ok(e.modo === 'inicio' && await page.isVisible('#pesquisa-nome') && await page.evaluate(() => __formas('rota').length === 0), '× fecha a rota e volta ao início');
 
         // origem e destino marcados no mapa (uma camada com a linha A–B dá a posição deles na tela)
         await page.evaluate(async ([a, b]) => {
@@ -133,9 +133,9 @@ module.exports = {
             return page.evaluate(async () => {
                 const { state } = await import('./js/nucleo/aplicativo-estado.js');
                 const cor = state.camadas.find(c => c.nome === 'Teste').cor.toLowerCase();
-                const r = [...document.querySelectorAll('.leaflet-container path')].find(p => (p.getAttribute('stroke') || '').toLowerCase() === cor).getBoundingClientRect();
+                const r = [...__formas()].find(p => (p.getAttribute('stroke') || '').toLowerCase() === cor).getBoundingClientRect();
                 const a = { x: r.right, y: r.top }, b = { x: r.left, y: r.bottom };
-                const livre = (p) => document.elementFromPoint(p.x, p.y)?.closest('.leaflet-container') && !document.elementFromPoint(p.x, p.y).closest('.pesquisa, .caixa-ferramentas');
+                const livre = (p) => document.elementFromPoint(p.x, p.y)?.closest('#mapa') && !document.elementFromPoint(p.x, p.y).closest('.pesquisa, .caixa-ferramentas');
                 return { a, b, livres: livre(a) && livre(b) };
             });
         };
@@ -179,7 +179,7 @@ module.exports = {
 
         // sem internet: recarrega (o service worker serve o app e o motor; a rede vem do IndexedDB) e calcula de novo
         await page.reload();
-        await page.waitForSelector('.leaflet-container');
+        await mapaPronto(page);
         await page.evaluate(() => navigator.serviceWorker.ready);   // a instalação baixa o app inteiro (ADR-0010): sem rede só depois dela
         await page.waitForTimeout(1500);
         await contexto.setOffline(true);
@@ -198,7 +198,7 @@ module.exports = {
         await page.click('#settings-tab-rotas');
         afirmar.ok(await page.$('#settings-panel-rotas a[href$="#rotas-offline"][target="_blank"]'), 'nota com o link dos arquivos de rotas off-line');
         await page.click('#rotas-redes-list .queue-item-enquadrar');
-        await page.waitForSelector('.rota-area', { timeout: 5000 });
+        await page.waitForFunction(() => __formas('area-rede').length > 0, null, { timeout: 5000 });
         afirmar.ok(!(await page.evaluate(() => document.getElementById('settings-dialog').open)), 'enquadrar fecha a janela de Configurações');
 
         // remover a rede: a barra avisa e leva a Configurações

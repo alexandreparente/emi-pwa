@@ -1,4 +1,5 @@
 import { rpPages, rpPrint } from '../ui/elementos.js';
+import { abrirBarraDoMapa, botaoDaBarra as botao } from '#interface/ui/barra-mapa.js';
 import { bus, requestRefresh } from '../nucleo/aplicativo-estado.js';
 import { pintorDoMapa } from './draw.js';
 import { apagarAjuste, guardarAjuste } from './enquadramentos.js';
@@ -25,29 +26,10 @@ export function ligarAjuste(quadro, mapa) {
     quadro.title = 'Ajustar o enquadramento do mapa';
 }
 
-function botao(icone, texto, acao) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'toolbar-btn';
-    b.title = texto;
-    b.setAttribute('aria-label', texto);
-    const i = document.createElement('span');
-    i.className = 'icone icone-' + icone;
-    i.setAttribute('aria-hidden', 'true');
-    b.appendChild(i);
-    b.addEventListener('click', acao);
-    return b;
-}
-
 function criarBarra() {
-    const barra = document.createElement('div');
-    barra.className = 'viewport-toolbar barra-flutuante mapa-barra';
-    barra.setAttribute('role', 'toolbar');
-    barra.setAttribute('aria-label', 'Ajuste do mapa');
     const mao = botao('hand', 'Mover o mapa', () => ligarMao(mao.getAttribute('aria-pressed') !== 'true'));
-    barra.append(mao, botao('plus', 'Aproximar', () => aproximar(PASSO_ZOOM)), botao('minus', 'Afastar', () => aproximar(-PASSO_ZOOM)),
+    const barra = abrirBarraDoMapa(mao, botao('plus', 'Aproximar', () => aproximar(PASSO_ZOOM)), botao('minus', 'Afastar', () => aproximar(-PASSO_ZOOM)),
         botao('expand', 'Enquadrar tudo', enquadrarTudo), botao('xmark', 'Cancelar', cancelar), botao('floppy-disk', 'Salvar', salvar));
-    document.querySelector('.preview-workspace').appendChild(barra);
     return { barra, mao };
 }
 

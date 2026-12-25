@@ -9,7 +9,7 @@ import { estiloFixaDe } from '../camadas/estilo-fixas.js';
  * Moldura de mapa em SVG, em milímetros do papel (viewBox = tamanho real). A aparência vem das
  * classes (`.mp-*`) do CSS do tema; as camadas (de arquivo e fixas) levam o estilo da própria camada (estilo.js).
  * @param {object} doc documento calculado (layout/compute.js)
- * @param {object} fr retângulo da moldura (layout/geometry.js)
+ * @param {object} fr retângulo da moldura (layout/geometry.js); `quadroImagem`: quadro em que a imagem de fundo foi lida, se for outro (mapa sendo movido)
  * @param {{imagemUrl?:string, pendente?:string, grade?:string, moldura?:string, municipios?:number[][][][], estiloFixas?:object}} [opt] estiloFixas: estilo editado das camadas fixas (estilo-fixas.js); municipios: polígonos da divisão municipal (anéis em UTM); grade: solida|tracejada|cruz; moldura: zebra|nautica|tiques-internos|tiques-externos
  */
 export function mapSvg(doc, fr, opt = {}) {
@@ -23,9 +23,11 @@ export function mapSvg(doc, fr, opt = {}) {
     out.push(`<svg class="mp" xmlns="http://www.w3.org/2000/svg" width="${n3(fr.w)}mm" height="${n3(fr.svgH)}mm" viewBox="0 0 ${n3(fr.w)} ${n3(fr.svgH)}">`);
     out.push(`<defs><clipPath id="${clip}"><rect x="${mg}" y="${mg}" width="${n3(mw)}" height="${n3(mh)}"/></clipPath></defs>`);
     out.push(`<rect class="mp-bg" x="${mg}" y="${mg}" width="${n3(mw)}" height="${n3(mh)}"/>`);
-    if (opt.imagemUrl) out.push(`<image href="${esc(opt.imagemUrl)}" x="${mg}" y="${mg}" width="${n3(mw)}" height="${n3(mh)}" preserveAspectRatio="none" clip-path="url(#${clip})"/>`);
+    const qi = fr.quadroImagem || q;
+    if (opt.imagemUrl) out.push(`<g clip-path="url(#${clip})"><g class="mp-conteudo"><image href="${esc(opt.imagemUrl)}" x="${n3(X(qi.x0))}" y="${n3(Y(qi.y1))}" width="${n3(mw)}" height="${n3(mh)}" preserveAspectRatio="none"/></g></g>`);
 
-    out.push(`<g clip-path="url(#${clip})">`);
+    // .mp-conteudo: o que se desloca dentro do quadro ao mover o mapa (ui/ajuste-mapa.js)
+    out.push(`<g clip-path="url(#${clip})"><g class="mp-conteudo">`);
     const eT = gridTicks(q.x0, q.x1, grade), nT = gridTicks(q.y0, q.y1, grade);
     const aberto = (pts) => 'M' + pts.map(([e, n]) => n3(X(e)) + ' ' + n3(Y(n))).join('L');
     const caixas = [];
@@ -75,7 +77,7 @@ export function mapSvg(doc, fr, opt = {}) {
         if (camadas.has(id)) desenhaCamada(camadas.get(id)); else if (itens[id]) itens[id]();
         if (i === ultimaCamada) out.push(gradeSvg(opt.grade, 'mp', mg, mg, mw, mh, eT.map(X), nT.map(Y)));
     });
-    out.push('</g>');
+    out.push('</g></g>');
 
     // Rótulos da grade fora do quadro e moldura (a moldura em faixa empurra os rótulos para fora)
     const off = folgaRotulos(opt.moldura);

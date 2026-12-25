@@ -7,6 +7,7 @@ import { validarFeicoes } from '#nucleo/geo/geometria.js';
 import { parseVector } from '#nucleo/vector/readers.js';
 import { todosProvedores } from '../catalogos/provedores.js';
 import { MAX_IMAGENS, limparLigacoes } from '../nucleo/layout/imagens.js';
+import { limparEnquadramentos } from '../nucleo/layout/compute.js';
 import { padroesDe } from '../persistencia/padroes.js';
 import { restoreFontes, fontesValidas, renderFontes } from '../report/fontes.js';
 import { restoreResp } from '../report/responsaveis.js';
@@ -44,6 +45,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         state.titulo = j.titulo || '';
         state.timbre = j.timbre || ''; state.cabecalho = j.cabecalho === 'todas' ? 'todas' : 'primeira';
         state.arquivos = []; state.escala = state.escalas.includes(j.escala) ? j.escala : 0;
+        state.enquadramentos = limparEnquadramentos(j.enquadramentos);
         (j.arquivos || []).forEach(a => {
             try {
                 const features = parseVector(a.text, a.file);

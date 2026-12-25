@@ -123,3 +123,10 @@
 .rpage .reg { position: absolute; width: .8mm; height: .8mm; background: rgba(0, 0, 0, .0078); }
 .rpage .reg2 { background: rgba(0, 0, 0, .0118); }
 
+/* Mapa que se move no lugar (js/ui/ajuste-mapa.js) */
+.mapa-ajustavel { cursor: pointer; }
+.bk.em-ajuste { cursor: default; outline: .6mm solid var(--rp-focus-color, #0ea5e9); outline-offset: -.6mm; }
+.bk.com-mao { cursor: grab; touch-action: none; }
+.mp.movendo { cursor: grabbing; }
+.mp.movendo .mp-tick { visibility: hidden; }   /* as coordenadas voltam ao soltar, já no lugar novo */
+@media print { .bk.em-ajuste { outline: 0; } }

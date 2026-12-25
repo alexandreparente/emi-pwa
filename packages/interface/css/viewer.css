@@ -181,3 +181,21 @@
     font-size: var(--ui-fonte-sm);
     font-weight: var(--ui-peso-semi);
 }
+
+/* BARRA DE AJUSTE DO MAPA (interface/ui/barra-mapa.js: EMIPhoto e EMILayout): embaixo, no meio da pré-visualização, com botões do tamanho do toque */
+.viewport-toolbar.mapa-barra {
+    top: auto;
+    right: auto;
+    bottom: var(--ui-flutuante-margem);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.viewport-toolbar.mapa-barra[hidden] {
+    display: none;
+}
+
+.viewport-toolbar.mapa-barra .toolbar-btn {
+    min-width: var(--ui-flutuante-lado);
+    height: var(--ui-flutuante-lado);
+}

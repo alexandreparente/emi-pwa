@@ -15,6 +15,7 @@ import { initFontes, atualizarSugestoesFontes } from './report/fontes.js';
 import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combobox.js';
 import { initImagens } from './imagens/imagens-cartao.js';
 import { initNotas } from './notas/notas-cartao.js';
+import { aoDesenharPaginas, initAjusteDeMapas } from './ui/ajuste-mapa.js';
 import { initEdicaoNoLayout } from './ui/edicao-layout.js';
 import { initSelects } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { createZoom } from '#interface/ui/zoom.js';
@@ -65,7 +66,7 @@ let editor = null, imagens = null, notas = null, camadas = null, modelos = null,
 /* ---------- desenho ---------- */
 function render() {
     if (!state.modelo) return;
-    state.doc = computeDocumento({ camadas: state.arquivos, modelo: state.modelo, escala: state.escala, escalas: state.escalas, ordem: state.ordem });
+    state.doc = computeDocumento({ camadas: state.arquivos, modelo: state.modelo, escala: state.escala, escalas: state.escalas, ordem: state.ordem, enquadramentos: state.enquadramentos });
     $('viewer-vazio').hidden = !!state.doc; $('report-pages').hidden = !state.doc;   // sem camadas: tela azul com o aviso
     $('report-viewport').classList.toggle('is-empty', !state.doc);
     semearCentroide();
@@ -83,6 +84,7 @@ function render() {
     atualizarLocalizacao(agendar);
     atualizarMunicipio(agendar);
     atualizarMunicipiosMapa(agendar);
+    aoDesenharPaginas();
 }
 
 
@@ -123,6 +125,7 @@ async function init() {
     initPagina({ agendar, render, modelos, imagens, carga, definicoes });
     zoom.init(); initHelp(); initMenusTabela();
     initEdicaoNoLayout({ raiz: $('report-pages'), aoMudar: agendar });
+    initAjusteDeMapas({ raiz: $('report-pages'), aoMudar: agendar });
     initGeoPdf();
     definicoes.sincronizarCampos();
     definicoes.aplicarPadroes(cat);

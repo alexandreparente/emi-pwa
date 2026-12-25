@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importsLocais, resolver, destinoNoApp } from '../../scripts/lib/imports.mjs';
+import { importsLocais, resolver, destinoNoApp, LISTA_DE_ARQUIVOS } from '../../scripts/lib/imports.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PACOTES = path.join(RAIZ, 'packages');
@@ -47,7 +47,7 @@ for (const [arq, pacote] of dono) {
 }
 for (const app of apps) {
     const proprios = listar(path.join(PACOTES, app));
-    const existe = new Set([...dono.keys(), ...proprios]);
+    const existe = new Set([LISTA_DE_ARQUIVOS, ...dono.keys(), ...proprios]);   // a lista é gerada na montagem: o spec 116 a confere
     const codigo = [...[...dono.keys()].filter(ehCodigo).map(f => [f, origemDe.get(f)]),
         ...proprios.filter(ehCodigo).map(f => [f, path.join(PACOTES, app, f)])];
     for (const [arq, origem] of codigo)

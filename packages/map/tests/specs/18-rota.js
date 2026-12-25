@@ -180,6 +180,7 @@ module.exports = {
         // sem internet: recarrega (o service worker serve o app e o motor; a rede vem do IndexedDB) e calcula de novo
         await page.reload();
         await page.waitForSelector('.leaflet-container');
+        await page.evaluate(() => navigator.serviceWorker.ready);   // a instalação baixa o app inteiro (ADR-0010): sem rede só depois dela
         await page.waitForTimeout(1500);
         await contexto.setOffline(true);
         await abrir();

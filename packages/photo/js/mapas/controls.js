@@ -29,10 +29,9 @@ export function initMapControls() {
         document.getElementById('map-size-val').textContent = document.getElementById('map-size').value + '%';
         requestRefresh();
     });
-    ['map-zoom-section', 'map-zoom-overview'].forEach(id => document.getElementById(id).addEventListener('change', requestRefresh));
-    ['map-zoom-photo', 'map-zoom-section', 'map-zoom-overview'].forEach(id => document.getElementById(id).addEventListener('input', () => {
-        document.getElementById(id + '-val').textContent = document.getElementById(id).value;
-    }));
+    document.getElementById('map-zoom-photo').addEventListener('input', () => {
+        document.getElementById('map-zoom-photo-val').textContent = document.getElementById('map-zoom-photo').value;
+    });
     // ensureMapFor é usado para pré-carregar o mapa da foto selecionada quando o recurso é ligado
     document.getElementById('map-check').addEventListener('change', () => { if (state.activeExif) ensureMapFor(state.activeExif); });
 }

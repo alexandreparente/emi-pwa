@@ -1,4 +1,5 @@
 import { sourceCredit } from '../catalogos/provedores.js';
+import { ligarAjuste } from '../mapas/ajuste.js';
 import { kmlLayers } from '../mapas/kml.js';
 import { fileKey } from '../nucleo/fotos/order.js';
 import { reportLines } from './description.js';
@@ -130,6 +131,7 @@ function buildMapPage(pg, page, p, total, env) {
         const mi = document.createElement('img');
         mi.src = info.url;
         box.appendChild(mi);
+        ligarAjuste(box, info.mapa);
     } else { box.textContent = info.msg; }
     page.appendChild(box);
     

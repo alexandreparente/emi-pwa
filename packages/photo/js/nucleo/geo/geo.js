@@ -37,15 +37,16 @@ export function blocosDoMapa(cx, cy, W, H, z) {
     return { z: nivel, blocos, lado: 256 * grade.getResolution(nivel) / res };
 }
 
-/** Área (canto NO e SE) exibida no mapa de uma seção, com o zoom de seção e o tamanho do quadro */
-export function sectionFrame(exifs, W, H, zoom, fallbackBounds) {
-    const pts = exifs.filter(x => x && x.latitude != null && x.longitude != null).map(x => [x.latitude, x.longitude]);
-    const src = pts.length ? pts : (fallbackBounds || []);
-    if (!src.length) return null;
-    const la = src.map(q => q[0]), lo = src.map(q => q[1]);
-    const a = mapWorldPx(Math.max(...la), Math.min(...lo), zoom), b = mapWorldPx(Math.min(...la), Math.max(...lo), zoom);
-    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    return { nw: mapLatLon(cx - W / 2, cy - H / 2, zoom), se: mapLatLon(cx + W / 2, cy + H / 2, zoom) };
+/** Área (canto NO e SE) exibida num mapa de W × H px; vista = { lat, lon, z } (centro e zoom) */
+export function areaDaVista({ lat, lon, z }, W, H) {
+    const c = mapWorldPx(lat, lon, z);
+    return { nw: mapLatLon(c.x - W / 2, c.y - H / 2, z), se: mapLatLon(c.x + W / 2, c.y + H / 2, z) };
+}
+
+/** Posição, em px, de cada [lat, lon] num mapa de W × H px na vista { lat, lon, z } */
+export function pontosNaVista(pontos, { lat, lon, z }, W, H) {
+    const c = mapWorldPx(lat, lon, z);
+    return pontos.map(p => { const q = mapWorldPx(p[0], p[1], z); return { x: q.x - c.x + W / 2, y: q.y - c.y + H / 2 }; });
 }
 
 /**

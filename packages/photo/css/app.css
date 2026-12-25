@@ -135,3 +135,20 @@ input[type="color"] {
             line-height: 1.5;
         }
 
+/* BARRA DE AJUSTE DO MAPA (js/mapas/ajuste.js): embaixo, no meio da pré-visualização, com botões do tamanho do toque */
+.viewport-toolbar.mapa-barra {
+    top: auto;
+    right: auto;
+    bottom: var(--ui-flutuante-margem);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.viewport-toolbar.mapa-barra[hidden] {
+    display: none;
+}
+
+.viewport-toolbar.mapa-barra .toolbar-btn {
+    min-width: var(--ui-flutuante-lado);
+    height: var(--ui-flutuante-lado);
+}

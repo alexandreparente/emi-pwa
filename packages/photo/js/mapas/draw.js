@@ -1,7 +1,7 @@
 import { showHeadingCheck } from '../ui/elementos.js';
 import { mapEnabled, mapSettings } from './controls.js';
-import { layoutMarkers } from '../nucleo/geo/geo.js';
-import { desenharCamadas, desenharQuadros } from './mapa-ol.js';
+import { layoutMarkers, pontosNaVista } from '../nucleo/geo/geo.js';
+import { pintorDeCamadas, pintorDeQuadros } from './mapa-ol.js';
 import { buildMapCanvas, mapCanvasCache, mapKeyOf } from './tiles.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { hexToRGBA } from '../nucleo/util/cor-formato.js';
@@ -80,19 +80,18 @@ function drawPointMarkers(ctx, pts, r, colors, labels, heads) {
     items.sort((a, b) => a.i - b.i).forEach(q => drawMapMarker(ctx, q.x, q.y, r, col, labels ? labels[q.i] : null, heads ? heads[q.i] : null));
 }
 
-/** Centro e zoom de um mapa montado (tiles.js) */
-const vistaDe = (m) => ({ cx: m.ox + m.canvas.width / 2, cy: m.oy + m.canvas.height / 2, z: m.z });
-
 /** Desenha o quadro do mapa (miniatura, KML, borda e círculo da foto) com o canto superior esquerdo em (x, y) e lado sz */
 function drawMapPanel(ctx, x, y, sz, exif, colors, m) {
     const col = colors.marker;
     ctx.save();
     ctx.drawImage(m.canvas, x, y, sz, sz);
-    if (state.kmlData && m.z) {
+    if (state.kmlData) {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, sz, sz); ctx.clip();
         ctx.translate(x, y); ctx.scale(sz / m.canvas.width, sz / m.canvas.height);
-        desenharCamadas(ctx, state.kmlData.features, vistaDe(m), m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
+        const pintar = pintorDeCamadas(state.kmlData.features, m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
+        pintar(ctx, m.vista);
+        pintar.fim();
         ctx.restore();
     }
     ctx.lineWidth = Math.max(2, sz * 0.015);
@@ -131,16 +130,30 @@ export function renderMapPanel(exif, colors, px = 512) {
     return cv;
 }
 
-/** Mapa geral: todos os pontos enquadrados, cada um marcado por um círculo */
-export async function overviewCanvas(points, W, H, zoom, labels, frames, heads, colors) {
-    const m = await buildMapCanvas(points, W, H, zoom, true);
-    const ctx = m.canvas.getContext('2d');
-    if (state.kmlData && m.ok) desenharCamadas(ctx, state.kmlData.features, vistaDe(m), W, H, colors);
-    if (frames) {
-        if (m.ok) desenharQuadros(ctx, frames, vistaDe(m), W, H, colors);
-    } else {
-        const mr = labels ? Math.max(10, W * 0.013) : Math.max(4, W * 0.009);
-        drawPointMarkers(ctx, m.pts, mr, colors, labels, heads);
+/**
+ * Prepara o que vai sobre o mapa base (camadas, quadros das seções ou círculos das fotos), para desenhar quantas vezes for preciso.
+ * @returns {{(ctx: CanvasRenderingContext2D, vista: {lat:number, lon:number, z:number}): void, fim: () => void}}  fim: solta a memória
+ */
+export function pintorDoMapa({ points, W, H, labels, frames, heads, colors }) {
+    const camadas = state.kmlData && pintorDeCamadas(state.kmlData.features, W, H, colors);
+    const quadros = frames && pintorDeQuadros(frames, W, H, colors);
+    const mr = labels ? Math.max(10, W * 0.013) : Math.max(4, W * 0.009);
+    const pintar = (ctx, vista) => {
+        if (camadas) camadas(ctx, vista);
+        if (quadros) quadros(ctx, vista);
+        else drawPointMarkers(ctx, pontosNaVista(points, vista, W, H), mr, colors, labels, heads);
+    };
+    pintar.fim = () => { camadas?.fim(); quadros?.fim(); };
+    return pintar;
+}
+
+/** Mapa de uma página do relatório, pronto: mapa base, camadas e símbolos */
+export async function overviewCanvas(conteudo, vista) {
+    const { canvas, ok } = await buildMapCanvas([], conteudo.W, conteudo.H, vista);
+    if (ok) {
+        const pintar = pintorDoMapa(conteudo);
+        pintar(canvas.getContext('2d'), vista);
+        pintar.fim();
     }
-    return { canvas: m.canvas, ok: m.ok };
+    return { canvas, ok };
 }

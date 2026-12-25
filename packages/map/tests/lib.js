@@ -47,7 +47,7 @@ async function modulo(rel) {
     const vm = require('vm'), { pathToFileURL } = require('url');
     if (!globalThis.jsts) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, 'base/nucleo/vendor/jsts/jsts.min.js'), 'utf8'));
     if (!globalThis.proj4) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, 'base/nucleo/vendor/proj4/proj4.js'), 'utf8'));
-    if (!globalThis.geodesic) { globalThis.window = globalThis.window || globalThis; vm.runInThisContext(fs.readFileSync(path.join(RAIZ, 'vendor/geographiclib/geographiclib-geodesic.min.js'), 'utf8')); }
+    if (!globalThis.geodesic) { globalThis.window = globalThis.window || globalThis; vm.runInThisContext(fs.readFileSync(path.join(RAIZ, 'base/nucleo/vendor/geographiclib/geographiclib-geodesic.min.js'), 'utf8')); }
     return import(pathToFileURL(path.join(RAIZ, rel)).href);
 }
 module.exports.modulo = modulo;

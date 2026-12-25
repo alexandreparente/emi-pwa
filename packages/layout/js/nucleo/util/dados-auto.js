@@ -1,3 +1,4 @@
+import { comprimentoM } from '#nucleo/geo/geodesia.js';
 import { areaM2 } from '#nucleo/geo/geometria.js';
 import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 
@@ -9,19 +10,6 @@ import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
  * O rótulo da área é o nome da camada (editor da camada, card 1); `rotulo` só vale
  * quando a camada não tem nome. O valor é recalculado a cada desenho, nunca guardado.
  */
-
-const RAIO_TERRA = 6371008.8;
-/** Comprimento (m) de uma linha [[lat, lon], ...] pela fórmula de haversine */
-export function comprimentoM(coords) {
-    const r = Math.PI / 180;
-    let s = 0;
-    for (let i = 1; i < coords.length; i++) {
-        const [a, b] = [coords[i - 1], coords[i]], dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
-        const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
-        s += 2 * RAIO_TERRA * Math.asin(Math.min(1, Math.sqrt(h)));
-    }
-    return s;
-}
 
 /**
  * O que se mede numa camada: a área (ha) se ela tem polígonos; senão o comprimento (m) das linhas; senão a quantidade de pontos.

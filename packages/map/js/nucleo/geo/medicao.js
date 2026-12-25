@@ -1,6 +1,6 @@
 import { ALBERS_DEF, analisarPoligonos } from '#nucleo/geo/geometria.js';
 import { DEF_GEO, defEpsg } from '#nucleo/raster/crs.js';
-import { distanciaM, elipsoide, fechar } from './geodesia.js';
+import { distanciaM, elipsoide, fechar } from '#nucleo/geo/geodesia.js';
 
 /**
  * Método de medição da área e do comprimento (Configurações > Cálculos), cada um com a sua escolha:

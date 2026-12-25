@@ -57,7 +57,7 @@ module.exports = {
         afirmar.perto(p.area_m2, 20000, 0.05, 'área em m²');
         afirmar.perto(p.area_ha, 2, 0.0001, 'área em ha');
         // perímetro geodésico (≈ 602 m: o retângulo é de 200 × 100 m em Albers, que longe do meridiano central não é conforme)
-        const { perimetroM } = await modulo('js/nucleo/geo/geodesia.js');
+        const { perimetroM } = await modulo('base/nucleo/geo/geodesia.js');
         afirmar.perto(p.perimetro_m, perimetroM([anel.map(([lon, lat]) => [lat, lon])]), 0.006, 'perímetro');
         const gm = JSON.parse(paraGeoJson(misto));
         afirmar.igual(gm.features.map(f => f.geometry.type), ['Polygon', 'LineString', 'Point'], 'camada mista: geometrias simples');

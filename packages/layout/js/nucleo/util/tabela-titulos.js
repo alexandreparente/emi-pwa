@@ -11,7 +11,7 @@ export const ROTULOS_COLUNAS = {
     ponto: { ponto: 'Ponto' }
 };
 
-/** Coluna do comprimento (m), só nas tabelas de linhas: calculado em UTM */
+/** Coluna do comprimento (m), só nas tabelas de linhas: geodésico, o mesmo da lista Dados */
 const COLUNA_COMPRIMENTO = { id: 'comp', rotulo: 'Comp. (m)', w: 22, fmt: 'metros' };
 
 /** Colunas de cada tipo: pontos e linhas não têm a coluna Nº (área); linhas ganham o comprimento no fim */

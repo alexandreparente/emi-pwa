@@ -1,4 +1,5 @@
 import { toUtm, utmZone } from '#nucleo/geo/utm.js';
+import { comprimentoM } from '#nucleo/geo/geodesia.js';
 import { areaM2 as areaDasFeicoes, pontoSuperficie } from '#nucleo/geo/geometria.js';
 import { bboxOf, bboxCenter } from '../geo/polygon.js';
 import { chooseScale, frameBox, intervaloGrade } from '../geo/scale.js';
@@ -49,8 +50,6 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem }) {
     // Itens numerados da tabela (camadas com tabela de vértices), em sequência: um por polígono (com todos os vértices),
     // um por camada de linhas (o ponto inicial de cada linha) e um por camada de pontos (a coordenada de cada ponto)
     const vert = (pts, comps) => pts.map((q, k) => { const u = toUtm(q[0], q[1], zone); return { ponto: k + 1, lat: q[0], lon: q[1], e: u.e, n: u.n, ...(comps ? { comp: comps[k] } : {}) }; });
-    // comprimento de uma linha em UTM (m): soma das distâncias entre vértices consecutivos
-    const comprimentoUtm = (coords) => coords.reduce((s, q, k) => { if (!k) return s; const a = utm(coords[k - 1]), b = utm(q); return s + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
     const areasUtm = lista.flatMap(c => {
         if (!c.tabelaVertices) return [];
         let idx = 0;   // a numeração das áreas recomeça em cada camada (cada tabela tem a sua)
@@ -58,7 +57,7 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem }) {
         if (t === 'poligono') return polis(c).map(f => ({ idx: ++idx, name: f.name, camada: c.id, tipo: t, rings: f.rings.map(r => r.map(utm)), vertices: vert(f.rings[0]) }));
         const linhasF = t === 'linha' ? c.features.filter(f => f.kind === 'line' && f.coords.length) : [];
         const pts = t === 'linha' ? linhasF.map(f => f.coords[0]) : c.features.filter(f => f.kind === 'point').map(f => f.c);
-        return pts.length ? [{ idx: ++idx, name: c.nome, camada: c.id, tipo: t, rings: [], vertices: vert(pts, t === 'linha' ? linhasF.map(f => comprimentoUtm(f.coords)) : null) }] : [];
+        return pts.length ? [{ idx: ++idx, name: c.nome, camada: c.id, tipo: t, rings: [], vertices: vert(pts, t === 'linha' ? linhasF.map(f => comprimentoM(f.coords)) : null) }] : [];
     });
 
     // uma tabela por camada (na ordem da lista), com as linhas de todos os itens numerados dela

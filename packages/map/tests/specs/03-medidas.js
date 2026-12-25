@@ -7,7 +7,7 @@ const { afirmar, modulo } = require('../lib');
 module.exports = {
     nome: 'Medidas: distância geodésica, perímetro e comprimento, área e ponto na superfície em Albers; métodos de medição (padrão, elipsoidal, UTM, EPSG)',
     async run() {
-        const { distanciaM, perimetroM, comprimentoM } = await modulo('js/nucleo/geo/geodesia.js');
+        const { distanciaM, perimetroM, comprimentoM } = await modulo('base/nucleo/geo/geodesia.js');
         const { medir } = await modulo('js/nucleo/geo/feicoes.js');
         const { deAlbers, paraAlbers, areaM2 } = await modulo('base/nucleo/geo/geometria.js');
         const gms = (g, m, s) => -(g + m / 60 + s / 3600);

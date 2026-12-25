@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Protótipo de avaliação do OpenLayers (branch test-openLayers): js/prototipo-ol/prototipo.js. Não faz parte do EMIMap publicado. -->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMIMap: teste com OpenLayers</title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-K6CrPa5Iiv4maYs9hrfHvMbPAJvvO3nW9we2PeZBF3U='; object-src 'none'; base-uri 'self'">
+    <script type="importmap">{"imports":{"#nucleo/":"./base/nucleo/","#plataforma/":"./base/plataforma/","#interface/":"./base/interface/","#modulos/":"./base/modulos/"}}</script>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="stylesheet" href="base/interface/vendor/govbr-ds/core-tokens.min.css">
+    <link rel="stylesheet" href="base/interface/vendor/govbr-ds/components/message.min.css">
+    <link rel="stylesheet" href="base/interface/vendor/govbr-ds/rawline.css">
+    <link rel="stylesheet" href="vendor/ol/ol.css">
+    <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/icone/icone.css">
+    <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/toast/toast.css">
+    <link rel="stylesheet" href="base/interface/css/tokens.css">
+    <link rel="stylesheet" href="css/prototipo-ol.css">
+</head>
+<body>
+<div aria-live="polite" class="toast br-message info" id="toast" role="status">
+<div class="icon"><span aria-hidden="true" class="icone icone-circle-info"></span></div>
+<div class="content"><span class="message-body">Notificação</span></div>
+</div>
+<header class="ol-topo">
+<h1>Teste com OpenLayers</h1>
+<p id="ol-situacao" aria-live="polite">Abrindo…</p>
+<button type="button" id="ol-abrir">Abrir arquivo</button>
+<input type="file" id="ol-arquivo" accept=".kml,.kmz,.geojson,.json,.gpkg" hidden>
+</header>
+<main id="mapa" aria-label="Mapa"></main>
+<div class="mapa-zoom" role="group" aria-label="Navegação">
+<button type="button" id="ol-mais" aria-label="Aproximar"><span aria-hidden="true" class="icone icone-plus"></span></button>
+<button type="button" id="ol-menos" aria-label="Afastar"><span aria-hidden="true" class="icone icone-minus"></span></button>
+<button type="button" id="ol-enquadrar" aria-label="Enquadrar"><span aria-hidden="true" class="icone icone-expand"></span></button>
+</div>
+<button type="button" id="ol-concluir" hidden>Concluir</button>
+<nav class="ol-ferramentas" aria-label="Ferramentas de edição">
+<button type="button" data-ferramenta="selecionar"><span aria-hidden="true" class="icone icone-arrow-pointer"></span>Selecionar</button>
+<button type="button" data-ferramenta="poligono"><span aria-hidden="true" class="icone icone-draw-polygon"></span>Polígono</button>
+<button type="button" data-ferramenta="parte" id="ol-parte"><span aria-hidden="true" class="icone icone-circle-plus"></span>Nova parte</button>
+<button type="button" data-ferramenta="vertice" id="ol-vertice"><span aria-hidden="true" class="icone icone-delete-vertex"></span>Tirar vértice</button>
+<button type="button" id="ol-excluir"><span aria-hidden="true" class="icone icone-trash-can"></span>Excluir</button>
+<button type="button" id="ol-aderencia" class="ativa" aria-pressed="true"><span aria-hidden="true" class="icone icone-link"></span>Aderência</button>
+<button type="button" id="ol-desfazer"><span aria-hidden="true" class="icone icone-rotate-left"></span>Desfazer</button>
+<button type="button" id="ol-refazer"><span aria-hidden="true" class="icone icone-rotate-right"></span>Refazer</button>
+</nav>
+<script src="base/nucleo/vendor/proj4/proj4.js"></script>
+<script src="base/nucleo/vendor/jsts/jsts.min.js"></script>
+<script src="base/nucleo/vendor/geographiclib/geographiclib-geodesic.min.js"></script>
+<script type="module" src="js/prototipo-ol/prototipo.js"></script>
+</body>
+</html>

@@ -56,7 +56,7 @@ module.exports = {
         // o desenho: a cor do tema (vermelho aqui), e não o verde do arquivo
         const cores = await page.evaluate(async () => {
             const { overviewCanvas } = await import('./js/mapas/draw.js');
-            const r = await overviewCanvas([], 400, 400, 11, [], [], [], { marker: { fill: '#ff0000', stroke: '#ffffff' }, overlay: { line: '#ff0000', fill: 'rgba(255, 0, 0, 0.25)' } });
+            const r = await overviewCanvas({ points: [], W: 400, H: 400, colors: { marker: { fill: '#ff0000', stroke: '#ffffff' }, overlay: { line: '#ff0000', fill: 'rgba(255, 0, 0, 0.25)' } } }, { lat: -7.05, lon: -34.95, z: 11 });
             const cv = r.canvas || r, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
             let vermelhos = 0, verdes = 0;
             for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] < 60 && d[i + 3] > 200) vermelhos++; if (d[i + 1] > 200 && d[i] < 60) verdes++; }

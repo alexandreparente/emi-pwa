@@ -1,4 +1,6 @@
-import { createXYZ, Feature, Fill, fromExtent, fromLonLat, ImageTile, LineString, Map as MapaOl, MouseWheelZoom, PinchZoom, Point, Polygon, RegularShape, Stroke, Style, Text, TileLayer, toLonLat, VectorLayer, VectorSource, View } from '../../vendor/ol/ol.min.js';
+import { corDeContraste, resolverEstilo, TRACO_PADRAO } from '../nucleo/geo/estilo-sobreposicao.js';
+import { desenharPonto, tracoCanvas } from '#nucleo/vector/estilo-canvas.js';
+import { createXYZ, Feature, Fill, fromExtent, fromLonLat, ImageTile, LineString, Map as MapaOl, MouseWheelZoom, PinchZoom, Point, Polygon, Stroke, Style, Text, TileLayer, toLonLat, VectorLayer, VectorSource, View } from '../../vendor/ol/ol.min.js';
 
 /**
  * Desenho dos mapas do relatório pelo OpenLayers, num canvas: os blocos do mapa base, as camadas carregadas e os retângulos dos mapas de seção.
@@ -65,21 +67,32 @@ function pintorDeFeicoes(W, H, densidade, features) {
     return pintar;
 }
 
-/** Cor de contraste dos rótulos e contornos */
-const contraste = ({ marker, overlay }) => (overlay.line.toLowerCase() === marker.stroke.toLowerCase() ? marker.fill : marker.stroke);
-const larguraTraco = (W) => Math.max(2, W * 0.0035);
+const larguraTraco = (W) => Math.max(2, W * TRACO_PADRAO);
 
-/** Camadas carregadas: polígonos e linhas; pontos como losango, com o nome ao lado */
-export function pintorDeCamadas(feicoes, W, H, colors, densidade = 1) {
-    const lw = larguraTraco(W), cor = colors.overlay.line, alt = contraste(colors), r = lw * 2.4;
-    const area = new Style({ fill: new Fill({ color: colors.overlay.fill }), stroke: new Stroke({ color: cor, width: lw }) });
-    const simbolo = new RegularShape({ points: 4, radius: r, fill: new Fill({ color: cor }), stroke: new Stroke({ color: alt, width: lw * 0.7 }) });
-    const nome = (text) => text && new Text({ text, font: `bold ${Math.max(10, Math.round(W * 0.011))}px sans-serif`, textAlign: 'left', textBaseline: 'middle', offsetX: r + 4,
-        fill: new Fill({ color: cor }), stroke: new Stroke({ color: alt, width: 3 }) });
-    return pintorDeFeicoes(W, H, densidade, feicoes.map(f => {
-        const o = new Feature(f.kind === 'poly' ? new Polygon(f.rings.map(a => [...a, a[0]].map(ponto))) : f.kind === 'line' ? new LineString(f.coords.map(ponto)) : new Point(ponto(f.c)));
-        o.setStyle(f.kind === 'point' ? new Style({ image: simbolo, text: nome(f.name) || undefined }) : area);
-        return o;
+/** Contorno do rótulo de um ponto: o do símbolo ou, com o símbolo de uma cor só, o branco ou o preto que contrasta com ela */
+function contornoDoRotulo({ stroke, fillPonto }) {
+    if (stroke !== fillPonto) return stroke;
+    const n = parseInt(fillPonto.slice(1), 16);
+    return (n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150 ? '#000000' : '#ffffff';
+}
+
+/**
+ * Camadas carregadas, da de baixo para a de cima ([{ features, tipo, estilo }]); nos pontos, o nome ao lado, por cima de tudo.
+ * mm: largura, em mm, que o mapa de W px tem na página (as medidas do estilo são em mm)
+ */
+export function pintorDeCamadas(camadas, W, H, mm, colors, densidade = 1) {
+    const k = W / mm;
+    return pintorDeFeicoes(W, H, densidade, camadas.flatMap(({ features, tipo, estilo }, i) => {
+        const e = resolverEstilo(estilo, tipo, colors, larguraTraco(W) / k), r = e.tamanho * k * 1.3;
+        const area = new Style({ zIndex: i, fill: tipo === 'poligono' && e.preenche ? new Fill({ color: e.fill }) : undefined, stroke: new Stroke(tracoCanvas(e, k)) });
+        const simbolo = new Style({ zIndex: i, renderer: ([x, y], { context, pixelRatio }) => desenharPonto(context, x, y, e, k * pixelRatio) });
+        const nome = (text) => new Style({ zIndex: camadas.length, text: new Text({ text, font: `bold ${Math.max(10, Math.round(W * 0.011))}px sans-serif`, textAlign: 'left', textBaseline: 'middle', offsetX: r + 4,
+            fill: new Fill({ color: e.fillPonto }), stroke: new Stroke({ color: contornoDoRotulo(e), width: 3 }) }) });
+        return features.map(f => {
+            const o = new Feature(f.kind === 'poly' ? new Polygon(f.rings.map(a => [...a, a[0]].map(ponto))) : f.kind === 'line' ? new LineString(f.coords.map(ponto)) : new Point(ponto(f.c)));
+            o.setStyle(f.kind === 'point' ? [simbolo, ...(f.name ? [nome(f.name)] : [])] : area);
+            return o;
+        });
     }));
 }
 
@@ -90,7 +103,7 @@ export function pintorDeQuadros(quadros, W, H, colors) {
     return pintorDeFeicoes(W, H, 1, quadros.map(q => {
         const [oeste, norte] = ponto(q.nw), [leste, sul] = ponto(q.se), o = new Feature(fromExtent([oeste, sul, leste, norte]));
         o.setStyle([area, ...(q.title ? [new Style({ geometry: new Point([oeste, norte]), text: new Text({ text: q.title, font: `bold ${Math.max(12, Math.round(W * 0.016))}px sans-serif`,
-            textAlign: 'left', textBaseline: 'top', offsetX: lw * 3, offsetY: lw * 3, fill: new Fill({ color: cor }), stroke: new Stroke({ color: contraste(colors), width: 4 }) }) })] : [])]);
+            textAlign: 'left', textBaseline: 'top', offsetX: lw * 3, offsetY: lw * 3, fill: new Fill({ color: cor }), stroke: new Stroke({ color: corDeContraste(colors), width: 4 }) }) })] : [])]);
         return o;
     }));
 }

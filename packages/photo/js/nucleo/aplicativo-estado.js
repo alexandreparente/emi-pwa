@@ -29,7 +29,7 @@ export const state = {
     pendingOrder: null,
     /** true enquanto um arquivo de definições está sendo aplicado */
     settingsLoading: false,
-    /** Camadas KML combinadas (ver mapas/kml.js) ou null */
+    /** Camadas de sobreposição visíveis, prontas para o desenho (ver mapas/kml.js), ou null */
     kmlData: null,
     /** Responsáveis: [{ name, role }] */
     respList: [],

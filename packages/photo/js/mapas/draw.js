@@ -1,5 +1,5 @@
 import { showHeadingCheck } from '../ui/elementos.js';
-import { mapEnabled, mapSettings } from './controls.js';
+import { larguraNaPagina, mapEnabled, mapSettings } from './controls.js';
 import { layoutMarkers, pontosNaVista } from '../nucleo/geo/geo.js';
 import { pintorDeCamadas, pintorDeQuadros } from './mapa-ol.js';
 import { buildMapCanvas, mapCanvasCache, mapKeyOf } from './tiles.js';
@@ -89,7 +89,7 @@ function drawMapPanel(ctx, x, y, sz, exif, colors, m) {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, sz, sz); ctx.clip();
         ctx.translate(x, y); ctx.scale(sz / m.canvas.width, sz / m.canvas.height);
-        const pintar = pintorDeCamadas(state.kmlData.features, m.canvas.width, m.canvas.height, colors, sz / m.canvas.width);
+        const pintar = pintorDeCamadas(state.kmlData.camadas, m.canvas.width, m.canvas.height, larguraNaPagina(), colors, sz / m.canvas.width);
         pintar(ctx, m.vista);
         pintar.fim();
         ctx.restore();
@@ -135,7 +135,7 @@ export function renderMapPanel(exif, colors, px = 512) {
  * @returns {{(ctx: CanvasRenderingContext2D, vista: {lat:number, lon:number, z:number}): void, fim: () => void}}  fim: solta a memória
  */
 export function pintorDoMapa({ points, W, H, labels, frames, heads, colors }) {
-    const camadas = state.kmlData && pintorDeCamadas(state.kmlData.features, W, H, colors);
+    const camadas = state.kmlData && pintorDeCamadas(state.kmlData.camadas, W, H, larguraNaPagina(), colors);
     const quadros = frames && pintorDeQuadros(frames, W, H, colors);
     const mr = labels ? Math.max(10, W * 0.013) : Math.max(4, W * 0.009);
     const pintar = (ctx, vista) => {

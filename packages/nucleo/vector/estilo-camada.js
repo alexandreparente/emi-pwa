@@ -41,6 +41,7 @@ export const TRANSP_PADRAO = 84;
 /** Transparência válida (0 a 100) ou o padrão */
 export const transpValida = (v) => (v !== '' && v != null && isFinite(Number(v)) ? Math.min(100, Math.max(0, Math.round(Number(v)))) : TRANSP_PADRAO);
 
+export const rotuloTipo = (tipo) => (TIPOS_GEOM.find(([k]) => k === tipo) || [, tipo])[1];
 export const rotuloPadrao = (tipo, id) => ((PADROES[tipo] || []).find(([k]) => k === id) || [, id])[1];
 export const padraoValido = (tipo, id) => (PADROES[tipo] || []).some(([k]) => k === id);
 export const padraoInicial = (tipo) => ({ poligono: 'poligono', linha: 'linha', ponto: 'circulo' })[tipo] || 'poligono';
@@ -85,24 +86,27 @@ export function estiloSvg(e, geom, escala = 1) {
     return `fill:${fill};stroke:${e.stroke};stroke-width:${n3(w)}px;stroke-linejoin:round;stroke-linecap:${e.cap}${e.dash ? ';stroke-dasharray:' + e.dash.map(k => n3(k * w)).join(' ') : ''}`;
 }
 
-/** Símbolo de ponto (SVG) centrado em (x, y), com raio r em unidades do desenho */
-export function pontoSvg(tipo, x, y, r, e) {
-    const s = `fill:${e.fillPonto};stroke:${e.stroke};stroke-width:${n3(e.larguraPonto)}px;stroke-linejoin:round`;
-    const P = (pts) => `<path style="${s}" d="M${pts.map(([a, b]) => n3(a) + ' ' + n3(b)).join('L')}Z"/>`;
-    if (tipo === 'quadrado') return `<rect style="${s}" x="${n3(x - r)}" y="${n3(y - r)}" width="${n3(2 * r)}" height="${n3(2 * r)}"/>`;
-    if (tipo === 'triangulo') return P([[x, y - r * 1.15], [x + r * 1.1, y + r * .85], [x - r * 1.1, y + r * .85]]);
-    if (tipo === 'losango') return P([[x, y - r * 1.3], [x + r * 1.3, y], [x, y + r * 1.3], [x - r * 1.3, y]]);
+/** Vértices [x, y] do contorno de um símbolo de ponto de raio r, em torno da origem; null no círculo */
+export function contornoPonto(tipo, r) {
+    if (tipo === 'quadrado') return [[-r, -r], [r, -r], [r, r], [-r, r]];
+    if (tipo === 'triangulo') return [[0, -r * 1.15], [r * 1.1, r * .85], [-r * 1.1, r * .85]];
+    if (tipo === 'losango') return [[0, -r * 1.3], [r * 1.3, 0], [0, r * 1.3], [-r * 1.3, 0]];
     if (tipo === 'cruz') {
         const t = r * .42, R = r * 1.2;
-        return P([[x - t, y - R], [x + t, y - R], [x + t, y - t], [x + R, y - t], [x + R, y + t], [x + t, y + t], [x + t, y + R], [x - t, y + R], [x - t, y + t], [x - R, y + t], [x - R, y - t], [x - t, y - t]]);
+        return [[-t, -R], [t, -R], [t, -t], [R, -t], [R, t], [t, t], [t, R], [-t, R], [-t, t], [-R, t], [-R, -t], [-t, -t]];
     }
-    if (tipo === 'estrela') {
-        const pts = [];
-        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .5 : r * 1.35; pts.push([x + k * Math.cos(a), y + k * Math.sin(a)]); }
-        return P(pts);
-    }
-    if (tipo === 'circulo-ponto') return `<circle style="${s}" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}"/><circle style="fill:${e.stroke};stroke:none" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * .3)}"/>`;
-    return `<circle style="${s}" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}"/>`;
+    if (tipo === 'estrela') return Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .5 : r * 1.35; return [k * Math.cos(a), k * Math.sin(a)]; });
+    return null;
+}
+/** Raio do ponto interno do símbolo "círculo com ponto", em relação ao do círculo */
+export const RAIO_INTERNO = .3;
+
+/** Símbolo de ponto (SVG) centrado em (x, y), com raio r em unidades do desenho */
+export function pontoSvg(tipo, x, y, r, e) {
+    const s = `fill:${e.fillPonto};stroke:${e.stroke};stroke-width:${n3(e.larguraPonto)}px;stroke-linejoin:round`, pts = contornoPonto(tipo, r);
+    if (pts) return `<path style="${s}" d="M${pts.map(([a, b]) => n3(x + a) + ' ' + n3(y + b)).join('L')}Z"/>`;
+    return `<circle style="${s}" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}"/>`
+        + (tipo === 'circulo-ponto' ? `<circle style="fill:${e.stroke};stroke:none" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * RAIO_INTERNO)}"/>` : '');
 }
 
 /**

@@ -48,7 +48,7 @@ export function collectSettings() {
         userItems: describeUserItems(values),
         logos: describeLogos(state.logos),
         responsibles: state.respList,
-        kml: kmlLayers.map(l => ({ file: l.file, text: l.text, tipo: l.tipo })),
+        kml: kmlLayers.map(l => ({ file: l.file, text: l.text, tipo: l.tipo, nome: l.data.name, visivel: l.visivel, estilo: l.estilo })),
         photos: fotosVisiveis(state.batchFiles, state.ocultas).map(f => ({ key: fileKey(f), path: f.webkitRelativePath || f.name })),
         manualOrder: state.queueManualOrder,
         descEdits: Object.fromEntries(descEdits),

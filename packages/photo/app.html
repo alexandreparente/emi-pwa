@@ -51,6 +51,7 @@
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/combobox/combobox.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/datetimepicker/datetimepicker.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/lista-camadas/lista-camadas.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/upload/upload.css">
     <link rel="stylesheet" href="base/interface/css/tokens.css">
     <link rel="stylesheet" href="css/tokens-app.css">
@@ -66,6 +67,7 @@
     <link rel="stylesheet" href="css/ds-ajustes-app.css">
     <link rel="stylesheet" href="css/report.css">
     <link rel="stylesheet" href="base/modulos/editores/temas/editor-temas.css">
+    <link rel="stylesheet" href="base/modulos/editores/propriedades-camada/propriedades-camada.css">
 </head>
 <body>
 <!-- ==========================================================================
@@ -514,7 +516,7 @@
 <input accept=".kml,.kmz,.geojson,.json,.gpkg" id="kml-upload" multiple="" hidden="" type="file"/>
 </label>
 </div>
-<div class="queue-container" data-show-when="map-overview report-sec-maps map-check">
+<div class="queue-container lista-camadas" data-show-when="map-overview report-sec-maps map-check">
 <div class="queue-header-bar">
 <span id="kml-count-label">Camadas (0)</span>
 <div class="tabela-menu"><button aria-controls="kml-remove-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da lista" class="br-button circle small" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div class="br-list tabela-menu-lista" hidden="" id="kml-remove-menu" role="menu"><button class="br-item" id="kml-remove" role="menuitem" title="Remover todas as camadas" type="button">Limpar camadas</button></div></div>
@@ -671,7 +673,8 @@
 <ul>
 <li><strong>Mapa geral de localização:</strong> primeira página, com a localização geral das imagens e o enquadramento dos mapas das seções. <strong>Mapa de localização da seção:</strong> uma página de mapa com as imagens numeradas no início de cada seção (ou uma só, sem seções). <strong>Mapa de localização na imagem:</strong> mapa sobreposto a cada imagem, com posição, tamanho e zoom configuráveis.</li>
 <li>Com "Azimute" marcado, o símbolo da imagem ganha uma seta externa apontando a direção. Imagens no mesmo local são afastadas e ligadas ao ponto real por uma linha.</li>
-<li>Carregue um ou mais arquivos KML, KMZ, GeoJSON ou GPKG em "Camadas de sobreposição" para desenhar pontos, linhas e polígonos sobre os mapas, nas cores do tema (cor da tabela e do texto). Um arquivo com mais de um tipo de feição abre uma camada para cada tipo.</li>
+<li>Carregue um ou mais arquivos KML, KMZ, GeoJSON ou GPKG em "Camadas de sobreposição" para desenhar pontos, linhas e polígonos sobre os mapas. Um arquivo com mais de um tipo de feição abre uma camada para cada tipo.</li>
+<li>Na lista, a camada de cima fica por cima no mapa. O olho oculta a camada dos mapas e da legenda, as setas mudam a ordem, a ferramenta abre as <strong>propriedades</strong> (nome, padrão do traço ou do ponto, tamanho, cores, largura e transparência) e a lixeira remove. As cores são as do tema (cor da tabela e do texto) até você desmarcar <strong>Usar as cores do tema</strong>. As medidas são em milímetros no mapa da página; no mapa sobre a imagem, diminuem na mesma proporção.</li>
 <li>Os mapas exigem internet. Escolha o provedor em "Mapa base" (a lista vem de <code>itens/provedores/provedores.json</code>). O servidor precisa permitir acesso entre sites (CORS). O crédito do provedor aparece na legenda do relatório e os mapas da Esri o exigem. Para usar outro servidor de blocos, cadastre-o em <strong>Configurações &gt; Mapas base</strong>, como descrito abaixo.</li>
 <li><strong>Mapa base próprio:</strong> em <strong>Configurações &gt; Mapas base</strong>, informe o nome, cole o modelo do servidor de blocos, trocando a posição do zoom, da coluna e da linha pelos marcadores <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, e preencha o crédito do mapa, que aparece na legenda do relatório. O marcador <code>{s}</code> é opcional e vira a, b ou c. O endereço precisa começar com <code>https://</code> e servir blocos de 256 px no esquema XYZ (linha contada de cima para baixo, como o OpenStreetMap). O servidor precisa permitir acesso entre sites (CORS). O mapa entra na lista "Mapa base", marcado com *. Se o servidor falhar, o app usa o mapa padrão da lista.</li>
 <li>Exemplos de modelo: <code>https://tile.openstreetmap.org/{z}/{x}/{y}.png</code>; <code>https://{s}.tile.exemplo.org/{z}/{x}/{y}.png</code>; <code>https://mapas.minha-instituicao.gov.br/tiles/{z}/{x}/{y}.png</code> (servidor próprio). Servidores de terceiros que exigem chave ou conta não funcionam sem ela. Use só fontes cujos termos permitam baixar blocos e imprimi-los em relatório: o usuário responde pelos termos do servidor que informar.</li>
@@ -731,6 +734,11 @@
      Os formulários reaproveitam os componentes da barra lateral (miniatura, botão de carregar, listas). -->
 <!-- A janela de Configurações é montada por js/ui/configuracoes/configuracoes-abas.js (descrição das abas; HTML gerado em editores/configuracoes/montar.js) -->
 <!-- Elemento Flutuante de Feedback ao Usuário (Toast) -->
+<!-- Propriedades da camada (card 7): o campo que só o EMIPhoto tem; os comuns são de modulos/editores/propriedades-camada -->
+<div hidden="" id="camada-depois">
+<div class="br-checkbox small"><input id="camada-tema" type="checkbox"/><label for="camada-tema">Usar as cores do tema</label></div>
+</div>
+
 <div aria-live="polite" class="toast br-message info" id="toast" role="status">
 <div class="icon"><span aria-hidden="true" class="icone icone-circle-info"></span></div>
 <div class="content"><span class="message-body">Notificação</span></div>

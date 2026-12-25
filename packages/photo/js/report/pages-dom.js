@@ -135,7 +135,7 @@ function buildMapPage(pg, page, p, total, env) {
     } else { box.textContent = info.msg; }
     page.appendChild(box);
     
-    const dataSets = ['Registros fotográficos'].concat(kmlLayers.map(l => l.data.name), [sourceCredit()]);
+    const dataSets = ['Registros fotográficos'].concat(kmlLayers.filter(l => l.visivel).map(l => l.data.name), [sourceCredit()]);
     const lines = [];
     if (!pg.overview) lines.push('Mapa de Localização — ' + info.count + (info.count === 1 ? ' ponto' : ' pontos') + ' com coordenadas GPS.');
     lines.push('Conjuntos de dados: ' + dataSets.join(', ') + '.');

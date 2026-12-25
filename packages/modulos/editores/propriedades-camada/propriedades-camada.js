@@ -1,7 +1,7 @@
 import { PADROES, padraoValido, preenche, simboloSvg, transpValida } from '#nucleo/vector/estilo-camada.js';
 import { byId, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
-import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
+import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 
 /**
  * Janela "Propriedades da camada", comum aos três apps: nome, padrão do traço e do ponto, tamanho, cor e largura do traço, cor e
@@ -22,7 +22,7 @@ import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select
  *     estilo   { padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }; vazio em cor, largura e tamanho = o de `padroes`; em preenchimento = a cor do traço
  *     salvar   ({ nome, ...estilo }) => texto do erro, ou nada para fechar
  *   janela.preencher(valores)      troca valores com a janela aberta, sem chamar aoEditar
- *   janela.estiloAtivo(sim)        liga ou desliga os campos de estilo
+ *   janela.coresAtivas(sim)        liga ou desliga os campos de cor (as cores podem vir do tema)
  *   janela.valores()
  */
 const ESTILO = ['padrao', 'ponto', 'cor', 'preenchimento', 'transparencia', 'largura', 'tamanho'];
@@ -37,7 +37,7 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <div class="br-modal-body">
 <p class="report-info" id="camada-resumo"></p>
 <div class="br-input small"><label for="camada-nome">${rotuloNome}</label><input autocomplete="off" id="camada-nome" maxlength="${maxNome}" type="text"></div>
-<fieldset class="prop-camada-estilo" id="camada-estilo">
+<div class="prop-camada-estilo" id="camada-estilo">
 <div class="select-field" id="camada-padrao-bloco"><label for="camada-padrao">Padrão do traço</label><select data-br-select id="camada-padrao"></select></div>
 <div class="select-field" id="camada-ponto-bloco"><label for="camada-ponto">Padrão do ponto</label><select data-br-select id="camada-ponto"></select></div>
 <div class="br-input small" id="camada-tamanho-bloco"><label for="camada-tamanho">Tamanho (raio do ponto, ${unidade})</label><input id="camada-tamanho" ${numero(tamanho)}></div>
@@ -49,7 +49,7 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <div class="br-input small" id="camada-fill-campo"><label for="camada-fill">Cor do preenchimento</label><input class="br-cor" id="camada-fill" type="color"></div>
 <div class="br-input small" id="camada-transp-campo"><label for="camada-transp" id="camada-transp-rotulo">Transparência do preenchimento (%)</label><input id="camada-transp" max="100" min="0" step="1" type="number"></div>
 </div>
-</fieldset>
+</div>
 <div aria-label="Prévia" class="prop-camada-previa" id="camada-previa" role="img"></div>
 <p class="feedback danger" hidden id="camada-erro" role="alert"></p>
 </div>
@@ -70,6 +70,8 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     const $ = (n) => byId('camada-' + n);
     if (antes) { antes.hidden = false; $('resumo').after(antes); }
     if (depois) { depois.hidden = false; $('estilo').after(depois); }
+
+    initSelects(dlg);
 
     let aberta = null;   // o que abrir() recebeu
     let atual = null;    // { nome, ...estilo }: só sai daqui ao salvar
@@ -138,6 +140,7 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     $('largura').addEventListener('input', () => editar('largura', medida($('largura'), medidas.largura)));
     $('tamanho').addEventListener('input', () => editar('tamanho', medida($('tamanho'), medidas.tamanho)));
 
+    const coresAtivas = (sim) => { $('cor').disabled = $('fill').disabled = !sim; };
     const valores = () => ({ ...atual, nome: atual.nome.replace(/\s+/g, ' ').trim().slice(0, maxNome) });
     function salvar() {
         const v = valores(), erro = v.nome ? aberta.salvar(v) : semNome;
@@ -157,12 +160,12 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
             $('resumo').textContent = resumo;
             $('resumo').hidden = !resumo;
             $('erro').hidden = true;
-            $('estilo').disabled = false;
+            coresAtivas(true);
             preencher({});
             if (!dlg.open) dlg.showModal();
             $('nome').focus();
         },
         preencher, valores,
-        estiloAtivo: (sim) => { $('estilo').disabled = !sim; },
+        coresAtivas
     };
 }

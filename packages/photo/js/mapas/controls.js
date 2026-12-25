@@ -10,8 +10,11 @@ export function mapSettings() {
     return { pos: document.getElementById('map-position').value, size: parseFloat(document.getElementById('map-size').value) / 100 };
 }
 
-/** Identificação das camadas KML carregadas (muda sempre que a lista muda) */
-export function mapKmlSig() { return state.kmlData ? state.kmlData.sig : ''; }
+/** Largura (mm) do mapa numa página do relatório: a da página sem as margens. As medidas das camadas são em mm nesse mapa */
+export const larguraNaPagina = () => state.reportDims.w - 20;
+
+/** Identificação do desenho das camadas: muda com a lista, o estilo delas e a orientação da página */
+export function mapKmlSig() { return state.kmlData ? state.kmlData.sig + '|' + larguraNaPagina() : ''; }
 
 /** Mudança nas opções de mapa: refaz o mapa da foto selecionada e redesenha o relatório */
 export function onMapChange() {

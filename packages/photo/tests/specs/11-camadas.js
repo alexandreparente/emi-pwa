@@ -22,9 +22,9 @@ module.exports = {
         await enviar('trecho.geojson', Buffer.from(JSON.stringify(UTM)));
         await enviar('vazio.kml', Buffer.from('<kml></kml>'));
         const c = await camadas();
-        afirmar.igual(c.map(x => [x.nome, x.tipos]), [['area (polígonos)', ['poly:Lote']], ['area (pontos)', ['point:P1']], ['area (polígonos)', ['poly:Lote']], ['area (pontos)', ['point:P1']], ['trecho', ['line:L']]], 'camadas lidas, uma por tipo de feição; a vazia, não');
-        afirmar.igual(c[0].bounds, [[-7.1, -35], [-7, -34.9]], 'extensão');
-        afirmar.ok(Math.abs(c[4].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[4].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[4].bounds));
+        afirmar.igual(c.map(x => [x.nome, x.tipos]), [['trecho', ['line:L']], ['area (pontos)', ['point:P1']], ['area (polígonos)', ['poly:Lote']], ['area (pontos)', ['point:P1']], ['area (polígonos)', ['poly:Lote']]], 'camadas lidas, uma por tipo de feição, a última carregada em cima; a vazia, não');
+        afirmar.igual(c[4].bounds, [[-7.1, -35], [-7, -34.9]], 'extensão');
+        afirmar.ok(Math.abs(c[0].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[0].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[0].bounds));
         afirmar.ok(/vazio\.kml/.test(await page.evaluate(() => document.getElementById('toast').innerText)), 'aviso do arquivo sem geometria');
         afirmar.igual(await page.textContent('#kml-count-label'), 'Camadas (5)', 'lista');
 
@@ -45,7 +45,7 @@ module.exports = {
         });
         await enviar('campo.gpkg', Buffer.from(gpkg));
         await page.waitForFunction(() => document.getElementById('kml-count-label').textContent === 'Camadas (6)');
-        const d = (await camadas())[5];
+        const d = (await camadas())[0];
         afirmar.igual([d.nome, d.tipos, d.bounds[0]], ['campo', ['point:G1'], [-7.05, -34.95]], 'GeoPackage');
 
         // as definições guardam nome e texto: a camada volta igual

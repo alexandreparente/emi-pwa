@@ -84,6 +84,7 @@ async function abrirJanela({ fonte, tiff: aberto, item = {}, quadro: q, zona, su
     const niveis = [];
     for (let i = 0; i < n; i++) {
         const im = i === 0 ? base : await tiff.getImage(i);
+        if (i > 0 && !nivelReduzido(im)) continue;
         const res = i === 0 ? base.getResolution() : im.getResolution(base);
         niveis.push({ im, rx: Math.abs(res[0]), ry: Math.abs(res[1]) });
     }
@@ -103,6 +104,18 @@ async function abrirJanela({ fonte, tiff: aberto, item = {}, quadro: q, zona, su
     if (j.vazia) throw Object.assign(new Error('A imagem não cobre a área do mapa'), { foraDaArea: true });   // marca lida pelos avisos (nucleo/layout/imagens.js)
     const gt = { x0: j.ox + j.w[0] * nv.rx, y0: j.oy - j.w[1] * nv.ry, dx: nv.rx, dy: -nv.ry };
     return { im: nv.im, w: j.w, sw: j.w[2] - j.w[0], sh: j.w[3] - j.w[1], gt, fwd, nivel: esc };
+}
+
+/**
+ * A imagem é um nível reduzido (overview) da base, e não outra coisa guardada no mesmo arquivo: a máscara de transparência,
+ * que tem o mesmo tamanho do nível, ou outra página. Pelas marcas do TIFF que a geotiff.js lê (o critério do readRasters
+ * dela, mais a exclusão das máscaras dos níveis): NewSubfileType com o bit 1 (reduzida) e sem o bit 4 (máscara), ou
+ * SubfileType 2. O readRasters não é usado direto porque arredonda a janela para pixels inteiros do nível escolhido e não
+ * informa qual foi, e a reprojeção precisa da posição exata.
+ */
+function nivelReduzido(im) {
+    const tipo = im.fileDirectory.getValue('NewSubfileType') || 0;
+    return !(tipo & 4) && ((tipo & 1) === 1 || im.fileDirectory.getValue('SubfileType') === 2);
 }
 
 /** Abre o GeoTIFF/COG: endereço (lido por trechos, HTTP Range), arquivo local (Blob, também por trechos) ou ArrayBuffer */

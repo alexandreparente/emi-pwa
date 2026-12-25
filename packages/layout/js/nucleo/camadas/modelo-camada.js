@@ -64,7 +64,7 @@ export function aplicarModelo(c, m) {
     return c;
 }
 
-/** Nomes das camadas (pastas) do KML/GeoJSON do arquivo, distintos */
+/** Nomes das camadas do GeoJSON ou do GPKG, distintos (no KML, o do arquivo) */
 const camadasDoArquivo = (features) => [...new Set((features || []).map(f => f.layer).filter(Boolean))];
 
 /**

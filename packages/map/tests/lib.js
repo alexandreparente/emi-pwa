@@ -126,3 +126,12 @@ async function mapaPronto(page) {
     });
 }
 module.exports.mapaPronto = mapaPronto;
+
+/** O leitor de KML do app (nucleo/vector/readers.js) numa página: o do OpenLayers precisa do DOMParser, que o Node não tem.
+ *  Devolve { ler(texto) → promessa com as feições, fechar } */
+async function leitorKml(ctx) {
+    const page = await ctx.browser.newPage();
+    await page.goto(ctx.url + '/app.html');
+    return { ler: (texto) => page.evaluate(async (t) => (await import('./base/nucleo/vector/readers.js')).parseKml(t), texto), fechar: () => page.close() };
+}
+module.exports.leitorKml = leitorKml;

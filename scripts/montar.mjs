@@ -102,15 +102,15 @@ function gravarLista(arquivos, saida) {
         + JSON.stringify(Object.fromEntries(lista), null, 1) + ';\n');
 }
 
-/** Os arquivos do app (destino -> origem) sem as pastas de base/nucleo/vendor/ que ele não usa; biblioteca que falta é erro */
+/** Os arquivos do app (destino -> origem) sem as pastas de base/nucleo/vendor/ que ele não usa, nem os módulos compartilhados que as
+ *  importam (que ele também não alcança: o leitor vetorial, no EMIPhoto); biblioteca que falta é erro */
 function semBibliotecasNaoUsadas(app, tudo) {
-    const posix = new Map([...tudo].map(([f, origem]) => [f.split(path.sep).join('/'), origem]));
-    const { usadas, erros } = bibliotecasUsadas(new Set(posix.keys()), (f) => fs.readFileSync(posix.get(f), 'utf8'));
+    const posix = new Map([...tudo].map(([f, origem]) => [f.split(path.sep).join('/'), origem])), ler = (f) => fs.readFileSync(posix.get(f), 'utf8');
+    const { usadas, erros } = bibliotecasUsadas(new Set(posix.keys()), ler);
     if (erros.length) throw new Error(`${app}: bibliotecas compartilhadas:\n  ${erros.join('\n  ')}`);
-    return new Map([...tudo].filter(([f]) => {
-        const pasta = /^base\/nucleo\/vendor\/([^/]+)\//.exec(f.split(path.sep).join('/'));
-        return !pasta || usadas.has(pasta[1]);
-    }));
+    const naoUsada = (f) => { const pasta = /^base\/nucleo\/vendor\/([^/]+)\//.exec(f); return !!pasta && !usadas.has(pasta[1]); };
+    const importaNaoUsada = (f) => /^base\/.*\.js$/.test(f) && !f.includes('/vendor/') && importsLocais(ler(f)).some(e => naoUsada(resolver(f, e)));
+    return new Map([...tudo].filter(([f]) => { const p = f.split(path.sep).join('/'); return !naoUsada(p) && !importaNaoUsada(p); }));
 }
 
 /** Monta o app em dist/emi<app>; com --site, também em dist/site/emi<app>, sem os arquivos de desenvolvimento */

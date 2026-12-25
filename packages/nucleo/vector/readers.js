@@ -1,4 +1,4 @@
-import { child, descendants, parseXml, textOf } from './xml.js';
+import { KML } from '../vendor/ol-kml/ol-kml.min.js';
 import { kmlFromKmz } from './kmz-leitor.js';
 import { gpkgParaGeoJson } from './gpkg.js';
 import { DEF_GEO, defEpsg, epsgDoGeoJson } from '../raster/crs.js';
@@ -10,7 +10,7 @@ import { DEF_GEO, defEpsg, epsgDoGeoJson } from '../raster/crs.js';
  *   { kind: 'point', name, layer, c: [lat, lon] }
  * O anel é devolvido sem o ponto final repetido. Cada feição leva também `attrs`, os atributos do arquivo (texto, número ou
  * verdadeiro/falso), sem o nome e a camada: no KML, o ExtendedData (Data/value e SchemaData/SimpleData); no GeoJSON, as
- * propriedades simples; no GPKG, as colunas da tabela.
+ * propriedades simples; no GPKG, as colunas da tabela. A camada (layer) é a do GeoJSON ou do GPKG; no KML, o nome do arquivo.
  */
 
 function openRing(r) {
@@ -19,20 +19,19 @@ function openRing(r) {
     return a;
 }
 
-const coordsKml = (txt) => txt.replace(/\s*,\s*/g, ',').trim().split(/\s+/).map(t => t.split(',').map(Number))
-    .filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
-
-/** Nome e atributos de um Placemark: o <name> (ou, sem ele, o dado name/nome) e o ExtendedData (Data name/value e
- * SchemaData/SimpleData), na ordem do arquivo, sem o nome */
-function dadosKml(pm) {
-    const a = {};
-    descendants(pm, 'ExtendedData').forEach(ed => {
-        descendants(ed, 'Data').forEach(d => { if (d.attrs.name) a[d.attrs.name] = textOf(d, 'value'); });
-        descendants(ed, 'SimpleData').forEach(d => { if (d.attrs.name) a[d.attrs.name] = d.text.trim(); });
-    });
-    let name = textOf(pm, 'name');
-    Object.keys(a).filter(k => /^(name|nome)$/i.test(k)).forEach(k => { if (!name) name = a[k]; delete a[k]; });
-    return { name, attrs: a };
+/** Põe em `out` as feições normalizadas de uma geometria GeoJSON; as partes de uma múltipla levam os mesmos `dados` ({ name, layer, attrs }).
+ *  ll: coordenada do arquivo → [lat, lon] */
+function partes(g, dados, ll, out) {
+    if (!g) return;
+    const t = g.type, c = g.coordinates;
+    const poligono = (aneis) => out.push({ kind: 'poly', ...dados, rings: aneis.map(r => openRing(r.map(ll))) });
+    if (t === 'Point') out.push({ kind: 'point', ...dados, c: ll(c) });
+    else if (t === 'MultiPoint') c.forEach(p => out.push({ kind: 'point', ...dados, c: ll(p) }));
+    else if (t === 'LineString') out.push({ kind: 'line', ...dados, coords: c.map(ll) });
+    else if (t === 'MultiLineString') c.forEach(l => out.push({ kind: 'line', ...dados, coords: l.map(ll) }));
+    else if (t === 'Polygon') poligono(c);
+    else if (t === 'MultiPolygon') c.forEach(poligono);
+    else if (t === 'GeometryCollection') g.geometries.forEach(x => partes(x, dados, ll, out));
 }
 
 /** Atributos simples das propriedades de uma feição GeoJSON, sem o nome (name/nome) e a camada (layer/camada) */
@@ -45,32 +44,32 @@ function dadosGeoJson(p) {
     return a;
 }
 
-/** KML: Point, LineString, Polygon e MultiGeometry; a camada é a pasta (Folder) mais próxima */
+/** O que se lê de um Placemark: o resto (descrição, estilo, visibilidade...) o OpenLayers misturaria aos atributos */
+const DO_PLACEMARK = ['name', 'ExtendedData', 'Point', 'LineString', 'Polygon', 'MultiGeometry', 'Track', 'MultiTrack'];
+/** Geometria do OpenLayers → GeoJSON */
+const paraGeoJson = (g) => (g.getType() === 'GeometryCollection' ? { type: g.getType(), geometries: g.getGeometriesArray().map(paraGeoJson) } : { type: g.getType(), coordinates: g.getCoordinates() });
+
+/** KML, pelo leitor do OpenLayers: pontos, linhas, polígonos, MultiGeometry e trilhas (gx:Track, como linha). O nome é o <name> ou,
+ *  sem ele, o dado name/nome */
 export function parseKml(text, fileName = 'KML') {
-    const root = parseXml(text);
+    const doc = new DOMParser().parseFromString(String(text).replace(/^\uFEFF/, ''), 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('arquivo XML/KML inválido');
+    doc.querySelectorAll('Placemark > *').forEach(e => { if (!DO_PLACEMARK.includes(e.localName)) e.remove(); });
+    doc.querySelectorAll('Data > displayName').forEach(e => e.remove());   // com ele, o valor viria num objeto
     const features = [];
-    const walk = (node, layer) => {
-        node.children.forEach(c => {
-            if (c.tag === 'Folder' || c.tag === 'Document') {
-                walk(c, textOf(c, 'name') || layer);
-            } else if (c.tag === 'Placemark') {
-                const { name, attrs } = dadosKml(c);
-                descendants(c, 'Point').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length) features.push({ kind: 'point', name, layer, attrs, c: k[0] }); });
-                descendants(c, 'LineString').forEach(g => { const k = coordsKml(textOf(g, 'coordinates')); if (k.length > 1) features.push({ kind: 'line', name, layer, attrs, coords: k }); });
-                descendants(c, 'Polygon').forEach(g => {
-                    const outer = child(g, 'outerBoundaryIs'), inner = g.children.filter(x => x.tag === 'innerBoundaryIs');
-                    const ring = (b) => { const lr = b && child(b, 'LinearRing'); return lr ? openRing(coordsKml(textOf(lr, 'coordinates'))) : null; };
-                    const rings = [ring(outer), ...inner.map(ring)].filter(r => r && r.length > 2);
-                    if (rings.length) features.push({ kind: 'poly', name, layer, attrs, rings });
-                });
-            } else if (c.children.length) {
-                walk(c, layer);
-            }
+    new KML({ extractStyles: false }).readFeatures(doc).forEach(f => {
+        const { geometry, ...p } = f.getProperties(), attrs = {};
+        let name = p.name || '';
+        Object.entries(p).forEach(([k, v]) => {
+            if (!/^(name|nome)$/i.test(k)) attrs[k] = (v ?? '').trim();
+            else if (!name) name = v || '';
         });
-    };
-    walk(root, fileName);
-    if (!features.length) throw new Error('O KML não tem pontos, linhas ou polígonos.');
-    return features;
+        if (geometry) partes(paraGeoJson(geometry), { name: name.trim(), layer: fileName, attrs }, (c) => [c[1], c[0]], features);
+    });
+    const validas = features.filter(f => (f.kind === 'point' ? f.c.every(Number.isFinite) : f.kind === 'line' ? f.coords.length > 1 : f.rings[0]?.length > 2));
+    validas.forEach(f => { if (f.rings) f.rings = f.rings.filter(r => r.length > 2); });
+    if (!validas.length) throw new Error('O KML não tem pontos, linhas ou polígonos.');
+    return validas;
 }
 
 /** Conversor das coordenadas de um GeoJSON com crs (o formato antigo, de 2008) para longitude e latitude WGS 84, pelo
@@ -92,25 +91,14 @@ export function parseGeoJson(text, fileName = 'GeoJSON') {
     const out = [];
     const conv = conversorDoGeoJson(gj && gj.crs);
     const ll = conv ? (p) => { const [x, y] = conv(p); return [y, x]; } : (p) => [p[1], p[0]];
-    const geom = (g, name, layer, attrs = {}) => {
-        if (!g) return;
-        const t = g.type, c = g.coordinates;
-        if (t === 'Point') out.push({ kind: 'point', name, layer, attrs, c: ll(c) });
-        else if (t === 'MultiPoint') c.forEach(p => out.push({ kind: 'point', name, layer, attrs, c: ll(p) }));
-        else if (t === 'LineString') out.push({ kind: 'line', name, layer, attrs, coords: c.map(ll) });
-        else if (t === 'MultiLineString') c.forEach(l => out.push({ kind: 'line', name, layer, attrs, coords: l.map(ll) }));
-        else if (t === 'Polygon') out.push({ kind: 'poly', name, layer, attrs, rings: c.map(r => openRing(r.map(ll))) });
-        else if (t === 'MultiPolygon') c.forEach(pg => out.push({ kind: 'poly', name, layer, attrs, rings: pg.map(r => openRing(r.map(ll))) }));
-        else if (t === 'GeometryCollection') g.geometries.forEach(x => geom(x, name, layer, attrs));
-    };
     const feat = (f) => {
         const p = f.properties || {};
         const chaveNome = ['name', 'nome'].find(k => p[k] != null) || Object.keys(p).find(k => /^(name|nome)$/i.test(k) && p[k] != null);
-        geom(f.geometry, String(chaveNome ? p[chaveNome] : ''), String(p.layer ?? p.camada ?? fileName), dadosGeoJson(p));
+        partes(f.geometry, { name: String(chaveNome ? p[chaveNome] : ''), layer: String(p.layer ?? p.camada ?? fileName), attrs: dadosGeoJson(p) }, ll, out);
     };
     if (gj.type === 'FeatureCollection') (gj.features || []).forEach(feat);
     else if (gj.type === 'Feature') feat(gj);
-    else geom(gj, '', fileName);
+    else partes(gj, { name: '', layer: fileName, attrs: {} }, ll, out);
     if (!out.length) throw new Error('O GeoJSON não tem pontos, linhas ou polígonos.');
     return out;
 }

@@ -8,7 +8,7 @@ import { importsLocais, resolver, semComentarios } from './imports.mjs';
 
 const VENDOR = 'base/nucleo/vendor/';
 /** Objeto global que cada biblioteca define; null: módulo ES, sem objeto global */
-const GLOBAL = { proj4: 'proj4', jsts: 'jsts', geotiff: 'GeoTIFF', geographiclib: 'geodesic', 'pdf-lib': 'PDFLib', sqljs: 'initSqlJs', 'ol-wkb': null };
+const GLOBAL = { proj4: 'proj4', jsts: 'jsts', geotiff: 'GeoTIFF', geographiclib: 'geodesic', 'pdf-lib': 'PDFLib', sqljs: 'initSqlJs', 'ol-wkb': null, 'ol-kml': null };
 
 /** Caminhos (POSIX) dos arquivos de código que o app alcança, sem as bibliotecas */
 function alcancados(arquivos, ler) {

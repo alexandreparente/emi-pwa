@@ -74,13 +74,13 @@ async function abrir({ app, tela = 'grande', gps }) {
     });
     const page = await contexto.newPage(), erros = [];
     page.on('pageerror', e => erros.push(e.message));
-    // guarda o mapa do Leaflet: dá a posição na tela de uma coordenada
-    await page.addInitScript(() => {
-        let l;
-        Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: v => { l = v; v?.Map?.addInitHook(function () { window.__mapa = this; }); } });
-    });
+    // guarda o mapa do EMIMap: dá a posição na tela de uma coordenada
+    const pronto = async () => {
+        await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+        if (app === 'map') await page.evaluate(async () => { window.__mapa = (await import('./js/mapa/mapa.js')).mapaAberto; });
+    };
     await page.goto(srv.url + '/app.html');
-    await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+    await pronto();
 
     const espera = ms => page.waitForTimeout(ms);
     let pos = [largura * .5, altura * .55], cdp, quadros = [], cortes = [], inicioCorte = null;
@@ -163,14 +163,14 @@ async function abrir({ app, tela = 'grande', gps }) {
         async painel() { if (pequena) { await G.clicar('.painel-alternar'); await espera(350); } },
         /** Posição na tela de uma coordenada do mapa do EMIMap */
         ponto: ([lon, lat]) => page.evaluate(([x, y]) => {
-            const p = __mapa.latLngToContainerPoint([y, x]), r = __mapa.getContainer().getBoundingClientRect();
+            const p = __mapa.tela([x, y]), r = __mapa.elemento.getBoundingClientRect();
             return [r.x + p.x, r.y + p.y];
         }, [lon, lat]),
         /** Recarrega o aplicativo, vazio, como quem o abre de novo; a espera sai do vídeo */
         async reabrir(legenda) {
             G.cortar();
             await page.reload();
-            await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+            await pronto();
             await espera(1200);
             await page.evaluate(injetar, pequena);
             await page.evaluate(([x, y]) => __gv.ir(x, y, 1), pos);

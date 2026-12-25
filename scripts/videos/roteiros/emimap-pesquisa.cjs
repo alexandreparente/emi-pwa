@@ -9,5 +9,5 @@ module.exports = {
         await G.legenda('3. Toque no resultado'); await G.clicar('#pesquisa-item-0', 700); await G.espera(1600);
         await G.legenda('Pronto: o mapa vai até a feição'); await G.espera(2000);
     },
-    conferir: G => G.page.evaluate(() => { const c = __mapa.getCenter(); return Math.abs(c.lng + 34.8567) < .003 && Math.abs(c.lat + 7.1432) < .003 ? null : c; })
+    conferir: G => G.page.evaluate(() => { const c = __mapa.emGraus(__mapa.ol.getView().getCenter()); return Math.abs(c[0] + 34.8567) < .003 && Math.abs(c[1] + 7.1432) < .003 ? null : c; })
 };

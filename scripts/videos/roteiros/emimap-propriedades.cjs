@@ -15,5 +15,5 @@ module.exports = {
         await G.legenda('6. Toque em OK'); await G.clicar('#camada-salvar', 500); await G.painel();
         await G.legenda('Pronto: traço mais largo e o uso no rótulo'); await G.espera(1900);
     },
-    conferir: async G => await dados(G, 'Uso do solo') && /Pastagem/.test(await G.page.textContent('.leaflet-container')) ? null : 'sem o nome novo ou sem o rótulo'
+    conferir: async G => await dados(G, 'Uso do solo') && /Pastagem/.test(await G.page.textContent('#mapa')) ? null : 'sem o nome novo ou sem o rótulo'
 };

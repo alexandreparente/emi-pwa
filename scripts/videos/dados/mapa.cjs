@@ -42,7 +42,7 @@ async function estilo(G, n, { cor, transparencia, traco, novoNome }) {
     await G.espera(200);
 }
 async function vista(G, [lon, lat], zoom) {
-    await G.page.evaluate(([x, y, z]) => __mapa.setView([y, x], z, { animate: false }), [lon, lat, zoom]);
+    await G.page.evaluate(([x, y, z]) => __mapa.centrar([y, x], z), [lon, lat, zoom]);
     await G.espera(4500);   // blocos do mapa base
 }
 /** Abre com as camadas Áreas e Estrada; a Estrada fica selecionada */

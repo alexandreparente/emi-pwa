@@ -13,5 +13,5 @@ module.exports = {
         await G.clicar(fonte, 500); await G.digitar(fonte, '18'); await G.page.keyboard.press('Tab'); await G.clicar('#settings-close', 500);
         await G.legenda('Pronto: a área aparece maior'); await G.espera(1800);
     },
-    conferir: G => G.page.evaluate(() => document.getElementById('rot-fonte-poligono-area').value === '18' && /ha/.test(document.querySelector('.leaflet-container').textContent) ? null : 'sem a área no mapa')
+    conferir: G => G.page.evaluate(() => document.getElementById('rot-fonte-poligono-area').value === '18' && /ha/.test(document.querySelector('#mapa').textContent) ? null : 'sem a área no mapa')
 };

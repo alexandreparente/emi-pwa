@@ -141,7 +141,6 @@ export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover,
         alvo = c; escolher(id);
         extra = { modeloId: c.modeloId || '', legenda: c.legenda !== false, area: !c.fixa && !!temArea(c), tabelaVertices: !c.fixa && !!c.tabelaVertices };
         const t = tiposAlvo(), tipo = tipoDe(t);
-        $('camada-principal-nota').hidden = !c.principal;
         montarModelos(); preencherExtras();
         janela.abrir({
             nome: c.nome, tipo, estilo: c,

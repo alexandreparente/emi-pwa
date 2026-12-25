@@ -1,5 +1,5 @@
 import { mapEnabled } from './controls.js';
-import { mapWorldPx } from '../nucleo/geo/geo.js';
+import { blocosDoMapa, mapWorldPx } from '../nucleo/geo/geo.js';
 import { providerOf, sourceOrder, sourceSig } from '../catalogos/provedores.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
@@ -62,9 +62,7 @@ export async function buildMapCanvas(points, W, H, zoom, centerBox) {
     }
     const ox = cx - W / 2, oy = cy - H / 2;
     // Blocos do nível inteiro mais próximo (acima), redimensionados para o zoom fracionário
-    const zi = Math.min(19, Math.max(0, Math.ceil(z - 1e-9)));
-    const sc = Math.pow(2, z - zi), kz = Math.pow(2, zi - z);
-    const cix = cx * kz, ciy = cy * kz, hx = W / (2 * sc), hy = H / (2 * sc);
+    const grade = blocosDoMapa(cx, cy, W, H, z);
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -72,15 +70,9 @@ export async function buildMapCanvas(points, W, H, zoom, centerBox) {
     ctx.fillRect(0, 0, W, H);
     let ok = false, used = null;
     for (const pk of mapProviderOrder()) {
-        const jobs = [];
-        for (let ty = Math.floor((ciy - hy) / 256); ty <= Math.floor((ciy + hy) / 256); ty++) {
-            for (let tx = Math.floor((cix - hx) / 256); tx <= Math.floor((cix + hx) / 256); tx++) {
-                jobs.push(loadMapTile(pk, zi, tx, ty).then(im => ({ im, tx, ty })));
-            }
-        }
-        const tiles = await Promise.all(jobs);
+        const tiles = await Promise.all(grade.blocos.map(b => loadMapTile(pk, grade.z, b.x, b.y).then(im => ({ im, b }))));
         tiles.forEach(t => {
-            if (t.im) { ok = true; ctx.drawImage(t.im, (t.tx * 256 - cix) * sc + W / 2, (t.ty * 256 - ciy) * sc + H / 2, 256 * sc + 0.6, 256 * sc + 0.6); }
+            if (t.im) { ok = true; ctx.drawImage(t.im, t.b.px, t.b.py, grade.lado + 0.6, grade.lado + 0.6); }
         });
         if (ok) { used = pk; break; }
         mapBad.add(pk);

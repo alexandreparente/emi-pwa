@@ -1,13 +1,40 @@
-/** Projeção inversa: pixel do mundo (zoom z) → [lat, lon] */
+import { createXYZ, fromLonLat, toLonLat } from '#nucleo/vendor/ol-ladrilhos/ol-ladrilhos.min.js';
+
+/**
+ * Web Mercator e blocos do mapa base (256 px, até o zoom 19), pelo OpenLayers. Os mapas usam pixels do mundo: x e y contados do
+ * canto noroeste do mundo, num zoom que pode ser fracionário.
+ */
+const grade = createXYZ({ tileSize: 256, maxZoom: 19 });
+const [OESTE, , , NORTE] = grade.getExtent();
+/** Metros do Web Mercator por pixel no zoom z */
+const resolucao = (z) => grade.getResolution(0) / 2 ** z;
+
+/** Pixel do mundo (zoom z) → [lat, lon] */
 export function mapLatLon(x, y, z) {
-    const sc = 256 * Math.pow(2, z);
-    return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / sc))) * 180 / Math.PI, x / sc * 360 - 180];
+    const [lon, lat] = toLonLat([OESTE + x * resolucao(z), NORTE - y * resolucao(z)]);
+    return [lat, lon];
 }
 
+/** Latitude e longitude → pixel do mundo (zoom z) */
 export function mapWorldPx(lat, lon, z) {
-    const sc = 256 * Math.pow(2, z);
-    const sin = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180);
-    return { x: (lon + 180) / 360 * sc, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * sc };
+    const [x, y] = fromLonLat([lon, lat]);
+    return { x: (x - OESTE) / resolucao(z), y: (NORTE - y) / resolucao(z) };
+}
+
+/**
+ * Blocos que cobrem um mapa de W × H px centrado no pixel do mundo (cx, cy) do zoom z, no nível inteiro igual ou acima dele.
+ * @returns {{z:number, blocos:{x:number, y:number, px:number, py:number}[], lado:number}} z: nível dos blocos; px, py e lado: onde
+ *   cada um é desenhado no mapa (px)
+ */
+export function blocosDoMapa(cx, cy, W, H, z) {
+    const res = resolucao(z), nivel = grade.getZForResolution(res, -1);
+    const oeste = OESTE + (cx - W / 2) * res, norte = NORTE - (cy - H / 2) * res;
+    const blocos = [];
+    grade.forEachTileCoord([oeste, norte - H * res, oeste + W * res, norte], nivel, (c) => {
+        const e = grade.getTileCoordExtent(c);
+        blocos.push({ x: c[1], y: c[2], px: (e[0] - oeste) / res, py: (norte - e[3]) / res });
+    });
+    return { z: nivel, blocos, lado: 256 * grade.getResolution(nivel) / res };
 }
 
 /** Área (canto NO e SE) exibida no mapa de uma seção, com o zoom de seção e o tamanho do quadro */

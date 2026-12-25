@@ -52,7 +52,9 @@ const paraGeoJson = (g) => (g.getType() === 'GeometryCollection' ? { type: g.get
 /** KML, pelo leitor do OpenLayers: pontos, linhas, polígonos, MultiGeometry e trilhas (gx:Track, como linha). O nome é o <name> ou,
  *  sem ele, o dado name/nome */
 export function parseKml(text, fileName = 'KML') {
-    const doc = new DOMParser().parseFromString(String(text).replace(/^\uFEFF/, ''), 'application/xml');
+    // o OpenLayers só reconhece até o KML 2.2; o 2.3 é lido como 2.2, sem o que ele acrescentou
+    const xml = String(text).replace(/^\uFEFF/, '').replace(/(\sxmlns(?::[\w.-]+)?\s*=\s*["']http:\/\/www\.opengis\.net\/kml\/2\.)3(?=["'])/g, (_, inicio) => inicio + '2');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
     if (doc.getElementsByTagName('parsererror').length) throw new Error('arquivo XML/KML inválido');
     doc.querySelectorAll('Placemark > *').forEach(e => { if (!DO_PLACEMARK.includes(e.localName)) e.remove(); });
     doc.querySelectorAll('Data > displayName').forEach(e => e.remove());   // com ele, o valor viria num objeto

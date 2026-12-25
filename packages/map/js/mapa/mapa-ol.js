@@ -1,3 +1,5 @@
+import { desenharPonto } from '#nucleo/vector/estilo-canvas.js';
+import { OPACIDADE_PONTO } from '../nucleo/camadas-regras.js';
 import { Attribution, CircleStyle, DoubleClickZoom, Feature, Fill, GeoJSON, Map as Mapa, Overlay, Stroke, Style, VectorLayer, VectorSource, View, boundingExtent, createEmpty, extend, fromLonLat, interacoesPadrao, isEmpty, toLonLat, transformExtent } from '../../vendor/ol/ol.min.js';
 
 /**
@@ -10,7 +12,8 @@ import { Attribution, CircleStyle, DoubleClickZoom, Feature, Fill, GeoJSON, Map 
  *   tela([lon, lat]) → { x, y }       posição no mapa (px); emGraus(coordenada do mapa) → [lon, lat]
  *   camada({ nome, z, estilo })           camada vetorial nova, já no mapa; as feições vão em camada.getSource()
  *   ler(geometria GeoJSON, dados), escrever(feição)   feição do mapa a partir da geometria, com `dados` nela; e a volta (9 casas)
- *   estilo({ color, weight, dashArray, lineCap, fillColor, fillOpacity, radius, borda })   Style (borda: o contorno do ponto)
+ *   estilo({ color, weight, dashArray, lineCap, fillColor, fillOpacity, radius, borda, ponto })   Style (borda: o contorno do ponto; ponto: o
+ *                                     símbolo, #nucleo/vector/estilo-camada.js; fora o círculo, vem uma lista de dois Style)
  *   marca([lon, lat], html, classe)   elemento HTML (um só, com o que contém) preso ao ponto, sem receber o toque; tirarMarca(marca)
  *   ao(evento, fn)                    'toque', 'contexto' ({ pixel, lonlat, original }), 'arrasto' (o usuário move o mapa), 'moveend', 'movestart'
  * Zoom inteiro, como os ladrilhos, e sem girar.
@@ -73,12 +76,17 @@ export function criarMapaOl(alvo) {
             return f;
         },
         escrever: (geometria) => formato.writeGeometryObject(geometria, { decimals: 9 }),
-        estilo({ color, weight = 0, dashArray, lineCap = 'round', fillColor = color, fillOpacity = 0, radius = 0, borda = color, opacity = 1 }) {
+        estilo({ color, weight = 0, dashArray, lineCap = 'round', fillColor = color, fillOpacity = 0, radius = 0, borda = color, opacity = 1, ponto = 'circulo' }) {
             const linha = (cor, tracejado) => (weight ? new Stroke({ color: comAlfa(cor, opacity), width: weight, lineCap, lineJoin: 'round', lineDash: tracejado && dashArray ? dashArray.split(' ').map(Number) : undefined }) : undefined);
-            return new Style({
-                stroke: linha(color, true), fill: fillOpacity === null ? undefined : new Fill({ color: comAlfa(fillColor, fillOpacity) }),
-                image: radius ? new CircleStyle({ radius, stroke: linha(borda, false), fill: new Fill({ color: comAlfa(fillColor, 0.85) }) }) : undefined,
+            const simbolo = radius && ponto !== 'circulo' && new Style({
+                geometry: (f) => (/Point/.test(f.getGeometry().getType()) ? f.getGeometry() : undefined),
+                renderer: (px, { context, pixelRatio }) => (Array.isArray(px[0]) ? px : [px]).forEach(([x, y]) => desenharPonto(context, x, y, { ponto, tamanho: radius, larguraPonto: weight, stroke: comAlfa(borda, opacity), fillPonto: comAlfa(fillColor, OPACIDADE_PONTO) }, pixelRatio)),
             });
+            const estilo = new Style({
+                stroke: linha(color, true), fill: fillOpacity === null ? undefined : new Fill({ color: comAlfa(fillColor, fillOpacity) }),
+                image: radius && !simbolo ? new CircleStyle({ radius, stroke: linha(borda, false), fill: new Fill({ color: comAlfa(fillColor, OPACIDADE_PONTO) }) }) : undefined,
+            });
+            return simbolo ? [estilo, simbolo] : estilo;
         },
         marca(lonlat, html, classe) {
             const t = document.createElement('template');

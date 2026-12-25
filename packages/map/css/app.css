@@ -699,23 +699,7 @@
     flex-shrink: 0;
 }
 
-/* LISTA DE CAMADAS: as linhas da lista (lista-itens.css) */
-.camada-item button {
-    border: 0;
-    background: none;
-    font: inherit;
-}
-
-.camada-item button:disabled {
-    opacity: var(--ui-desabilitado);
-    cursor: default;
-}
-
-.camada-oculta .queue-item-name {
-    opacity: 0.5;
-}
-
-/* marca antes do nome: o ícone square (Font Awesome) na cor da camada (--camada-cor, posta pelo js/camadas/), com um
+/* marca antes do nome, na barra de pesquisa: o ícone square (Font Awesome) na cor da camada (--camada-cor), com um
    contorno fino para a cor branca aparecer; na camada de imagem, o ícone de imagem */
 .camada-marca {
     display: inline-flex;
@@ -755,7 +739,7 @@
     color: var(--ui-texto-preto);
 }
 
-/* janelas Adicionar camada e Propriedades da camada: campos em pares (cor e transparência, largura e padrão do traço); prévia do estilo */
+/* campos em pares nas Configurações (modulos/editores/configuracoes/montar.js) */
 .camada-par {
     display: flex;
     gap: var(--ui-espaco-6);
@@ -765,34 +749,6 @@
 .camada-par > * {
     flex: 1 1 0;
     min-width: 0;
-}
-
-/* prévia à esquerda do Nome, na altura do campo; a largura segue a do desenho (viewBox) */
-.camada-cabeca {
-    display: flex;
-    gap: var(--ui-espaco-6);
-    align-items: flex-end;
-}
-
-.camada-nome-campo {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.camada-previa {
-    display: block;
-    flex: 0 0 auto;
-    height: 56px;
-    width: auto;
-    max-width: 50%;
-    border: 1px solid var(--ui-borda);
-    border-radius: var(--ui-raio-sm);
-    background: var(--ui-fundo-sutil);
-}
-
-/* sem estilo de traço nas camadas de imagem: o hidden precisa vencer o display acima */
-.camada-previa[hidden] {
-    display: none;
 }
 
 /* posição do GPS: o ícone location-crosshairs em azul, com contorno branco para aparecer sobre qualquer mapa */

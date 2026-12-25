@@ -20,7 +20,6 @@ const EXCECOES = [
     ['base/interface/componentes/govbr-ds-mod/combobox/combobox.css', 'margin', '2px', 'geometria do componente: lista encostada no campo (E8)'],
     ['base/interface/componentes/govbr-ds-mod/select/select.css', 'padding', '64px', 'largura da prévia da rampa de cores, não é espaçamento'],
     ['base/interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css', 'opacity', '0.4', 'item sendo arrastado: não é estado do DS'],
-    ['css/app.css', 'opacity', '0.5', 'camada oculta no mapa: não é estado do DS', 'emimap'],
 ];
 
 function listar(dir) {

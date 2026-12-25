@@ -10,7 +10,7 @@
     width: 100%;
 }
 
-/* janelas Adicionar camada e Propriedades da camada: campos um abaixo do outro, na largura da janela */
+/* janelas Adicionar camada, Filtro, Buffer...: campos um abaixo do outro, na largura da janela */
 .camada-dialog .br-modal-body > * + * {
     margin-top: var(--ui-espaco-6);
 }

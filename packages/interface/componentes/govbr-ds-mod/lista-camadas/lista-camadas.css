@@ -36,6 +36,11 @@
     color: var(--ui-texto-fraco);
 }
 
+/* cor clara (branco): contorno fino, para o desenho aparecer no fundo branco */
+.camada-simbolo svg.lg-claro {
+    filter: drop-shadow(0 0 1px var(--ui-borda-forte));
+}
+
 .camada-titulo {
     font-weight: var(--ui-peso-semi);
 }

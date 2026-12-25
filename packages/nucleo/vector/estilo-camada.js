@@ -21,6 +21,7 @@ export const PADROES = {
     poligono: [
         ['poligono', 'Polígono preenchido (contorno contínuo)'],
         ['poligono-tracejado', 'Polígono preenchido (contorno tracejado)'],
+        ['poligono-pontilhado', 'Polígono preenchido (contorno pontilhado)'],
         ['linha', 'Somente contorno contínuo'],
         ['tracejado', 'Somente contorno tracejado'],
         ['pontilhado', 'Somente contorno pontilhado'],
@@ -45,7 +46,7 @@ export const rotuloTipo = (tipo) => (TIPOS_GEOM.find(([k]) => k === tipo) || [, 
 export const rotuloPadrao = (tipo, id) => ((PADROES[tipo] || []).find(([k]) => k === id) || [, id])[1];
 export const padraoValido = (tipo, id) => (PADROES[tipo] || []).some(([k]) => k === id);
 export const padraoInicial = (tipo) => ({ poligono: 'poligono', linha: 'linha', ponto: 'circulo' })[tipo] || 'poligono';
-export const preenche = (padrao) => padrao === 'poligono' || padrao === 'poligono-tracejado';
+export const preenche = (padrao) => /^poligono/.test(padrao);
 
 /** Quais geometrias as feições têm: { poly, line, point } */
 export function tiposDeFeicoes(features) {
@@ -57,7 +58,7 @@ export function tiposDeFeicoes(features) {
 export const tipoDe = (tipos) => (tipos.poly ? 'poligono' : tipos.line ? 'linha' : 'ponto');
 
 /** Padrões do traço em múltiplos da largura do traço (traço, vazio, ...): o desenho não muda de aspecto ao mudar a largura */
-export const TRACEJADOS = { 'poligono-tracejado': [5, 2.5], tracejado: [5, 2.5], pontilhado: [.01, 2], tracoponto: [5, 1.75, .75, 1.75] };
+export const TRACEJADOS = { 'poligono-tracejado': [5, 2.5], tracejado: [5, 2.5], 'poligono-pontilhado': [.01, 2], pontilhado: [.01, 2], tracoponto: [5, 1.75, .75, 1.75] };
 
 /** Cor '#rrggbb' com opacidade a (0 a 1) */
 export function corComAlfa(hex, a) {
@@ -75,7 +76,7 @@ export function estiloResolvido(c) {
     return {
         hex, padrao, ponto: c.ponto || 'circulo', tamanho: c.tamanho, larguraPonto: c.larguraPonto, fillPonto: corFill, largura: c.largura,
         stroke: hex, fill: corFill && corComAlfa(corFill, (100 - transpValida(c.transparencia)) / 100),
-        preenche: preenche(padrao), dash: TRACEJADOS[padrao] || null, cap: padrao === 'pontilhado' ? 'round' : 'butt'
+        preenche: preenche(padrao), dash: TRACEJADOS[padrao] || null, cap: /pontilhado$/.test(padrao) ? 'round' : 'butt'
     };
 }
 
@@ -109,6 +110,9 @@ export function pontoSvg(tipo, x, y, r, e) {
         + (tipo === 'circulo-ponto' ? `<circle style="fill:${e.stroke};stroke:none" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * RAIO_INTERNO)}"/>` : '');
 }
 
+/** A cor quase some no fundo branco da lista e da prévia? (claridade percebida acima de 90%: branco e quase branco) */
+const corClara = (hex) => [.299, .587, .114].reduce((t, p, i) => t + p * parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16), 0) > 230;
+
 /**
  * Símbolo da camada para a legenda e para a tabela do card 1 (viewBox 8×4).
  * @param {string} geom 'poligono' | 'linha' | 'ponto'
@@ -120,5 +124,5 @@ export function simboloSvg(e, geom, tam = {}) {
     if (geom === 'ponto') corpo = pontoSvg(e.ponto, 4, 2, Math.min(e.tamanho, 1.7), e);   // na legenda o símbolo cabe em 8×4: tamanhos maiores são reduzidos
     else if (geom === 'linha') corpo = `<line style="${estiloSvg(e, 'linha', 1.5)}" x1=".6" y1="2" x2="7.4" y2="2"/>`;
     else corpo = `<rect style="${estiloSvg(e, 'poligono', 1.2)}" x=".6" y=".6" width="6.8" height="2.8"/>`;
-    return `<svg class="lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 4" width="${w}" height="${h}" aria-hidden="true">${corpo}</svg>`;
+    return `<svg class="lg${corClara(e.hex) ? ' lg-claro' : ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 4" width="${w}" height="${h}" aria-hidden="true">${corpo}</svg>`;
 }

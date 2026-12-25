@@ -30,12 +30,11 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.waitForTimeout(400);
 
-        // marca da cor da camada antes do nome
-        const marca = await page.evaluate(() => { const m = document.querySelector('.camada-item .queue-item-name > span:first-child > .camada-marca'), r = m.getBoundingClientRect();
-            const q = m.querySelector('.icone-square');   // ícone square (SVG) na cor da camada
-            return { cor: q && getComputedStyle(q).backgroundColor, lado: [Math.round(r.width), Math.round(r.height)], antes: m === m.parentElement.firstChild, texto: m.parentElement.textContent }; });
+        // desenho da feição, na cor da camada, antes do nome
+        const marca = await page.evaluate(() => { const i = document.querySelector('.camada-item'), f = i.querySelector('.camada-simbolo rect');
+            return { cor: f && f.style.stroke, antes: i.firstElementChild.classList.contains('camada-simbolo'), texto: i.querySelector('.camada-titulo').textContent }; });
         const hex = (await estado()).cor, rgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
-        afirmar.ok(marca.cor === rgb && marca.antes && marca.lado[0] === marca.lado[1] && marca.lado[0] <= 12 && marca.texto === 'lotes', 'quadrado pequeno com a cor da camada antes do nome: ' + JSON.stringify(marca) + ' ' + rgb);
+        afirmar.igual(marca, { cor: rgb, antes: true, texto: 'lotes' }, 'desenho do polígono com a cor da camada antes do nome');
 
         // pesquisa: nome da camada selecionada; a lupa abre o campo
         const barra = () => page.evaluate(() => ({ nome: document.getElementById('pesquisa-nome').hidden ? null : document.getElementById('pesquisa-nome').textContent,

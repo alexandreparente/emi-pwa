@@ -1,3 +1,4 @@
+import { COR_RE, corComAlfa, estiloResolvido, padraoInicial, padraoValido, simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
 
 /**
@@ -13,7 +14,8 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *   campos   colunas criadas na tabela de atributos: [{ nome, tipo: 'texto' | 'numero' }] (valor '' quando vazio)
  *   rotulos, medidas  rótulos e rótulos das medidas ligados na camada (botões Rótulos e Rotular medidas), guardados com ela
  *   rotulo   coluna mostrada nos rótulos (Propriedades > Rótulo); sem ela, ou se a coluna saiu, a primeira (Nome): colunaRotulo
- *   estilo   cor, espessura (px), traco ('continuo' | 'tracejado' | 'pontilhado'), transparencia (do preenchimento, %, como no EMILayout: 0 = opaco, 100 = vazio), raio (px)
+ *   estilo   padrao (do traço) e ponto (o símbolo), pelos padrões comuns aos três apps (#nucleo/vector/estilo-camada.js); cor do traço, preenchimento (cor; vazio =
+ *            a do traço), espessura (px), transparencia (do preenchimento, %: 0 = opaco, 100 = vazio), raio (px)
  * Funções puras.
  */
 export const TIPOS = { poligono: 'Polygon', linha: 'LineString', ponto: 'Point' };
@@ -225,26 +227,50 @@ export function camadaDaTrilha(trechos) {
         geometry: { type: 'MultiLineString', coordinates: partes.map(t => t.map(p => [p.lon, p.lat])) } }] : [] };
 }
 
-/** Estilo de camada: padrões, limites e opções do traço */
-export const TRACOS = { continuo: 'Contínuo', tracejado: 'Tracejado', pontilhado: 'Pontilhado' };
-export const ESTILO_PADRAO = { espessura: 2, traco: 'continuo', transparencia: 85, raio: 5 };
+/** Estilo de camada: padrões e limites (px e %) */
+const ESTILO_PADRAO = { espessura: 2, transparencia: 85, raio: 5 };
 export const LIMITES_ESTILO = { espessura: [0.5, 10], transparencia: [0, 100], raio: [2, 15] };
 const limitar = (v, [min, max], padrao) => (Number.isFinite(Number(v)) && String(v).trim() !== '' ? Math.min(max, Math.max(min, Number(v))) : padrao);
+/** Os padrões de traço de uma camada: os de linha ou os de polígono (também na mista) */
+const tipoDoTraco = (tipo) => (tipo === 'linha' ? 'linha' : 'poligono');
+
+/** Padrão do traço de uma camada guardada antes dos padrões comuns, que tinha só `traco` ('continuo' | 'tracejado' | 'pontilhado') */
+export function padraoDoTraco(tipo, traco) {
+    const linha = tipoDoTraco(tipo) === 'linha';
+    if (traco === 'tracejado' || traco === 'pontilhado') return linha ? traco : 'poligono-' + traco;
+    return padraoInicial(tipoDoTraco(tipo));
+}
 
 /** Estilo saneado da camada (os campos que faltam ou estão fora dos limites voltam ao padrão) */
 export function estiloDe(c) {
+    const cor = (v, padrao) => (COR_RE.test(v || '') ? v.toLowerCase() : padrao), traco = tipoDoTraco(c.tipo);
     return {
-        cor: /^#[0-9a-f]{6}$/i.test(c.cor || '') ? c.cor.toLowerCase() : CORES[0],
+        padrao: padraoValido(traco, c.padrao) ? c.padrao : padraoInicial(traco),
+        ponto: padraoValido('ponto', c.ponto) ? c.ponto : 'circulo',
+        cor: cor(c.cor, CORES[0]), preenchimento: cor(c.preenchimento, ''),
         espessura: limitar(c.espessura, LIMITES_ESTILO.espessura, ESTILO_PADRAO.espessura),
-        traco: TRACOS[c.traco] ? c.traco : ESTILO_PADRAO.traco,
         transparencia: limitar(c.transparencia, LIMITES_ESTILO.transparencia, ESTILO_PADRAO.transparencia),
         raio: limitar(c.raio, LIMITES_ESTILO.raio, ESTILO_PADRAO.raio),
     };
 }
 
-/** Traço, preenchimento e raio do ponto no estilo da camada, para o mapa (mapa/mapa-ol.js) e a prévia (o tracejado acompanha a espessura) */
+/** Opacidade do preenchimento dos pontos */
+export const OPACIDADE_PONTO = 0.85;
+
+/** O estilo da camada para o mapa (mapa/mapa-ol.js), em px (o tracejado acompanha a espessura) */
 export function opcoesDoEstilo(c) {
-    const e = estiloDe(c), w = e.espessura;
-    const dash = e.traco === 'tracejado' ? `${w * 4} ${w * 3}` : e.traco === 'pontilhado' ? `0.1 ${w * 2.5}` : null;
-    return { color: e.cor, weight: w, dashArray: dash, lineCap: e.traco === 'pontilhado' ? 'round' : 'butt', fillColor: e.cor, fillOpacity: (100 - e.transparencia) / 100, radius: e.raio };
+    const e = estiloDe(c), w = e.espessura, r = estiloResolvido({ ...e, largura: w });
+    return { color: e.cor, weight: w, dashArray: r.dash ? r.dash.map(v => v * w).join(' ') : null, lineCap: r.cap, fillColor: e.preenchimento || e.cor,
+        fillOpacity: r.preenche ? (100 - e.transparencia) / 100 : 0, radius: e.raio, ponto: e.ponto };
 }
+
+/** Pixels por unidade do símbolo SVG (1 unidade = 1 mm; 96 px por polegada) */
+const PX_POR_MM = 96 / 25.4;
+/** Estilo resolvido para o símbolo da lista e da prévia; tipo: 'poligono' | 'linha' | 'ponto' (na camada mista, um de cada) */
+export function estiloDoSimbolo(c) {
+    const e = estiloDe(c), mm = e.espessura / PX_POR_MM;
+    const r = estiloResolvido({ ...e, largura: mm, larguraPonto: mm, tamanho: e.raio / PX_POR_MM });
+    return { ...r, fillPonto: corComAlfa(r.fillPonto, OPACIDADE_PONTO) };
+}
+/** Desenho da feição na lista de camadas; a mista aparece como polígono */
+export const simboloDaCamada = (c) => simboloSvg(estiloDoSimbolo(c), c.tipo === 'misto' ? 'poligono' : c.tipo, { largura: '22px', altura: '11px' });

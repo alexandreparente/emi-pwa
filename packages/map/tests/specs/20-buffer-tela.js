@@ -58,7 +58,7 @@ module.exports = {
         afirmar.ok(c && c.tipo === 'ponto' && c.n === 2 && dentro && c.props.map(p => p.nome).join() === 'Lote 1,Lote 2', 'camada "lote (centroide)" com um ponto dentro de cada polígono: ' + JSON.stringify(c));
 
         // menu de contexto: a camada da feição tocada, numa camada nova
-        for (const n of ['(buffer)', '(centroide)']) await page.click(`.camada-item:has-text("${n}") .queue-item-move[aria-label="Ocultar"]`);
+        for (const n of ['(buffer)', '(centroide)']) await page.click(`.camada-item:has-text("${n}") .queue-item-move[title="Ocultar"]`);
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) [title="Enquadrar"]');
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) .queue-item-name');   // o menu de feição vale para a camada selecionada
         await page.waitForTimeout(500);

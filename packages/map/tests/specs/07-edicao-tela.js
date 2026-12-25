@@ -144,37 +144,37 @@ module.exports = {
         afirmar.igual(depois.camadas, ['Lotes:poligono:2'], 'camada salva com as 2 partes');
         afirmar.ok(await page.isDisabled('#ferr-poligono'), 'ferramentas inativas fora da edição');
 
-        // propriedades da camada (lápis da lista): nome, cor, espessura e traço
+        // propriedades da camada (ferramenta da lista): nome, padrão, cor, largura, preenchimento e transparência
         await page.click('.camada-item[data-camada] .queue-item-edit');
         await page.waitForSelector('#camada-dialog[open]');
-        afirmar.ok(!(await page.$('#camada-resumo')) && await page.isHidden('#camada-raio-bloco') && await page.isVisible('#camada-transparencia-bloco') && await page.isVisible('#camada-previa'), 'janela da camada de polígonos (com a prévia do estilo)');
+        afirmar.ok(await page.isHidden('#camada-resumo') && await page.isHidden('#camada-tamanho-bloco') && await page.isHidden('#camada-ponto-bloco') && await page.isVisible('#camada-transp-campo') && await page.isVisible('#camada-previa'), 'janela da camada de polígonos (com a prévia do estilo)');
         await page.fill('#camada-nome', 'Lotes A');
         await page.fill('#camada-cor', '#00ff00');
         const nomesCampos = await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim()));
-        afirmar.igual(nomesCampos, ['Nome', 'Cor', 'Transparência (%)', 'Largura (px)', 'Padrão', 'Rótulo'], 'campos na ordem: nome, cor e transparência, traço (largura e padrão), rótulo');
+        afirmar.igual(nomesCampos, ['Nome', 'Padrão do traço', 'Cor do traço', 'Largura do traço (px)', 'Cor do preenchimento', 'Transparência do preenchimento (%)', 'Rótulo'], 'campos comuns aos três apps e, no fim, o rótulo');
         afirmar.igual(await page.evaluate(() => [...document.getElementById('camada-rotulo').options].map(o => [o.value, o.text, o.selected])),
             [['nome', 'Nome', true], ['observacao', 'Observação', false]], 'Rótulo: as colunas da camada, padrão a primeira (Nome)');
         afirmar.ok(await page.evaluate(() => { const p = document.getElementById('camada-previa').getBoundingClientRect(), n = document.getElementById('camada-nome').getBoundingClientRect();
-            return p.right <= n.left && p.bottom >= n.top && p.top <= n.bottom; }), 'prévia à esquerda do Nome, na mesma linha');
-        afirmar.ok(await page.evaluate(() => ['espessura', 'transparencia', 'raio'].every(n => document.getElementById('camada-' + n).closest('.numero-campo'))), 'campos numéricos com o componente comum (setas)');
-        await page.fill('#camada-espessura', '4');
-        await page.fill('#camada-transparencia', '60');
-        await page.evaluate(() => { const s = document.getElementById('camada-traco'); s.value = 'tracejado'; s.dispatchEvent(new Event('change')); });
-        afirmar.ok(/stroke-dasharray="16 12"/.test(await page.innerHTML('#camada-previa')), 'prévia com o traço tracejado');
+            return p.top >= n.bottom; }), 'prévia abaixo dos campos, como nos outros apps');
+        afirmar.ok(await page.evaluate(() => ['largura', 'transp', 'tamanho'].every(n => document.getElementById('camada-' + n).closest('.numero-campo'))), 'campos numéricos com o componente comum (setas)');
+        await page.fill('#camada-largura', '4');
+        await page.fill('#camada-transp', '60');
+        await page.evaluate(() => { const s = document.getElementById('camada-padrao'); s.value = 'poligono-tracejado'; s.dispatchEvent(new Event('change')); });
+        afirmar.ok(/stroke-dasharray/.test(await page.innerHTML('#camada-previa')), 'prévia com o traço tracejado');
         await page.evaluate(() => { const s = document.getElementById('camada-rotulo'); s.value = 'observacao'; s.dispatchEvent(new Event('change', { bubbles: true })); });
         await page.click('#camada-salvar');
         const estilo = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             const c = state.camadas[0], p = __formas(`camada-${c.id}`)[0];
-            return { nome: c.nome, cor: c.cor, espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
+            return { nome: c.nome, cor: c.cor, espessura: c.espessura, padrao: c.padrao, transparencia: c.transparencia, mapa: p && [p.getAttribute('stroke'), p.getAttribute('stroke-width'), p.getAttribute('stroke-dasharray'), p.getAttribute('fill-opacity')] };
         });
-        afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, traco: 'tracejado', transparencia: 60, mapa: ['#00ff00', '4', '16 12', '0.4'] }, 'estilo salvo e aplicado no mapa');
+        afirmar.igual(estilo, { nome: 'Lotes A', cor: '#00ff00', espessura: 4, padrao: 'poligono-tracejado', transparencia: 60, mapa: ['#00ff00', '4', '20 10', '0.4'] }, 'estilo salvo e aplicado no mapa');
         // com Nome = Número da linha ou Sem rótulo, o campo Rótulo das propriedades fica inativo
         const campoRotulo = async () => {
             await page.click('.camada-item[data-camada] .queue-item-edit');
             await page.waitForSelector('#camada-dialog[open]');
             const inativo = await page.isDisabled('#camada-rotulo-ds');
-            await page.click('#camada-dialog [data-fechar]');
+            await page.click('#camada-cancelar');
             return inativo;
         };
         afirmar.ok(!(await campoRotulo()), 'Nome da feição definido na camada: campo Rótulo ativo');

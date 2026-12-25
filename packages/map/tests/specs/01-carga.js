@@ -121,7 +121,7 @@ module.exports = {
         afirmar.igual(ed.inativas.sort(), ['ferr-colar', 'ferr-copiar', 'ferr-desfazer', 'ferr-dividir', 'ferr-excluir', 'ferr-refazer', 'ferr-salvar', 'ferr-separar', 'ferr-sobrepostas', 'ferr-unir', 'ferr-vertice'], 'na camada de linhas, polígono e ponto ficam inativos (camada vazia: sem Centroide nem Buffer; sem feição copiada, sem Colar feição; Dividir, Unir e Excluir vértice esperam uma linha selecionada; Separar, uma feição múltipla)');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true' && getComputedStyle(document.querySelector('#ferr-linha .icone')).maskImage.includes('vector-line.svg')), 'Editar ligado; Desenhar linha com o ícone vector-line');
         afirmar.ok(/Cercas/.test(ed.nome) && /Camada em edição/.test(ed.nome) && !/feições/.test(ed.nome), 'linha da camada: ' + ed.nome);
-        afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[aria-label="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
+        afirmar.ok(await page.isDisabled('.camada-em-edicao .queue-item-move[title="Ocultar"], .camada-em-edicao .queue-item-move[title^="Camada em edição"]'), 'olho inativo na camada em edição');
         afirmar.ok(!(await page.$('.camada-opacidade')), 'sem a opacidade na lista');
         await page.click('#ferr-selecionar');
         afirmar.igual(await page.evaluate(() => document.querySelector('.botao-ferramenta.ativa[data-ferramenta]').id), 'ferr-selecionar', 'ferramenta ativa destacada');

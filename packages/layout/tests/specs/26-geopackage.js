@@ -15,7 +15,7 @@ module.exports = {
         page.on('request', r => { const m = /vendor\/(sqljs|ol-wkb)\//.exec(r.url()); if (m) libs.add(m[1]); });
         afirmar.igual(await page.evaluate(() => typeof globalThis.initSqlJs), 'undefined', 'sql.js fora da abertura do app');
         await page.setInputFiles('#arquivo', fixture('area-sad69-96.gpkg'));
-        await page.waitForFunction(() => window.__emilayout && document.querySelector('#lista-arquivos tr[data-id]:not(.is-fixa)'), null, { timeout: 15000 });
+        await page.waitForFunction(() => window.__emilayout && document.querySelector('#lista-arquivos .camada-item:not(.is-fixa)'), null, { timeout: 15000 });
         await esperarRender(page, 1500);
         afirmar.igual([...libs].sort(), ['ol-wkb', 'sqljs'], 'as duas bibliotecas, na primeira leitura');
         const f = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const x = state.arquivos[0].features; return { n: x.length, nome: x[0].name, canto: x[0].rings[0][0] }; });

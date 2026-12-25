@@ -7,7 +7,7 @@ module.exports = {
         const itens = () => page.evaluate(() => [...document.querySelectorAll('#report-pages .lg-i span')].map(e => e.textContent));
         const antes = await itens();
         afirmar.ok(antes.length >= 1, 'a camada deve aparecer na legenda por padrão');
-        await page.evaluate(() => document.querySelector('#lista-arquivos tr:not(.is-fixa) [data-acao="editar"]').click());
+        await page.evaluate(() => document.querySelector('#lista-arquivos .camada-item:not(.is-fixa) [data-acao="editar"]').click());
         await page.waitForSelector('#camada-legenda', { state: 'visible' });
         afirmar.ok(await page.evaluate(() => document.getElementById('camada-legenda').checked), '"Exibir na legenda" deve vir marcado');
         await page.click('label[for="camada-legenda"]');

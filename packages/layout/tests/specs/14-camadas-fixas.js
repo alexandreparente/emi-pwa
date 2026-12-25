@@ -3,7 +3,7 @@ const { abrir, esperarRender, espera, afirmar } = require('../lib');
 /** Nomes das entradas da legenda, na ordem em que aparecem */
 const legenda = (page) => page.evaluate(() => [...document.querySelectorAll('#report-pages .bk-legenda')][0]?.innerText.split('\n').map(t => t.trim()).filter(Boolean) || []);
 /** Ids das linhas da tabela do card 1 */
-const linhas = (page) => page.evaluate(() => [...document.querySelectorAll('#lista-arquivos tr[data-id]')].map(tr => tr.dataset.id));
+const linhas = (page) => page.evaluate(() => [...document.querySelectorAll('#lista-arquivos .camada-item')].map(tr => tr.dataset.camada));
 
 module.exports = {
     nome: 'Camadas fixas: Centróide, Vértices e divisão municipal na tabela (cadeado, ordem, legenda e mapa)',
@@ -14,14 +14,14 @@ module.exports = {
 
         const ids = await linhas(page);
         afirmar.ok(['@centroide', '@vertices', '@municipios'].every(i => ids.includes(i)), 'faltam camadas fixas na tabela: ' + ids);
-        const fixa = await page.evaluate(() => [...document.querySelectorAll('#lista-arquivos tr.is-fixa')].map(tr => ({ id: tr.dataset.id, cadeado: !!tr.querySelector('.camada-cadeado'), excluir: !!tr.querySelector('[data-acao=excluir]'), editar: !!tr.querySelector('[data-acao=editar]') })));
+        const fixa = await page.evaluate(() => [...document.querySelectorAll('#lista-arquivos .camada-item.is-fixa')].map(tr => ({ id: tr.dataset.camada, cadeado: !!tr.querySelector('.camada-cadeado'), excluir: !!tr.querySelector('[data-acao=excluir]'), editar: !!tr.querySelector('[data-acao=editar]') })));
         afirmar.igual(fixa.length, 3, 'linhas fixas');
         fixa.forEach(f => { afirmar.ok(f.cadeado, f.id + ' sem cadeado'); afirmar.ok(!f.excluir && f.editar, f.id + ': deve ter editar e não excluir'); });
 
         // Edição de estilo e do nome na legenda (camada fixa abre a mesma janela, sem modelo nem área/vértices)
-        await page.click('tr[data-id="@centroide"] [data-acao=editar]');
+        await page.click('.camada-item[data-camada="@centroide"] [data-acao=editar]');
         await page.waitForSelector('#camada-dialog[open]');
-        afirmar.igual(await page.evaluate(() => document.getElementById('camada-titulo').textContent), 'Editar camada', 'título da janela');
+        afirmar.igual(await page.evaluate(() => document.getElementById('camada-titulo').textContent), 'Propriedades da camada', 'título da janela');
         const vis = (ids) => page.evaluate((l) => l.map(i => { const e = document.getElementById(i), v = e.tagName === 'SELECT' ? e.parentElement : e; return [i, !!v.offsetParent && !v.closest('[hidden]'), e.disabled]; }), ids);
         // Centróide: janela de camada de ponto (modelo, nome, padrão do ponto, tamanho, traço, largura, preenchimento); contagem e tabela inativas
         const c = await vis(['camada-modelo', 'camada-nome', 'camada-ponto', 'camada-tamanho', 'camada-cor', 'camada-largura', 'camada-fill', 'camada-legenda', 'camada-area', 'camada-vertices']);
@@ -38,13 +38,13 @@ module.exports = {
         const g = await page.evaluate(() => [...document.querySelectorAll('#report-pages .bk-mapa svg circle')].filter(c => c.getAttribute('r') === '2.2').map(c => c.getAttribute('style')));
         afirmar.ok(g.length >= 1 && /stroke:#0000ff/.test(g[0]), 'centróide no mapa sem o tamanho e a cor editados: ' + JSON.stringify(g));
         // camada de arquivo abre normalmente depois (campos reabilitados)
-        await page.click('tr:not(.is-fixa)[data-id] [data-acao=editar]');
+        await page.click('.camada-item:not(.is-fixa) [data-acao=editar]');
         await page.waitForSelector('#camada-dialog[open]');
         afirmar.ok(await page.evaluate(() => ['camada-modelo', 'camada-padrao', 'camada-area', 'camada-vertices'].every(i => !document.getElementById(i).disabled)), 'campos continuam desabilitados na camada de arquivo');
         await page.click('#camada-cancelar');
 
         // Limites municipais: janela de polígono (padrão do traço, largura, preenchimento e transparência), área e vértices inativos; legenda com o retângulo
-        await page.click('tr[data-id="@municipios"] [data-acao=editar]');
+        await page.click('.camada-item[data-camada="@municipios"] [data-acao=editar]');
         await page.waitForSelector('#camada-dialog[open]');
         const m = await vis(['camada-modelo', 'camada-padrao', 'camada-cor', 'camada-largura', 'camada-transp', 'camada-legenda', 'camada-area', 'camada-vertices']);
         afirmar.ok(m.every(x => x[1]) && !(await vis(['camada-tamanho']))[0][1], 'janela de polígono: ' + JSON.stringify(m));
@@ -55,7 +55,7 @@ module.exports = {
         // Ordem: subir o Vértices para o topo muda a legenda e a ordem de desenho no mapa
         const antes = await legenda(page);
         afirmar.ok(antes.indexOf('Centro da área') < antes.indexOf('Vértices'), 'legenda inicial: ' + antes);
-        await page.click('tr[data-id="@vertices"] [data-acao=subir]');
+        await page.click('.camada-item[data-camada="@vertices"] [data-acao=subir]');
         await esperarRender(page, 1500);
         const depois = await legenda(page);
         afirmar.ok(depois.indexOf('Vértices') < depois.indexOf('Centro da área'), 'legenda após subir: ' + depois);
@@ -84,7 +84,7 @@ module.exports = {
         afirmar.igual([v['@vertices'].nome, v['@vertices'].tamanho, v['@vertices'].legenda, v['@vertices'].cor, v['@vertices'].preenchimento], ['Pontos', 3, false, '#ffffff', '#111111'], 'limparEstilos: valida e completa com o padrão');
 
         // Remover a camada real deixa a tabela vazia (fixas só existem com camadas)
-        await page.click('tr:not(.is-fixa)[data-id] [data-acao=excluir]');
+        await page.click('.camada-item:not(.is-fixa) [data-acao=excluir]');
         await espera(300);
         afirmar.ok(!(await linhas(page)).some(i => !i.startsWith('@')), 'camada real ainda presente');
         afirmar.semErros(erros);

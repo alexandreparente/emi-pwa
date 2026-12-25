@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/toast/toast.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/upload/upload.css">
     <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/lista-itens/lista-itens.css">
+    <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/lista-camadas/lista-camadas.css">
     <link rel="stylesheet" href="base/interface/vendor/govbr-ds/components/table.min.css">
     <link rel="stylesheet" href="base/interface/css/tokens.css">
     <link rel="stylesheet" href="css/tokens-app.css">
@@ -68,6 +69,7 @@
 <link rel="stylesheet" href="base/interface/componentes/govbr-ds-mod/acordeao/acordeao.css">
 <link rel="stylesheet" href="js/editores/modelos/editor-modelos.css">
 <link rel="stylesheet" href="base/modulos/editores/temas/editor-temas.css">
+<link rel="stylesheet" href="base/modulos/editores/propriedades-camada/propriedades-camada.css">
     <link rel="stylesheet" href="itens/temas/minimalista-pb.css">
 </head>
 <body>
@@ -116,13 +118,9 @@
 <input accept=".kml,.kmz,.geojson,.json,.gpkg,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/geo+json,text/xml" hidden="" id="arquivo" multiple="" type="file"/>
 </label>
 </div>
-<div class="br-table small camadas-tabela" data-search="data-search" data-selection="data-selection">
-<div class="table-wrapper">
-<table aria-label="Camadas do layout">
-<thead><tr><th class="col-camada" scope="col">Camada</th><th class="col-acoes" scope="col"><div class="tabela-menu"><button aria-controls="camadas-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da tabela de camadas" class="br-button circle small" disabled="" id="camadas-menu-btn" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div aria-labelledby="camadas-menu-btn" class="br-list tabela-menu-lista" hidden="" id="camadas-menu" role="menu"><button class="br-item" id="arquivos-limpar" role="menuitem" type="button">Limpar camadas</button></div></div></th></tr></thead>
-<tbody id="lista-arquivos"><tr class="camada-vazia"><td colspan="2">Nenhuma camada carregada.</td></tr></tbody>
-</table>
-</div>
+<div class="queue-container lista-camadas">
+<div class="queue-header-bar"><span>Camada</span><div class="tabela-menu"><button aria-controls="camadas-menu" aria-expanded="false" aria-haspopup="true" aria-label="Mais opções da tabela de camadas" class="br-button circle small" disabled="" id="camadas-menu-btn" title="Mais opções" type="button"><span aria-hidden="true" class="icone icone-ellipsis-vertical"></span></button><div aria-labelledby="camadas-menu-btn" class="br-list tabela-menu-lista" hidden="" id="camadas-menu" role="menu"><button class="br-item" id="arquivos-limpar" role="menuitem" type="button">Limpar camadas</button></div></div></div>
+<div aria-label="Camadas do layout" class="queue-items br-list" id="lista-arquivos" role="group"></div>
 </div>
 <p class="report-info">A primeira camada inserida é a <span aria-hidden="true" class="icone icone-star camada-estrela-inline"></span><strong>principal</strong>: define o enquadramento, a escala e o centroide. A camada de cima é desenhada por cima das demais.</p>
 <p class="report-info">As opções deste cartão ficam em Configurações &gt; <a href="#" data-config="legendas">Legenda</a>.</p>
@@ -547,7 +545,7 @@
 <ol>
 <li>Escolha o <strong>modelo</strong> em <strong>3. Configurações do Layout</strong>: há modelos A3 e A4, em retrato e paisagem, com um, dois ou quatro mapas, e a descrição do modelo aparece sob o seletor. Para criar o seu, a partir de um deles ou de uma página em branco, use <strong>Configurações &gt; Modelos</strong>; ele entra na lista em Meus modelos.</li>
 <li>Em <strong>2. Estilo Visual e Cores</strong>, escolha o <strong>tema</strong>: ele define as cores, a forma dos títulos dos blocos, as tabelas, os preenchimentos e a marca d'água das páginas.</li>
-<li>Em <strong>1. Dados Vetoriais</strong>, carregue um ou mais arquivos KML, KMZ, GeoJSON ou GPKG: cada arquivo vira uma camada na tabela; com polígonos, linhas e pontos no mesmo arquivo, uma camada para cada tipo. A <strong>primeira inserida</strong> (num arquivo com vários tipos, a de polígonos ou, sem eles, a de linhas) é a <strong>camada principal</strong> (estrela amarela): ela define o enquadramento, a escala e o centroide, seja de polígonos, linhas ou pontos. Clique na estrela cinza para escolher a principal. Use as setas para ordenar as camadas: a ordem da tabela é só a ordem de sobreposição no mapa (a primeira fica por cima) e não muda qual é a principal. Clique no lápis para escolher um <strong>modelo da camada</strong> ou personalizar nome, padrão do traço (ou do ponto) e cor (já atribuída automaticamente; você pode mudar), e marcar se a camada terá a <strong>medida calculada</strong> (área dos polígonos, comprimento das linhas ou quantidade de pontos) e a <strong>tabela</strong> (vértices dos polígonos, ponto inicial das linhas ou coordenada dos pontos), ambas já marcadas na principal. A lixeira exclui a camada; excluindo a principal, a primeira da tabela com polígonos (ou, na falta, a primeira) assume. Modelos próprios: <strong>Configurações &gt; Legenda</strong>.</li>
+<li>Em <strong>1. Dados Vetoriais</strong>, carregue um ou mais arquivos KML, KMZ, GeoJSON ou GPKG: cada arquivo vira uma camada na tabela; com polígonos, linhas e pontos no mesmo arquivo, uma camada para cada tipo. A <strong>primeira inserida</strong> (num arquivo com vários tipos, a de polígonos ou, sem eles, a de linhas) é a <strong>camada principal</strong> (estrela amarela): ela define o enquadramento, a escala e o centroide, seja de polígonos, linhas ou pontos. Clique na estrela cinza para escolher a principal. Use as setas para ordenar as camadas: a ordem da tabela é só a ordem de sobreposição no mapa (a primeira fica por cima) e não muda qual é a principal. Clique na ferramenta (Propriedades) para escolher um <strong>modelo da camada</strong> ou personalizar nome, padrão do traço (ou do ponto) e cor (já atribuída automaticamente; você pode mudar), e marcar se a camada terá a <strong>medida calculada</strong> (área dos polígonos, comprimento das linhas ou quantidade de pontos) e a <strong>tabela</strong> (vértices dos polígonos, ponto inicial das linhas ou coordenada dos pontos), ambas já marcadas na principal. A lixeira exclui a camada; excluindo a principal, a primeira da tabela com polígonos (ou, na falta, a primeira) assume. Modelos próprios: <strong>Configurações &gt; Legenda</strong>.</li>
 <li>Em <strong>9. Fontes de Dados Cartográficos</strong>, adicione as fontes do layout (por exemplo, IBGE): uma fonte vale para todo o layout, não para uma camada, e vai para o bloco "Fontes de dados cartográficos". As fontes das imagens são geradas automaticamente. Sugestões próprias: <strong>Configurações &gt; Fontes</strong>.</li>
 <li>A escala é <strong>automática</strong>: a maior escala da lista do modelo em que a feição cabe na moldura. Para fixar outra, escolha-a na lista.</li>
 <li>Em <strong>7. Dados</strong>, escolha o dado (Nome, CPF/CNPJ, Processo nº...), preencha o valor e clique em <strong>Adicionar</strong>: a lista compõe os blocos de dados do layout (tipos padrão em <strong>Configurações &gt; Dados</strong>). A cidade do rodapé é a <strong>Localização</strong> de 11. Responsável. Em <strong>10. Notas do Mapa</strong>, escolha o item Notas do layout e digite o texto dele (o card fica inativo se o modelo não tiver o bloco Notas; o subtítulo é definido no editor de modelos). Preencha também o <strong>Cabeçalho</strong> (timbre e título, com alinhamento) e o <strong>Responsável</strong> (local, data, nomes e cargos; as setas reordenam). Sugestões próprias de timbre, equipe e cargos: <strong>Configurações &gt; Timbres, Equipe e Cargos</strong>. A pré-visualização é atualizada na hora.</li>
@@ -624,70 +622,19 @@
 </div>
 </dialog>
 
-<!-- Edição de uma camada (card 1) -->
-<dialog aria-labelledby="camada-titulo" class="help-dialog camada-dialog" id="camada-dialog">
-<div class="br-modal auto">
-<div class="br-modal-header">
-<h2 class="modal-title" id="camada-titulo">Editar camada</h2>
-<button aria-label="Fechar" class="br-button close circle" id="camada-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
-</div>
-<div class="br-modal-body">
-<p class="report-info" id="camada-resumo"></p>
+<!-- Janela Propriedades da camada (card 1): os campos que só o EMILayout tem; os comuns são de modulos/editores/propriedades-camada -->
+<div class="prop-camada-extra" hidden="" id="camada-antes">
 <p class="camada-principal-nota" hidden="" id="camada-principal-nota"><span aria-hidden="true" class="icone icone-star"></span> Camada principal: define o enquadramento, a escala e o centroide do layout. A área e a tabela de vértices já vêm marcadas.</p>
 <div class="select-field">
 <label for="camada-modelo">Modelo da camada</label>
 <select data-br-select="" id="camada-modelo"></select>
 </div>
-<div class="br-input small">
-<label for="camada-nome">Nome (aparece na legenda)</label>
-<input autocomplete="off" id="camada-nome" maxlength="60" type="text"/>
 </div>
-<div class="select-field" id="camada-padrao-bloco">
-<label for="camada-padrao">Padrão do traço</label>
-<select data-br-select="" id="camada-padrao"></select>
-</div>
-<div class="select-field" id="camada-ponto-bloco">
-<label for="camada-ponto">Padrão do ponto</label>
-<select data-br-select="" id="camada-ponto"></select>
-</div>
-<div class="br-input small" id="camada-tamanho-campo" hidden="">
-<label for="camada-tamanho">Tamanho (raio do ponto, mm)</label>
-<input id="camada-tamanho" max="3" min="0.2" step="0.05" type="number" value="1.1"/>
-</div>
-<div class="camada-par">
-<div class="br-input small camada-cor-campo">
-<label for="camada-cor">Cor do traço</label>
-<input class="br-cor" id="camada-cor" type="color" value="#e01b1b"/>
-</div>
-<div class="br-input small camada-transp-campo" id="camada-largura-campo">
-<label for="camada-largura">Largura do traço (mm)</label>
-<input id="camada-largura" max="5" min="0.05" step="0.05" type="number" value="0.4"/>
-</div>
-</div>
-<div class="camada-par" id="camada-fill-bloco">
-<div class="br-input small camada-cor-campo">
-<label for="camada-fill">Cor do preenchimento</label>
-<input class="br-cor" id="camada-fill" type="color" value="#e01b1b"/>
-</div>
-<div class="br-input small camada-transp-campo" id="camada-transp-campo">
-<label for="camada-transp">Transparência do preenchimento (%)</label>
-<input id="camada-transp" max="100" min="0" step="1" type="number" value="84"/>
-</div>
-</div>
+<div hidden="" id="camada-depois">
 <div class="br-checkbox small"><input id="camada-legenda" type="checkbox" checked=""/><label for="camada-legenda">Exibir na legenda</label></div>
-<div id="camada-poligonos">
 <div class="br-checkbox small"><input id="camada-area" type="checkbox"/><label for="camada-area" id="camada-area-rotulo">Calcular a área</label></div>
 <div class="br-checkbox small"><input id="camada-vertices" type="checkbox"/><label for="camada-vertices" id="camada-vertices-rotulo">Gerar a tabela de vértices</label></div>
 </div>
-<div class="camada-previa" id="camada-previa" aria-label="Prévia da legenda"></div>
-<p class="feedback danger" hidden="" id="camada-erro" role="alert"></p>
-</div>
-<div class="br-modal-footer justify-content-end">
-<button class="br-button secondary small" id="camada-cancelar" type="button">Cancelar</button>
-<button class="br-button primary small" id="camada-salvar" type="button">Salvar</button>
-</div>
-</div>
-</dialog>
 
 <!-- Configurações: itens do usuário (armazenamento do navegador) -->
 <!-- A janela de Configurações é montada por js/ui/configuracoes/configuracoes-abas.js (descrição das abas; HTML gerado em editores/configuracoes/montar.js) -->

@@ -20,7 +20,7 @@ module.exports = {
             await page.reload(); await pronto();
             afirmar.ok(await page.evaluate(() => fetch('nao-existe').then(() => false, () => true)), 'servidor desligado');
             await page.setInputFiles('#arquivo', fixture('area-sad69-96.gpkg'));
-            await page.waitForFunction(() => document.querySelector('#lista-arquivos tr[data-id]:not(.is-fixa)'), null, { timeout: 15000 });
+            await page.waitForFunction(() => document.querySelector('#lista-arquivos .camada-item:not(.is-fixa)'), null, { timeout: 15000 });
             const r = await page.evaluate(async () => {
                 const { carregarPdfLib } = await import('./base/plataforma/catalogos/pdf-lib.js'), { obterMalha } = await import('./js/report/malha-ibge.js');
                 return [typeof (await carregarPdfLib()).PDFDocument, !!(await obterMalha())];

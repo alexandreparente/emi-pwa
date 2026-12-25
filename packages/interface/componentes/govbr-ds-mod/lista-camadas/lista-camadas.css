@@ -1,0 +1,64 @@
+/* ==========================================================================
+   LISTA DE CAMADAS (lista-camadas.js): os cards de camadas dos três apps
+
+   Base: a lista de itens (lista-itens.css). Aqui, só o que é da linha de camada: o desenho da feição, o nome em negrito com o
+   detalhe embaixo, os comandos (que são <button>) e os estados (principal, fixa, oculta).
+   ========================================================================== */
+.lista-camadas {
+    max-height: none;   /* todas as camadas à vista: o card cresce com a lista */
+}
+
+.camada-item.queue-item {
+    gap: var(--ui-espaco-5);
+}
+
+.camada-item button {
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.camada-item button:disabled {
+    opacity: var(--ui-desabilitado);
+    cursor: default;
+}
+
+.camada-item .queue-item-comandos .icone {
+    font-size: var(--sidebar-text-sm);
+}
+
+.camada-simbolo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 22px;
+    color: var(--ui-texto-fraco);
+}
+
+.camada-titulo {
+    font-weight: var(--ui-peso-semi);
+}
+
+/* camada principal: faixa amarela, como a estrela */
+.camada-item.is-principal {
+    box-shadow: inset 3px 0 0 var(--ui-aviso-borda);
+}
+
+.camada-item.is-fixa .queue-item-detalhe {
+    font-style: italic;
+}
+
+.queue-item-comandos > .camada-cadeado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    color: var(--ui-borda-forte);
+}
+
+.camada-oculta > .camada-simbolo,
+.camada-oculta > .queue-item-name {
+    opacity: var(--ui-desabilitado);
+}

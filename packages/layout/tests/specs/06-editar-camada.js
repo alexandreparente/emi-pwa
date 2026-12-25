@@ -4,7 +4,7 @@ module.exports = {
     nome: 'Editar camada: alinhamento dos campos e aplicação da largura do traço',
     async run(ctx) {
         const { page, erros } = await abrir(ctx, { kml: 'area.kml' });
-        await page.evaluate(() => document.querySelector('#lista-arquivos tr:not(.is-fixa) [data-acao="editar"]').click());
+        await page.evaluate(() => document.querySelector('#lista-arquivos .camada-item:not(.is-fixa) [data-acao="editar"]').click());
         await page.waitForSelector('#camada-nome', { state: 'visible' });
         const caixas = await page.evaluate(() => ['camada-modelo', 'camada-nome', 'camada-padrao'].map(i => {
             const e = document.getElementById(i);

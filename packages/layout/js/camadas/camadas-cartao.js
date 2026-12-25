@@ -1,25 +1,24 @@
-import { estiloDe, idxEstilo, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO } from '../nucleo/camadas/estilo.js';
-import { tiposDeFeicoes, tipoDe, simboloSvg, preenche, transpValida } from '#nucleo/vector/estilo-camada.js';
+import { estiloDe, idxEstilo, larguraValida, tamanhoValido, COR_PRINCIPAL, TAMANHO_PONTO, LARGURA_PONTO } from '../nucleo/camadas/estilo.js';
+import { tiposDeFeicoes, tipoDe, simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { aplicarModelo, compativel, MAX_NOME } from '../nucleo/camadas/modelo-camada.js';
 import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/camadas-ordem.js';
-import { COR_PRINCIPAL } from '../nucleo/camadas/estilo.js';
-import { opcoesPadrao } from './padrao-geometria-seletor.js';
 import { camadaFixa, limparEstilos, tipoFixa, nomeFixa } from '../nucleo/camadas/estilo-fixas.js';
-import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
-import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { linhaCamada, mostrarCamadas } from '#interface/componentes/govbr-ds-mod/lista-camadas/lista-camadas.js';
+import { criarPropriedadesCamada } from '#modulos/editores/propriedades-camada/propriedades-camada.js';
 import { esc } from '../nucleo/util/texto.js';
-import { byId as $, fecharPeloFundo } from '#interface/componentes/dom.js';
+import { byId as $, criar } from '#interface/componentes/dom.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Card "1. Dados Vetoriais": a tabela das camadas (a principal é a primeira inserida) e a janela de edição de uma camada.
+ * Card "1. Dados Vetoriais": a lista das camadas (a principal é a primeira inserida) e a janela Propriedades da camada. A linha
+ * da lista e a janela são as comuns aos três apps (lista-camadas.js e propriedades-camada.js); aqui fica o que só o EMILayout tem.
  *
- * Além das camadas dos arquivos, a tabela mostra as camadas FIXAS que a extensão gera em todo layout (Centróide, Vértices e a
- * divisão municipal do IBGE): têm cadeado (não podem ser excluídas), o lápis edita só o estilo e o nome na legenda, e se movem como as demais, para controlar a
+ * Além das camadas dos arquivos, a lista mostra as camadas FIXAS que a extensão gera em todo layout (Centróide, Vértices e a
+ * divisão municipal do IBGE): têm cadeado (não podem ser excluídas), as propriedades mudam só o estilo e o nome na legenda, e se movem como as demais, para controlar a
  * ordem da legenda e a sobreposição no mapa. Só a divisão municipal pode ser ocultada (botão de olho).
  *
- * Cada linha da tabela tem a estrela (só na principal), o lápis (abre a janela de edição) e a lixeira (exclui).
+ * Cada linha tem a estrela (a principal), as setas de ordem, a ferramenta (abre as propriedades) e a lixeira (exclui).
  * Na janela, o usuário escolhe um modelo de camada (Configurações > Legenda) ou personaliza: nome, padrão do traço
  * (polígonos e linhas) ou do ponto, cor; e liga ou desliga "Calcular área" e "Gerar tabela de vértices"
  * (área, comprimento ou quantidade de pontos, conforme a camada). A principal já nasce com as duas opções ligadas.
@@ -37,10 +36,10 @@ import { state } from '../nucleo/aplicativo-estado.js';
  * @param {() => void} o.aoLimpar exclui todas
  */
 export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover, aoMover, aoMunicipios, aoPrincipal, aoLimpar }) {
-    const dlg = $('camada-dialog');
-    let selecionada = '';   // id da linha escolhida na tabela
+    const TAM = { largura: '22px', altura: '11px' };
+    let selecionada = '';   // id da linha escolhida na lista
     let alvo = null;        // camada em edição
-    let rasc = null;        // rascunho: só vai para a camada ao clicar em Salvar
+    let extra = null;       // o que só o EMILayout tem: { modeloId, legenda, area, tabelaVertices }; vai para a camada ao clicar em Salvar
 
     /** Os textos das duas opções mudam com o tipo da camada: área / comprimento / quantidade de pontos; vértices / ponto inicial / coordenadas */
     const rotulosOpcoes = (tipo) => ({
@@ -50,199 +49,132 @@ export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover,
     })[tipo];
     const rotuloTipos = (t) => [t.poly && 'Polígono', t.line && 'Linha', t.point && 'Ponto'].filter(Boolean).join(' + ');
 
-    /* ---------------- tabela ---------------- */
+    const feicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
+
+    /* ---------------- lista ---------------- */
+    const escolher = (id) => { selecionada = id; renderLista(); };
+    const setas = (id, nome, i, total) => [['subir', 'Subir', 'chevron-up', -1, i === 0], ['descer', 'Descer', 'chevron-down', 1, i === total - 1]]
+        .map(([acao, titulo, icone, d, inativo]) => ({ acao, icone, titulo, aria: `${titulo} a camada ${nome}`, inativo, fn: () => { selecionada = id; aoMover(id, d); } }));
+    const propriedades = (id, nome) => ({ acao: 'editar', icone: 'tools', titulo: 'Propriedades da camada', aria: `Propriedades da camada ${nome}`, fn: () => abrir(id) });
+    const comum = (id) => ({ id, selecionada: id === selecionada, aoSelecionar: () => escolher(id), aoAbrir: () => abrir(id) });
+
     function linha(c, i, total) {
-        const tipos = tiposDeFeicoes(c.features), n = c.features.length;
-        const simbolo = simboloSvg(estiloDe(c, idxEstilo(state.arquivos, c)), tipoDe(tipos), { largura: '22px', altura: '11px' });
-        const principal = !!c.principal;
-        const estrela = principal
-            ? '<span class="camada-estrela is-ativa" role="img" aria-label="Camada principal" title="Camada principal">' + iconeHtml('star') + '</span>'
-            : `<button class="camada-estrela" data-acao="principal" type="button" aria-label="Tornar ${esc(c.nome)} a camada principal" title="Tornar principal">` + iconeHtml('star') + '</button>';
-        const R = rotulosOpcoes(tipoDe(tipos));
-        const tags = [temArea(c) && R.tag, c.tabelaVertices && 'tabela'].filter(Boolean);
-        return `<tr class="camada-linha${principal ? ' is-principal' : ''}${c.id === selecionada ? ' is-selected' : ''}" data-id="${esc(c.id)}">
-<td class="col-camada"><div class="camada-cel">${simbolo}<div class="camada-txt"><span class="camada-nome" title="${esc(c.nome)}">${esc(c.nome)}</span><small title="${esc(c.file)}">${esc(c.file)} · ${esc(rotuloTipos(tipos))} · ${n} ${n === 1 ? 'feição' : 'feições'}${tags.length ? ' · ' + esc(tags.join(' e ')) : ''}</small></div></div></td>
-<td class="col-acoes"><div class="camada-acoes">${estrela}<button class="br-button circle small camada-btn" data-acao="subir" type="button" aria-label="Subir a camada ${esc(c.nome)}" title="Subir"${i === 0 ? ' disabled' : ''}>${iconeHtml('chevron-up')}</button><button class="br-button circle small camada-btn" data-acao="descer" type="button" aria-label="Descer a camada ${esc(c.nome)}" title="Descer"${i === total - 1 ? ' disabled' : ''}>${iconeHtml('chevron-down')}</button><button class="br-button circle small camada-btn" data-acao="editar" type="button" aria-label="Editar a camada ${esc(c.nome)}" title="Editar camada">${iconeHtml('edit')}</button><button class="br-button circle small camada-btn is-excluir" data-acao="excluir" type="button" aria-label="Excluir a camada ${esc(c.nome)}" title="Excluir camada">${iconeHtml('trash-can')}</button></div></td>
-</tr>`;
+        const tipos = tiposDeFeicoes(c.features), R = rotulosOpcoes(tipoDe(tipos));
+        const tags = [temArea(c) && R.tag, c.tabelaVertices && 'tabela'].filter(Boolean).join(' e ');
+        return linhaCamada({
+            ...comum(c.id), nome: c.nome, dica: c.file, classe: c.principal ? 'is-principal' : '',
+            simbolo: simboloSvg(estiloDe(c, idxEstilo(state.arquivos, c)), tipoDe(tipos), TAM),
+            detalhe: [c.file, rotuloTipos(tipos), feicoes(c.features.length), tags].filter(Boolean).join(' · '),
+            botoes: [
+                c.principal ? { marca: true, icone: 'star', titulo: 'Camada principal', classe: 'camada-estrela is-ativa' }
+                    : { acao: 'principal', icone: 'star', titulo: 'Tornar principal', aria: `Tornar ${c.nome} a camada principal`, classe: 'camada-estrela', fn: () => { selecionada = c.id; aoPrincipal(c); } },
+                ...setas(c.id, c.nome, i, total), propriedades(c.id, c.nome),
+                { acao: 'excluir', icone: 'trash-can', titulo: 'Excluir camada', aria: `Excluir a camada ${c.nome}`, fn: () => aoRemover(state.arquivos.indexOf(c)) }]
+        }).item;
     }
 
-    /** Linha de uma camada fixa: símbolo, nome, cadeado (sem editar nem excluir) e a ordem; a divisão municipal tem também o olho (mostrar/ocultar) */
+    /** Linha de uma camada fixa: tem o cadeado no lugar da lixeira; a divisão municipal tem também o olho (mostrar/ocultar) */
     function linhaFixa(id, i, total) {
-        const f = { ...fixaDe(id), nome: nomeFixa(state.estiloFixas, id) }, doc = state.doc;
+        const nome = nomeFixa(state.estiloFixas, id), doc = state.doc, visivel = state.municipiosVisivel !== false;
         const nota = id === '@centroide' && doc && !doc.temCentroide ? 'não se aplica: a camada principal não é um polígono'
             : id === '@vertices' && doc && !doc.areas.length ? 'nenhuma camada gera a tabela de vértices'
-            : id === '@municipios' && state.malhaMapa && state.malhaMapa.erro ? 'malha indisponível (' + state.malhaMapa.erro + ')' : f.info;
-        const oculta = state.municipiosVisivel === false;
-        const mostrar = id !== '@municipios' ? '' : `<button class="br-button circle small camada-btn" id="camada-vis-municipios" data-acao="visibilidade" type="button" aria-pressed="${oculta ? 'false' : 'true'}" aria-label="${oculta ? 'Mostrar' : 'Ocultar'} a divisão municipal no mapa e na legenda" title="${oculta ? 'Mostrar no mapa e na legenda' : 'Ocultar do mapa e da legenda'}">${iconeHtml(oculta ? 'eye-slash' : 'eye')}</button>`;
-        return `<tr class="camada-linha is-fixa${id === selecionada ? ' is-selected' : ''}" data-id="${esc(id)}">
-<td class="col-camada"><div class="camada-cel">${simboloFixo(id, { largura: '22px', altura: '11px', estilos: state.estiloFixas })}<div class="camada-txt"><span class="camada-nome" title="${esc(f.nome)}">${esc(f.nome)}</span><small title="${esc(nota)}">Camada fixa · ${esc(nota)}</small></div></div></td>
-<td class="col-acoes"><div class="camada-acoes">${mostrar}<button class="br-button circle small camada-btn" data-acao="subir" type="button" aria-label="Subir ${esc(f.nome)}" title="Subir"${i === 0 ? ' disabled' : ''}>${iconeHtml('chevron-up')}</button><button class="br-button circle small camada-btn" data-acao="descer" type="button" aria-label="Descer ${esc(f.nome)}" title="Descer"${i === total - 1 ? ' disabled' : ''}>${iconeHtml('chevron-down')}</button><button class="br-button circle small camada-btn" data-acao="editar" type="button" aria-label="Editar o estilo de ${esc(f.nome)}" title="Editar camada">${iconeHtml('edit')}</button><span class="camada-cadeado" role="img" aria-label="Camada fixa" title="Camada fixa">${iconeHtml('lock')}</span></div></td>
-</tr>`;
+            : id === '@municipios' && state.malhaMapa && state.malhaMapa.erro ? 'malha indisponível (' + state.malhaMapa.erro + ')' : fixaDe(id).info;
+        return linhaCamada({
+            ...comum(id), nome, dica: nota, detalhe: `Camada fixa · ${nota}`, classe: 'is-fixa', oculta: id === '@municipios' && !visivel,
+            simbolo: simboloFixo(id, { ...TAM, estilos: state.estiloFixas }),
+            botoes: [
+                id === '@municipios' && { acao: 'visibilidade', id: 'camada-vis-municipios', icone: visivel ? 'eye' : 'eye-slash', ligado: visivel, titulo: visivel ? 'Ocultar do mapa e da legenda' : 'Mostrar no mapa e na legenda',
+                    aria: `${visivel ? 'Ocultar' : 'Mostrar'} a divisão municipal no mapa e na legenda`, fn: () => { aoMunicipios(!visivel); renderLista(); } },
+                ...setas(id, nome, i, total), propriedades(id, nome),
+                { marca: true, icone: 'lock', titulo: 'Camada fixa', classe: 'camada-cadeado' }]
+        }).item;
     }
 
     function renderLista() {
-        const arq = state.arquivos;
+        const arq = state.arquivos, porId = new Map(arq.map(c => [c.id, c]));
         $('camadas-menu-btn').disabled = !arq.length;
         const ordem = state.ordem = reconciliar(state.ordem, arq);
         if (!ordem.includes(selecionada)) selecionada = '';
-        const porId = new Map(arq.map(c => [c.id, c]));
-        $('lista-arquivos').innerHTML = arq.length
-            ? ordem.map((id, i) => (ehFixa(id) ? linhaFixa(id, i, ordem.length) : linha(porId.get(id), i, ordem.length))).join('')
-            : '<tr class="camada-vazia"><td colspan="2">Nenhuma camada carregada.</td></tr>';
+        mostrarCamadas($('lista-arquivos'), arq.length ? ordem.map((id, i) => (ehFixa(id) ? linhaFixa(id, i, ordem.length) : linha(porId.get(id), i, ordem.length))) : [],
+            criar('div', 'queue-empty-msg', 'Nenhuma camada carregada.'));
     }
 
-    $('lista-arquivos').addEventListener('click', (ev) => {
-        const tr = ev.target.closest('tr[data-id]'); if (!tr) return;
-        const id = tr.dataset.id, btn = ev.target.closest('[data-acao]');
-        if (btn && btn.dataset.acao === 'visibilidade') { aoMunicipios(state.municipiosVisivel === false); renderLista(); return; }
-        if (btn && btn.dataset.acao === 'excluir') { const i = state.arquivos.findIndex(c => c.id === id); if (i >= 0) aoRemover(i); return; }
-        if (btn && btn.dataset.acao === 'principal') { const c = state.arquivos.find(x => x.id === id); selecionada = id; if (c) aoPrincipal(c); return; }
-        if (btn && (btn.dataset.acao === 'subir' || btn.dataset.acao === 'descer')) {
-            if (btn.disabled) return;
-            selecionada = id; aoMover(id, btn.dataset.acao === 'subir' ? -1 : 1); return;
-        }
-        selecionada = id; renderLista();
-        if (btn && btn.dataset.acao === 'editar') abrir(id);
-    });
-    $('lista-arquivos').addEventListener('dblclick', (ev) => { const tr = ev.target.closest('tr[data-id]'); if (tr && !ev.target.closest('button')) abrir(tr.dataset.id); });
     /* o menu "mais opções" (3 pontinhos) é de ui/menu-tabela.js; aqui só o item "Limpar camadas" */
     $('arquivos-limpar').addEventListener('click', aoLimpar);
 
-    /* ---------------- janela de edição ---------------- */
-    $('camada-cor').addEventListener('input', () => {
-        if (!rasc) return;
-        campoMudou('cor', $('camada-cor').value);
-        if (!rasc.preenchimento) $('camada-fill').value = rasc.cor;   // sem cor própria, o preenchimento acompanha o traço
-    });
-    $('camada-largura').addEventListener('input', () => campoMudou('largura', larguraValida($('camada-largura').value) ?? ''));
-    $('camada-tamanho').addEventListener('input', () => campoMudou('tamanho', tamanhoValido($('camada-tamanho').value) ?? ''));
-    $('camada-fill').addEventListener('input', () => campoMudou('preenchimento', $('camada-fill').value));
-    $('camada-transp').addEventListener('input', () => campoMudou('transparencia', transpValida($('camada-transp').value)));
-
-    /** Camada fixa em edição: a janela é a mesma, com o tipo dela (Limites municipais = polígono; Centróide e Vértices = ponto) */
+    /* ---------------- janela Propriedades da camada ---------------- */
+    /** Tipos da camada em edição; a fixa tem o tipo dela (Limites municipais = polígono; Centróide e Vértices = ponto) */
     const tiposAlvo = () => (alvo.fixa ? { poly: tipoFixa(alvo.id) === 'poligono', line: false, point: tipoFixa(alvo.id) === 'ponto' } : tiposDeFeicoes(alvo.features));
-    const tipoTraco = () => (tiposAlvo().poly ? 'poligono' : 'linha');
+    const idxAlvo = () => (alvo.fixa ? 1 : idxEstilo(state.arquivos, alvo));
 
-    function previa() {
-        const t = tiposAlvo(), i = alvo.fixa ? 1 : idxEstilo(state.arquivos, alvo);
-        $('camada-previa').innerHTML = simboloSvg(estiloDe({ padrao: rasc.padrao, ponto: rasc.ponto, cor: rasc.cor, preenchimento: rasc.preenchimento, transparencia: rasc.transparencia, largura: rasc.largura }, i), tipoDe(t), { largura: '48px', altura: '24px' })
-            + '<span>' + esc(rasc.nome || 'Sem nome') + '</span>';
-    }
-
-    /** O usuário mexeu num campo: a camada deixa de seguir o modelo */
-    function campoMudou(k, v) {
-        if (!rasc) return;
-        rasc[k] = v;
-        if (rasc.modeloId) { rasc.modeloId = ''; $('camada-modelo').value = ''; refreshSelect($('camada-modelo')); }
-        previa();
-    }
-
-    function preencher() {
-        const t = tiposAlvo();
-        $('camada-nome').value = rasc.nome;
-        $('camada-padrao-bloco').hidden = !(t.poly || t.line);
-        $('camada-ponto-bloco').hidden = !t.point;
-        if (t.poly || t.line) opcoesPadrao($('camada-padrao'), tipoTraco(), rasc.padrao);
-        if (t.point) opcoesPadrao($('camada-ponto'), 'ponto', rasc.ponto);
-        rasc.padrao = $('camada-padrao').value || rasc.padrao; rasc.ponto = $('camada-ponto').value || rasc.ponto;
-        $('camada-cor').value = rasc.cor || COR_PRINCIPAL;
-        $('camada-fill').value = rasc.preenchimento || rasc.cor || COR_PRINCIPAL;
-        $('camada-transp').value = transpValida(rasc.transparencia);
-        $('camada-largura').value = t.point && !t.poly ? (larguraValida(rasc.largura) ?? LARGURA_PONTO) : estiloDe({ largura: rasc.largura }, alvo.fixa ? 1 : idxEstilo(state.arquivos, alvo)).largura;
-        $('camada-tamanho').value = tamanhoValido(rasc.tamanho) ?? TAMANHO_PONTO;
-        $('camada-tamanho-campo').hidden = !(t.point && !t.poly);
-        $('camada-largura-campo').hidden = false;
-        mostrarPreenchimento();
-        const R = rotulosOpcoes(tipoDe(t));
-        $('camada-area-rotulo').textContent = R.medida; $('camada-vertices-rotulo').textContent = R.tabela;
-        $('camada-legenda').checked = rasc.legenda !== false;
-        $('camada-area').checked = !!rasc.area; $('camada-vertices').checked = !!rasc.tabelaVertices;
-        // camada fixa: a medida e a tabela não existem (a extensão já gera o que é dela)
-        $('camada-area').disabled = $('camada-vertices').disabled = !!alvo.fixa;
-        previa();
-    }
-
-    /** Cor do preenchimento: polígono preenchido ou ponto (o ponto não tem transparência) */
-    function mostrarPreenchimento() {
-        const t = tiposAlvo(), ponto = t.point && !t.poly;
-        $('camada-fill-bloco').hidden = !((t.poly && preenche(rasc.padrao)) || ponto);
-        $('camada-transp-campo').hidden = ponto;
-    }
+    const janela = criarPropriedadesCamada({
+        medidas: { unidade: 'mm', largura: [.05, 5, .05], tamanho: [.2, 3, .05] },
+        resolver: (e) => estiloDe(e, idxAlvo()),
+        rotuloNome: 'Nome (aparece na legenda)', semNome: 'Informe o nome da camada: ele aparece na legenda do layout.', maxNome: MAX_NOME,
+        antes: $('camada-antes'), depois: $('camada-depois'),
+        // o usuário mexeu num campo: a camada deixa de seguir o modelo
+        aoEditar: () => { if (extra.modeloId) { extra.modeloId = ''; $('camada-modelo').value = ''; refreshSelect($('camada-modelo')); } },
+        aoFechar: () => { alvo = extra = null; }
+    });
 
     function montarModelos() {
         const t = tiposAlvo(), sel = $('camada-modelo');
         const lista = modelos().filter(m => compativel(m, t));
         sel.innerHTML = '<option value="">Personalizado</option>' + lista.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}${m.usuario ? ' *' : ''}</option>`).join('');
-        sel.value = lista.some(m => m.id === rasc.modeloId) ? rasc.modeloId : '';
-        if (sel.value !== rasc.modeloId) rasc.modeloId = '';
+        sel.value = lista.some(m => m.id === extra.modeloId) ? extra.modeloId : '';
+        if (sel.value !== extra.modeloId) extra.modeloId = '';
         refreshSelect(sel);
     }
 
+    function preencherExtras() {
+        const R = rotulosOpcoes(tipoDe(tiposAlvo()));
+        $('camada-area-rotulo').textContent = R.medida; $('camada-vertices-rotulo').textContent = R.tabela;
+        $('camada-legenda').checked = extra.legenda !== false;
+        $('camada-area').checked = extra.area; $('camada-vertices').checked = extra.tabelaVertices;
+        // camada fixa: a medida e a tabela não existem (o app já gera o que é dela)
+        $('camada-area').disabled = $('camada-vertices').disabled = !!alvo.fixa;
+    }
+
     function abrir(id) {
-        if (ehFixa(id)) {
-            // camada fixa: a mesma janela, com o tipo dela (polígono ou ponto) e a medida e a tabela inativas
-            const f = camadaFixa(state.estiloFixas, id); alvo = f; selecionada = id; renderLista();
-            rasc = { nome: f.nome, padrao: f.padrao, ponto: f.ponto, cor: f.cor, preenchimento: f.preenchimento, transparencia: f.transparencia, largura: f.largura, tamanho: f.tamanho, legenda: f.legenda, modeloId: f.modeloId, tabelaVertices: false, area: false };
-            $('camada-titulo').textContent = 'Editar camada';
-            $('camada-resumo').textContent = `Camada fixa · ${fixaDe(id).info}`;
-            $('camada-principal-nota').hidden = true; $('camada-erro').hidden = true;
-            montarModelos(); preencher();
-            if (!dlg.open) dlg.showModal();
-            $('camada-nome').focus();
-            return;
-        }
-        const c = state.arquivos.find(x => x.id === id); if (!c) return;
-        alvo = c; selecionada = id; renderLista();
-        rasc = { nome: c.nome, padrao: c.padrao, ponto: c.ponto, cor: c.cor, preenchimento: c.preenchimento || '', transparencia: transpValida(c.transparencia), largura: c.largura || '', tamanho: c.tamanho || '', legenda: c.legenda !== false, modeloId: c.modeloId || '', tabelaVertices: !!c.tabelaVertices, area: temArea(c) };
-        const t = tiposAlvo();
-        $('camada-titulo').textContent = 'Editar camada';
-        $('camada-resumo').textContent = `${c.file} · ${rotuloTipos(t)} · ${c.features.length} ${c.features.length === 1 ? 'feição' : 'feições'}`;
+        const c = ehFixa(id) ? camadaFixa(state.estiloFixas, id) : state.arquivos.find(x => x.id === id);
+        if (!c) return;
+        alvo = c; escolher(id);
+        extra = { modeloId: c.modeloId || '', legenda: c.legenda !== false, area: !c.fixa && !!temArea(c), tabelaVertices: !c.fixa && !!c.tabelaVertices };
+        const t = tiposAlvo(), tipo = tipoDe(t);
         $('camada-principal-nota').hidden = !c.principal;
-        $('camada-erro').hidden = true;
-        montarModelos(); preencher();
-        if (!dlg.open) dlg.showModal();
-        $('camada-nome').focus();
+        montarModelos(); preencherExtras();
+        janela.abrir({
+            nome: c.nome, tipo, estilo: c,
+            padroes: { cor: COR_PRINCIPAL, largura: tipo === 'ponto' ? LARGURA_PONTO : estiloDe({}, idxAlvo()).largura, tamanho: TAMANHO_PONTO },
+            resumo: c.fixa ? `Camada fixa · ${fixaDe(id).info}` : `${c.file} · ${rotuloTipos(t)} · ${feicoes(c.features.length)}`,
+            salvar
+        });
     }
 
     $('camada-modelo').addEventListener('change', () => {
         const m = modelos().find(x => x.id === $('camada-modelo').value);
-        if (!m) { rasc.modeloId = ''; previa(); return; }
-        aplicarModelo(rasc, m);
-        preencher();
+        if (!m) { extra.modeloId = ''; return; }
+        const v = { ...janela.valores(), ...extra };
+        aplicarModelo(v, m);
+        ['modeloId', 'legenda', 'area', 'tabelaVertices'].forEach(k => { extra[k] = v[k]; delete v[k]; });
+        preencherExtras();
+        janela.preencher(v);
     });
-    $('camada-nome').addEventListener('input', () => campoMudou('nome', $('camada-nome').value));
-    $('camada-padrao').addEventListener('change', () => { if (!rasc) return; campoMudou('padrao', $('camada-padrao').value); mostrarPreenchimento(); });
-    $('camada-ponto').addEventListener('change', () => campoMudou('ponto', $('camada-ponto').value));
-    $('camada-legenda').addEventListener('change', () => { if (rasc) rasc.legenda = $('camada-legenda').checked; });
-    $('camada-area').addEventListener('change', () => { if (rasc) rasc.area = $('camada-area').checked; });
-    $('camada-vertices').addEventListener('change', () => { if (rasc) rasc.tabelaVertices = $('camada-vertices').checked; });
+    $('camada-legenda').addEventListener('change', () => { extra.legenda = $('camada-legenda').checked; });
+    $('camada-area').addEventListener('change', () => { extra.area = $('camada-area').checked; });
+    $('camada-vertices').addEventListener('change', () => { extra.tabelaVertices = $('camada-vertices').checked; });
 
-    function salvar() {
-        const nome = rasc.nome.replace(/\s+/g, ' ').trim().slice(0, MAX_NOME);
-        if (!nome) { definirFeedback($('camada-erro'), 'Informe o nome da camada: ele aparece na legenda do layout.'); $('camada-nome').focus(); return; }
+    function salvar(v) {
+        const { area, ...resto } = extra;
         if (alvo.fixa) {
-            state.estiloFixas = limparEstilos({ ...state.estiloFixas, [alvo.id]: { ...rasc, nome } });
-            dlg.close(); alvo = null; rasc = null;
+            state.estiloFixas = limparEstilos({ ...state.estiloFixas, [alvo.id]: { ...v, ...resto } });
             aoMudar(); renderLista();
             return;
         }
-        Object.assign(alvo, {
-            tamanho: tamanhoValido(rasc.tamanho) ?? '', nome, padrao: rasc.padrao, ponto: rasc.ponto, cor: rasc.cor, preenchimento: rasc.preenchimento || '', transparencia: transpValida(rasc.transparencia), largura: rasc.largura || '', legenda: rasc.legenda !== false, modeloId: rasc.modeloId,
-            tabelaVertices: !!rasc.tabelaVertices
-        });
-        definirArea(alvo, !!rasc.area);
-        dlg.close(); alvo = null; rasc = null;
+        Object.assign(alvo, v, { tamanho: tamanhoValido(v.tamanho) ?? '', largura: larguraValida(v.largura) ?? '' }, resto);
+        definirArea(alvo, area);
         aoMudar();
     }
-    const confirmar = salvar;
-    $('camada-salvar').addEventListener('click', confirmar);
-    $('camada-cancelar').addEventListener('click', () => dlg.close());
-    $('camada-close').addEventListener('click', () => dlg.close());
-    fecharPeloFundo(dlg);
-    dlg.addEventListener('close', () => { alvo = null; rasc = null; });
-    dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[type="text"]') && !e.target.closest('.br-combobox')) { e.preventDefault(); confirmar(); } });
 
-    return {
-        renderLista, abrir
-    };
+    return { renderLista, abrir };
 }

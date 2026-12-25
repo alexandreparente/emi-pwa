@@ -78,7 +78,7 @@ export function initCarga({ agendar, camadas, dados }) {
                 erros.push(`Não foi possível ler ${f.name}: ${e.message}`);   // só na barra lateral, junto da lista (avisarPrincipal), sem repetir no aviso flutuante
             }
         }
-        if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`, 'sucesso');
+        if (n) showToast(n === 1 ? 'Camada adicionada. Use a ferramenta para mudar as propriedades.' : `${n} camadas adicionadas. Use a ferramenta para mudar as propriedades de cada uma.`, 'sucesso');
         aoMudar(erros);
     }
 

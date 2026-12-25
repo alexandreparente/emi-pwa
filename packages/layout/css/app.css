@@ -11,7 +11,6 @@ body.arrastando-arquivo .sidebar .dropzone-grid .drop-btn { outline: 2px dashed 
 /* Elementos exclusivos da EMILayout (camadas, resultados STAC, avisos). Usa os tokens do GovBR-DS. */
 .sidebar .camada { display: flex; flex-direction: column; gap: var(--ui-espaco-2); padding-top: var(--ui-espaco-4); border-top: 1px solid var(--ui-borda); }
 .sidebar .camada:first-child { border-top: 0; padding-top: 0; }
-.camada-nome { display: flex; justify-content: space-between; align-items: center; gap: var(--ui-espaco-4); font-weight: var(--ui-peso-semi); color: var(--ui-texto); word-break: break-word; }
 .sidebar .res { display: flex; flex-direction: column; gap: var(--ui-espaco-2); padding: var(--ui-espaco-4) var(--ui-espaco-6); background: var(--ui-superficie); border: 1px solid var(--ui-borda); border-radius: var(--ui-raio-sm); font-size: var(--sidebar-text-sm); }
 .sidebar .res b { font-size: var(--sidebar-text); color: var(--ui-texto); }
 .sidebar .res code { font-family: var(--ui-fonte-mono); word-break: break-all; color: var(--ui-texto-secundario); }

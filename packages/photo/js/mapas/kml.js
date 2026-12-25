@@ -1,21 +1,25 @@
 import { onMapChange } from './controls.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 import { parseVector, readVectorFile } from '#nucleo/vector/readers.js';
+import { parteDoTipo, separarPorTipo } from '#nucleo/vector/por-tipo.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /** Camada de sobreposição de um arquivo lido (nucleo/vector/readers.js): o texto, que as definições guardam, e as feições, desenhadas
- *  nas cores do tema (mapas/draw.js). Sem `features` (definições salvas), lê do texto */
-export function criarCamada(file, text, features = parseVector(text, file)) {
+ *  nas cores do tema (mapas/draw.js). `parte`: as feições de um tipo só (nucleo/vector/por-tipo.js) */
+export function criarCamada(file, text, { kind, sufixo, features }) {
     let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
     features.forEach(f => (f.kind === 'point' ? [f.c] : f.kind === 'line' ? f.coords : f.rings.flat()).forEach(([la, lo]) => {
         minLa = Math.min(minLa, la); maxLa = Math.max(maxLa, la); minLo = Math.min(minLo, lo); maxLo = Math.max(maxLo, lo);
     }));
-    return { file, text, data: { name: file.replace(/\.[^.]+$/, ''), features, bounds: [[minLa, minLo], [maxLa, maxLo]], sig: file + ':' + text.length + ':' + Date.now() } };
+    return { file, text, tipo: kind, sufixo, data: { name: file.replace(/\.[^.]+$/, '') + sufixo, features, bounds: [[minLa, minLo], [maxLa, maxLo]], sig: file + sufixo + ':' + text.length + ':' + Date.now() } };
 }
 
-/** Camadas carregadas (KML, KMZ, GeoJSON, GPKG); state.kmlData reúne todas para o desenho e o enquadramento */
+/** Camada das definições salvas ({ file, text, tipo }), relida do texto */
+export const relerCamada = ({ file, text, tipo }) => criarCamada(file, text, parteDoTipo(parseVector(text, file), tipo));
+
+/** Camadas carregadas (KML, KMZ, GeoJSON, GPKG), uma por tipo de feição do arquivo; state.kmlData reúne todas para o desenho e o enquadramento */
 export const kmlLayers = [];
 
 export function rebuildKml() {
@@ -45,8 +49,8 @@ export function renderKmlList() {
         item.className = 'br-item queue-item';
         const nm = document.createElement('span');
         nm.className = 'queue-item-name';
-        nm.textContent = (i + 1) + '. ' + l.file + ' (' + l.data.features.length + ')';
-        nm.title = l.file;
+        nm.textContent = (i + 1) + '. ' + l.file + l.sufixo + ' (' + l.data.features.length + ')';
+        nm.title = l.file + l.sufixo;
         const rm = document.createElement('span');
         rm.className = 'queue-item-remove';
         rm.innerHTML = iconeHtml('trash-can');
@@ -64,7 +68,7 @@ export function initKml() {
         for (const file of files) {
             try {
                 const { text, features } = await readVectorFile(file, carregarGeopackage);
-                kmlLayers.push(criarCamada(file.name, text, features));
+                kmlLayers.push(...separarPorTipo(features).map(p => criarCamada(file.name, text, p)));
             } catch (err) {
                 showToast('Não foi possível ler ' + file.name + ': ' + err.message, 'erro');
             }

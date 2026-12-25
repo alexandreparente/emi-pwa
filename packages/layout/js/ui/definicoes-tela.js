@@ -5,6 +5,7 @@ import { limparEstilos } from '../nucleo/camadas/estilo-fixas.js';
 import { textoInvalidez } from '../nucleo/camadas/avisos.js';
 import { validarFeicoes } from '#nucleo/geo/geometria.js';
 import { parseVector } from '#nucleo/vector/readers.js';
+import { parteDoTipo } from '#nucleo/vector/por-tipo.js';
 import { todosProvedores } from '../catalogos/provedores.js';
 import { MAX_IMAGENS, limparLigacoes } from '../nucleo/layout/imagens.js';
 import { limparEnquadramentos } from '../nucleo/layout/compute.js';
@@ -48,7 +49,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         state.enquadramentos = limparEnquadramentos(j.enquadramentos); state.mapasJuntos = j.mapasJuntos !== false;
         (j.arquivos || []).forEach(a => {
             try {
-                const features = parseVector(a.text, a.file);
+                const { features } = parteDoTipo(parseVector(a.text, a.file), a.geometria);
                 const invalida = textoInvalidez(validarFeicoes(features));
                 if (invalida) throw new Error(invalida);   // mesma regra do carregamento: camada inválida não entra
                 state.arquivos.push(restaurarCamada({ ...a, id: a.id || novoIdArquivo() }, features));

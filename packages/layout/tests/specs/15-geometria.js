@@ -51,7 +51,7 @@ module.exports = {
             await page.close();
         }
         ({ page, erros } = await abrir(ctx, { kml: 'linha-ponto-validos.kml' }));
-        afirmar.igual(await page.evaluate(() => document.querySelectorAll('#lista-arquivos tr[data-id]:not(.is-fixa)').length), 1, 'camada válida de linha e ponto não carregou');
+        afirmar.igual(await page.evaluate(() => document.querySelectorAll('#lista-arquivos tr[data-id]:not(.is-fixa)').length), 2, 'arquivo válido de linha e ponto: uma camada de cada tipo');
         await page.close();
 
         // 4) "centróide" = ponto na superfície: num polígono em C fica dentro da área (o centróide verdadeiro cairia fora)

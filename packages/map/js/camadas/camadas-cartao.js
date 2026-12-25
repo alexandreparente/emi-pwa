@@ -1,4 +1,5 @@
 import { readVectorFile } from '#nucleo/vector/readers.js';
+import { separarPorTipo } from '#nucleo/vector/por-tipo.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { CORES, COR_TRILHA, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
@@ -21,7 +22,7 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  * Card 1. Camadas: a lista das camadas (state.camadas) e o desenho delas no mapa.
  *  - Adicionar camada (botão da caixa de ferramentas): janela com Nome e Tipo (polígono, linha ou ponto); a camada nova vai
  *    para o topo, selecionada e em edição.
- *  - Carregar camadas: KML, KMZ, GeoJSON e GPKG (nucleo/vector/readers.js); o tipo vem das feições (ou "misto"). GeoTIFF/COG
+ *  - Carregar camadas: KML, KMZ, GeoJSON e GPKG (nucleo/vector/readers.js), uma camada por tipo de feição do arquivo (nucleo/vector/por-tipo.js). GeoTIFF/COG
  *    e GeoPDF viram camadas de imagem (imagem.js), guardadas com o arquivo no navegador (persistencia/arquivos.js): ficam
  *    juntas no fim da lista, acima do mapa base e abaixo das vetoriais; sobem e descem entre si; sem edição, tabela nem
  *    exportação. GeoPDF com vários quadros georreferenciados: pergunta qual; sem georreferência ISO 32000: avisa.
@@ -478,9 +479,10 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             if (ehFgb(arq.name)) { await carregarConsulta(arq); continue; }
             try {
                 const { features } = await readVectorFile(arq, carregarGeopackage);
-                const { feicoes, campos } = camadaDaLeitura(features);
-                if (!feicoes.length) { notify(`${arq.name}: nenhuma feição.`, 'erro'); continue; }
-                novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, ''), [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', visivel: true, cor: '', campos, feicoes });
+                separarPorTipo(features).forEach(p => {
+                    const { feicoes, campos } = camadaDaLeitura(p.features);
+                    novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, '') + p.sufixo, [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', visivel: true, cor: '', campos, feicoes });
+                });
             } catch (err) { notify(`${arq.name}: ${err.message}`, 'erro'); }
         }
         if (!novas.length) return;

@@ -1,5 +1,5 @@
 import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
-import { colunasDe, sanearCampos } from '../nucleo/camadas-regras.js';
+import { colunasDe, sanearCampos, separarMista } from '../nucleo/camadas-regras.js';
 import { sanearFiltro } from '../nucleo/filtro-regras.js';
 
 /**
@@ -36,7 +36,8 @@ export async function lerProjeto() {
         camadas: camadas.filter(c => c && typeof c.id === 'string' && typeof c.nome === 'string' && TIPOS.includes(c.tipo) && Array.isArray(c.feicoes) && (c.tipo !== 'imagem' || imagemOk(c.imagem)) && (!c.consulta || consultaOk(c.consulta)))
             .map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem === 'arquivo' ? 'arquivo' : 'criada', visivel: c.visivel !== false, cor: String(c.cor || ''),
                 espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.consulta ? [] : c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}), ...(c.consulta ? { consulta: c.consulta } : {}), filtro: c.filtro }))
-            .map(c => ({ ...c, filtro: sanearFiltro(c.filtro, colunasDe(c)) })),
+            .map(c => ({ ...c, filtro: sanearFiltro(c.filtro, colunasDe(c)) }))
+            .flatMap(separarMista),
         trilha: trilha.filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)),
     };
 }

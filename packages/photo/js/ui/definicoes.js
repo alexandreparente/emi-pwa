@@ -1,6 +1,6 @@
 import { describeLogos, restoreLogos } from '#modulos/logotipos/logo.js';
 import { onMapChange } from '../mapas/controls.js';
-import { criarCamada, kmlLayers, rebuildKml, renderKmlList } from '../mapas/kml.js';
+import { relerCamada, kmlLayers, rebuildKml, renderKmlList } from '../mapas/kml.js';
 import { fileKey, fotosForaDe, fotosVisiveis } from '../nucleo/fotos/order.js';
 import { applyPendingOrder, updateQueueUI } from '../fotos/queue.js';
 import { clearAllEdits, descEdits, mapCapEdits, titleEdits } from '../report/editable.js';
@@ -48,7 +48,7 @@ export function collectSettings() {
         userItems: describeUserItems(values),
         logos: describeLogos(state.logos),
         responsibles: state.respList,
-        kml: kmlLayers.map(l => ({ file: l.file, text: l.text })),
+        kml: kmlLayers.map(l => ({ file: l.file, text: l.text, tipo: l.tipo })),
         photos: fotosVisiveis(state.batchFiles, state.ocultas).map(f => ({ key: fileKey(f), path: f.webkitRelativePath || f.name })),
         manualOrder: state.queueManualOrder,
         descEdits: Object.fromEntries(descEdits),
@@ -84,7 +84,7 @@ async function applySettings(obj) {
         renderRespList();
         kmlLayers.length = 0;
         (obj.kml || []).forEach(k => {
-            try { kmlLayers.push(criarCamada(k.file, k.text)); }
+            try { kmlLayers.push(relerCamada(k)); }
             catch (err) { showToast('Camada ignorada (' + k.file + '): ' + err.message, 'aviso'); }
         });
         rebuildKml();

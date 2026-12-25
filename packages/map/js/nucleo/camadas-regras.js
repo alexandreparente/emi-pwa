@@ -3,7 +3,7 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
 /**
  * Camadas do EMIMap (regras, sem tela). Camada = { id, nome, tipo, origem, visivel, cor, feicoes }:
  *   tipo     'poligono' | 'linha' | 'ponto' (criada no app: MultiPolygon, MultiLineString ou MultiPoint na exportação)
- *            ou 'misto' (arquivo com tipos diferentes)
+ *            ou 'misto' (só a de consulta, de um FlatGeobuf que não declara um tipo único; os outros arquivos abrem uma camada por tipo)
  *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG, FlatGeobuf)
  *   consulta (só a camada de consulta, FlatGeobuf: apenas consulta, não se edita) { arquivo (persistencia/arquivos.js),
  *            def (definição proj4 do sistema do arquivo; null = WGS 84), leitura (leituraDasColunas), total, limites
@@ -34,6 +34,15 @@ export function aceita(tipo, geometria) {
 export function tipoDasFeicoes(feicoes) {
     const tipos = new Set(feicoes.map(f => tipoDaGeometria(f.geometry.type)));
     return tipos.size === 1 ? [...tipos][0] : 'misto';
+}
+
+/** Camada mista guardada antes de os arquivos abrirem uma camada por tipo → uma de cada tipo, na ordem da lista (pontos por cima);
+ *  a primeira fica com o id. As outras camadas (e a mista de consulta, lida por partes) voltam como estão */
+export function separarMista(c) {
+    if (c.tipo !== 'misto' || c.consulta) return [c];
+    const partes = [['ponto', 'pontos'], ['linha', 'linhas'], ['poligono', 'polígonos']].map(([tipo, rotulo]) => ({ tipo, rotulo, feicoes: c.feicoes.filter(f => tipoDaGeometria(f.geometry.type) === tipo) })).filter(p => p.feicoes.length);
+    if (!partes.length) return [{ ...c, tipo: 'poligono' }];
+    return partes.map(({ tipo, rotulo, feicoes }, i) => ({ ...c, id: i ? `${c.id}-${tipo}` : c.id, nome: partes.length > 1 ? `${c.nome} (${rotulo})` : c.nome, tipo, feicoes }));
 }
 
 /** Nome livre entre os das camadas: "Nome", "Nome (2)", "Nome (3)"... */

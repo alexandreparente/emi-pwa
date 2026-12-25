@@ -1,5 +1,5 @@
 /* Camadas de sobreposição: KML (com estilo próprio, que não vale: as cores são as do tema), KMZ e GeoJSON (também em UTM, com crs) pelo
- * leitor compartilhado; nome da camada pelo arquivo; o que as definições guardam (nome e texto) volta igual; arquivo sem geometria,
+ * leitor compartilhado; nome da camada pelo arquivo, com uma camada por tipo de feição; o que as definições guardam (nome, texto e tipo) volta igual; arquivo sem geometria,
  * recusado com aviso; o desenho no mapa, com a cor do tema. */
 const { afirmar, abrir, montarZip } = require('../lib');
 
@@ -22,11 +22,11 @@ module.exports = {
         await enviar('trecho.geojson', Buffer.from(JSON.stringify(UTM)));
         await enviar('vazio.kml', Buffer.from('<kml></kml>'));
         const c = await camadas();
-        afirmar.igual(c.map(x => [x.nome, x.tipos]), [['area', ['poly:Lote', 'point:P1']], ['area', ['poly:Lote', 'point:P1']], ['trecho', ['line:L']]], 'camadas lidas; a vazia, não');
+        afirmar.igual(c.map(x => [x.nome, x.tipos]), [['area (polígonos)', ['poly:Lote']], ['area (pontos)', ['point:P1']], ['area (polígonos)', ['poly:Lote']], ['area (pontos)', ['point:P1']], ['trecho', ['line:L']]], 'camadas lidas, uma por tipo de feição; a vazia, não');
         afirmar.igual(c[0].bounds, [[-7.1, -35], [-7, -34.9]], 'extensão');
-        afirmar.ok(Math.abs(c[2].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[2].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[2].bounds));
+        afirmar.ok(Math.abs(c[4].bounds[0][0] + 7.05) < 0.1 && Math.abs(c[4].bounds[0][1] + 34.9) < 0.1, 'GeoJSON em UTM convertido: ' + JSON.stringify(c[4].bounds));
         afirmar.ok(/vazio\.kml/.test(await page.evaluate(() => document.getElementById('toast').innerText)), 'aviso do arquivo sem geometria');
-        afirmar.igual(await page.textContent('#kml-count-label'), 'Camadas (3)', 'lista');
+        afirmar.igual(await page.textContent('#kml-count-label'), 'Camadas (5)', 'lista');
 
         // GeoPackage de um ponto, feito aqui com o mesmo sql.js
         const gpkg = await page.evaluate(async () => {
@@ -44,14 +44,14 @@ module.exports = {
             return [...db.export()];
         });
         await enviar('campo.gpkg', Buffer.from(gpkg));
-        await page.waitForFunction(() => document.getElementById('kml-count-label').textContent === 'Camadas (4)');
-        const d = (await camadas())[3];
+        await page.waitForFunction(() => document.getElementById('kml-count-label').textContent === 'Camadas (6)');
+        const d = (await camadas())[5];
         afirmar.igual([d.nome, d.tipos, d.bounds[0]], ['campo', ['point:G1'], [-7.05, -34.95]], 'GeoPackage');
 
         // as definições guardam nome e texto: a camada volta igual
         afirmar.ok(await page.evaluate(async () => {
-            const { criarCamada, kmlLayers } = await import('./js/mapas/kml.js');
-            return kmlLayers.every(l => JSON.stringify(criarCamada(l.file, l.text).data.features) === JSON.stringify(l.data.features));
+            const { relerCamada, kmlLayers } = await import('./js/mapas/kml.js');
+            return kmlLayers.every(l => JSON.stringify(relerCamada({ file: l.file, text: l.text, tipo: l.tipo }).data.features) === JSON.stringify(l.data.features));
         }), 'relidas do texto guardado, iguais');
         // o desenho: a cor do tema (vermelho aqui), e não o verde do arquivo
         const cores = await page.evaluate(async () => {

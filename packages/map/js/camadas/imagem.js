@@ -1,7 +1,7 @@
 import { ImageTile, TileLayer, boundingExtent, createXYZ, transformExtent } from '../../vendor/ol/ol.min.js';
-import { abrirTiff, lerRecorte } from '#nucleo/raster/cog.js';
+import { abrirTiff, lerJanela } from '#nucleo/raster/cog.js';
 import { DEF_GEO, DEF_MERCATOR, defDaImagem } from '#nucleo/raster/crs.js';
-import { warpMalha } from '#nucleo/raster/warp.js';
+import { criarReprojecao } from './reprojetar.js';
 import { lerGeoPdf, transformacao } from '../nucleo/geopdf/georref.js';
 import { carregarPdfLib } from '#plataforma/catalogos/pdf-lib.js';
 import { abrirPdf, carregarPdfJs } from '../catalogos/pdfjs.js';
@@ -11,7 +11,7 @@ import { abrirPdf, carregarPdfJs } from '../catalogos/pdfjs.js';
  * sobre o mapa base como uma camada de ladrilhos do OpenLayers (ImageTile). Cada bloco é desenhado sob demanda, na resolução do
  * zoom: do GeoTIFF sai só o trecho do nível (overview) que basta; do PDF, só o pedaço da página que cai no bloco, desenhado
  * na escala certa (nítido ao aproximar, sem guardar a página inteira em alta resolução). Os dois são reprojetados para o
- * Web Mercator do mapa pela malha esparsa (nucleo/raster/warp.js, proj4). O GeoPDF mostra a folha inteira (margens, legenda),
+ * Web Mercator do mapa pelo OpenLayers (camadas/reprojetar.js), com a conversão do proj4. O GeoPDF mostra a folha inteira (margens, legenda),
  * posta e girada pela georreferência do quadro escolhido, ou só o quadro do mapa (recorte).
  *
  *   await lerQuadrosPdf(blob)                 → { quadros, paginas, terrago } (nucleo/geopdf/georref.js)
@@ -54,12 +54,16 @@ async function fonteTif(blob) {
     const def = defDaImagem({}, base.getGeoKeys() || {});
     const conv = proj4(def, DEF_GEO);
     const limites = caixa(bordas(base.getBoundingBox()).map(p => conv.forward(p)));
+    const doMercator = proj4(DEF_MERCATOR, def), reprojetar = criarReprojecao((p) => doMercator.forward([p[0], p[1]]));
     return {
         formato: 'tif', limites: () => limites,
-        async desenharBloco(bb, w, h) {
+        async desenharBloco(bb, lado) {
             try {
-                const r = await lerRecorte({ tiff, fonte: blob, quadro: { x0: bb[0], y0: bb[1], x1: bb[2], y1: bb[3] }, defDestino: DEF_MERCATOR, dw: w, dh: h, maxPx: MAX_REGIAO });
-                return new ImageData(r.rgba, w, h);
+                const { rgba, sw, sh, gt } = await lerJanela({ tiff, fonte: blob, quadro: { x0: bb[0], y0: bb[1], x1: bb[2], y1: bb[3] }, defDestino: DEF_MERCATOR, dw: lado, dh: lado, maxPx: MAX_REGIAO });
+                const trecho = document.createElement('canvas');
+                trecho.width = sw; trecho.height = sh;
+                trecho.getContext('2d').putImageData(new ImageData(rgba, sw, sh), 0, 0);
+                return reprojetar(trecho, [gt.x0, gt.y0 + sh * gt.dy, gt.x0 + sw * gt.dx, gt.y0], bb, lado);
             } catch (e) { if (e.foraDaArea) return null; throw e; }
         },
     };
@@ -77,20 +81,22 @@ async function fontePdf(blob, imagem) {
     const merc = proj4(DEF_MERCATOR, DEF_GEO);
     /** Web Mercator (m) → ponto da página → pixel da página na escala 1 */
     const paraPx = (e, n) => vp1.convertToViewportPoint(...t.daTerreno(merc.forward([e, n])));
+    // a página como sistema de coordenadas: pixels da escala 1, com o y para cima
+    const reprojetar = criarReprojecao(([e, n]) => { const p = paraPx(e, n); return [p[0], -p[1]]; });
     const retangulo = (recorte) => (recorte === 'mapa' ? q.bbox : pagina.view);
     let fila = Promise.resolve();   // um desenho do PDF.js por vez
 
     const fonte = {
         formato: 'pdf', quadro: q, recorte: imagem.recorte === 'mapa' ? 'mapa' : 'folha',
         limites: (recorte = fonte.recorte) => caixa(bordas(retangulo(recorte)).map(p => t.paraTerreno(p))),
-        desenharBloco(bb, w, h, vivo = () => true) {
-            const job = fila.then(() => (vivo() ? desenhar(bb, w, h, fonte.recorte) : null));
+        desenharBloco(bb, lado, vivo = () => true) {
+            const job = fila.then(() => (vivo() ? desenhar(bb, lado, fonte.recorte) : null));
             fila = job.catch(() => {});
             return job;
         },
     };
 
-    async function desenhar(bb, w, h, recorte) {
+    async function desenhar(bb, lado, recorte) {
         // pedaço da página (em px da escala 1) que cobre o bloco, limitado ao retângulo mostrado (folha ou quadro)
         const lim = retanguloNaVista(vp1, retangulo(recorte));
         const pts = bordas(bb, 4).map(([e, n]) => paraPx(e, n));
@@ -98,23 +104,21 @@ async function fontePdf(blob, imagem) {
         const y0 = Math.max(lim[1], Math.min(...pts.map(p => p[1]))), y1 = Math.min(lim[3], Math.max(...pts.map(p => p[1])));
         if (!(x1 > x0 && y1 > y0)) return null;
         // escala: um pixel do bloco ≈ um pixel do desenho
-        const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, a = paraPx(cx, cy), b = paraPx(cx + (bb[2] - bb[0]) / w, cy);
+        const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, a = paraPx(cx, cy), b = paraPx(cx + (bb[2] - bb[0]) / lado, cy);
         let s = 1 / Math.max(1e-9, Math.hypot(b[0] - a[0], b[1] - a[1]));
         s = Math.min(s, MAX_REGIAO / (x1 - x0), MAX_REGIAO / (y1 - y0));
         const cw = Math.max(1, Math.ceil((x1 - x0) * s)), ch = Math.max(1, Math.ceil((y1 - y0) * s));
         const vp = pagina.getViewport({ scale: s, offsetX: -x0 * s, offsetY: -y0 * s });
         const canvas = document.createElement('canvas');
         canvas.width = cw; canvas.height = ch;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const ctx = canvas.getContext('2d');
         await pagina.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
         if (recorte === 'mapa') {   // só o quadro do mapa: apaga o que fica fora dele
             const [qx0, qy0, qx1, qy1] = retanguloNaVista(vp, q.bbox);
             ctx.globalCompositeOperation = 'destination-in';
             ctx.fillRect(qx0, qy0, qx1 - qx0, qy1 - qy0);
         }
-        const src = ctx.getImageData(0, 0, cw, ch).data;
-        const fwd = (e, n) => { const p = paraPx(e, n); return [p[0] * s - x0 * s, p[1] * s - y0 * s]; };
-        return new ImageData(warpMalha(src, cw, ch, { x0: 0, y0: 0, dx: 1, dy: 1 }, bb, w, h, fwd, 8, 'bilinear'), w, h);
+        return reprojetar(canvas, [x0, -y0 - ch / s, x0 + cw / s, -y0], bb, lado);
     }
     return fonte;
 }
@@ -129,13 +133,12 @@ export function criarCamadaImagem(fonte, { z, aoErro = () => {} }) {
     const criarFonte = () => new ImageTile({
         tileGrid, tileSize: lado, transition: 0,
         async loader(nivel, x, y, { signal }) {
-            const bloco = document.createElement('canvas');
-            bloco.width = bloco.height = lado;
-            try {
-                const img = await fonte.desenharBloco(tileGrid.getTileCoordExtent([nivel, x, y]), lado, lado, () => !signal?.aborted);
-                if (img) bloco.getContext('2d').putImageData(img, 0, 0);
-            } catch (e) { aoErro(e); }
-            return bloco;
+            let bloco = null;
+            try { bloco = await fonte.desenharBloco(tileGrid.getTileCoordExtent([nivel, x, y]), lado, () => !signal?.aborted); } catch (e) { aoErro(e); }
+            if (bloco) return bloco;
+            const vazio = document.createElement('canvas');
+            vazio.width = vazio.height = lado;
+            return vazio;
         },
     });
     const camada = new TileLayer({ source: criarFonte(), extent: extensao(fonte), zIndex: z });

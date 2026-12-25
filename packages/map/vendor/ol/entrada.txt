@@ -27,3 +27,7 @@ export { fromLonLat, toLonLat, transformExtent } from 'ol/proj.js';
 export { boundingExtent, createEmpty, extend, isEmpty } from 'ol/extent.js';
 export { createXYZ } from 'ol/tilegrid.js';
 export { primaryAction } from 'ol/events/condition.js';
+export { render as reprojetarImagem } from 'ol/reproj.js';
+export { default as Triangulation } from 'ol/reproj/Triangulation.js';
+export { default as Projection } from 'ol/proj/Projection.js';
+export { addCoordinateTransforms, get as obterProjecao } from 'ol/proj.js';

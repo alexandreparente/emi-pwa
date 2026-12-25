@@ -22,15 +22,26 @@ import { defDaImagem, defUtm } from './crs.js';
  */
 export async function lerRecorte(p) {
     const { dw, dh, quadro: q, metodo = 'bilinear', onStatus = () => {} } = p;
+    const j = await lerJanela(p);
+    onStatus('Reprojetando…');
+    const out = warpMalha(j.rgba, j.sw, j.sh, j.gt, [q.x0, q.y0, q.x1, q.y1], dw, dh, j.fwd, 16, metodo);
+    return { rgba: out, dw, dh, nivel: j.nivel, janela: j.w };
+}
+
+/**
+ * O trecho que cobre o quadro, em cores e ainda no sistema da imagem (o EMIMap o reprojeta pelo OpenLayers). Mesmos parâmetros
+ * de `lerRecorte`, sem `metodo`.
+ * @returns {Promise<{rgba:Uint8ClampedArray, sw:number, sh:number, gt:{x0:number,y0:number,dx:number,dy:number}, fwd:Function, nivel:number, w:number[]}>}
+ *   gt: canto superior esquerdo e tamanho do pixel do trecho; fwd(x, y): do sistema do quadro para o da imagem
+ */
+export async function lerJanela(p) {
+    const { onStatus = () => {} } = p;
     const j = await abrirJanela(p);
     const im = j.im, spp = im.getSamplesPerPixel();
     const amostras = spp >= 3 ? [0, 1, 2].concat(spp >= 4 ? [3] : []) : [0];
     onStatus('Baixando pixels (' + j.sw + '×' + j.sh + ')…');
     const ras = await im.readRasters({ window: j.w, samples: amostras, interleave: true });
-    const rgba = paraRgba(ras, j.sw * j.sh, amostras.length, im.getGDALNoData ? im.getGDALNoData() : null);
-    onStatus('Reprojetando…');
-    const out = warpMalha(rgba, j.sw, j.sh, j.gt, [q.x0, q.y0, q.x1, q.y1], dw, dh, j.fwd, 16, metodo);
-    return { rgba: out, dw, dh, nivel: j.nivel, janela: j.w };
+    return { ...j, rgba: paraRgba(ras, j.sw * j.sh, amostras.length, im.getGDALNoData ? im.getGDALNoData() : null) };
 }
 
 /**

@@ -1,5 +1,5 @@
 /* Camadas de imagem (Chromium): GeoTIFF (ortofoto) e GeoPDF gerado pelo próprio EMILayout (fixtures/), postos sobre o mapa base
- * e reprojetados ao Web Mercator. Confere as cores dos blocos (metade azul e metade amarela do GeoTIFF; o mapa vermelho e a
+ * e reprojetados ao Web Mercator pelo OpenLayers. Confere as cores dos blocos (metade azul e metade amarela do GeoTIFF; o mapa vermelho e a
  * margem branca da folha do GeoPDF), a georreferência (canto do quadro no terreno), a escolha do mapa num PDF com dois, o
  * recorte "só o mapa", o PDF sem georreferência, a ordem (imagens entre o mapa base e as camadas vetoriais, subir e descer
  * só entre as imagens), a transparência, a volta depois de recarregar (arquivo guardado no navegador) e a remoção. */
@@ -78,6 +78,30 @@ module.exports = {
         afirmar.ok(a.dir - a.esq > 200, `ortofoto enquadrada (${a.esq}…${a.dir})`);
         afirmar.igual([cor(a.em(0.25)), cor(a.em(0.75))], ['azul', 'amarelo'], 'cores da ortofoto (esquerda, direita)');
         afirmar.ok(/GeoTIFF/.test((await linhas())[0]), 'linha da lista: ' + (await linhas())[0]);
+
+        // reprojeção pelo OpenLayers: um bloco todo dentro da ortofoto sai sem falhas entre os triângulos, e a divisa das cores fica
+        // onde o proj4 a põe (a imagem está em UTM; tolerância de 1 pixel do bloco)
+        const bloco = await page.evaluate(async () => {
+            const { abrirFonte } = await import('./js/camadas/imagem.js'), { abrirTiff } = await import('./base/nucleo/raster/cog.js');
+            const { DEF_MERCATOR, defDaImagem } = await import('./base/nucleo/raster/crs.js');
+            const blob = await (await fetch('tests/fixtures/ortofoto-teste.tif')).blob();
+            const im = await (await abrirTiff(blob)).getImage(0), [x0, y0, x1, y1] = im.getBoundingBox();
+            const pr = proj4(defDaImagem({}, im.getGeoKeys()), DEF_MERCATOR), meio = pr.forward([(x0 + x1) / 2, (y0 + y1) / 2]), l = (x1 - x0) / 8;
+            const bb = [meio[0] - l, meio[1] - l, meio[0] + l, meio[1] + l], LADO = 512;
+            const cv = await (await abrirFonte(blob, { formato: 'tif' })).desenharBloco(bb, LADO);
+            const d = cv.getContext('2d').getImageData(0, 0, LADO, LADO).data;
+            let falhas = 0, desvio = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i] < 255) falhas++;
+            for (const lin of [10, 256, 500]) {
+                let col = 0;
+                while (col < LADO && d[(lin * LADO + col) * 4] < 128) col++;   // azul até a divisa; depois, amarelo
+                const y = pr.inverse([meio[0], bb[3] - (lin + 0.5) / LADO * 2 * l])[1];
+                desvio = Math.max(desvio, Math.abs(col - (pr.forward([(x0 + x1) / 2, y])[0] - bb[0]) / (2 * l) * LADO));
+            }
+            return { falhas, desvio };
+        });
+        afirmar.igual(bloco.falhas, 0, 'bloco sem falhas');
+        afirmar.ok(bloco.desvio <= 1, `divisa das cores no lugar (desvio de ${bloco.desvio.toFixed(2)} px)`);
 
         // GeoPDF com dois mapas: pergunta qual; Mapa 1 (vermelho), folha inteira com a margem branca
         await page.setInputFiles('#camadas-arquivo', path.join(FIX, 'geopdf-emilayout.pdf'));

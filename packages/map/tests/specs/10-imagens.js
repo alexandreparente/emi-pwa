@@ -121,7 +121,7 @@ module.exports = {
         // só o mapa: a margem some (transparente), o mapa continua
         await page.click(`.camada-item:nth-child(1) .queue-item-edit`);
         await page.waitForSelector('#camada-dialog[open]');
-        afirmar.ok(await page.isVisible('#camada-recorte-bloco') && await page.isHidden('#camada-padrao-bloco') && await page.isHidden('#camada-traco-bloco') && await page.isHidden('#camada-fill-campo') && await page.isHidden('#camada-rotulo-bloco') && await page.isVisible('#camada-transp-campo'), 'propriedades da imagem: nome, transparência e recorte, sem traço nem rótulo');
+        afirmar.ok(await page.isVisible('#camada-recorte-bloco') && await page.isHidden('#camada-padrao-bloco') && await page.isHidden('#camada-cor-bloco') && await page.isHidden('#camada-fill-bloco') && await page.isHidden('#camada-rotulo-bloco') && await page.isVisible('#camada-transp-bloco'), 'propriedades da imagem: nome, transparência e recorte, sem traço nem rótulo');
         afirmar.igual(await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim())), ['Nome', 'Transparência (%)', 'Mostrar'], 'campos do GeoPDF');
         afirmar.ok(await page.isHidden('#camada-previa'), 'sem prévia de estilo na imagem');
         await page.evaluate(() => { const s = document.getElementById('camada-recorte'); s.value = 'mapa'; s.dispatchEvent(new Event('change', { bubbles: true })); });

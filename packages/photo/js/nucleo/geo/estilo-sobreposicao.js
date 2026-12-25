@@ -4,7 +4,7 @@ import { COR_RE, estiloResolvido, padraoInicial, padraoValido, transpValida } fr
  * Estilo das camadas de sobreposição (puro). Uma camada nova usa as cores do tema; o usuário pode trocar as cores, o padrão e as medidas
  * em Propriedades da camada.
  *
- * Estilo = { tema, padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }:
+ * Estilo = { tema, padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, largura, tamanho }:
  *   tema               true = as cores são as do tema; cor e preenchimento ficam guardadas para quando o usuário a desligar
  *   largura, tamanho   mm no mapa da página do relatório; vazio = o padrão. Na miniatura sobre a foto, na proporção do tamanho dela
  */
@@ -12,7 +12,7 @@ export const TIPO_DA_FEICAO = { poly: 'poligono', line: 'linha', point: 'ponto' 
 export const LIMITES_MM = { largura: [.05, 5, .05], tamanho: [.2, 5, .05] };
 const TRANSPARENCIA = 75;
 
-export const estiloNovo = (tipo) => ({ tema: true, padrao: padraoInicial(tipo === 'ponto' ? 'poligono' : tipo), ponto: 'losango', cor: '', preenchimento: '', transparencia: TRANSPARENCIA, largura: '', tamanho: '' });
+export const estiloNovo = (tipo) => ({ tema: true, padrao: padraoInicial(tipo === 'ponto' ? 'poligono' : tipo), ponto: 'losango', cor: '', preenchimento: '', transparencia: TRANSPARENCIA, transpTraco: 0, transpPonto: 0, largura: '', tamanho: '' });
 
 const medida = (v, [min, max]) => (v !== '' && v != null && Number(v) > 0 ? Math.min(max, Math.max(min, Number(v))) : '');
 const corOuVazio = (v) => (COR_RE.test(v || '') ? v.toLowerCase() : '');
@@ -23,7 +23,7 @@ export function validarEstilo(bruto, tipo) {
     return {
         tema: e.tema !== false,
         padrao: padraoValido(tipo, e.padrao) ? e.padrao : novo.padrao, ponto: padraoValido('ponto', e.ponto) ? e.ponto : novo.ponto,
-        cor: corOuVazio(e.cor), preenchimento: corOuVazio(e.preenchimento), transparencia: transpValida(e.transparencia ?? TRANSPARENCIA),
+        cor: corOuVazio(e.cor), preenchimento: corOuVazio(e.preenchimento), transparencia: transpValida(e.transparencia ?? TRANSPARENCIA), transpTraco: transpValida(e.transpTraco, 0), transpPonto: transpValida(e.transpPonto, 0),
         largura: medida(e.largura, LIMITES_MM.largura), tamanho: medida(e.tamanho, LIMITES_MM.tamanho)
     };
 }

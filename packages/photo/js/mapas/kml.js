@@ -104,7 +104,7 @@ function abrirPropriedades(l) {
     tema.checked = l.estilo.tema; tema.dataset.tipo = tipo;
     janela.abrir({
         nome: l.data.name, tipo, estilo: l.estilo,
-        padroes: { largura: mm(tipo === 'ponto' ? pad.larguraPonto : pad.largura), tamanho: mm(pad.tamanho) },
+        padroes: { largura: mm(pad.largura), tamanho: mm(pad.tamanho) },
         salvar: ({ nome, ...estilo }) => { l.data.name = nome; l.estilo = validarEstilo({ ...estilo, tema: tema.checked }, tipo); mudou(); }
     });
     aplicarTema(tipo);

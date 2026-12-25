@@ -5,12 +5,13 @@ import { n3 } from '../util/numeros.js';
  * estilo de uma camada em atributos e símbolos SVG. O mapa, a legenda, a lista de camadas e a prévia das propriedades usam as funções
  * daqui, então o aspecto de uma camada é o mesmo em todos. A unidade das medidas (mm no papel, px na tela) é a de quem chama.
  *
- * Camada = { padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }:
+ * Camada = { padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, largura, tamanho }:
  *   padrao         padrão do traço de polígonos e linhas (PADROES.poligono / PADROES.linha)
  *   ponto          padrão do ponto (PADROES.ponto)
  *   cor            cor do traço '#rrggbb'
  *   preenchimento  cor do preenchimento dos polígonos e de dentro dos pontos '#rrggbb'; vazio = a mesma cor do traço
- *   transparencia  transparência do preenchimento, de 0 (opaco) a 100 (invisível) %; sem valor = TRANSP_PADRAO
+ *   transparencia  transparência do preenchimento dos polígonos, de 0 (opaco) a 100 (invisível) %; sem valor = TRANSP_PADRAO
+ *   transpTraco, transpPonto   transparência do traço (e do contorno dos pontos) e a de dentro dos pontos (%); sem valor = 0
  *   largura, tamanho, larguraPonto   largura do traço, raio do ponto e largura do contorno dele, já com os padrões do app
  */
 
@@ -40,7 +41,7 @@ export const COR_RE = /^#[0-9a-f]{6}$/i;
 /** Transparência padrão do preenchimento (%): equivale ao antigo preenchimento com 16% de opacidade */
 export const TRANSP_PADRAO = 84;
 /** Transparência válida (0 a 100) ou o padrão */
-export const transpValida = (v) => (v !== '' && v != null && isFinite(Number(v)) ? Math.min(100, Math.max(0, Math.round(Number(v)))) : TRANSP_PADRAO);
+export const transpValida = (v, padrao = TRANSP_PADRAO) => (v !== '' && v != null && isFinite(Number(v)) ? Math.min(100, Math.max(0, Math.round(Number(v)))) : padrao);
 
 export const rotuloTipo = (tipo) => (TIPOS_GEOM.find(([k]) => k === tipo) || [, tipo])[1];
 export const rotuloPadrao = (tipo, id) => ((PADROES[tipo] || []).find(([k]) => k === id) || [, id])[1];
@@ -68,23 +69,26 @@ export function corComAlfa(hex, a) {
 
 /**
  * Estilo resolvido de uma camada, para desenhar. Sem cor válida, stroke, fill e fillPonto ficam vazios: quem chama põe os do tema.
- * @returns {{hex, padrao, ponto, tamanho, larguraPonto, fillPonto, largura, stroke, fill, preenche, dash, cap}}
+ * @returns {{hex, padrao, ponto, tamanho, larguraPonto, fillPonto, largura, stroke, opacTraco, opacPonto, fill, preenche, dash, cap}}
  */
 export function estiloResolvido(c) {
     const hex = COR_RE.test(c.cor || '') ? c.cor.toLowerCase() : '', padrao = c.padrao || 'poligono';
     const corFill = COR_RE.test(c.preenchimento || '') ? c.preenchimento.toLowerCase() : hex;
     return {
         hex, padrao, ponto: c.ponto || 'circulo', tamanho: c.tamanho, larguraPonto: c.larguraPonto, fillPonto: corFill, largura: c.largura,
-        stroke: hex, fill: corFill && corComAlfa(corFill, (100 - transpValida(c.transparencia)) / 100),
+        stroke: hex, opacTraco: 1 - transpValida(c.transpTraco, 0) / 100, opacPonto: 1 - transpValida(c.transpPonto, 0) / 100, fill: corFill && corComAlfa(corFill, (100 - transpValida(c.transparencia)) / 100),
         preenche: preenche(padrao), dash: TRACEJADOS[padrao] || null, cap: /pontilhado$/.test(padrao) ? 'round' : 'butt'
     };
 }
+
+/** Opacidade como atributo do style; a cheia não se escreve */
+const opacidade = (nome, v) => (v < 1 ? `;${nome}-opacity:${n3(v)}` : '');
 
 /** Valor do atributo style de um polígono ('poligono') ou de uma linha ('linha') */
 export function estiloSvg(e, geom, escala = 1) {
     const fill = geom === 'poligono' && e.preenche ? e.fill : 'none';
     const w = e.largura * escala;
-    return `fill:${fill};stroke:${e.stroke};stroke-width:${n3(w)}px;stroke-linejoin:round;stroke-linecap:${e.cap}${e.dash ? ';stroke-dasharray:' + e.dash.map(k => n3(k * w)).join(' ') : ''}`;
+    return `fill:${fill};stroke:${e.stroke};stroke-width:${n3(w)}px;stroke-linejoin:round;stroke-linecap:${e.cap}${e.dash ? ';stroke-dasharray:' + e.dash.map(k => n3(k * w)).join(' ') : ''}${opacidade('stroke', e.opacTraco)}`;
 }
 
 /** Vértices [x, y] do contorno de um símbolo de ponto de raio r, em torno da origem; null no círculo */
@@ -104,10 +108,10 @@ export const RAIO_INTERNO = .3;
 
 /** Símbolo de ponto (SVG) centrado em (x, y), com raio r em unidades do desenho */
 export function pontoSvg(tipo, x, y, r, e) {
-    const s = `fill:${e.fillPonto};stroke:${e.stroke};stroke-width:${n3(e.larguraPonto)}px;stroke-linejoin:round`, pts = contornoPonto(tipo, r);
+    const s = `fill:${e.fillPonto};stroke:${e.stroke};stroke-width:${n3(e.larguraPonto)}px;stroke-linejoin:round${opacidade('fill', e.opacPonto)}${opacidade('stroke', e.opacTraco)}`, pts = contornoPonto(tipo, r);
     if (pts) return `<path style="${s}" d="M${pts.map(([a, b]) => n3(x + a) + ' ' + n3(y + b)).join('L')}Z"/>`;
     return `<circle style="${s}" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}"/>`
-        + (tipo === 'circulo-ponto' ? `<circle style="fill:${e.stroke};stroke:none" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * RAIO_INTERNO)}"/>` : '');
+        + (tipo === 'circulo-ponto' ? `<circle style="fill:${e.stroke};stroke:none${opacidade('fill', e.opacTraco)}" cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * RAIO_INTERNO)}"/>` : '');
 }
 
 /** A cor quase some no fundo branco da lista e da prévia? (claridade percebida acima de 90%: branco e quase branco) */

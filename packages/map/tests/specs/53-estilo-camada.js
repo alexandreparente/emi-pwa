@@ -43,6 +43,10 @@ module.exports = {
         const outro = await cor('ponto', VARIOS.coordinates[1], 9);
         afirmar.ok(outro && outro[2] > 200, 'o símbolo em cada ponto de um multiponto: ' + JSON.stringify(outro));
         await cor('ponto', PONTO.coordinates);
+        await mudar('ponto', { 'camada-transp': '100' });
+        const oco = await cor('ponto', PONTO.coordinates);
+        afirmar.ok(oco && oco[3] === 0, 'ponto com o preenchimento invisível: ' + JSON.stringify(oco));
+        await mudar('ponto', { 'camada-transp': '10' });
         // o símbolo responde ao toque com Selecionar
         const pos = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
@@ -59,7 +63,12 @@ module.exports = {
         await mudar('poligono', { 'camada-fill': '#00ff00', 'camada-transp': '0' });
         const verde = await cor('poligono', meio);
         afirmar.ok(verde && verde[1] > 250 && verde[0] < 5 && verde[3] === 255, 'preenchimento na cor escolhida: ' + JSON.stringify(verde));
+        // transparência do traço: a cor da borda deixa ver o fundo
+        const borda = [-34.99, -7];
+        await mudar('poligono', { 'camada-cor': '#ff0000', 'camada-largura': '10', 'camada-transp-traco': '50' });
         await mudar('poligono', { 'camada-padrao': 'linha' });
+        const meia = await cor('poligono', borda);
+        afirmar.ok(meia && meia[0] > 250 && Math.abs(meia[3] - 128) < 4, 'traço com 50% de transparência: ' + JSON.stringify(meia));
         const vazio = await cor('poligono', meio);
         afirmar.ok(!vazio || vazio[3] === 0, 'somente contorno: sem preenchimento: ' + JSON.stringify(vazio));
 
@@ -67,7 +76,7 @@ module.exports = {
         const r = await page.evaluate(async () => {
             const { lerProjeto } = await import('./js/persistencia/projeto.js'), { opcoesDoEstilo } = await import('./js/nucleo/camadas-regras.js'), { state } = await import('./js/nucleo/aplicativo-estado.js');
             await new Promise(ok => setTimeout(ok, 300));
-            const estilo = (c) => [c.tipo, c.padrao, c.ponto, c.cor, c.preenchimento, c.espessura, c.transparencia, c.raio];
+            const estilo = (c) => [c.tipo, c.padrao, c.ponto, c.cor, c.preenchimento, c.espessura, c.transparencia, c.transpTraco, c.transpPonto, c.raio];
             const lidas = (await lerProjeto()).camadas.map(estilo), agora = state.camadas.map(estilo);
             const velha = (tipo, traco) => ({ id: tipo + traco, nome: tipo + traco, tipo, origem: 'arquivo', visivel: true, cor: '#ffd400', espessura: 3, traco, transparencia: 40, raio: 7, feicoes: [] });
             const { armazenamento } = await import('./base/plataforma/persistencia/armazenamento.js');

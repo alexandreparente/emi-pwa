@@ -4,8 +4,8 @@ import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/me
 import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 
 /**
- * Janela "Propriedades da camada", comum aos três apps: nome, padrão do traço e do ponto, tamanho, cor e largura do traço, cor e
- * transparência do preenchimento e a prévia. Os campos que só um app tem ficam no app.html dele e entram antes ou depois dos comuns.
+ * Janela "Propriedades da camada", comum aos três apps: nome, padrão do traço e do ponto, tamanho, cor, largura e transparência do traço,
+ * cor e transparência do preenchimento e a prévia. Os campos que só um app tem ficam no app.html dele e entram antes ou depois dos comuns.
  * Não conhece o estado do app: recebe os valores ao abrir e os devolve ao salvar.
  *
  *   const janela = criarPropriedadesCamada({
@@ -19,13 +19,13 @@ import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/
  *   });
  *   janela.abrir({ nome, tipo, estilo, padroes: { cor, largura, tamanho }, salvar })
  *     tipo     'poligono' | 'linha' | 'ponto' | 'misto' | 'imagem' (só nome e transparência)
- *     estilo   { padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }; vazio em cor, largura e tamanho = o de `padroes`; em preenchimento = a cor do traço
+ *     estilo   { padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, largura, tamanho }; vazio em cor, largura e tamanho = o de `padroes`; em preenchimento = a cor do traço
  *     salvar   ({ nome, ...estilo }) => texto do erro, ou nada para fechar
  *   janela.preencher(valores)      troca valores com a janela aberta, sem chamar aoEditar
  *   janela.coresAtivas(sim)        liga ou desliga os campos de cor (as cores podem vir do tema)
  *   janela.valores()
  */
-const ESTILO = ['padrao', 'ponto', 'cor', 'preenchimento', 'transparencia', 'largura', 'tamanho'];
+const ESTILO = ['padrao', 'ponto', 'cor', 'preenchimento', 'transparencia', 'transpTraco', 'transpPonto', 'largura', 'tamanho'];
 
 function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
     const numero = ([min, max, passo]) => `min="${min}" max="${max}" step="${passo}" type="number"`;
@@ -35,21 +35,18 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <button aria-label="Fechar" class="br-button close circle" id="camada-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="br-modal-body">
-<div class="br-input small"><label for="camada-nome">${rotuloNome}</label><input autocomplete="off" id="camada-nome" maxlength="${maxNome}" type="text"></div>
-<div class="prop-camada-estilo" id="camada-estilo">
-<div class="select-field" id="camada-padrao-bloco"><label for="camada-padrao">Padrão do traço</label><select data-br-select id="camada-padrao"></select></div>
-<div class="select-field" id="camada-ponto-bloco"><label for="camada-ponto">Padrão do ponto</label><select data-br-select id="camada-ponto"></select></div>
-<div class="br-input small" id="camada-tamanho-bloco"><label for="camada-tamanho">Tamanho (raio do ponto, ${unidade})</label><input id="camada-tamanho" ${numero(tamanho)}></div>
-<div class="prop-camada-par" id="camada-traco-bloco">
-<div class="br-input small"><label for="camada-cor">Cor do traço</label><input class="br-cor" id="camada-cor" type="color"></div>
-<div class="br-input small"><label for="camada-largura">Largura do traço (${unidade})</label><input id="camada-largura" ${numero(largura)}></div>
-</div>
-<div class="prop-camada-par" id="camada-fill-bloco">
-<div class="br-input small" id="camada-fill-campo"><label for="camada-fill">Cor do preenchimento</label><input class="br-cor" id="camada-fill" type="color"></div>
-<div class="br-input small" id="camada-transp-campo"><label for="camada-transp" id="camada-transp-rotulo">Transparência do preenchimento (%)</label><input id="camada-transp" max="100" min="0" step="1" type="number"></div>
-</div>
-</div>
+<div class="prop-camada-grade" id="camada-estilo">
 <div aria-label="Prévia" class="prop-camada-previa" id="camada-previa" role="img"></div>
+<div class="br-input small"><label for="camada-nome">${rotuloNome}</label><input autocomplete="off" id="camada-nome" maxlength="${maxNome}" type="text"></div>
+<div class="select-field" id="camada-padrao-bloco"><label for="camada-padrao">Padrão do traço</label><select data-br-select id="camada-padrao"></select></div>
+<div class="br-input small" id="camada-largura-bloco"><label for="camada-largura">Largura do traço (${unidade})</label><input id="camada-largura" ${numero(largura)}></div>
+<div class="select-field" id="camada-ponto-bloco"><label for="camada-ponto">Padrão do ponto</label><select data-br-select id="camada-ponto"></select></div>
+<div class="br-input small" id="camada-tamanho-bloco"><label for="camada-tamanho">Tamanho (raio, ${unidade})</label><input id="camada-tamanho" ${numero(tamanho)}></div>
+<div class="br-input small" id="camada-cor-bloco"><label for="camada-cor">Cor do traço</label><input class="br-cor" id="camada-cor" type="color"></div>
+<div class="br-input small" id="camada-transp-traco-bloco"><label for="camada-transp-traco">Transparência do traço (%)</label><input id="camada-transp-traco" ${numero([0, 100, 1])}></div>
+<div class="br-input small" id="camada-fill-bloco"><label for="camada-fill">Cor do preenchimento</label><input class="br-cor" id="camada-fill" type="color"></div>
+<div class="br-input small" id="camada-transp-bloco"><label for="camada-transp" id="camada-transp-rotulo">Transparência do preenchimento (%)</label><input id="camada-transp" ${numero([0, 100, 1])}></div>
+</div>
 <p class="feedback danger" hidden id="camada-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">
@@ -67,7 +64,7 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     dlg.innerHTML = marcacao(medidas, maxNome, rotuloNome);
     document.body.append(dlg);
     const $ = (n) => byId('camada-' + n);
-    if (antes) { antes.hidden = false; $('nome').parentElement.before(antes); }
+    if (antes) { antes.hidden = false; $('estilo').before(antes); }
     if (depois) { depois.hidden = false; $('estilo').after(depois); }
 
     initSelects(dlg);
@@ -87,15 +84,20 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
         return select.value;
     }
 
+    const temArea = () => ['poligono', 'misto'].includes(aberta.tipo) && preenche(atual.padrao);
+    /** O campo da transparência do preenchimento vale para a área ou, sem ela, para dentro do ponto */
+    const campoTransp = () => (aberta.tipo === 'imagem' || temArea() ? 'transparencia' : 'transpPonto');
+
+    /** Os campos à vista formam pares: prévia e nome; padrão e largura (ou tamanho); cada cor e a transparência dela */
     function mostrarBlocos() {
-        const imagem = aberta.tipo === 'imagem', area = ['poligono', 'misto'].includes(aberta.tipo) && preenche(atual.padrao);
-        $('padrao-bloco').hidden = !temTraco();
+        const imagem = aberta.tipo === 'imagem', cheia = temArea() || temPonto();
+        $('padrao-bloco').hidden = $('largura-bloco').hidden = !temTraco();
         $('ponto-bloco').hidden = $('tamanho-bloco').hidden = !temPonto();
-        $('traco-bloco').hidden = $('previa').hidden = imagem;
-        $('fill-bloco').hidden = !(imagem || area || temPonto());
-        $('fill-campo').hidden = imagem;
-        $('transp-campo').hidden = !(imagem || area);
+        $('previa').hidden = $('cor-bloco').hidden = $('transp-traco-bloco').hidden = imagem;
+        $('fill-bloco').hidden = !cheia;
+        $('transp-bloco').hidden = !(imagem || cheia);
         $('transp-rotulo').textContent = imagem ? 'Transparência (%)' : 'Transparência do preenchimento (%)';
+        $('transp').value = atual[campoTransp()];
     }
 
     function previa() {
@@ -112,7 +114,9 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
         const cor = atual.cor || aberta.padroes?.cor || '#000000';
         $('cor').value = cor;
         $('fill').value = atual.preenchimento || cor;
-        $('transp').value = atual.transparencia = transpValida(atual.transparencia);
+        atual.transparencia = transpValida(atual.transparencia);
+        atual.transpPonto = transpValida(atual.transpPonto, 0);
+        $('transp-traco').value = atual.transpTraco = transpValida(atual.transpTraco, 0);
         $('largura').value = atual.largura || aberta.padroes?.largura || '';
         $('tamanho').value = atual.tamanho || aberta.padroes?.tamanho || '';
         mostrarBlocos();
@@ -132,7 +136,8 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     $('ponto').addEventListener('change', () => editar('ponto', $('ponto').value));
     $('cor').addEventListener('input', () => editar('cor', $('cor').value));
     $('fill').addEventListener('input', () => editar('preenchimento', $('fill').value));
-    $('transp').addEventListener('input', () => editar('transparencia', transpValida($('transp').value)));
+    $('transp').addEventListener('input', () => { if (aberta) editar(campoTransp(), transpValida($('transp').value, campoTransp() === 'transparencia' ? undefined : 0)); });
+    $('transp-traco').addEventListener('input', () => editar('transpTraco', transpValida($('transp-traco').value, 0)));
     $('largura').addEventListener('input', () => editar('largura', medida($('largura'), medidas.largura)));
     $('tamanho').addEventListener('input', () => editar('tamanho', medida($('tamanho'), medidas.tamanho)));
 

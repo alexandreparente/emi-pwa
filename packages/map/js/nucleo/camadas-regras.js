@@ -1,4 +1,4 @@
-import { COR_RE, corComAlfa, estiloResolvido, padraoInicial, padraoValido, simboloSvg } from '#nucleo/vector/estilo-camada.js';
+import { COR_RE, estiloResolvido, padraoInicial, padraoValido, simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
 
 /**
@@ -15,7 +15,7 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *   rotulos, medidas  rótulos e rótulos das medidas ligados na camada (botões Rótulos e Rotular medidas), guardados com ela
  *   rotulo   coluna mostrada nos rótulos (Propriedades > Rótulo); sem ela, ou se a coluna saiu, a primeira (Nome): colunaRotulo
  *   estilo   padrao (do traço) e ponto (o símbolo), pelos padrões comuns aos três apps (#nucleo/vector/estilo-camada.js); cor do traço, preenchimento (cor; vazio =
- *            a do traço), espessura (px), transparencia (do preenchimento, %: 0 = opaco, 100 = vazio), raio (px)
+ *            a do traço), espessura (px), transparencia (da área, %: 0 = opaco, 100 = vazio), transpTraco, transpPonto (do traço e de dentro do ponto, %), raio (px)
  * Funções puras.
  */
 export const TIPOS = { poligono: 'Polygon', linha: 'LineString', ponto: 'Point' };
@@ -228,7 +228,7 @@ export function camadaDaTrilha(trechos) {
 }
 
 /** Estilo de camada: padrões e limites (px e %) */
-const ESTILO_PADRAO = { espessura: 2, transparencia: 85, raio: 5 };
+const ESTILO_PADRAO = { espessura: 2, transparencia: 85, transpTraco: 0, transpPonto: 15, raio: 5 };
 export const LIMITES_ESTILO = { espessura: [0.5, 10], transparencia: [0, 100], raio: [2, 15] };
 const limitar = (v, [min, max], padrao) => (Number.isFinite(Number(v)) && String(v).trim() !== '' ? Math.min(max, Math.max(min, Number(v))) : padrao);
 /** Os padrões de traço de uma camada: os de linha ou os de polígono (também na mista) */
@@ -250,18 +250,17 @@ export function estiloDe(c) {
         cor: cor(c.cor, CORES[0]), preenchimento: cor(c.preenchimento, ''),
         espessura: limitar(c.espessura, LIMITES_ESTILO.espessura, ESTILO_PADRAO.espessura),
         transparencia: limitar(c.transparencia, LIMITES_ESTILO.transparencia, ESTILO_PADRAO.transparencia),
+        transpTraco: limitar(c.transpTraco, LIMITES_ESTILO.transparencia, ESTILO_PADRAO.transpTraco),
+        transpPonto: limitar(c.transpPonto, LIMITES_ESTILO.transparencia, ESTILO_PADRAO.transpPonto),
         raio: limitar(c.raio, LIMITES_ESTILO.raio, ESTILO_PADRAO.raio),
     };
 }
-
-/** Opacidade do preenchimento dos pontos */
-export const OPACIDADE_PONTO = 0.85;
 
 /** O estilo da camada para o mapa (mapa/mapa-ol.js), em px (o tracejado acompanha a espessura) */
 export function opcoesDoEstilo(c) {
     const e = estiloDe(c), w = e.espessura, r = estiloResolvido({ ...e, largura: w });
     return { color: e.cor, weight: w, dashArray: r.dash ? r.dash.map(v => v * w).join(' ') : null, lineCap: r.cap, fillColor: e.preenchimento || e.cor,
-        fillOpacity: r.preenche ? (100 - e.transparencia) / 100 : 0, radius: e.raio, ponto: e.ponto };
+        fillOpacity: r.preenche ? (100 - e.transparencia) / 100 : 0, radius: e.raio, ponto: e.ponto, opacity: r.opacTraco, opacidadePonto: r.opacPonto };
 }
 
 /** Pixels por unidade do símbolo SVG (1 unidade = 1 mm; 96 px por polegada) */
@@ -269,8 +268,7 @@ const PX_POR_MM = 96 / 25.4;
 /** Estilo resolvido para o símbolo da lista e da prévia; tipo: 'poligono' | 'linha' | 'ponto' (na camada mista, um de cada) */
 export function estiloDoSimbolo(c) {
     const e = estiloDe(c), mm = e.espessura / PX_POR_MM;
-    const r = estiloResolvido({ ...e, largura: mm, larguraPonto: mm, tamanho: e.raio / PX_POR_MM });
-    return { ...r, fillPonto: corComAlfa(r.fillPonto, OPACIDADE_PONTO) };
+    return estiloResolvido({ ...e, largura: mm, larguraPonto: mm, tamanho: e.raio / PX_POR_MM });
 }
 /** Desenho da feição na lista de camadas; a mista aparece como polígono */
 export const simboloDaCamada = (c) => simboloSvg(estiloDoSimbolo(c), c.tipo === 'misto' ? 'poligono' : c.tipo, { largura: '22px', altura: '11px' });

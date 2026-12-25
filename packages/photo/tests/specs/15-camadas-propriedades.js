@@ -65,7 +65,7 @@ module.exports = {
         // ponto: símbolo, tamanho em mm e cor
         await enviar('p.geojson', PONTO, 3);
         afirmar.ok(perto(await centro(), [255, 0, 0]), 'ponto na cor do tema: ' + await centro());
-        await mudar('p', { 'camada-tema': false, 'camada-ponto': 'quadrado', 'camada-tamanho': '4', 'camada-fill': '#ff00ff' });
+        await mudar('p', { 'camada-tema': false, 'camada-ponto': 'quadrado', 'camada-tamanho': '4', 'camada-fill': '#ff00ff', 'camada-transp-traco': '30' });
         const largura = await page.evaluate(async () => {
             const { overviewCanvas } = await import('./js/mapas/draw.js'), { larguraNaPagina } = await import('./js/mapas/controls.js');
             const { canvas } = await overviewCanvas({ points: [], W: 1000, H: 400, colors: { marker: { fill: '#ff0000', stroke: '#ffffff' }, overlay: { line: '#ff0000', fill: 'rgba(255, 0, 0, 0.25)' } } }, { lat: -7.05, lon: -34.95, z: 11 });

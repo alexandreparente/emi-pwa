@@ -1,4 +1,4 @@
-import { estiloDe, idxEstilo, larguraValida, tamanhoValido, COR_PRINCIPAL, TAMANHO_PONTO, LARGURA_PONTO } from '../nucleo/camadas/estilo.js';
+import { estiloDe, idxEstilo, larguraValida, tamanhoValido, COR_PRINCIPAL, TAMANHO_PONTO } from '../nucleo/camadas/estilo.js';
 import { tiposDeFeicoes, tipoDe, simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { aplicarModelo, compativel, MAX_NOME } from '../nucleo/camadas/modelo-camada.js';
 import { ehFixa, fixaDe, reconciliar, simboloFixo } from '../nucleo/camadas/camadas-ordem.js';
@@ -144,7 +144,7 @@ export function initCamadas({ modelos, temArea, definirArea, aoMudar, aoRemover,
         montarModelos(); preencherExtras();
         janela.abrir({
             nome: c.nome, tipo, estilo: c,
-            padroes: { cor: COR_PRINCIPAL, largura: tipo === 'ponto' ? LARGURA_PONTO : estiloDe({}, idxAlvo()).largura, tamanho: TAMANHO_PONTO },
+            padroes: { cor: COR_PRINCIPAL, largura: estiloDe({}, idxAlvo()).largura, tamanho: TAMANHO_PONTO },
             salvar
         });
     }

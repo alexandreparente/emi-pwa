@@ -23,20 +23,22 @@ module.exports = {
         await page.waitForSelector('#camada-dialog[open]');
         afirmar.igual(await page.evaluate(() => document.getElementById('camada-titulo').textContent), 'Propriedades da camada', 'título da janela');
         const vis = (ids) => page.evaluate((l) => l.map(i => { const e = document.getElementById(i), v = e.tagName === 'SELECT' ? e.parentElement : e; return [i, !!v.offsetParent && !v.closest('[hidden]'), e.disabled]; }), ids);
-        // Centróide: janela de camada de ponto (modelo, nome, padrão do ponto, tamanho, traço, largura, preenchimento); contagem e tabela inativas
-        const c = await vis(['camada-modelo', 'camada-nome', 'camada-ponto', 'camada-tamanho', 'camada-cor', 'camada-largura', 'camada-fill', 'camada-legenda', 'camada-area', 'camada-vertices']);
+        // Centróide: janela de camada de ponto (modelo, nome, padrão do ponto, tamanho, cor e transparência do traço e do preenchimento); contagem e tabela inativas
+        const c = await vis(['camada-modelo', 'camada-nome', 'camada-ponto', 'camada-tamanho', 'camada-cor', 'camada-transp-traco', 'camada-fill', 'camada-transp', 'camada-legenda', 'camada-area', 'camada-vertices']);
         afirmar.ok(c.every(x => x[1]), 'campo oculto na janela do ponto: ' + JSON.stringify(c.filter(x => !x[1])));
         afirmar.igual(c.filter(x => x[2]).map(x => x[0]), ['camada-area', 'camada-vertices'], 'campos inativos no Centróide');
         afirmar.ok(await page.evaluate(() => /ponto/i.test(document.getElementById('camada-area-rotulo').textContent) && [...document.querySelectorAll('#camada-modelo option')].some(o => o.value === 'o-centroide')), 'rótulos de ponto ou modelo Centróide ausentes');
         afirmar.ok(await page.evaluate(() => !!document.querySelector('#camada-ponto option[value="circulo-ponto"]')), 'padrão "círculo com ponto" ausente');
         await page.fill('#camada-nome', 'Centro da área');
         await page.fill('#camada-tamanho', '2.2');
+        await page.fill('#camada-transp-traco', '40');
+        await page.fill('#camada-transp', '25');
         await page.evaluate(() => { const c = document.getElementById('camada-cor'); c.value = '#0000ff'; c.dispatchEvent(new Event('input', { bubbles: true })); });
         await page.click('#camada-salvar');
         await esperarRender(page, 1500);
         afirmar.ok((await legenda(page)).includes('Centro da área'), 'nome editado não chegou à legenda');
         const g = await page.evaluate(() => [...document.querySelectorAll('#report-pages .bk-mapa svg circle')].filter(c => c.getAttribute('r') === '2.2').map(c => c.getAttribute('style')));
-        afirmar.ok(g.length >= 1 && /stroke:#0000ff/.test(g[0]), 'centróide no mapa sem o tamanho e a cor editados: ' + JSON.stringify(g));
+        afirmar.ok(g.length >= 1 && /stroke:#0000ff/.test(g[0]) && /fill-opacity:0?\.75/.test(g[0]) && /stroke-opacity:0?\.6/.test(g[0]), 'centróide no mapa sem o tamanho, a cor e as transparências editados: ' + JSON.stringify(g));
         // camada de arquivo abre normalmente depois (campos reabilitados)
         await page.click('.camada-item:not(.is-fixa) [data-acao=editar]');
         await page.waitForSelector('#camada-dialog[open]');
@@ -46,7 +48,7 @@ module.exports = {
         // Limites municipais: janela de polígono (padrão do traço, largura, preenchimento e transparência), área e vértices inativos; legenda com o retângulo
         await page.click('.camada-item[data-camada="@municipios"] [data-acao=editar]');
         await page.waitForSelector('#camada-dialog[open]');
-        const m = await vis(['camada-modelo', 'camada-padrao', 'camada-cor', 'camada-largura', 'camada-transp', 'camada-legenda', 'camada-area', 'camada-vertices']);
+        const m = await vis(['camada-modelo', 'camada-padrao', 'camada-cor', 'camada-largura', 'camada-transp-traco', 'camada-transp', 'camada-legenda', 'camada-area', 'camada-vertices']);
         afirmar.ok(m.every(x => x[1]) && !(await vis(['camada-tamanho']))[0][1], 'janela de polígono: ' + JSON.stringify(m));
         afirmar.igual(m.filter(x => x[2]).map(x => x[0]), ['camada-area', 'camada-vertices'], 'campos inativos nos Limites municipais');
         await page.click('#camada-cancelar');

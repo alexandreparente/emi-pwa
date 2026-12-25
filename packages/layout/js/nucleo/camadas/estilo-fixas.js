@@ -7,7 +7,7 @@ import { COR_RE, TRANSP_PADRAO, transpValida, padraoValido } from '#nucleo/vecto
  * o tamanho. Limites municipais é de polígono e Centróide e Vértices são de ponto; a janela Propriedades da camada é a mesma
  * (camadas-cartao.js), com área, vértices e a contagem de pontos inativos. Puro, sem DOM.
  *
- * st.estiloFixas = { '@vertices': { nome, modeloId, padrao, ponto, cor, preenchimento, transparencia, largura, tamanho, legenda }, … }:
+ * st.estiloFixas = { '@vertices': { nome, modeloId, padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, largura, tamanho, legenda }, … }:
  * só as camadas que o usuário mudou; as demais valem o PADRAO_FIXAS (os mesmos valores dos modelos de itens/legendas).
  */
 export const PADRAO_FIXAS = {
@@ -30,12 +30,13 @@ export function normalizarFixa(id, raw) {
         ponto: padraoValido('ponto', e.ponto) && pad.tipo === 'ponto' ? e.ponto : (pad.ponto || 'circulo'),
         cor: cor(e.cor, pad.cor), preenchimento: 'preenchimento' in e ? cor(e.preenchimento, '') : pad.preenchimento,
         transparencia: 'transparencia' in e ? transpValida(e.transparencia) : (pad.transparencia ?? TRANSP_PADRAO),
+        transpTraco: transpValida(e.transpTraco, 0), transpPonto: transpValida(e.transpPonto, 0),
         largura: larguraValida(e.largura) ?? pad.largura, tamanho: pad.tipo === 'ponto' ? (tamanhoValido(e.tamanho) ?? pad.tamanho) : '',
         legenda: e.legenda !== false
     };
 }
 
-const CAMPOS = ['nome', 'modeloId', 'padrao', 'ponto', 'cor', 'preenchimento', 'transparencia', 'largura', 'tamanho', 'legenda'];
+const CAMPOS = ['nome', 'modeloId', 'padrao', 'ponto', 'cor', 'preenchimento', 'transparencia', 'transpTraco', 'transpPonto', 'largura', 'tamanho', 'legenda'];
 /** Só as camadas que diferem do padrão, já normalizadas (é o que vai para as definições) */
 export function limparEstilos(estilos) {
     const out = {};

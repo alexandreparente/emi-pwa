@@ -57,10 +57,10 @@ export function sugerirModelo(textos, modelos, tipos) {
     return cands.filter(m => todos.includes(plain(m.nome))).sort((a, b) => b.nome.length - a.nome.length)[0] || null;
 }
 
-/** Copia o modelo para a camada (nome, cor e o padrão do tipo dele) */
+/** Copia o modelo para a camada (nome, cor e o padrão do tipo dele); o modelo não tem transparência do traço nem do ponto: ficam opacos */
 export function aplicarModelo(c, m) {
     c.nome = m.nome; c.modeloId = m.id; if (m.cor) c.cor = m.cor;
-    c.preenchimento = m.preenchimento || ''; c.transparencia = transpValida(m.transparencia); c.largura = m.largura || ''; c.tamanho = m.tamanho || '';
+    c.preenchimento = m.preenchimento || ''; c.transparencia = transpValida(m.transparencia); c.transpTraco = c.transpPonto = 0; c.largura = m.largura || ''; c.tamanho = m.tamanho || '';
     if (m.tipo === 'ponto') c.ponto = m.padrao; else c.padrao = m.padrao;
     return c;
 }
@@ -74,7 +74,7 @@ const camadasDoArquivo = (features) => [...new Set((features || []).map(f => f.l
  */
 export function novaCamada(base, idx, modelos, usadas = [], sufixo = '') {
     const tipos = tiposDeFeicoes(base.features), nomeArq = nomeDoArquivo(base.file);
-    const c = { ...base, principal: idx === 0, nome: nomeArq.slice(0, MAX_NOME - sufixo.length) + sufixo, modeloId: '', padrao: padraoInicial(tipos.poly ? 'poligono' : 'linha'), ponto: 'circulo', cor: corNova(idx === 0, usadas), preenchimento: '', transparencia: TRANSP_PADRAO, largura: '', tamanho: '', legenda: true, tabelaVertices: idx === 0 };
+    const c = { ...base, principal: idx === 0, nome: nomeArq.slice(0, MAX_NOME - sufixo.length) + sufixo, modeloId: '', padrao: padraoInicial(tipos.poly ? 'poligono' : 'linha'), ponto: 'circulo', cor: corNova(idx === 0, usadas), preenchimento: '', transparencia: TRANSP_PADRAO, transpTraco: 0, transpPonto: 0, largura: '', tamanho: '', legenda: true, tabelaVertices: idx === 0 };
     const m = sugerirModelo([nomeArq, ...camadasDoArquivo(base.features)], modelos, tipos);
     if (m) aplicarModelo(c, m);
     return c;
@@ -83,7 +83,7 @@ export function novaCamada(base, idx, modelos, usadas = [], sufixo = '') {
 /** O que as definições salvas guardam de cada camada */
 export const descreverCamada = (c) => ({
     id: c.id, file: c.file, text: c.text, geometria: c.geometria, principal: !!c.principal, nome: c.nome, modeloId: c.modeloId || '', padrao: c.padrao, ponto: c.ponto,
-    cor: c.cor || '', preenchimento: c.preenchimento || '', transparencia: transpValida(c.transparencia), largura: larguraValida(c.largura) ?? '', tamanho: tamanhoValido(c.tamanho) ?? '', legenda: c.legenda !== false, tabelaVertices: !!c.tabelaVertices
+    cor: c.cor || '', preenchimento: c.preenchimento || '', transparencia: transpValida(c.transparencia), transpTraco: transpValida(c.transpTraco, 0), transpPonto: transpValida(c.transpPonto, 0), largura: larguraValida(c.largura) ?? '', tamanho: tamanhoValido(c.tamanho) ?? '', legenda: c.legenda !== false, tabelaVertices: !!c.tabelaVertices
 });
 
 /** Camada lida de um arquivo de definições */
@@ -92,6 +92,6 @@ export function restaurarCamada(a, features) {
     return {
         id: a.id, file: a.file, text: a.text, geometria: features[0].kind, features, principal: !!a.principal, nome: limpo(a.nome, MAX_NOME) || nomeDoArquivo(a.file), modeloId: String(a.modeloId || ''),
         padrao: padraoValido(tipo, a.padrao) ? a.padrao : padraoInicial(tipo), ponto: padraoValido('ponto', a.ponto) ? a.ponto : 'circulo',
-        cor: COR_RE.test(a.cor || '') ? a.cor.toLowerCase() : '', preenchimento: COR_RE.test(a.preenchimento || '') ? a.preenchimento.toLowerCase() : '', transparencia: transpValida(a.transparencia), largura: larguraValida(a.largura) ?? '', tamanho: tamanhoValido(a.tamanho) ?? '', legenda: a.legenda !== false, tabelaVertices: !!a.tabelaVertices
+        cor: COR_RE.test(a.cor || '') ? a.cor.toLowerCase() : '', preenchimento: COR_RE.test(a.preenchimento || '') ? a.preenchimento.toLowerCase() : '', transparencia: transpValida(a.transparencia), transpTraco: transpValida(a.transpTraco, 0), transpPonto: transpValida(a.transpPonto, 0), largura: larguraValida(a.largura) ?? '', tamanho: tamanhoValido(a.tamanho) ?? '', legenda: a.legenda !== false, tabelaVertices: !!a.tabelaVertices
     };
 }

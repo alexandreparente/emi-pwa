@@ -4,7 +4,7 @@ import { COR_RE, estiloResolvido } from '#nucleo/vector/estilo-camada.js';
  * Estilo das camadas do layout (puro, sem DOM): o que é do papel e da ordem das camadas (cores automáticas, medidas em mm, camada
  * principal). Os padrões de traço e de ponto e os símbolos SVG são os comuns aos três apps (#nucleo/vector/estilo-camada.js).
  *
- * Camada = { padrao, ponto, cor, preenchimento, transparencia, largura, tamanho }:
+ * Camada = { padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, largura, tamanho }:
  *   cor     cor do traço '#rrggbb' (atribuída ao criar a camada e editável; se faltar ou for inválida: a principal usa a cor da área do tema; as demais, a PALETA)
  *   largura        largura do traço em mm; vazio = padrão (0,4 na principal, 0,35 nas demais). Nos pontos, a do contorno (padrão LARGURA_PONTO)
  *   tamanho        (pontos) raio do símbolo em mm; vazio = TAMANHO_PONTO

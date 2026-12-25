@@ -157,7 +157,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const a = state.feicaoAtual, c = a && camadaPorId(a.camada), v = c && vistas.get(c.id);
         const item = v && v.itens && a.camada !== state.editando && v.itens[a.chave];
         if (!item) return;
-        const o = opcoesDoEstilo(c), estilo = mapa.estilo({ ...o, color: COR_ATUAL, fillColor: COR_ATUAL, borda: COR_ATUAL, weight: o.weight + 2 });
+        const o = opcoesDoEstilo(c), estilo = mapa.estilo({ ...o, color: COR_ATUAL, fillColor: COR_ATUAL, borda: COR_ATUAL, opacity: 1, weight: o.weight + 2 });
         [estilo].flat().forEach(e => e.setZIndex(1));   // por cima das outras da camada
         item.setStyle(estilo);
         destacada = item;
@@ -356,7 +356,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         depois: byId('camada-depois'), semNome: 'Dê um nome à camada.'
     });
     /** Estilo da janela (largura, tamanho) ↔ o da camada (espessura, raio) */
-    const paraCamada = ({ largura, tamanho, padrao, ponto, cor, preenchimento, transparencia }) => ({ padrao, ponto, cor, preenchimento, transparencia, espessura: largura, raio: tamanho });
+    const paraCamada = ({ largura, tamanho, padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto }) => ({ padrao, ponto, cor, preenchimento, transparencia, transpTraco, transpPonto, espessura: largura, raio: tamanho });
 
     /** Opções do Rótulo: as colunas da camada (Nome, Observação e as do arquivo ou criadas na tabela), marcada a dos rótulos */
     function opcoesRotulo(c) {

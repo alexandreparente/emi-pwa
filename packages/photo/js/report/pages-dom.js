@@ -1,6 +1,5 @@
 import { sourceCredit } from '../catalogos/provedores.js';
 import { ligarAjuste } from '../mapas/ajuste.js';
-import { kmlLayers } from '../mapas/kml.js';
 import { fileKey } from '../nucleo/fotos/order.js';
 import { reportLines } from './description.js';
 import { descEdits, setupEditableCaption, setupEditableTitle } from './editable.js';
@@ -135,7 +134,8 @@ function buildMapPage(pg, page, p, total, env) {
     } else { box.textContent = info.msg; }
     page.appendChild(box);
     
-    const dataSets = ['Registros fotográficos'].concat(kmlLayers.map(l => l.data.name), [sourceCredit()]);
+    const camadas = info.mapa && info.mapa.conteudo.camadas;   // as desenhadas neste mapa
+    const dataSets = ['Registros fotográficos'].concat(camadas ? [camadas.name] : [], [sourceCredit()]);
     const lines = [];
     if (!pg.overview) lines.push('Mapa de Localização — ' + info.count + (info.count === 1 ? ' ponto' : ' pontos') + ' com coordenadas GPS.');
     lines.push('Conjuntos de dados: ' + dataSets.join(', ') + '.');

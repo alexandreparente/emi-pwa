@@ -24,6 +24,33 @@
     height: var(--linha-altura);
 }
 
+/* Camadas de sobreposição: a caixa "Seção" fica embaixo do nome; sem recorte, para a lista de opções abrir por cima */
+.queue-container:has(> #kml-list) {
+    max-height: none;
+    overflow: visible;
+}
+
+#kml-list {
+    overflow: visible;
+}
+
+#kml-list > .queue-item {
+    flex-wrap: wrap;
+    cursor: default;
+}
+
+.camada-secao {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 var(--ui-espaco-2);
+    border: 0;
+}
+
+fieldset:not(:disabled) .camada-secao:disabled {
+    opacity: var(--ui-desabilitado);
+}
+
 /* Telemetria EXIF / XMP em tempo real */
 .telemetry-grid {
     display: grid;

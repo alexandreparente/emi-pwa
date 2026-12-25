@@ -10,9 +10,6 @@ export function mapSettings() {
     return { pos: document.getElementById('map-position').value, size: parseFloat(document.getElementById('map-size').value) / 100 };
 }
 
-/** Identificação das camadas KML carregadas (muda sempre que a lista muda) */
-export function mapKmlSig() { return state.kmlData ? state.kmlData.sig : ''; }
-
 /** Mudança nas opções de mapa: refaz o mapa da foto selecionada e redesenha o relatório */
 export function onMapChange() {
     if (state.settingsLoading) return;

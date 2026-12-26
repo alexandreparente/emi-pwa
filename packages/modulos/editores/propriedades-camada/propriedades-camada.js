@@ -13,7 +13,7 @@ import { initSelects, refreshSelect } from '#interface/componentes/govbr-ds-mod/
  *     resolver: (estilo, tipo) => estilo resolvido (nucleo/vector/estilo-camada.js) com as medidas na unidade do símbolo, para a prévia
  *     rotuloNome, semNome    rótulo do campo Nome e o aviso quando ele fica vazio
  *     maxNome
- *     antes, depois          elementos do app com os campos só dele (opcionais)
+ *     antes, depois          elementos do app com os campos só dele (opcionais), antes ou depois dos campos de estilo
  *     aoEditar(campo)        o usuário mexeu num campo comum (opcional)
  *     aoFechar()             (opcional)
  *   });
@@ -35,9 +35,8 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <button aria-label="Fechar" class="br-button close circle" id="camada-close" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
 </div>
 <div class="br-modal-body">
-<div class="prop-camada-grade" id="camada-estilo">
-<div aria-label="Prévia" class="prop-camada-previa" id="camada-previa" role="img"></div>
 <div class="br-input small"><label for="camada-nome">${rotuloNome}</label><input autocomplete="off" id="camada-nome" maxlength="${maxNome}" type="text"></div>
+<div class="prop-camada-grade" id="camada-estilo">
 <div class="select-field" id="camada-padrao-bloco"><label for="camada-padrao">Padrão do traço</label><select data-br-select id="camada-padrao"></select></div>
 <div class="br-input small" id="camada-largura-bloco"><label for="camada-largura">Largura do traço (${unidade})</label><input id="camada-largura" ${numero(largura)}></div>
 <div class="select-field" id="camada-ponto-bloco"><label for="camada-ponto">Padrão do ponto</label><select data-br-select id="camada-ponto"></select></div>
@@ -47,6 +46,7 @@ function marcacao({ unidade, largura, tamanho }, maxNome, rotuloNome) {
 <div class="br-input small" id="camada-fill-bloco"><label for="camada-fill">Cor do preenchimento</label><input class="br-cor" id="camada-fill" type="color"></div>
 <div class="br-input small" id="camada-transp-bloco"><label for="camada-transp" id="camada-transp-rotulo">Transparência do preenchimento (%)</label><input id="camada-transp" ${numero([0, 100, 1])}></div>
 </div>
+<div aria-label="Prévia" class="prop-camada-previa" id="camada-previa" role="img"></div>
 <p class="feedback danger" hidden id="camada-erro" role="alert"></p>
 </div>
 <div class="br-modal-footer justify-content-end">
@@ -88,7 +88,7 @@ export function criarPropriedadesCamada({ medidas, resolver, rotuloNome = 'Nome'
     /** O campo da transparência do preenchimento vale para a área ou, sem ela, para dentro do ponto */
     const campoTransp = () => (aberta.tipo === 'imagem' || temArea() ? 'transparencia' : 'transpPonto');
 
-    /** Os campos à vista formam pares: prévia e nome; padrão e largura (ou tamanho); cada cor e a transparência dela */
+    /** Entre o nome (primeira linha) e a prévia (última), os campos à vista formam pares: padrão e largura (ou tamanho); cada cor e a transparência dela */
     function mostrarBlocos() {
         const imagem = aberta.tipo === 'imagem', cheia = temArea() || temPonto();
         $('padrao-bloco').hidden = $('largura-bloco').hidden = !temTraco();

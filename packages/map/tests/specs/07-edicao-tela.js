@@ -155,7 +155,7 @@ module.exports = {
         afirmar.igual(await page.evaluate(() => [...document.getElementById('camada-rotulo').options].map(o => [o.value, o.text, o.selected])),
             [['nome', 'Nome', true], ['observacao', 'Observação', false]], 'Rótulo: as colunas da camada, padrão a primeira (Nome)');
         afirmar.ok(await page.evaluate(() => { const p = document.getElementById('camada-previa').getBoundingClientRect(), n = document.getElementById('camada-nome').getBoundingClientRect();
-            return p.right <= n.left && p.bottom >= n.top && p.top <= n.bottom; }), 'prévia à esquerda do Nome, na mesma linha');
+            return p.top >= document.getElementById('camada-rotulo-bloco').getBoundingClientRect().bottom && Math.abs(p.width - n.width) <= 1; }), 'prévia na última linha, na largura do Nome');
         afirmar.ok(await page.evaluate(() => ['largura', 'transp', 'transp-traco', 'tamanho'].every(n => document.getElementById('camada-' + n).closest('.numero-campo'))), 'campos numéricos com o componente comum (setas)');
         await page.fill('#camada-largura', '4');
         await page.fill('#camada-transp', '60');

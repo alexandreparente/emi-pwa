@@ -8,12 +8,15 @@
 .propriedades-camada .br-input { width: 100%; max-width: none; }
 .propriedades-camada [hidden] { display: none !important; }
 
-/* pares: prévia e nome; padrão e largura ou tamanho; cada cor e a transparência dela */
+/* pares: padrão e largura ou tamanho; cada cor e a transparência dela */
 .prop-camada-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ui-espaco-6); align-items: end; }
 .prop-camada-grade > .br-input { display: flex; flex-direction: column; align-items: flex-start; }
 .prop-camada-grade > .br-input input:not([type="color"]),
 .prop-camada-grade > .br-input .numero-campo { width: 100%; }
 
-.prop-camada-previa { display: flex; align-items: center; justify-content: center; gap: var(--ui-espaco-5); align-self: stretch; padding: var(--ui-espaco-5) var(--ui-espaco-6); border: 1px dashed var(--ui-borda-forte); background: var(--ui-superficie); }
+/* imagem: só a transparência, na largura da janela */
+.prop-camada-grade > [hidden] + #camada-transp-bloco { grid-column: 1 / -1; }
+
+.prop-camada-previa { display: flex; align-items: center; justify-content: center; gap: var(--ui-espaco-5); padding: var(--ui-espaco-5) var(--ui-espaco-6); border: 1px dashed var(--ui-borda-forte); background: var(--ui-superficie); }
 .prop-camada-previa svg.lg { width: 48px; height: 24px; flex: 0 1 auto; min-width: 0; }
 .prop-camada-previa svg.lg-claro { filter: drop-shadow(0 0 1px var(--ui-borda-forte)); }

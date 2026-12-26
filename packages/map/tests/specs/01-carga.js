@@ -61,7 +61,7 @@ module.exports = {
         afirmar.ok(r.adicionar > 0.7, 'Adicionar camada: o círculo ocupa quase todo o botão (' + r.adicionar.toFixed(2) + ')');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, [], 'ao abrir, nenhuma ferramenta ligada (Selecionar desligado: o mapa só se move)');
-        afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-selecionar', 'ferr-editar', 'ferr-ferramentas', 'ferr-trilha', 'ferr-grupo-rotulos'], 'ordem da caixa fora da edição: Adicionar camada, Selecionar, Editar, Ferramentas, Gravar trilha e Rótulos (grupos fechados)');
+        afirmar.igual(r.ordem, ['ferr-adicionar', 'ferr-selecionar', 'ferr-editar', 'ferr-ferramentas', 'ferr-grupo-rotulos', 'ferr-trilha'], 'ordem da caixa fora da edição: Adicionar camada, Selecionar, Editar, Ferramentas, Rótulos e Gravar trilha (grupos fechados)');
         afirmar.igual(r.desenho, [], 'sem camada em edição, nenhum botão de desenho');
         afirmar.igual(r.inativas.sort(), ['ferr-editar'], 'sem camada em edição nem selecionada, só Editar fica inativo (espera uma camada): ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');

@@ -325,7 +325,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
                 }),
                 lixeira('Apagar', nome, async () => {
                     const r = await perguntar({
-                        titulo: 'Apagar trilha', texto: 'Apagar a trilha do GPS guardada neste navegador? Não dá para desfazer. Exporte antes, se precisar.',
+                        titulo: 'Apagar trilha', texto: 'Apagar a trilha do GPS guardada neste navegador? Não dá para desfazer. Salve em arquivo antes, se precisar.',
                         botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Apagar', primario: true }],
                     });
                     if (r === 'sim') bus.emit('limpar-trilha');

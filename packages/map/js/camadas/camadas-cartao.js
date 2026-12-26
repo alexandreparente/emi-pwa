@@ -33,6 +33,8 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *  - Cada linha é a comum aos três apps (lista-camadas.js): o desenho da feição (na imagem, o ícone de imagem) antes do nome; olho, subir, descer, enquadrar,
  *    propriedades (a janela comum, propriedades-camada.js, com o Rótulo e o Mostrar, que só o EMIMap tem) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
  *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa: quem a desenha é a edição.
+ *  - Sempre há uma camada selecionada: a camada criada ou aberta, também com outra em edição (que fica inerte até ser
+ *    selecionada de novo); ao remover a selecionada, a primeira da lista; sem camadas, a trilha, se houver.
  *  - Filtro da camada (nucleo/filtro-regras.js; o diálogo é o da tabela de atributos, bus 'filtro-camada'): com ele ligado,
  *    só as feições que passam vão para o mapa (e para o toque), e a lista diz "N de M feições · filtrada".
  *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
@@ -188,12 +190,23 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         else notify('A camada está vazia.', 'aviso');
     }
 
-    function selecionar(id) {
-        if (state.selecionada === id) return;
+    /** Troca a camada selecionada e tira a escolha da feição de outra camada (sem refazer a lista nem avisar 'selecionada') */
+    function trocarSelecionada(id) {
         state.selecionada = id;
         if (state.feicaoAtual && state.feicaoAtual.camada !== id) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
+    }
+
+    function selecionar(id) {
+        if (state.selecionada === id) return;
+        trocarSelecionada(id);
         mostrarLista();
         bus.emit('selecionada', id);
+    }
+
+    /** Se a selecionada não existe mais (ou não havia nenhuma), seleciona a primeira camada da lista; sem camadas, a trilha */
+    function garantirSelecionada() {
+        if (state.selecionada === 'trilha' ? temTrilha() : camadaPorId(state.selecionada)) return;
+        selecionar(state.camadas.length ? state.camadas[0].id : temTrilha() ? 'trilha' : null);
     }
 
     async function remover(c) {
@@ -211,7 +224,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (ehImagem(c)) apagarArquivo(c.imagem.arquivo).catch(() => {});
         if (c.consulta) apagarArquivo(c.consulta.arquivo).catch(() => {});
         state.camadas.splice(state.camadas.indexOf(c), 1);
-        if (state.selecionada === c.id) { state.selecionada = null; bus.emit('selecionada', null); }
+        garantirSelecionada();
         mudou();
     }
 
@@ -321,12 +334,10 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             const i = state.camadas.findIndex(ehImagem);
             state.camadas.splice(i < 0 ? state.camadas.length : i, 0, camada);
         } else state.camadas.unshift(camada);
-        // com uma camada em edição, a camada nova (centroide, buffer, cópia, da seleção...) entra sem tirar a seleção dela:
-        // senão a camada em edição ficaria inerte (edicao/edicao-camada.js)
-        const selecionar = editar || !state.editando;
-        if (selecionar) state.selecionada = camada.id;
+        // a camada nova é sempre a selecionada; a que estiver em edição fica inerte até ser selecionada de novo (edicao/edicao-camada.js)
+        trocarSelecionada(camada.id);
         mudou();
-        if (selecionar) bus.emit('selecionada', camada.id);
+        bus.emit('selecionada', camada.id);
         if (editar) bus.emit('pedir-edicao', camada.id);
     }
 
@@ -425,7 +436,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         }
         if (!novas.length) return;
         novas.forEach(c => { c.cor = proximaCor(); state.camadas.unshift(c); });
-        state.selecionada = novas[novas.length - 1].id;
+        trocarSelecionada(novas[novas.length - 1].id);
         mudou();
         bus.emit('selecionada', state.selecionada);
         enquadrar(novas.flatMap(c => c.feicoes));
@@ -487,8 +498,8 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     });
     bus.on('edicao', () => { state.camadas.forEach(desenhar); mostrarLista(); });
     bus.on('pendente', () => { if (state.editando) mostrarLista(); });   // "mudanças não salvas" na linha da camada em edição
-    /** Pedido de seleção vindo de fora da lista (main.js, ao abrir: a primeira camada) */
-    bus.on('selecionar-camada', (id) => { if (camadaPorId(id)) selecionar(id); });
+    /** Pedido de seleção vindo de fora da lista (main.js, ao abrir: a primeira camada ou, sem camadas, a trilha) */
+    bus.on('selecionar-camada', (id) => { if (id === 'trilha' ? temTrilha() : camadaPorId(id)) selecionar(id); });
     bus.on('feicao-atual', destacarAtual);
     /** Botões Rótulos e Rotular medidas: liga ou desliga na camada (rotulos | medidas) e guarda */
     bus.on('alternar-rotulos', (id, chave) => {
@@ -518,6 +529,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     bus.on('trilha', () => {
         if (temTrilha() !== !!detalheTrilha) mostrarLista();
         else if (detalheTrilha) detalheTrilha.textContent = textoTrilha();
+        garantirSelecionada();   // a trilha apagada deixa de ser a selecionada; a que começa, sem camadas, passa a ser
     });
     /** Menu de contexto "Criar camada da seleção": a feição (como está no desenho) numa camada nova do mesmo tipo */
     bus.on('criar-camada-da-feicao', (origem, f) => {

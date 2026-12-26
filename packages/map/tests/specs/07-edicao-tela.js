@@ -370,6 +370,8 @@ module.exports = {
         await page.waitForTimeout(300);
         afirmar.igual((await estado()).camadas, ['Lotes A (seleção):poligono:1', 'fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camada criada da seleção');
         afirmar.igual((await estado()).editando, 'Lotes A', 'a edição continua na camada original');
+        afirmar.igual(await page.innerText('.camada-item.active .camada-titulo'), 'Lotes A (seleção)', 'a camada criada fica selecionada');
+        await page.click('.camada-em-edicao .queue-item-name');   // Editar vale para a selecionada: volta à em edição para sair dela
         await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.semErros(erros);

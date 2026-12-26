@@ -2,7 +2,7 @@ import { readVectorFile } from '#nucleo/vector/readers.js';
 import { separarPorTipo } from '#nucleo/vector/por-tipo.js';
 import { padraoValido } from '#nucleo/vector/estilo-camada.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
-import { CORES, COR_TRILHA, LIMITES_ESTILO, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, estiloDoSimbolo, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, simboloDaCamada, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
+import { CORES, COR_TRILHA, LIMITES_ESTILO, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, estiloDoSimbolo, faltaSalvar, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, simboloDaCamada, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { textoDistancia } from '../nucleo/geo/textos.js';
 import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
@@ -31,10 +31,13 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *    visível são lidas e desenhadas, de novo a cada vez que o mapa para; apenas consulta (não se edita); a lista mostra o
  *    total do arquivo; enquadrar vai aos limites dele; a pesquisa procura no arquivo inteiro (bus 'mostrar-feicao-consulta').
  *  - Cada linha é a comum aos três apps (lista-camadas.js): o desenho da feição (na imagem, o ícone de imagem) antes do nome; olho, subir, descer, enquadrar,
- *    propriedades (a janela comum, propriedades-camada.js, com o Rótulo e o Mostrar, que só o EMIMap tem) e remover. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
+ *    propriedades (a janela comum, propriedades-camada.js, com o Rótulo e o Mostrar, que só o EMIMap tem) e excluir. Tocar na linha a seleciona (state.selecionada: a camada que o botão Editar da caixa de
  *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa: quem a desenha é a edição.
  *  - Sempre há uma camada selecionada: a camada criada ou aberta, também com outra em edição (que fica inerte até ser
- *    selecionada de novo); ao remover a selecionada, a primeira da lista; sem camadas, a trilha, se houver.
+ *    selecionada de novo); ao excluir a selecionada, a primeira da lista; sem camadas, a trilha, se houver.
+ *  - Excluir pergunta conforme a situação: com mudanças não salvas na edição (Descartar edição, Salvar edição), depois, se falta
+ *    salvar em arquivo (faltaSalvar), Excluir mesmo assim ou Salvar em arquivo, que pede a confirmação de novo (o navegador
+ *    não diz se o arquivo foi mesmo salvo); nas outras, só a confirmação.
  *  - Filtro da camada (nucleo/filtro-regras.js; o diálogo é o da tabela de atributos, bus 'filtro-camada'): com ele ligado,
  *    só as feições que passam vão para o mapa (e para o toque), e a lista diz "N de M feições · filtrada".
  *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
@@ -43,7 +46,7 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com Selecionar desligado, não respondem ao toque. Trocar a camada selecionada
  *    tira a escolha, e desligar Selecionar também (a escolha feita na tabela ou na pesquisa, com ele desligado, fica). A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona.
- * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
+ * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições, mudaram?), 'salva-em-arquivo' (id), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa (mapa/mapa-ol.js), as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
@@ -209,15 +212,37 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         selecionar(state.camadas.length ? state.camadas[0].id : temTrilha() ? 'trilha' : null);
     }
 
-    async function remover(c) {
-        const n = c.feicoes.length;
-        const r = await perguntar({
-            titulo: 'Remover camada', texto: ehImagem(c) ? `Remover a imagem "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
-                : c.consulta ? `Remover a camada "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
-                : `Remover a camada "${c.nome}"${n ? ` e ${n === 1 ? 'a feição' : `as ${n} feições`} dela` : ''}? Não dá para desfazer. Exporte antes, se precisar.`,
-            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, { valor: 'sim', rotulo: 'Remover', primario: true }],
-        });
-        if (r !== 'sim') return;
+    /** Pergunta da exclusão: Cancelar e os botões dados ([valor, rótulo], o último em destaque); devolve o valor, ou null se cancelou */
+    async function perguntarExclusao(texto, ...botoes) {
+        const r = await perguntar({ titulo: 'Excluir camada', texto,
+            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, ...botoes.map(([valor, rotulo], i) => ({ valor, rotulo, primario: i === botoes.length - 1 }))] });
+        return r === 'nao' ? null : r;
+    }
+
+    async function pedirExclusao(c) {
+        if (state.editando === c.id && state.pendente) {
+            const r = await perguntarExclusao(`A camada "${c.nome}" está em edição, com mudanças não salvas.`, ['descartar', 'Descartar edição'], ['salvar', 'Salvar edição']);
+            if (!r) return;
+            if (r === 'salvar') { bus.emit('salvar-edicao', () => pedirExclusao(c)); return; }
+            bus.emit('encerrar-edicao');
+        }
+        const n = c.feicoes.length, comFeicoes = `a camada "${c.nome}"${n && !c.consulta ? ` e ${n === 1 ? 'a feição' : `as ${n} feições`} dela` : ''}`;
+        if (faltaSalvar(c)) {
+            const motivo = c.origem === 'arquivo' ? `A camada "${c.nome}" tem alterações que não estão no arquivo original. Salve-a em um novo arquivo antes de excluir, ou as alterações serão perdidas.`
+                : `A camada "${c.nome}" só existe neste aplicativo. Salve-a em arquivo antes de excluir, ou ela será perdida.`;
+            const r = await perguntarExclusao(motivo, ['excluir', 'Excluir mesmo assim'], ['salvar', 'Salvar em arquivo']);
+            if (!r) return;
+            if (r === 'salvar') {
+                bus.emit('salvar-em-arquivo', c);
+                if (!(await perguntarExclusao(`Confira se o arquivo da camada "${c.nome}" foi salvo. Excluir ${comFeicoes}? Não dá para desfazer.`, ['excluir', 'Excluir']))) return;
+            }
+        } else if (!(await perguntarExclusao(ehImagem(c) ? `Excluir a imagem "${c.nome}" deste navegador? Para ver de novo, carregue o arquivo outra vez.`
+            : c.consulta ? `Excluir ${comFeicoes} deste navegador? Para ver de novo, carregue o arquivo outra vez.`
+            : `Excluir ${comFeicoes}? Não dá para desfazer.`, ['excluir', 'Excluir']))) return;
+        excluir(c);
+    }
+
+    function excluir(c) {
         if (state.editando === c.id) bus.emit('encerrar-edicao');
         const v = vistas.get(c.id);
         if (v) { if (v.grupo) mapa.ol.removeLayer(v.grupo); vistas.delete(c.id); }
@@ -275,7 +300,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
                 { acao: 'descer', icone: 'chevron-down', titulo: 'Descer', aria: `Descer ${c.nome}`, inativo: !podeMover(c, 1), fn: () => mover(c, 1) },
                 enquadre(c.nome, () => (ehImagem(c) ? enquadrarImagem(c) : c.consulta ? enquadrarConsulta(c) : enquadrar(editando ? state.rascunho : c.feicoes))),
                 { acao: 'editar', icone: 'tools', titulo: 'Propriedades da camada', aria: `Propriedades da camada ${c.nome}`, classe: 'queue-item-move queue-item-edit', fn: () => abrirPropriedades(c) },
-                lixeira('Remover', c.nome, () => remover(c))]
+                lixeira('Excluir', c.nome, () => pedirExclusao(c))]
         }).item;
     }
 
@@ -330,6 +355,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     }
 
     function adicionar(camada, editar) {
+        camada.semArquivo = camada.origem === 'criada';
         if (ehImagem(camada)) {   // a imagem nova vai para o topo das imagens (abaixo das vetoriais)
             const i = state.camadas.findIndex(ehImagem);
             state.camadas.splice(i < 0 ? state.camadas.length : i, 0, camada);
@@ -430,7 +456,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
                 const { features } = await readVectorFile(arq, carregarGeopackage);
                 separarPorTipo(features).forEach(p => {
                     const { feicoes, campos } = camadaDaLeitura(p.features);
-                    novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, '') + p.sufixo, [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', visivel: true, cor: '', campos, feicoes });
+                    novas.push({ id: novoId(), nome: nomeUnico(arq.name.replace(/\.[^.]+$/, '') + p.sufixo, [...state.camadas, ...novas]), tipo: tipoDasFeicoes(feicoes), origem: 'arquivo', semArquivo: false, visivel: true, cor: '', campos, feicoes });
                 });
             } catch (err) { notify(`${arq.name}: ${err.message}`, 'erro'); }
         }
@@ -490,11 +516,18 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     }
 
     // --- avisos das outras seções
-    bus.on('salvar-camada', (id, feicoes) => {
+    bus.on('salvar-camada', (id, feicoes, mudaram = true) => {
         const c = camadaPorId(id);
         if (!c) return;
         c.feicoes = feicoes;
+        if (mudaram) c.semArquivo = true;
         mudou();
+    });
+    bus.on('salva-em-arquivo', (id) => {
+        const c = camadaPorId(id);
+        if (!c) return;
+        c.semArquivo = false;
+        guardar();
     });
     bus.on('edicao', () => { state.camadas.forEach(desenhar); mostrarLista(); });
     bus.on('pendente', () => { if (state.editando) mostrarLista(); });   // "mudanças não salvas" na linha da camada em edição
@@ -528,6 +561,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const c = camadaPorId(id);
         if (!c) return;
         c.campos = sanearCampos(campos);
+        c.semArquivo = true;
         mudou();
     });
     bus.on('enquadrar-feicao', (f) => {
@@ -564,6 +598,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
             c.feicoes = [...c.feicoes, feicao];
             c.campos = [...(c.campos || []), ...campos.filter(k => !(c.campos || []).some(x => x.nome === k.nome))];
             c.visivel = true;
+            c.semArquivo = true;
             mudou();
         } else adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
         notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`, 'sucesso');

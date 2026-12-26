@@ -188,9 +188,9 @@ module.exports = {
         a = await amostrar(page, pdf);
         afirmar.igual(cor(a.em(0.5)), 'vermelho', 'GeoPDF desenhado de novo depois de recarregar');
 
-        // remover: some do mapa e o arquivo sai do navegador
+        // excluir: some do mapa e o arquivo sai do navegador
         await page.click('.camada-item:nth-child(3) .queue-item-remove');
-        await page.click('.pergunta-dialog[open] .br-button:has-text("Remover")');
+        await page.click('.pergunta-dialog[open] .br-button:has-text("Excluir")');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
         const r = await page.evaluate(async (id) => {
             const { lerArquivo } = await import('./js/persistencia/arquivos.js');

@@ -9,7 +9,8 @@ import { bus, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado
  * (nucleo/exportar-regras.js) ou KML (gravar-kml-gpx.js), com as colunas criadas na tabela; numa camada de um tipo só, as geometrias saem como
  * MultiPolygon, MultiLineString ou MultiPoint, e a trilha do GPS em GPX (e, com a trilha selecionada, também em GeoJSON e
  * KML). O nome do arquivo leva o nome da camada e a data. Da camada em edição sai o que foi salvo. Os itens sem o que
- * exportar ficam inativos, e a dica de cada um diz o que sai. Recebe: notify. Devolve: nada.
+ * exportar ficam inativos, e a dica de cada um diz o que sai. Cada camada baixada se avisa ('salva-em-arquivo', id).
+ * Escuta: 'salvar-em-arquivo' (camada: baixa o GeoJSON dela). Recebe: notify. Devolve: nada.
  */
 const hoje = () => new Date().toISOString().slice(0, 10);
 const nomeArquivo = (nome) => (nome.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'camada') + '-' + hoje();
@@ -30,14 +31,16 @@ export function iniciarExportar(notify) {
         bGpx.disabled = state.trilha.length < 2;
     }
 
-    function baixar(ext, fazer, tipo) {
-        const c = escolhida();
+    function baixar(c, ext, fazer, tipo) {
         if (!c || !c.feicoes.length) { notify('A camada selecionada está vazia.', 'aviso'); return; }
         baixarArquivo(`${nomeArquivo(c.nome)}.${ext}`, fazer(c, medidor()), tipo);
+        bus.emit('salva-em-arquivo', c.id);
     }
+    const baixarGeoJson = (c) => baixar(c, 'geojson', paraGeoJson, 'application/geo+json');
 
-    bGeo.addEventListener('click', () => baixar('geojson', paraGeoJson, 'application/geo+json'));
-    bKml.addEventListener('click', () => baixar('kml', paraKml, 'application/vnd.google-earth.kml+xml'));
+    bGeo.addEventListener('click', () => baixarGeoJson(escolhida()));
+    bKml.addEventListener('click', () => baixar(escolhida(), 'kml', paraKml, 'application/vnd.google-earth.kml+xml'));
+    bus.on('salvar-em-arquivo', baixarGeoJson);   // Salvar em arquivo, na janela de excluir a camada (camadas/camadas-cartao.js)
     bGpx.addEventListener('click', () => baixarArquivo(`trilha-${hoje()}.gpx`, paraGpx(state.trilha), 'application/gpx+xml'));
     ['camadas', 'selecionada', 'trilha', 'edicao'].forEach(ev => bus.on(ev, atualizar));
     atualizar();

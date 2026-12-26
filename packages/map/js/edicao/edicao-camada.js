@@ -40,7 +40,7 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * aviso se o JSTS achar o multipolígono inválido; o Salvar confere de novo.
  * Escuta: 'pedir-edicao' (id), 'encerrar-edicao' (sem perguntar), 'ferramenta', 'criar-feicao' (feição GeoJSON),
  * 'atributos' (id, { coluna: valor }), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
- * tabela), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
+ * tabela; com uma função, a chama depois de salvar), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
  * também em state.pendente) e 'feicao-atual' ({ camada, chave: id do desenho }, ao selecionar no mapa).
  * Recebe: o mapa (mapa/mapa-ol.js) e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
@@ -313,7 +313,7 @@ export function iniciarEdicao(mapa, notify) {
     function gravar(c) {
         const vis = feicoes(), lista = vis.map(paraCamada), todas = comOcultas(lista), passa = criterioDe(c);
         const sairam = vis.filter((f, k) => !passa(lista[k]));
-        bus.emit('salvar-camada', c.id, todas);
+        bus.emit('salvar-camada', c.id, todas, alterada());
         ocultas = todas.map((f, i) => ({ f, i })).filter(x => !passa(x.f));
         state.ocultasEdicao = ocultas.length;
         if (sairam.length) {
@@ -398,7 +398,8 @@ export function iniciarEdicao(mapa, notify) {
         desselecionar();
         selecionar(a.chave);
     });
-    bus.on('salvar-edicao', () => { if (alterada()) salvar(); });
+    // depois: o que fazer com a edição salva (excluir a camada, camadas/camadas-cartao.js); não se chama se o usuário voltou a editar
+    bus.on('salvar-edicao', async (depois) => { if ((!alterada() || await salvar()) && depois) depois(); });
     // --- ferramentas
     // ferramentas que esperam o toque numa feição do mapa (Mesclar, Separar, Separar sobrepostas, Excluir vértice): a mão de
     // apontar no lugar da mão de mover o mapa (app.css, .escolher-feicao)

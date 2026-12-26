@@ -6,6 +6,7 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *   tipo     'poligono' | 'linha' | 'ponto' (criada no app: MultiPolygon, MultiLineString ou MultiPoint na exportação)
  *            ou 'misto' (só a de consulta, de um FlatGeobuf que não declara um tipo único; os outros arquivos abrem uma camada por tipo)
  *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG, FlatGeobuf)
+ *   semArquivo  true: criada ou mudada no app e ainda não salva em arquivo (faltaSalvar)
  *   consulta (só a camada de consulta, FlatGeobuf: apenas consulta, não se edita) { arquivo (persistencia/arquivos.js),
  *            def (definição proj4 do sistema do arquivo; null = WGS 84), leitura (leituraDasColunas), total, limites
  *            [oeste, sul, leste, norte] }; as feições dela são só as da área visível (camadas/consulta.js), não se guardam
@@ -272,3 +273,7 @@ export function estiloDoSimbolo(c) {
 }
 /** Desenho da feição na lista de camadas; a mista aparece como polígono */
 export const simboloDaCamada = (c) => simboloSvg(estiloDoSimbolo(c), c.tipo === 'misto' ? 'poligono' : c.tipo, { largura: '22px', altura: '11px' });
+
+/** A camada tem o que se perde ao excluí-la: criada ou mudada (feições, atributos, colunas) e não salva em arquivo depois disso.
+ *  A vazia e as que não se editam (imagem e consulta) não têm */
+export const faltaSalvar = (c) => !!c.semArquivo && c.tipo !== 'imagem' && !c.consulta && c.feicoes.length > 0;

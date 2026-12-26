@@ -21,7 +21,7 @@ module.exports = {
         const linha = (nome) => `.camada-item:has(.camada-titulo:text-is("${nome}"))`;
         const remover = async (nome, sobram) => {
             await page.click(linha(nome) + ' .queue-item-remove');
-            await page.click('.pergunta-dialog[open] .br-button.primary');
+            await page.click('.pergunta-dialog[open] .br-modal-footer .br-button:has-text("Excluir")');   // Excluir ou Excluir mesmo assim
             await n(sobram);
         };
         const escolherFeicao = () => page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');

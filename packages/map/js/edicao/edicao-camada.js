@@ -449,6 +449,7 @@ export function iniciarEdicao(mapa, notify) {
             notify('Toque na parte a separar.', 'dica');
         }
         if (nome !== 'selecionar' && selecionado) desselecionar();
+        if (nome === 'pan') voltarA = null;   // Selecionar desligado com a edição inerte: ao voltar a ela, nada selecionado
         escolherAlvo(escolhida);
         desenho.usar(inerte ? 'pan' : nome);
         botoes();

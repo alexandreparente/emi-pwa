@@ -42,7 +42,7 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com Selecionar desligado, não respondem ao toque. Trocar a camada selecionada
- *    tira a escolha. A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona.
+ *    tira a escolha, e desligar Selecionar também (a escolha feita na tabela ou na pesquisa, com ele desligado, fica). A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona.
  * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa (mapa/mapa-ol.js), as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
@@ -501,6 +501,13 @@ export function iniciarCamadas(mapa, guardadas, notify) {
     /** Pedido de seleção vindo de fora da lista (main.js, ao abrir: a primeira camada ou, sem camadas, a trilha) */
     bus.on('selecionar-camada', (id) => { if (id === 'trilha' ? temTrilha() : camadaPorId(id)) selecionar(id); });
     bus.on('feicao-atual', destacarAtual);
+    /** Desligar Selecionar (de 'selecionar' para 'pan') tira a escolha; as ferramentas de edição, que usam a feição escolhida, não */
+    let ferramentaAntes = state.ferramenta;
+    bus.on('ferramenta', (nome) => {
+        const desligou = nome === 'pan' && ferramentaAntes === 'selecionar';
+        ferramentaAntes = nome;
+        if (desligou && state.feicaoAtual) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
+    });
     /** Botões Rótulos e Rotular medidas: liga ou desliga na camada (rotulos | medidas) e guarda */
     bus.on('alternar-rotulos', (id, chave) => {
         const c = camadaPorId(id);

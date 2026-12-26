@@ -50,6 +50,12 @@ module.exports = {
         await tocar(pts.fora);
         afirmar.igual((await estado()).camada, null, 'tocar fora das feições tira a escolha');
         await tocar(pts.soA);
+        await page.click('#ferr-selecionar');
+        afirmar.igual(await estado(), { ferramenta: 'pan', camada: null, chave: null }, 'desligar Selecionar tira a escolha');
+        // com ele desligado, a escolha da tabela ou da pesquisa vale; ligar não a tira, desligar tira
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoAtual = { camada: state.selecionada, chave: 0 }; bus.emit('feicao-atual', state.feicaoAtual); });
+        await page.click('#ferr-selecionar');
+        afirmar.igual((await estado()).camada, 'quad-a', 'ligar Selecionar mantém a escolha feita na tabela');
         await aba(page, 'camadas');
         await page.click('.camada-item:has-text("quad-b") .queue-item-name');
         afirmar.igual((await estado()).camada, null, 'trocar a camada selecionada tira a escolha');
@@ -64,7 +70,17 @@ module.exports = {
         afirmar.ok(ed.camada === 'quad-a' && ed.chave === 'string' && /^quad-a: feição 1$/.test(await page.innerText('#identificar-titulo')), 'em edição, a feição selecionada no desenho: ' + JSON.stringify(ed));
         afirmar.ok(!(await page.isDisabled('#ferr-excluir')), 'as ferramentas de edição atuam na feição selecionada (Excluir ativo)');
         await page.click('#ferr-selecionar');   // estava ligado: desliga
-        afirmar.igual((await estado()).ferramenta, 'pan', 'em edição, Selecionar desligado: pan');
+        afirmar.igual(await estado(), { ferramenta: 'pan', camada: null, chave: null }, 'em edição, Selecionar desligado: pan, sem feição escolhida');
+        await aba(page, 'identificar');
+        afirmar.igual([await page.isDisabled('#ferr-copiar'), await page.isVisible('#identificar-vazio')], [true, true], 'Copiar feição inativo e Identificar vazio');
+        // edição inerte: desligar Selecionar com a outra camada selecionada também esquece a feição da em edição
+        await page.click('#ferr-selecionar');
+        await tocar(pts.soA);
+        await aba(page, 'camadas');
+        await page.click('.camada-item:has-text("quad-b") .queue-item-name');
+        await page.click('#ferr-selecionar');
+        await page.click('.camada-item:has-text("quad-a") .queue-item-name');
+        afirmar.igual(await estado(), { ferramenta: 'pan', camada: null, chave: null }, 'de volta à camada em edição: Selecionar segue desligado, sem feição escolhida');
         await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.igual((await estado()).ferramenta, 'pan', 'sai da edição com Selecionar desligado (pan)');

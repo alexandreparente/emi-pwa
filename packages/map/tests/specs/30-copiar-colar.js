@@ -2,7 +2,7 @@
  * ferramentas, na edição) fica inativo sem cópia; colar numa camada de outro tipo é recusado, com aviso, sem mudar o
  * desenho; numa camada do mesmo tipo, a geometria entra como feição nova, sem os atributos, e fica selecionada; as opções
  * de feição do menu valem só para a camada selecionada (noutra, só Copiar coordenada daqui). */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, esperarAte, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y, d) => ({ type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] });
@@ -90,13 +90,13 @@ module.exports = {
         // na camada de linhas: Colar ativo, mas recusado, sem mudar o desenho
         await page.click('.camada-item:has-text("ruas") .queue-item-name');
         await page.click('#ferr-editar');
-        await page.waitForFunction(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         e = await estado();
         afirmar.ok(!e.colarInativo && e.rascunho.length === 1, 'em edição, com cópia: Colar ativo');
         await page.click('#ferr-colar');
         afirmar.ok(/não aceita polígono/.test(await toast()) && (await estado()).rascunho.length === 1, 'outro tipo: recusado, com aviso: ' + await toast());
         await page.click('#ferr-editar');
-        await page.waitForFunction(async () => !(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        await esperarAte(page, async () => !(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         afirmar.ok(await page.isDisabled('#ferr-colar'), 'fora da edição: Colar inativo');
 
         // na camada nova de polígonos: entra como feição nova, só a geometria, e fica selecionada
@@ -104,7 +104,7 @@ module.exports = {
         await page.click('#ferr-nova');
         await page.fill('#camada-nova-nome', 'Copiados');
         await page.click('#camada-nova-ok');
-        await page.waitForFunction(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         await page.click('#ferr-colar');
         await page.waitForTimeout(200);
         e = await estado();

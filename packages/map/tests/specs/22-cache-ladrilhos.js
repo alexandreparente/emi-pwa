@@ -1,7 +1,7 @@
 /* Mapa base sem internet (Chromium): na aba Mapa base, o cadastro vem antes da lista e o Uso sem internet no fim; ligado,
  * os ladrilhos vistos ficam no Cache Storage e, sem rede, o mapa usa as cópias; o tamanho máximo apaga os mais antigos;
  * desligar apaga tudo; a preferência é saneada. Os ladrilhos do OpenStreetMap são servidos pelo próprio teste (page.route). */
-const { afirmar } = require('../lib');
+const { afirmar, esperarAte } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 // PNG 1×1 válido
@@ -32,7 +32,7 @@ module.exports = {
         await page.waitForSelector('#settings-mapabase-cache-mb-campo', { state: 'visible' });
         await page.click('#settings-close');
         // o mapa refaz o mapa base pela camada com cache: os ladrilhos vistos entram no Cache Storage
-        await page.waitForFunction(async () => (await (await caches.open('emimap-ladrilhos')).keys()).length > 0, null, { timeout: 15000 });
+        await esperarAte(page, async () => (await (await caches.open('emimap-ladrilhos')).keys()).length > 0, { timeout: 15000 });
         const guardados = await page.evaluate(async () => (await (await caches.open('emimap-ladrilhos')).keys()).map(r => r.url));
         afirmar.ok(guardados.every(u => u.startsWith('https://tile.openstreetmap.org/')), `${guardados.length} ladrilhos guardados`);
         afirmar.ok(await page.evaluate(() => { const m = document.getElementById('mapa').getBoundingClientRect(); return !!__pixel(__base(), m.x + m.width / 2, m.y + m.height / 2); }), 'ladrilhos na tela pela cópia buscada');
@@ -64,7 +64,7 @@ module.exports = {
         await page.click('#settings-btn');
         await page.click('#settings-tab-mapabase');
         await page.click('label[for="settings-mapabase-cache"]');
-        await page.waitForFunction(async () => !(await caches.has('emimap-ladrilhos')) || !(await (await caches.open('emimap-ladrilhos')).keys()).length);
+        await esperarAte(page, async () => !(await caches.has('emimap-ladrilhos')) || !(await (await caches.open('emimap-ladrilhos')).keys()).length);
         afirmar.ok(await page.isHidden('#settings-mapabase-cache-mb-campo'), 'desligado: sem o tamanho, cópias apagadas');
         afirmar.semErros(erros);
         await page.close();

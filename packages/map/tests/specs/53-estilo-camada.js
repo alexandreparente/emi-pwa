@@ -1,6 +1,6 @@
 /* Estilo da camada: o símbolo do ponto no mapa e o toque nele, a cor do preenchimento, o padrão só de contorno; a camada guardada com o estilo
  * antigo (traco) abre igual; o que se escolhe nas propriedades fica guardado. */
-const { afirmar, abrir, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, abrir, mapaPronto } = require('../lib');
 
 const COLECAO = (geometrias) => ({ name: 'c.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: geometrias.map((geometry, i) => ({ type: 'Feature', properties: { nome: 'F' + i }, geometry })) })) });
 const PONTO = { type: 'Point', coordinates: [-34.95, -7.05] };
@@ -55,7 +55,7 @@ module.exports = {
             return __mapaTeste.tela(-34.95, -7.05);
         });
         await page.mouse.click(pos[0] + 8, pos[1] + 8);
-        await page.waitForFunction(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.feicaoAtual && state.feicaoAtual.chave === 0; }, null, { timeout: 5000 });
+        await esperarAte(page, async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.feicaoAtual && state.feicaoAtual.chave === 0; }, { timeout: 5000 });
         const destaque = await cor('ponto', PONTO.coordinates);
         afirmar.ok(destaque && destaque[0] > 200 && destaque[2] < 60, 'feição escolhida em vermelho, com o símbolo dela: ' + JSON.stringify(destaque));
 

@@ -34,6 +34,15 @@ async function escolher(page, id, valor) {
 }
 
 class Falha extends Error {}
+/** Espera a condição valer na página, mesmo assíncrona: page.waitForFunction não aguarda a promessa de uma função async e
+ *  segue na primeira tentativa. Passado o tempo, falha. */
+async function esperarAte(page, condicao, { timeout = 30000 } = {}) {
+    const fim = Date.now() + timeout;
+    while (!(await page.evaluate(condicao))) {
+        if (Date.now() > fim) throw new Falha(`condição não atendida em ${timeout} ms: ${condicao}`);
+        await espera(50);
+    }
+}
 const afirmar = {
     ok(cond, msg) { if (!cond) throw new Falha(msg); },
     igual(real, esperado, msg) { if (JSON.stringify(real) !== JSON.stringify(esperado)) throw new Falha(`${msg}: esperado ${JSON.stringify(esperado)}, obtido ${JSON.stringify(real)}`); },
@@ -41,7 +50,7 @@ const afirmar = {
     semErros(erros) { if (erros.length) throw new Falha('erros no console/página: ' + erros.slice(0, 3).join(' | ')); }
 };
 
-module.exports = { RAIZ, servir, espera, abrir, escolher, afirmar, Falha };
+module.exports = { RAIZ, servir, espera, esperarAte, abrir, escolher, afirmar, Falha };
 
 /** Módulo ES do app (na árvore montada) carregado no Node, com as bibliotecas globais (jsts, proj4, geodesic) que o núcleo usa */
 async function modulo(rel) {

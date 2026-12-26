@@ -1,7 +1,7 @@
 /* Separar feições sobrepostas na tela (Chromium): inativo sem polígono selecionado; com um selecionado, a ferramenta pede o
  * sobreposto; tocar nele troca os dois por três polígonos sem atributos (só do primeiro, só do segundo, comum), no lugar do
  * primeiro, com a comum selecionada e o aviso com as áreas; tocar num que não se sobrepõe é recusado; Desfazer volta os dois. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, esperarAte, ligarSelecionar } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y, d) => ({ type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] });
@@ -39,7 +39,7 @@ module.exports = {
         const tocar = async ([x, yy]) => { await page.mouse.click(x, yy); await page.waitForTimeout(300); };
 
         await page.click('#ferr-editar');
-        await page.waitForFunction(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         let e = await estado();
         afirmar.ok(e.inativo && e.titulo === 'Separar feições sobrepostas', 'sem polígono selecionado: inativo: ' + JSON.stringify(e));
         afirmar.igual(await page.evaluate(() => ['ferr-dividir', 'ferr-unir', 'ferr-separar'].map(i => document.getElementById(i).title)), ['Dividir feições', 'Mesclar feições', 'Separar feições'], 'nomes novos das ferramentas');

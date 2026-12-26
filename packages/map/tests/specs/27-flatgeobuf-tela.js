@@ -5,7 +5,7 @@
  * escolhida, com o mapa nela; volta ao recarregar (o arquivo guardado no aparelho); o arquivo sem índice espacial é recusado;
  * remover apaga o arquivo guardado. */
 const path = require('path');
-const { afirmar, aba, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, aba, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -35,7 +35,7 @@ module.exports = {
         // carregar: enquadra o arquivo inteiro (as 400 na tela)
         await page.setInputFiles('#camadas-arquivo', path.join(FIX, 'car.fgb'));
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
-        await page.waitForFunction(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].feicoes.length > 0);
+        await esperarAte(page, async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].feicoes.length > 0);
         await page.waitForTimeout(600);
         afirmar.ok(/Polígono · 400 feições/.test(await page.innerText('.camada-item')), 'a lista mostra o total do arquivo: ' + await page.innerText('.camada-item'));
         let e = await estado();
@@ -89,7 +89,7 @@ module.exports = {
         await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await irPara(-15.7, -47.8, 15);
-        await page.waitForFunction(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].feicoes.length > 0, null, { timeout: 5000 });
+        await esperarAte(page, async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas[0].feicoes.length > 0, { timeout: 5000 });
         e = await estado();
         afirmar.ok(e.n > 0 && e.desenhadas === e.n, 'depois de recarregar, a camada lê o arquivo guardado: ' + JSON.stringify(e));
 

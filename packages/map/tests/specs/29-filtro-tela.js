@@ -3,7 +3,7 @@
  * filtrada" e o botão fica azul, com a dica "Filtro ligado: N regras"; E e OU na ordem; desligar mostra todas e guarda as
  * regras; apagar a última regra desliga e inativa o switch; o filtro volta ao recarregar; em edição o botão fica inativo, o
  * filtro continua e a feição mudada que não passa sai do mapa ao salvar, com aviso, sem sair da camada. */
-const { afirmar, aba, escolher, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, aba, escolher, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y) => ({ type: 'Polygon', coordinates: [[[x, y], [x + 0.001, y], [x + 0.001, y + 0.001], [x, y + 0.001], [x, y]]] });
@@ -110,7 +110,7 @@ module.exports = {
 
         // edição: o filtro continua, o botão fica inativo; a feição que deixa de passar sai do mapa ao salvar, com aviso
         await page.click('#tabela-editar');
-        await page.waitForFunction(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         e = await estado();
         afirmar.ok(e.linhas === 3 && e.inativo && e.dica === 'Termine a edição para mudar o filtro' && /3 de 5 feições/.test(e.resumo), 'em edição: 3 no desenho, botão inativo: ' + JSON.stringify(e));
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { hectares: 80 }); });

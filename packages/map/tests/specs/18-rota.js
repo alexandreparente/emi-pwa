@@ -5,7 +5,7 @@
  * inverter, fechar; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
  * recarregar e calcular de novo com a rede guardada; remover a rede. */
 const path = require('path');
-const { afirmar, modulo, RAIZ, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, modulo, RAIZ, mapaPronto } = require('../lib');
 
 const A = { lat: 43.7384, lng: 7.4246 }, B = { lat: 43.7325, lng: 7.4189 };   // o exemplo do roadgraph-router: 1210 m de carro
 
@@ -79,7 +79,7 @@ module.exports = {
         await page.click('#rotas-endereco-gps');
         afirmar.ok(/Ligue o GPS/.test(await page.textContent('#rotas-enderecos-msg')), 'sem GPS: pede para ligar');
         await page.evaluate(() => document.getElementById('gps-switch').click());
-        await page.waitForFunction(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return !!state.gps; }, null, { timeout: 10000 });
+        await esperarAte(page, async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return !!state.gps; }, { timeout: 10000 });
         await page.click('#rotas-endereco-gps');
         afirmar.ok((await page.inputValue('#rotas-endereco-coord')).startsWith('43,738400'), 'Usar minha posição preenche a coordenada');
         await page.fill('#rotas-endereco-nome', 'Casa');

@@ -22,10 +22,10 @@ module.exports = {
             await page.setInputFiles('#arquivo', fixture('area-sad69-96.gpkg'));
             await page.waitForFunction(() => document.querySelector('#lista-arquivos .camada-item:not(.is-fixa)'), null, { timeout: 15000 });
             const r = await page.evaluate(async () => {
-                const { carregarPdfLib } = await import('./base/plataforma/catalogos/pdf-lib.js'), { obterMalha } = await import('./js/report/malha-ibge.js');
-                return [typeof (await carregarPdfLib()).PDFDocument, !!(await obterMalha())];
+                const { carregarPdfLib } = await import('./base/plataforma/catalogos/pdf-lib.js'), { malhaDoPonto } = await import('./js/report/malha-ibge.js');
+                return [typeof (await carregarPdfLib()).PDFDocument, (await malhaDoPonto(-7.12, -34.86)).municipios.length];
             });
-            afirmar.igual(r, ['function', true], 'pdf-lib e malha do IBGE');
+            afirmar.igual(r, ['function', 223], 'pdf-lib e malha do IBGE (estados e os municípios da Paraíba)');
             afirmar.semErros(erros);
         } finally { await contexto.close(); if (ligado) srv.fechar(); }
     }

@@ -48,7 +48,7 @@ Regras (o teste `13-tokens` falha se forem quebradas): CSS da interface não usa
 ### Falhas e decisões de projeto
 - **Falhas**: itens oficiais do aplicativo e dados salvos do usuário que não carregam → valem os padrões e um aviso (toast) informa o motivo; arquivos do usuário inválidos → mensagem no ponto da ação (aviso da camada, do formulário ou do diálogo). Nenhuma leitura falha em silêncio; os `catch` que só devolvem `false`/`null` são validações.
 - **`window.__emilayout`**: gancho de teste mantido de propósito (os specs de `tests/` leem e comandam `st` por ele).
-- **Malha do IBGE** (`vendor/ibge/municipios_br.topojson`, 4 MB, 1,3 MB compactada): já quantizada (≈ 5 m) e carregada só quando o layout precisa (≈ 0,2 s para ler e indexar). Simplificá-la mais pouparia pouco e pioraria a localização perto das divisas; mantida como está.
+- **Malha do IBGE** (`itens/malha-ibge/`, gerada por `scripts/dividir-malha.mjs` da fonte em `vendor/ibge/`, que não vai ao app): já quantizada (≈ 5 m), dividida por estado e carregada só quando o layout precisa: os estados e só as UFs que aparecem no mapa. Simplificá-la mais pouparia pouco e pioraria a localização perto das divisas; mantida como está.
 
 ### Regra de dependência
 

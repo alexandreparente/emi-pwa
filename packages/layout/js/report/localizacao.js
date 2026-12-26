@@ -1,13 +1,13 @@
 import { fromUtm } from '#nucleo/geo/utm.js';
-import { localizar, localizacaoSvg } from '../nucleo/geo/ibge.js';
-import { obterMalha } from './malha-ibge.js';
+import { localizar, localizacaoSvg, extensaoMunicipio } from '../nucleo/geo/ibge.js';
+import { malhaDoPonto, malhaDaExtensao } from './malha-ibge.js';
 import { blocosDo } from '../nucleo/layout/model.js';
 import { gradeDe, molduraDe } from '../nucleo/render/moldura.js';
 import { areaLocalizacao, TITULO_BLOCO_H } from '../nucleo/layout/blocos-geom.js';
 import { renderDados } from './dados-cartao.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 
-/** Localização: mapa de localização do município e item automático "Município" (malha IBGE offline, carregada só quando o modelo precisa) */
+/** Localização: mapa de localização do município e item automático "Município" (malha IBGE offline, dividida por estado e carregada só quando o modelo precisa) */
 
 
 /** Altura real (mm) do título do bloco de localização na tela: o tema pode aumentá-la (--rp-title-padding, --rp-title-border, --rp-block-gap...) e o mapa ocupa o resto */
@@ -38,16 +38,21 @@ export async function atualizarLocalizacao(agendar) {
         return true;
     });
     if (!pendentes.length) return;
+    const pedidos = new Map(pendentes.map(b => [b.id, state.localizacoes[b.id]]));
     try {
-        const malhaIbge = await obterMalha();
-        const l = localizar(malhaIbge, doc.centroide.lat, doc.centroide.lon);
-        pendentes.forEach(b => {
-            const a = state.localizacoes[b.id];
+        const daUf = await malhaDoPonto(doc.centroide.lat, doc.centroide.lon);
+        const l = localizar(daUf, doc.centroide.lat, doc.centroide.lon);
+        const estilo = state.decorarLocalizacao ? { grade: gradeDe(state.grade), moldura: molduraDe(state.moldura) } : {};
+        await Promise.all(pendentes.map(async (b) => {
+            const a = pedidos.get(b.id), estado = b.props.enquadramento === 'estado', areas = l ? areasLocalizacao(doc, b) : [];
+            // o quadro do município mostra também os vizinhos, que podem ser de outra UF
+            const malhaIbge = !l || estado ? daUf : await malhaDaExtensao(extensaoMunicipio(l, areas, a.lado, a.alt, estilo));
+            if (state.localizacoes[b.id] !== a) return;   // outro pedido mais novo
             state.localizacoes[b.id] = l ? { chave: a.chave, municipio: l.municipio, uf: l.uf, codigo: l.codigo, distDivisaM: l.distDivisaM,
-                svg: localizacaoSvg(malhaIbge, l, areasLocalizacao(doc, b), a.lado, 2, b.props.enquadramento === 'estado' ? 'estado' : 'municipio', a.alt, { ...(state.decorarLocalizacao ? { grade: gradeDe(state.grade), moldura: molduraDe(state.moldura) } : {}), exibir: b.props.exibir === 'quadro' ? 'quadro' : 'poligono' }) }
+                svg: localizacaoSvg(malhaIbge, l, areas, a.lado, 2, estado ? 'estado' : 'municipio', a.alt, { ...estilo, exibir: b.props.exibir === 'quadro' ? 'quadro' : 'poligono' }) }
                 : { chave: a.chave, erro: 'O centroide da área está fora dos municípios da malha do IBGE.' };
-        });
-    } catch (e) { pendentes.forEach(b => { state.localizacoes[b.id] = { chave: state.localizacoes[b.id].chave, erro: 'Malha do IBGE indisponível: ' + e.message }; }); }
+        }));
+    } catch (e) { pedidos.forEach((a, id) => { if (state.localizacoes[id] === a) state.localizacoes[id] = { chave: a.chave, erro: 'Malha do IBGE indisponível: ' + e.message }; }); }
     agendar();
 }
 
@@ -59,7 +64,8 @@ export async function atualizarMunicipio(agendar) {
     if (state.municipio && state.municipio.chave === chave) return;
     state.municipio = { chave, valor: '' };
     try {
-        const l = localizar(await obterMalha(), doc.centroide.lat, doc.centroide.lon);
+        const l = localizar(await malhaDoPonto(doc.centroide.lat, doc.centroide.lon), doc.centroide.lat, doc.centroide.lon);
+        if (state.municipio.chave !== chave) return;   // outro pedido mais novo
         state.municipio = { chave, valor: l ? l.municipio + ' - ' + l.uf : '' };
     } catch { state.municipio = { chave, valor: '' }; }   // sem a malha, o item fica vazio e o usuário o preenche; o aviso já aparece no bloco de localização
     renderDados(); agendar();

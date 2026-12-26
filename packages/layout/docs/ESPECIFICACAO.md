@@ -551,7 +551,7 @@ Regras:
 - **F09-CB04** Municípios com buracos (enclaves): o furo é respeitado no teste de pertinência.
 
 ### Restrições
-- **F09-RE01** Sem rede: a malha está em `vendor/ibge/` (≈ 5 m de quantização; 4 MB, 1,3 MB compactada).
+- **F09-RE01** Sem rede: a malha está em `itens/malha-ibge/`, dividida por estado (≈ 5 m de quantização; 4,6 MB, 1,5 MB compactada).
 - **F09-RE02** A malha não é simplificada adicionalmente (piora a localização perto de divisas).
 
 ### Fora de escopo

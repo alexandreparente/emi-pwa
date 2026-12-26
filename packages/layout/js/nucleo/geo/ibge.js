@@ -3,24 +3,34 @@ import { gradeSvg, molduraSvg, larguraMoldura } from '../render/moldura.js';
 import { esc } from '../util/texto.js';
 
 /**
- * Malha municipal do IBGE (vendor/ibge/municipios_br.topojson; origem em vendor/ibge/LEIAME.md): consulta do
- * município/UF de um ponto e mapa de localização. A leitura do TopoJSON é do topojson-client (vendor/).
+ * Malha municipal do IBGE, dividida por estado (itens/malha-ibge/, lida por report/malha-ibge.js): consulta do município/UF de um
+ * ponto e mapa de localização. A leitura do TopoJSON é do topojson-client (vendor/). Malha = { ufs, municipios }, em que
+ * `municipios` tem os das UFs necessárias, na ordem da malha inteira.
  * Coordenadas em graus (SIRGAS 2000 ≈ WGS84 na escala do mapa).
  */
 
-/** Decodifica a topologia uma vez: municípios e UFs como polígonos [[anel externo, furos…], …] com caixa */
-export function prepararMalha(topo, topojson = globalThis.topojson) {
+/** Decodifica um objeto da topologia ('ufs' ou 'municipios'): feições { p: propriedades, polis: [[anel externo, furos…], …], bb: caixa } */
+export function feicoes(topo, objeto, topojson = globalThis.topojson) {
     if (!topojson) throw new Error('topojson-client não carregado');
-    const conv = (obj) => topojson.feature(topo, obj).features.map(f => {
+    return topojson.feature(topo, topo.objects[objeto]).features.map(f => {
         const polis = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         polis.forEach(p => p[0].forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }));
         return { p: f.properties || {}, polis, bb: [x0, y0, x1, y1] };
     });
-    return { municipios: conv(topo.objects.municipios), ufs: conv(topo.objects.ufs), metadata: topo.metadata || {} };
 }
 
 const dentro = (polis, pt) => polis.some(p => pontoNoAnel(pt, p[0]) && !p.slice(1).some(h => pontoNoAnel(pt, h)));
+
+/** UF que contém o ponto (undefined fora do Brasil) */
+export const ufDoPonto = (ufs, lat, lon) => ufs.find(u => lon >= u.bb[0] && lon <= u.bb[2] && lat >= u.bb[1] && lat <= u.bb[3] && dentro(u.polis, [lon, lat]));
+
+/** UFs com algum polígono cuja caixa toca a extensão [lon0, lat0, lon1, lat1]: por polígono, para uma ilha distante não contar como o estado inteiro */
+export const ufsNaExtensao = (ufs, [lon0, lat0, lon1, lat1]) => ufs.filter(u => u.polis.some(([anel]) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    anel.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+    return x1 >= lon0 && x0 <= lon1 && y1 >= lat0 && y0 <= lat1;
+}));
 
 /** Distância (m) de um ponto à linha de contorno mais próxima (aproximação plana local) */
 export function distanciaDivisa(polis, lat, lon) {
@@ -85,6 +95,23 @@ const ticks = (a, b, alvo, borda = 0, minimo = 2) => {
 
 let seq = 0;
 
+/** Margem da moldura dentro do quadro (mm): a externa (faixa ou tiques) e os rótulos ficam nela; a de tiques internos usa o próprio quadro */
+const GAP = 0.8, ROT_H = 1.5;
+const margem = (estilo) => estilo.moldura ? larguraMoldura(estilo.moldura) + GAP + ROT_H : 0;
+
+/** Caixa do 2º quadro: o município e as áreas destacadas */
+function caixaMunicipio(feicao, areas) {
+    const pts = areas.flat(), bb = feicao.bb;
+    return pts.length ? [Math.min(bb[0], ...pts.map(p => p[0])), Math.min(bb[1], ...pts.map(p => p[1])), Math.max(bb[2], ...pts.map(p => p[0])), Math.max(bb[3], ...pts.map(p => p[1]))] : bb.slice();
+}
+const FOLGA_MUNICIPIO = 0.15;
+
+/** Extensão [lon0, lat0, lon1, lat1] que o quadro 'municipio' de `larg` × `alt` mm mostra: diz de que UFs vêm os municípios vizinhos */
+export function extensaoMunicipio(loc, areas, larg, alt = 0, estilo = {}) {
+    const m = 2 * margem(estilo), q = enquadrar(caixaMunicipio(loc.feicao, areas), 0, 0, larg - m, (alt > 0 ? alt : larg) - m, FOLGA_MUNICIPIO);
+    return [q.lon0, q.lat0, q.lon1, q.lat1];
+}
+
 /**
  * Quadro de localização: `bb` (graus) ajustado à proporção do quadro (largura fw × altura fh, em unidades
  * do SVG) com a folga `folga` (fração). Devolve as funções de projeção e a extensão geográfica visível.
@@ -119,8 +146,7 @@ export function localizacaoSvg(malha, loc, areas = [], larg = 60, espaco = 2, di
     // tamanhos fixos (margens, marcas e fontes): iguais em todos os quadros; as fontes vêm do tema (--rp-loc-coord-size e --rp-loc-nome-size)
     const u = 1, alvoX = Math.max(2, Math.min(5, Math.round(LW / 25))), alvoY = Math.max(2, Math.min(5, Math.round(LH / 25)));
     const quadroSvg = (n, x0, y0, bb, folga, desenho) => {
-        // a moldura externa (faixa ou tiques) usa uma margem dentro do quadro; a de tiques internos usa o próprio quadro
-        const molduraTipo = estilo.moldura || 'tiques-internos', deco = !!estilo.moldura, larg = deco ? larguraMoldura(estilo.moldura) : 0, gap = 0.8 * u, rotH = 1.5 * u, mgn = deco ? larg + gap + rotH : 0, qx = x0 + mgn, qy = y0 + mgn, qw = LW - 2 * mgn, qh = LH - 2 * mgn;
+        const molduraTipo = estilo.moldura || 'tiques-internos', deco = !!estilo.moldura, larg = deco ? larguraMoldura(estilo.moldura) : 0, gap = GAP, rotH = ROT_H, mgn = margem(estilo), qx = x0 + mgn, qy = y0 + mgn, qw = LW - 2 * mgn, qh = LH - 2 * mgn;
         const q = enquadrar(bb, qx, qy, qw, qh, folga), tol = 0.12;
         const xs = ticks(q.lon0, q.lon1, alvoX, 5 * u / qw).filter(v => { const x = q.X(v); return x > qx + 5 * u && x < qx + qw - 5 * u; });
         const ys = ticks(q.lat0, q.lat1, alvoY, 5 * u / qh).filter(v => { const y = q.Y(v); return y > qy + 5 * u && y < qy + qh - 5 * u; });
@@ -151,9 +177,7 @@ export function localizacaoSvg(malha, loc, areas = [], larg = 60, espaco = 2, di
     });
 
     const pts = areas.flat();
-    let bbB = loc.feicao.bb.slice();
-    if (pts.length) bbB = [Math.min(bbB[0], ...pts.map(p => p[0])), Math.min(bbB[1], ...pts.map(p => p[1])), Math.max(bbB[2], ...pts.map(p => p[0])), Math.max(bbB[3], ...pts.map(p => p[1]))];
-    const B = disposicao === 'estado' ? '' : quadroSvg('B', solo ? 0 : vertical ? 0 : L + espaco, solo ? 0 : vertical ? L + espaco : 0, bbB, 0.15, (q, tol) => {
+    const B = disposicao === 'estado' ? '' : quadroSvg('B', solo ? 0 : vertical ? 0 : L + espaco, solo ? 0 : vertical ? L + espaco : 0, caixaMunicipio(loc.feicao, areas), FOLGA_MUNICIPIO, (q, tol) => {
         let o = '';
         const viz = malha.municipios.filter(m => m !== loc.feicao && sobre(m, q)).slice(0, 80);
         viz.forEach(m => { o += `<path class="lc-viz" d="${caminho(m.polis, q.X, q.Y, tol)}"/>`; });

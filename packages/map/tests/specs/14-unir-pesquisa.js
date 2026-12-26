@@ -4,7 +4,7 @@
  * multipolígono (uma linha da tabela, área somada), que se seleciona no mapa, se divide, se separa e tem Excluir vértice ativo,
  * se salva e volta à edição; ao abrir de novo, a primeira camada vem selecionada; os avisos ficam pequenos no canto do
  * mapa, sem receber cliques (o erro, em vermelho); em tela pequena, a pesquisa cabe entre o ☰ e a caixa de ferramentas. */
-const { afirmar, ligarSelecionar, aba, mapaPronto } = require('../lib');
+const { afirmar, ligarSelecionar, aba, mapaPronto, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
@@ -90,7 +90,7 @@ module.exports = {
             return { l1, l2, sitio: ps[0], fora: [m.x + 30, m.y + m.height - 60] };
         });
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);
         await tocar(pts.l1);
@@ -119,7 +119,7 @@ module.exports = {
         afirmar.igual((await estado()).rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'refazer a união');
         await page.click('#ferr-salvar'); await page.waitForTimeout(300);
         afirmar.igual((await estado()).feicoes, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'salvo na camada');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return __formas(`camada-${state.camadas[0].id}`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
         afirmar.ok(/\(2 partes\)/.test(await page.evaluate(async () => {
@@ -134,10 +134,10 @@ module.exports = {
         await page.waitForTimeout(400);
         afirmar.ok((await estado()).sel && await page.evaluate(() => document.querySelector('.camada-item').classList.contains('active') && document.getElementById('pesquisa-nome').textContent === 'lotes' && !document.getElementById('ferr-editar').disabled),
             'ao abrir, a primeira camada da lista fica selecionada');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         afirmar.igual((await estado()).rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'o multipolígono volta à edição');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         afirmar.semErros(erros);
         await page.close();
 

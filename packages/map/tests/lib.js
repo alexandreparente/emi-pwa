@@ -72,9 +72,24 @@ async function libsGeopackage() {
 }
 module.exports.libsGeopackage = libsGeopackage;
 
+/** Mostra uma barra de ferramentas pelo painel, como a pessoa: 'principal' | 'edicao' | 'geo' | 'rotulos' (ui/ferramentas.js) */
+async function barra(page, nome) {
+    if (!(await page.$('.ferramentas-painel.aberta'))) await page.click('#ferramentas-alternar');
+    await page.click(`.ferramentas-coluna[data-barra="${nome}"]`);
+}
+module.exports.barra = barra;
+
+/** Toca numa ferramenta (#ferr-<nome>); se a barra dela não estiver à vista, escolhe-a antes no painel */
+async function tocarFerramenta(page, nome) {
+    const id = '#ferr-' + nome;
+    if (!(await page.isVisible(id))) await barra(page, await page.$eval(id, b => { const g = b.closest('.ferramenta-grupo').id.replace('grupo-', ''); return g === 'comum' ? 'principal' : g; }));
+    await page.click(id);
+}
+module.exports.tocarFerramenta = tocarFerramenta;
+
 /** Liga Selecionar (o botão liga e desliga: só toca se estiver desligado; ao entrar na edição, o app já pode tê-lo ligado) */
 async function ligarSelecionar(page) {
-    if (!(await page.$('#ferr-selecionar.ativa'))) await page.click('#ferr-selecionar');
+    if (!(await page.$('#ferr-selecionar.ativa'))) await tocarFerramenta(page, 'selecionar');
 }
 module.exports.ligarSelecionar = ligarSelecionar;
 

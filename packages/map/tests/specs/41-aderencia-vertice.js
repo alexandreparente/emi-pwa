@@ -1,6 +1,6 @@
 /* Aderência ao arrastar um vértice (Chromium): com Habilitar aderência (Configurações > Desenho), o vértice arrastado
  * até perto do vértice de outra feição cai nele; desligada, fica onde foi solto. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x0, nome) => ({ type: 'Feature', properties: { nome }, geometry: { type: 'Polygon', coordinates: [[[x0, -15.85], [x0 + 0.05, -15.85], [x0 + 0.05, -15.8], [x0, -15.8], [x0, -15.85]]] } });
@@ -14,7 +14,7 @@ module.exports = {
         await page.waitForTimeout(500);
         const [a, b] = await page.evaluate(() => [...__formas('camada-')].map(p => { const r = p.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }).sort((p, q) => p.x - q.x));
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);
         const verticeB = [b.x + 0.5, b.y + b.h - 0.5];                 // o de baixo à esquerda de B (-47.88, -15.85)

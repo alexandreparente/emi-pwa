@@ -3,7 +3,7 @@
  * por padrão) diz até onde a aderência alcança, e vale ao abrir o app de novo; a cor da feição em edição (laranja por
  * padrão) muda na hora; a da feição selecionada (vermelho por padrão) também muda na hora;
  * Restaurar padrões volta às opções iniciais. */
-const { afirmar, mapaPronto } = require('../lib');
+const { afirmar, mapaPronto, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
@@ -28,7 +28,7 @@ module.exports = {
         const caixa = () => page.evaluate(() => { const b = __formas('camada-')[0].getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
         let r = await caixa();
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         // um triângulo à esquerda do quadrado, com o primeiro ponto a 15 px do vértice de baixo à esquerda (-47.95, -15.85)
         const tracar = async () => {
@@ -85,7 +85,7 @@ module.exports = {
         afirmar.ok(!mesmoPonto(sem, [-47.95, -15.85]), 'sem aderência, o ponto fica onde foi tocado: ' + JSON.stringify(sem));
 
         // aderência de novo, com a distância de toque de 10 px: ao abrir o app de novo, o ponto a 15 px não adere
-        await page.click('#ferr-editar');   // sai da edição (pergunta se salva)
+        await tocarFerramenta(page, 'editar');   // sai da edição (pergunta se salva)
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button:has-text("Descartar alterações")');
         await page.click('#settings-btn');
@@ -103,7 +103,7 @@ module.exports = {
         afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#e52207', aderenciaGps: false }, 'guardadas ao abrir de novo');
         r = await caixa();   // o vértice no lugar em que o mapa abriu
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         const longe = await tracar();
         afirmar.ok(!mesmoPonto(longe, [-47.95, -15.85]), 'com 10 px, o ponto a 15 px não adere: ' + JSON.stringify(longe));

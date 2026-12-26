@@ -4,7 +4,7 @@
  * recorte "só o mapa", o PDF sem georreferência, a ordem (imagens entre o mapa base e as camadas vetoriais, subir e descer
  * só entre as imagens), a transparência, a volta depois de recarregar (arquivo guardado no navegador) e a remoção. */
 const path = require('path');
-const { afirmar, mapaPronto } = require('../lib');
+const { afirmar, mapaPronto, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -151,9 +151,8 @@ module.exports = {
         const botoesRotulo = () => page.evaluate(() => ['ferr-rotulos', 'ferr-medidas'].map(id => { const b = document.getElementById(id);
             return b.disabled ? 'inativo' : b.classList.contains('ativa') && b.getAttribute('aria-pressed') === 'true' ? 'ligado' : 'desligado'; }));
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#ferr-grupo-rotulos');   // o grupo Rótulos: Rótulos das feições e Rotular medidas
         afirmar.igual(await botoesRotulo(), ['desligado', 'desligado'], 'camada vetorial selecionada: botões clicáveis, desligados');
-        await page.click('#ferr-rotulos');
+        await tocarFerramenta(page, 'rotulos');
         afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'Rótulos ligado na camada');
         const flags = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos, !!c.medidas]));
         afirmar.igual((await flags())[0], ['ponto', true, false], 'estado guardado na camada');

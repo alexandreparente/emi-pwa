@@ -21,7 +21,7 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
 
 /**
  * Card 1. Camadas: a lista das camadas (state.camadas) e o desenho delas no mapa.
- *  - Adicionar camada (botão da caixa de ferramentas): janela com Nome e Tipo (polígono, linha ou ponto); a camada nova vai
+ *  - Nova camada (botão da barra de ferramentas Principal): janela com Nome e Tipo (polígono, linha ou ponto); a camada nova vai
  *    para o topo, selecionada e em edição.
  *  - Carregar camadas: KML, KMZ, GeoJSON e GPKG (nucleo/vector/readers.js), uma camada por tipo de feição do arquivo (nucleo/vector/por-tipo.js). GeoTIFF/COG
  *    e GeoPDF viram camadas de imagem (imagem.js), guardadas com o arquivo no navegador (persistencia/arquivos.js): ficam
@@ -330,7 +330,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (editar) bus.emit('pedir-edicao', camada.id);
     }
 
-    // --- janela Adicionar camada (botão da caixa de ferramentas)
+    // --- janela Nova camada (botão da barra de ferramentas Principal)
     const dlgNova = byId('camada-nova-dialog'), nomeNovo = byId('camada-nova-nome');
     const tipoNovo = () => dlgNova.querySelector('input[name="camada-nova-tipo"]:checked').value;   // Tipo: radio (Polígono, Linha, Ponto)
     dlgNova.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => dlgNova.close()));

@@ -3,7 +3,7 @@
  * edição; Editar e as ferramentas refletem a selecionada; Ctrl+Z não mexe na em edição; a linha da lista diz "mudanças não
  * salvas"; voltar à camada em edição traz as ferramentas e a feição que estava selecionada; Editar na outra pergunta se
  * salva a em edição e passa a editar a outra. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x0, y0, d, nome) => ({ type: 'Feature', properties: { nome }, geometry: { type: 'Polygon', coordinates: [[[x0, y0], [x0 + d, y0], [x0 + d, y0 + d], [x0, y0 + d], [x0, y0]]] } });
@@ -33,7 +33,7 @@ module.exports = {
 
         // edita a amarela, seleciona a feição e muda um atributo (mudança não salva)
         await page.click('.camada-item[data-camada]:has-text("amarela") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         afirmar.ok((await laranjas()) > 0, 'em edição, o desenho em laranja');
         await ligarSelecionar(page);
@@ -51,7 +51,7 @@ module.exports = {
         afirmar.ok(!e.atual, 'a feição da amarela sai da seleção');
         afirmar.igual(await laranjas(), 0, 'inerte, a amarela fica no estilo dela, sem o laranja da edição');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'false') && !(await page.isDisabled('#ferr-editar')), 'Editar reflete a azul: desligado e ativo');
-        afirmar.ok(!(await visivel('#ferr-salvar')) && !(await visivel('#ferr-desfazer')) && !(await visivel('#ferr-poligono')), 'as ferramentas de edição se recolhem');
+        for (const b of ['salvar', 'desfazer', 'poligono', 'excluir']) afirmar.ok(await page.isDisabled('#ferr-' + b), 'as ferramentas de edição ficam inativas: ' + b);
         afirmar.ok(/mudanças não salvas/.test(await page.innerText('.camada-em-edicao')), 'a linha da amarela diz "mudanças não salvas"');
 
         // tocar no meio (amarela por cima da azul) escolhe a feição da azul
@@ -69,7 +69,7 @@ module.exports = {
         await page.waitForTimeout(300);
         e = await estado();
         afirmar.ok(e.atual && e.atual.camada === 'amarela' && e.atual.chave === sel.chave, 'a feição que estava selecionada volta selecionada: ' + JSON.stringify(e.atual));
-        afirmar.ok(await visivel('#ferr-salvar') && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
+        afirmar.ok(await visivel('#ferr-salvar') && !(await page.isDisabled('#ferr-salvar')) && !(await page.isDisabled('#ferr-desfazer')) && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
         // a feição volta selecionada: no vermelho da seleção (o laranja é o das não selecionadas)
         afirmar.ok(await page.evaluate(() => __formas('desenho').some(p => p.getAttribute('stroke') === '#e52207')), 'o desenho volta às cores da edição');
         await page.keyboard.press('Control+z');
@@ -79,7 +79,7 @@ module.exports = {
         // Editar na azul: pergunta se salva a amarela e passa a editar a azul
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { nome: 'Outra mudança' }); });
         await page.click('.camada-item[data-camada]:has-text("azul") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button:not(.primary):not(.close)');   // Descartar alterações
         await page.waitForFunction(() => document.querySelector('.camada-em-edicao') && /azul/.test(document.querySelector('.camada-em-edicao').innerText));

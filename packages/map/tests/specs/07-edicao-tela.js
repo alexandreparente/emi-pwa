@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar, aba, escolher, mapaPronto } = require('../lib');
+const { afirmar, ligarSelecionar, aba, escolher, mapaPronto, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -26,8 +26,7 @@ module.exports = {
         };
         const itemMenu = (texto) => page.click(`.menu-contexto .br-item:has-text("${texto}")`);
 
-        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
-        await page.click('#ferr-nova');
+        await tocarFerramenta(page, 'nova');
         await page.fill('#camada-nova-nome', 'Lotes');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
@@ -91,10 +90,10 @@ module.exports = {
         // rótulos: nome e medidas da camada em edição; padrão do polígono: só a área; Configurações > Rótulos acrescenta
         // perímetro, lados e nº dos vértices
         // Rótulos (grupo): abre, toca nos botões e fecha (na edição, as ferramentas de edição voltam)
-        const tocarRotulos = async (...ids) => { await page.click('#ferr-grupo-rotulos'); for (const id of ids) await page.click(id); await page.click('#ferr-grupo-rotulos'); };
+        const tocarRotulos = async (...ids) => { for (const id of ids) await tocarFerramenta(page, id); };
         const rotulos = () => page.evaluate(() => ({ area: [...document.querySelectorAll('.rotulo-area')].map(e => e.innerText.replace(/\s+/g, ' ')),
             lados: document.querySelectorAll('.rotulo-segmento').length, vertices: [...document.querySelectorAll('.rotulo-vertice')].map(e => e.innerText) }));
-        await tocarRotulos('#ferr-rotulos', '#ferr-medidas');
+        await tocarRotulos('rotulos', 'medidas');
         await page.waitForTimeout(300);
         let rot = await rotulos();
         afirmar.ok(rot.area.some(t => /^Lote 1 \d+,\d+ ha$/.test(t)) && rot.lados === 0 && rot.vertices.length === 0, 'rótulos padrão (nome e área): ' + JSON.stringify(rot));
@@ -130,12 +129,12 @@ module.exports = {
         afirmar.ok(rot.area.length && rot.area.every(t => /^\d+,\d+ ha$/.test(t)), 'Sem rótulo: só a área: ' + JSON.stringify(rot));
         await nomeFeicao('camada');
         afirmar.ok((await rotulos()).area.some(t => /^Lote 1 /.test(t)), 'Definido na camada: volta o nome');
-        await tocarRotulos('#ferr-rotulos', '#ferr-medidas');
+        await tocarRotulos('rotulos', 'medidas');
         await page.waitForTimeout(200);
         afirmar.igual(await page.evaluate(() => document.querySelectorAll('.rotulo-mapa').length), 0, 'rótulos desligados');
 
         // sair da edição (botão Editar) pergunta; Salvar grava na camada
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button.primary');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
@@ -196,11 +195,11 @@ module.exports = {
         });
         afirmar.igual(textos.rotulo, 'observacao', 'coluna do rótulo guardada na camada');
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await tocarRotulos('#ferr-rotulos');
+        await tocarRotulos('rotulos');
         await page.waitForSelector('.rotulo-mapa strong', { state: 'attached' });
         const textosRotulo = await page.$$eval('.rotulo-mapa strong', ls => ls.map(l => l.textContent).sort());
         afirmar.ok(textosRotulo.length > 0 && textosRotulo.every(t => /^Obs \d$/.test(t)), 'rótulos com a observação: ' + textosRotulo.join(', '));
-        await tocarRotulos('#ferr-rotulos');
+        await tocarRotulos('rotulos');
         await page.evaluate(async () => {   // devolve nome e observação, que o resto do teste confere
             const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             state.camadas[0].feicoes.forEach((f, i) => { f.properties = window.__props[i]; });
@@ -226,19 +225,19 @@ module.exports = {
 
         // editar a camada KML (selecionar na lista e Editar), excluir a feição pelo menu e descartar
         await page.click('.camada-item[data-camada]:nth-child(2) .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         afirmar.igual((await estado()).editando, 'fazenda', 'editando a camada do arquivo');
         await menu(...alvo);
         await itemMenu('Excluir feição');
         afirmar.igual((await estado()).n, 0, 'feição excluída pelo menu');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.pergunta-dialog[open]');
         afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.pergunta-dialog[open] .br-modal-footer .br-button')].map(b => b.textContent.trim())), ['Descartar alterações', 'Salvar'], 'botões de "Salvar a edição?"');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         afirmar.ok((await estado()).editando === 'fazenda' && (await estado()).n === 0, 'fechar a janela (Esc) continua a edição');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button:has-text("Descartar alterações")');
         await page.waitForTimeout(300);
@@ -363,7 +362,7 @@ module.exports = {
         afirmar.ok(gj.features.length === 2 && gj.features.every(f => f.geometry.type === 'MultiPolygon') && gj.features.some(f => f.properties.nome === 'Lote 1' && f.properties.area_ha > 0) && gj.features.some(f => f.properties.matricula === 12.5), 'GeoJSON exportado: ' + JSON.stringify(gj.features.map(f => f.properties)));
 
         // Criar camada da seleção: a feição em edição vai para uma camada nova; a original não muda
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         const alvoLote = await page.evaluate(() => { const r = [...__formas()].filter(p => p.getAttribute('stroke') === '#ff7a00').map(p => p.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.x + r.width / 2, r.y + r.height / 2]; });
         await menu(...alvoLote);
@@ -371,7 +370,7 @@ module.exports = {
         await page.waitForTimeout(300);
         afirmar.igual((await estado()).camadas, ['Lotes A (seleção):poligono:1', 'fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'camada criada da seleção');
         afirmar.igual((await estado()).editando, 'Lotes A', 'a edição continua na camada original');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.semErros(erros);
         await page.close();

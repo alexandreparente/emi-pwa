@@ -1,7 +1,7 @@
 /* Aderência à posição do GPS (Chromium, GPS simulado; Configurações > Desenho, desligada por padrão): ligada, o ponto
  * traçado e o vértice arrastado perto da marca caem na coordenada da leitura; não atrai com a opção desligada, com o GPS
  * desligado, com a leitura antiga ou com precisão pior que 15 m; entre a marca e um vértice, vale o mais próximo. */
-const { afirmar, ligarSelecionar, mapaPronto } = require('../lib');
+const { afirmar, ligarSelecionar, mapaPronto, tocarFerramenta } = require('../lib');
 
 const GPS = { latitude: -15.8, longitude: -47.9 };
 // quadrado de ~270 m com o vértice de baixo à esquerda a leste da posição
@@ -43,7 +43,7 @@ module.exports = {
         await page.click('#mapa-posicao');
         await page.waitForFunction(() => document.querySelector('.marca-gps') && window.__mapaTeste.getZoom() >= 17);
         await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await page.click('#ferr-ponto');
         const marca = await tela(GPS.longitude, GPS.latitude);
@@ -93,7 +93,7 @@ module.exports = {
         afirmar.ok(igual(await tracar(22, -30), v), 'mais perto do ponto vizinho: adere a ele');
         afirmar.ok(igual(await tracar(8, -12), POS), 'mais perto da marca: adere à posição');
         await page.click('#ferr-salvar');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
 
         // arrastar o vértice de um polígono até perto da marca
@@ -103,7 +103,7 @@ module.exports = {
         await page.waitForTimeout(600);
         await page.evaluate(() => { window.__mapaTeste.setView([-15.799, -47.8985], 17, { animate: false }); });
         await page.waitForTimeout(300);
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);
         await page.mouse.click(...await tela(X0 + L / 3, Y0 + L / 3));

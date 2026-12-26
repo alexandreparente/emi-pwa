@@ -1,7 +1,7 @@
 /* Pan e Selecionar (Chromium): o Pan só move o mapa (tocar numa feição não a escolhe); Selecionar escolhe só feições da
  * camada selecionada na lista, mesmo com outra camada por cima; tocar fora tira a escolha; trocar a camada selecionada
  * também; a escolha aparece em Identificar feição; em edição, Selecionar escolhe a feição do desenho (Terra Draw). */
-const { afirmar, ligarSelecionar, aba } = require('../lib');
+const { afirmar, ligarSelecionar, aba, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (nome, x0, x1) => ({ name: nome + '.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection',
@@ -56,7 +56,7 @@ module.exports = {
 
         // em edição: Selecionar escolhe no desenho (Terra Draw); a feição aparece em Identificar
         await page.click('.camada-item:has-text("quad-a") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);   // ao entrar na edição, o app pode já tê-lo ligado
         await tocar(pts.soA);
@@ -65,7 +65,7 @@ module.exports = {
         afirmar.ok(!(await page.isDisabled('#ferr-excluir')), 'as ferramentas de edição atuam na feição selecionada (Excluir ativo)');
         await page.click('#ferr-selecionar');   // estava ligado: desliga
         afirmar.igual((await estado()).ferramenta, 'pan', 'em edição, Selecionar desligado: pan');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         afirmar.igual((await estado()).ferramenta, 'pan', 'sai da edição com Selecionar desligado (pan)');
         afirmar.semErros(erros);

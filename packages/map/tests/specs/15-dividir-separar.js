@@ -9,7 +9,7 @@
  * nela não desfaz o multipolígono (a parte intacta fica igual, com o pedaço maior), só o pedaço menor sai; Salvar grava assim. A caixa de ferramentas (com o botão novo)
  * cabe sem rolar em 1440×900 (fora e dentro da edição) e em 375×740; com mais botões que a altura (1440×600 na edição), rola
  * com a borda de baixo esmaecida. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -32,7 +32,7 @@ module.exports = {
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
-        const caixa = () => page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+        const caixa = () => page.evaluate(() => { const c = document.getElementById('caixa-rolagem'), r = document.getElementById('caixa-ferramentas').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
             return { rola: c.scrollHeight > c.clientHeight, dentro: r.bottom <= m.bottom, esmaecida: c.classList.contains('rola-abaixo') }; });
         afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, fora da edição: a caixa de ferramentas cabe, sem rolar');
 
@@ -40,19 +40,20 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
-        // na edição (Ferramentas fechado), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
+        // na edição (barra de Edição), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
         // borda de baixo esmaecida até o fim
         await page.waitForTimeout(200);
         afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, na edição: a caixa cabe, sem rolar');
-        await page.setViewportSize({ width: 1440, height: 600 });
+        await page.setViewportSize({ width: 1440, height: 500 });
         await page.waitForTimeout(300);
-        afirmar.igual(await caixa(), { rola: true, dentro: true, esmaecida: true }, '1440×600, na edição: a caixa rola, com a borda de baixo esmaecida');
-        await page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'); c.scrollTop = c.scrollHeight; });
+        afirmar.igual(await caixa(), { rola: true, dentro: true, esmaecida: true }, '1440×500, na edição: a caixa rola, com a borda de baixo esmaecida');
+        await page.evaluate(() => { const c = document.getElementById('caixa-rolagem'); c.scrollTop = c.scrollHeight; });
         await page.waitForTimeout(100);
         afirmar.ok(!(await caixa()).esmaecida, 'rolada até o fim: sem o esmaecido');
-        await page.evaluate(() => { document.getElementById('caixa-ferramentas').scrollTop = 0; });
+        afirmar.ok(await page.evaluate(() => { const x = document.getElementById('ferr-ocultar').getBoundingClientRect(); return document.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2).closest('#ferr-ocultar') !== null; }), 'o X fica à vista, fora da rolagem');
+        await page.evaluate(() => { document.getElementById('caixa-rolagem').scrollTop = 0; });
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.waitForTimeout(300);
         await ligarSelecionar(page);
@@ -106,7 +107,7 @@ module.exports = {
         await page.click('#ferr-salvar'); await page.waitForTimeout(300);
 
         // multilinha: Dividir parte só a linha cruzada
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
@@ -132,7 +133,7 @@ module.exports = {
         afirmar.igual((await estado()).rascunho, ['MultiLineString2:Rio:'], 'desfazer volta a multilinha');
 
         // o caso relatado: multipolígono de duas partes, selecionado tocando a parte a cortar (explodida no desenho)
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', DUPLA);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
@@ -169,7 +170,7 @@ module.exports = {
         await page.close();
 
         const { page: p2, erros: e2 } = await abrirMapa(ctx, 375, 740);
-        const cabe = await p2.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+        const cabe = await p2.evaluate(() => { const c = document.getElementById('caixa-rolagem'), r = document.getElementById('caixa-ferramentas').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
             const bs = [...c.querySelectorAll('.botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.getBoundingClientRect());
             const z = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const sobre = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;

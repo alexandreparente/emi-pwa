@@ -1,7 +1,7 @@
 /* Geometria inválida (Chromium): validação dos polígonos (nucleo/edicao/validar.js: polígono em 8, anel com laço, poucos
  * vértices); ao traçar, um círculo em cada vértice e o vértice que cruzaria as bordas recusado; ao salvar, a janela com o
  * motivo e o ponto do erro marcado, Voltar a editar e Salvar assim mesmo. */
-const { afirmar } = require('../lib');
+const { afirmar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 module.exports = {
@@ -32,8 +32,7 @@ module.exports = {
         afirmar.ok(r.quadrado.motivo === null, 'quadrado válido');
 
         // camada nova, em edição, com a ferramenta de polígono
-        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
-        await page.click('#ferr-nova');
+        await tocarFerramenta(page, 'nova');
         await page.fill('#camada-nova-nome', 'Lotes');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');

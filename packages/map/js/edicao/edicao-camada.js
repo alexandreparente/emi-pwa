@@ -17,7 +17,7 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
 /**
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho
  * (edicao/desenho-ol.js, com as interações do OpenLayers) e liga a caixa de ferramentas; sem camada em edição o desenho fica
- * vazio e as ferramentas de edição ficam ocultas (só aparecem com a camada em edição). Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
+ * vazio e as ferramentas de edição ficam inativas (começar a edição mostra a barra de Edição, ui/ferramentas.js). Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
  * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada), ativo com um
  * polígono ou uma linha selecionados, simples ou múltiplos (só as partes atravessadas se dividem; a original fica com o
  * maior pedaço de cada uma e com as partes intactas, e os outros pedaços viram feições com os atributos copiados), unir (unir.js), ativo
@@ -127,7 +127,6 @@ export function iniciarEdicao(mapa, notify) {
     const botoesFerramenta = [...document.querySelectorAll('.caixa-ferramentas [data-ferramenta]')].filter(b => !NAVEGACAO.includes(b.dataset.ferramenta));   // Selecionar vale fora da edição (ui/ferramentas.js)
     const bEditar = byId('ferr-editar');
     const bColar = byId('ferr-colar');
-    let recolhida = false;   // ferramentas de edição recolhidas pelo grupo Ferramentas (a edição continua)
     // inerte e voltarA: ver atualizarInercia (abaixo)
     function atualizarInercia() {
         const agora = !!state.editando && state.selecionada !== state.editando;
@@ -162,8 +161,6 @@ export function iniciarEdicao(mapa, notify) {
         // desenho: só o botão do tipo da camada em edição (na camada mista, os três); fora da edição, nenhum
         const tipo = (c || camadaVetorial(state.selecionada) || {}).tipo || 'poligono';
         DESENHO.forEach(t => { byId('ferr-' + t).hidden = tipo !== 'misto' && tipo !== t; });
-        // as ferramentas de edição só aparecem com a camada em edição; o separador de um grupo todo oculto some junto
-        byId('grupo-edicao').classList.toggle('aberto', !!c && !recolhida);   // o grupo anima a abertura (app.css); os separadores, ui/ferramentas.js
         // Dividir e Unir: com um polígono ou uma linha (simples ou múltiplos) selecionados; Separar: com uma feição múltipla
         // (ou enquanto a ferramenta está em uso)
         const sel = selecionado && feicao(selecionado);
@@ -177,9 +174,10 @@ export function iniciarEdicao(mapa, notify) {
         bColar.disabled = !c || !state.feicaoCopiada;
         bDesfazer.disabled = !c || !historico.podeDesfazer();
         bRefazer.disabled = !c || !historico.podeRefazer();
-        bSalvar.disabled = !alterada();
+        const pendente = alterada();
+        bSalvar.disabled = !c || !pendente;   // inerte: a camada selecionada não tem o que salvar (a mudança da em edição segue pendente)
         bSalvar.classList.toggle('pendente', !bSalvar.disabled);
-        if (state.pendente !== !bSalvar.disabled) { state.pendente = !bSalvar.disabled; bus.emit('pendente', state.pendente); }
+        if (state.pendente !== pendente) { state.pendente = pendente; bus.emit('pendente', pendente); }
     }
 
     /** Feição atual (tabela e mapa): a selecionada no desenho */
@@ -381,17 +379,11 @@ export function iniciarEdicao(mapa, notify) {
         if (!mesma) comecar(id);
     });
     bus.on('encerrar-edicao', () => { if (state.editando) terminar(); });
-    // grupo Ferramentas aberto (ui/ferramentas.js): as ferramentas de edição se recolhem, e a camada continua em edição
-    bus.on('grupo-ferramentas', (grupo) => {
-        const aberto = !!grupo;
-        recolhida = aberto;
-        if (aberto && !['pan', 'selecionar'].includes(state.ferramenta)) definirFerramenta('selecionar');
-        botoes();
-    });
+    // outra barra de ferramentas no lugar da de edição (ui/ferramentas.js): a camada continua em edição, sem ferramenta de desenho
+    bus.on('barra-ferramentas', (nome) => { if (nome !== 'edicao' && !NAVEGACAO.includes(state.ferramenta)) definirFerramenta('selecionar'); });
     bEditar.addEventListener('click', () => {
         // inerte: Editar vale para a camada selecionada (pergunta se salva a em edição e passa a editar a selecionada)
         if (inerte) { if (camadaEditavel(state.selecionada)) bus.emit('pedir-edicao', state.selecionada); return; }
-        if (state.editando && recolhida) { bus.emit('fechar-ferramentas'); return; }   // volta a mostrar as de edição
         if (state.editando) { sair(); return; }
         if (camadaEditavel(state.selecionada)) comecar(state.selecionada);
         else notify(camadaPorId(state.selecionada) ? 'Camada de imagem: não se edita.' : 'Selecione na lista a camada a editar.');

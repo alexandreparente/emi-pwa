@@ -2,7 +2,7 @@
  * ferramentas, na edição) fica inativo sem cópia; colar numa camada de outro tipo é recusado, com aviso, sem mudar o
  * desenho; numa camada do mesmo tipo, a geometria entra como feição nova, sem os atributos, e fica selecionada; as opções
  * de feição do menu valem só para a camada selecionada (noutra, só Copiar coordenada daqui). */
-const { afirmar, esperarAte, ligarSelecionar } = require('../lib');
+const { afirmar, esperarAte, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y, d) => ({ type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] });
@@ -33,7 +33,6 @@ module.exports = {
 
         // caixa de ferramentas: Criar camada da seleção (grupo Ferramentas), com a feição selecionada da camada selecionada
         afirmar.ok(await page.isHidden('#ferr-copiar') && await page.isHidden('#ferr-colar'), 'fora da edição, Copiar e Colar feição não aparecem');
-        await page.click('#ferr-ferramentas');
         const criarInativo = () => page.isDisabled('#ferr-camada-selecao');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
         afirmar.ok(await criarInativo(), 'sem feição selecionada: Criar camada da seleção inativo');
@@ -42,14 +41,13 @@ module.exports = {
         await page.mouse.click(...meio);
         await page.waitForTimeout(300);
         afirmar.ok(!(await criarInativo()), 'com a feição do lote selecionada: ativo');
-        await page.click('#ferr-camada-selecao');
+        await tocarFerramenta(page, 'camada-selecao');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 4);
         afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.camada-item[data-camada]')].some(e => /lote \(seleção\)/.test(e.innerText))), 'Criar camada da seleção (caixa): "lote (seleção)"');
-        await page.click('#ferr-ferramentas');   // fecha o grupo
 
         // na edição, Copiar feição (logo abaixo de Salvar) copia a feição selecionada no desenho
         await page.click('.camada-item:has-text("lote"):not(:has-text("seleção")) .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         const v = await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id));
         afirmar.igual(v.slice(v.indexOf('ferr-salvar'), v.indexOf('ferr-salvar') + 5), ['ferr-salvar', 'ferr-copiar', 'ferr-colar', 'ferr-desfazer', 'ferr-refazer'], 'na edição: Salvar, Copiar, Colar, Desfazer e Refazer');
@@ -59,7 +57,7 @@ module.exports = {
         afirmar.ok(!(await page.isDisabled('#ferr-copiar')), 'com a feição selecionada no desenho: Copiar ativo');
         await page.click('#ferr-copiar');
         afirmar.igual((await estado()).copiada.coordinates[0][0], [-47.902, -15.802], 'Copiar feição (caixa): a geometria do lote');
-        await page.click('#ferr-editar');   // sem mudança: sai sem perguntar
+        await tocarFerramenta(page, 'editar');   // sem mudança: sai sem perguntar
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoCopiada = null; bus.emit('feicao-copiada', null); });
         if (await page.isVisible('#ferr-selecionar.ativa')) await page.click('#ferr-selecionar');   // volta a só mover o mapa
@@ -89,19 +87,18 @@ module.exports = {
 
         // na camada de linhas: Colar ativo, mas recusado, sem mudar o desenho
         await page.click('.camada-item:has-text("ruas") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         e = await estado();
         afirmar.ok(!e.colarInativo && e.rascunho.length === 1, 'em edição, com cópia: Colar ativo');
         await page.click('#ferr-colar');
         afirmar.ok(/não aceita polígono/.test(await toast()) && (await estado()).rascunho.length === 1, 'outro tipo: recusado, com aviso: ' + await toast());
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await esperarAte(page, async () => !(await import('./js/nucleo/aplicativo-estado.js')).state.editando);
         afirmar.ok(await page.isDisabled('#ferr-colar'), 'fora da edição: Colar inativo');
 
         // na camada nova de polígonos: entra como feição nova, só a geometria, e fica selecionada
-        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
-        await page.click('#ferr-nova');
+        await tocarFerramenta(page, 'nova');
         await page.fill('#camada-nova-nome', 'Copiados');
         await page.click('#camada-nova-ok');
         await esperarAte(page, async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.editando);

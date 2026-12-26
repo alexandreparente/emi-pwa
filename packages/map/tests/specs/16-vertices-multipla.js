@@ -4,7 +4,7 @@
  * sobre a outra deixa o multipolígono inválido (aviso). Excluir vértice marca os vértices das duas partes, apaga o tocado
  * só na parte dele e recusa deixar uma parte com menos de 3 vértices. Numa multilinha, Excluir vértice recusa deixar uma
  * parte com menos de 2 vértices e apaga o vértice do meio. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -38,7 +38,7 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);
         // posições dos 8 vértices (A: 0–3, B: 4–7; cada um: x0y0, x1y0, x1y1, x0y1), pelas marcas de Excluir vértice
@@ -107,7 +107,7 @@ module.exports = {
         await page.click('#ferr-salvar'); await page.waitForTimeout(300);
 
         // multilinha: Excluir vértice (ferramenta), recusa parte com menos de 2 vértices
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);

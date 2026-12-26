@@ -1,7 +1,7 @@
 /* Excluir vértice (Chromium): a ferramenta só fica ativa com um polígono (ou linha) selecionado; marca os vértices; cada
  * toque apaga o vértice tocado; recusa o vértice cuja saída deixaria o polígono inválido (bordas cruzadas) e o que deixaria
  * menos de 3 vértices; Desfazer volta o vértice. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 // polígono com uma reentrância: A(0,0) B(4,0) C(4,4) D(2,1) E(0,4). Sem B, a borda D–E cruza A–C
@@ -23,8 +23,7 @@ module.exports = {
         }));
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
 
-        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
-        await page.click('#ferr-nova');
+        await tocarFerramenta(page, 'nova');
         await page.fill('#camada-nova-nome', 'Vértices');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');

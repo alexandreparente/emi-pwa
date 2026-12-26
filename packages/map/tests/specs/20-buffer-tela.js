@@ -4,7 +4,7 @@
  * dele, em "lote (centroide)"; os itens do menu de contexto fazem o mesmo com a camada da feição tocada, numa camada nova a
  * cada vez; a tabela não tem o botão Buffer. O campo Lados só aparece na camada de linhas: Ambos por padrão; Esquerda e
  * Direita põem o buffer do lado certo da linha. */
-const { afirmar, aba } = require('../lib');
+const { afirmar, aba, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x, y) => [[[x, y], [x + 0.01, y], [x + 0.01, y + 0.01], [x, y + 0.01], [x, y]]];
@@ -23,7 +23,6 @@ module.exports = {
             return state.camadas.map(c => ({ nome: c.nome, tipo: c.tipo, n: c.feicoes.length, props: c.feicoes.map(f => f.properties), geoms: c.feicoes.map(f => f.geometry) }));
         });
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.selecionada = null; bus.emit('selecionada', null); });
-        await page.click('#ferr-ferramentas');   // abre o grupo Ferramentas
         afirmar.ok(await page.isDisabled('#ferr-buffer') && await page.isDisabled('#ferr-centroide'), 'sem camada selecionada, Buffer e Centroide inativos');
         await page.click('.camada-item:has-text("lote") .queue-item-name');
         await page.click('.camada-item:has-text("lote") [title="Enquadrar"]');
@@ -34,7 +33,7 @@ module.exports = {
         afirmar.ok(!(await page.$('#tabela-buffer')), 'a tabela não tem o botão Buffer');
         await aba(page, 'camadas');
 
-        await page.click('#ferr-buffer');
+        await tocarFerramenta(page, 'buffer');
         await page.waitForSelector('#buffer-dialog[open]');
         afirmar.ok(!(await page.isVisible('#buffer-lados')), 'camada de polígonos: sem o campo Lados');
         await page.fill('#buffer-distancia', '0');
@@ -50,7 +49,7 @@ module.exports = {
         afirmar.ok(!(await page.evaluate(() => document.getElementById('buffer-dialog').open)), 'a janela fecha');
 
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")) .queue-item-name');
-        await page.click('#ferr-centroide');
+        await tocarFerramenta(page, 'centroide');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         cs = await camadas();
         const c = cs.find(x => x.nome === 'lote (centroide)');
@@ -81,7 +80,7 @@ module.exports = {
         let n = 5;
         for (const [lado, esperado] of Object.entries(LADOS)) {
             await page.click('.camada-item:has-text("via"):not(:has-text("buffer")) .queue-item-name');
-            await page.click('#ferr-buffer');
+            await tocarFerramenta(page, 'buffer');
             await page.waitForSelector('#buffer-dialog[open]');
             afirmar.ok(await page.isVisible('#buffer-lados'), 'camada de linhas: campo Lados');
             if (lado === 'ambos') afirmar.igual(await page.isChecked('#buffer-lados-ambos'), true, 'Ambos por padrão');

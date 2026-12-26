@@ -3,7 +3,7 @@
  * (Editando…) continuam e a dica do switch do GPS (data-dica-sempre) também; marcar Configurações > Geral > Habilitar dicas
  * as liga na hora e nas aberturas seguintes. Ligadas, a dica de botão aparece com o mouse, some no clique e não volta sobre
  * o botão clicado, e nunca aparece no toque (375×740). No Node: sanearPreferencias deixa `dicas` falso quando nunca gravado. */
-const { afirmar, modulo, ligarSelecionar, mapaPronto } = require('../lib');
+const { afirmar, modulo, ligarSelecionar, mapaPronto, tocarFerramenta } = require('../lib');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
 const GLEBAS = { name: 'glebas.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [
@@ -40,14 +40,14 @@ module.exports = {
             await page.setInputFiles('#camadas-arquivo', GLEBAS);
             await page.waitForFunction(() => document.querySelectorAll('.camada-item').length >= 1);
             await page.click('#mapa-ajustar'); await page.waitForTimeout(500);
-            await page.click('#ferr-editar'); await page.waitForSelector('.camada-em-edicao');
+            await tocarFerramenta(page, 'editar'); await page.waitForSelector('.camada-em-edicao');
             await ligarSelecionar(page);
             const r = await page.evaluate(() => { const b = __formas('multiplas')[0].getBoundingClientRect(); return [b.x + b.width / 8, b.y + b.height / 2]; });
             await page.mouse.click(r[0], r[1]); await page.waitForTimeout(300);
             await page.click('#ferr-separar'); await page.waitForTimeout(300);
             const avisos = await page.evaluate(() => window.avisos.join(' | '));
             await page.click('#ferr-selecionar');
-            await page.click('#ferr-editar');
+            await tocarFerramenta(page, 'editar');
             await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
             return avisos;
         }

@@ -1,6 +1,6 @@
 /* Arquivo com mais de um tipo de feição no EMIMap (Chromium): uma camada por tipo, os pontos por cima, cada uma com as colunas das suas
  * feições e só com o botão de desenho do seu tipo; a camada mista guardada por uma versão anterior é separada ao abrir. */
-const { afirmar } = require('../lib');
+const { afirmar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const F = (properties, geometry) => ({ type: 'Feature', properties, geometry });
@@ -17,7 +17,7 @@ module.exports = {
         afirmar.igual(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.nome, c.tipo, c.feicoes.length, c.campos.map(x => x.nome).join()])),
             [['campo (pontos)', 'ponto', 1, ''], ['campo (linhas)', 'linha', 1, 'fios'], ['campo (polígonos)', 'poligono', 1, 'dono']], 'camadas');
         await page.click('.camada-item:has-text("campo (linhas)") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         afirmar.igual(await page.evaluate(() => ['poligono', 'linha', 'ponto'].map(t => document.getElementById('ferr-' + t).hidden)), [true, false, true], 'na edição, só o desenho do tipo da camada');
 
         // camada mista de antes: separada pela regra que o projeto guardado usa

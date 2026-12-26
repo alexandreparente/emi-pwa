@@ -8,6 +8,7 @@
     min-width: 0;
     position: relative;
     overflow: hidden;
+    overflow: clip;   /* nem por foco ou script a área rola até o painel das barras de ferramentas, recolhido à direita dela */
     background: var(--ui-fundo-sutil);
 }
 
@@ -27,36 +28,75 @@
     margin: var(--ui-espaco-8);
 }
 
-/* CAIXA DE FERRAMENTAS: uma coluna de botões (.botao-ferramenta, viewer.css: o desenho dos botões da caixa de
-   ferramentas do editor de modelos, o mesmo da barra de zoom e do Mapa base) dentro de uma barra (.barra-flutuante,
-   viewer.css: o contorno dos cards), flutuando sobre o mapa, no canto de cima à direita, na mesma linha da barra de zoom
-   e do Mapa base (que ficam à esquerda dela). Os separadores viram um espaço a mais entre os grupos. Fixa, nas duas telas; a altura é a do conteúdo e, só se não couber (tela
-   baixa), rola sem barra, com a borda de baixo esmaecida enquanto houver botões abaixo. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
-.caixa-ferramentas {
+/* BARRAS DE FERRAMENTAS (ui/ferramentas.js): uma coluna de botões (.botao-ferramenta, viewer.css: o desenho dos botões da caixa
+   de ferramentas do editor de modelos, o mesmo da barra de zoom) dentro de uma barra (.barra-flutuante, viewer.css: o contorno
+   dos cards), à direita do mapa, abaixo do botão que abre o painel e com a largura dele (--mapa-caixa-largura, tokens-app.css),
+   igual nas duas telas. A altura é a do conteúdo; se não couber (tela baixa), os botões rolam sem barra de rolagem, com a borda de baixo
+   esmaecida, e o X fica sempre à vista. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
+.ferramentas-alternar {
+    display: flex;
     position: absolute;
     top: var(--mapa-borda);
     right: var(--mapa-borda);
-    z-index: 20;
-    max-height: calc(100% - 2 * var(--mapa-borda));
+    z-index: 28;   /* acima do painel, que tem o botão no canto; abaixo da barra lateral (30) */
     width: var(--mapa-caixa-largura);
-    --caixa-espaco: var(--ui-flutuante-espaco);   /* entre os botões (menor na tela pequena) */
+    height: var(--mapa-caixa-largura);
+}
+
+.caixa-ferramentas {
+    --caixa-espaco: var(--ui-espaco-1);   /* entre os botões */
+    position: absolute;
+    top: var(--mapa-caixa-topo);
+    right: var(--mapa-borda);
+    z-index: 20;
+    max-height: calc(100% - var(--mapa-caixa-topo) - var(--mapa-borda));
+    width: var(--mapa-caixa-largura);
+    padding: var(--ui-zoom-padding) 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--caixa-espaco);
+    gap: var(--ui-espaco-2);
+    transition: transform 0.2s ease, visibility 0s;
+}
+
+/* oculta (pelo X ou com o painel aberto): sai pela direita e fica fora do Tab, como a barra lateral */
+.caixa-ferramentas.oculta {
+    transform: translateX(calc(100% + var(--mapa-borda)));
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.caixa-rolagem {
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;   /* rola sem barra (dedo, roda do mouse, teclado), como a aba do GovBR-DS */
 }
 
-.caixa-ferramentas::-webkit-scrollbar {
+.caixa-rolagem::-webkit-scrollbar {
     display: none;
 }
 
 /* há botões abaixo do que se vê (ui/ferramentas.js): a borda de baixo esmaece, no lugar da barra de rolagem */
-.caixa-ferramentas.rola-abaixo {
+.caixa-rolagem.rola-abaixo {
     -webkit-mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
     mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
+}
+
+.ferramenta-grupo {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--caixa-espaco);
+}
+
+.ferramenta-grupo[hidden] {
+    display: none;
 }
 
 .caixa-ferramentas .botao-ferramenta[hidden] {
@@ -65,65 +105,157 @@
 
 .caixa-ferramentas .botao-ferramenta {
     flex-shrink: 0;
-    width: var(--mapa-ferramenta-lado);
+    width: var(--mapa-caixa-lado);
     min-width: 0;
-    height: var(--mapa-ferramenta-lado);
+    height: var(--mapa-caixa-lado);
 }
 
-.caixa-ferramentas .ferramenta-sep {
-    flex-shrink: 0;
-    height: 0;
-    margin: 0;
-    background: none;
+/* divisor: uma linha da largura dos botões, sem tocar nas bordas da barra */
+:is(.caixa-ferramentas, .ferramentas-painel) .ferramenta-sep {
+    width: var(--mapa-caixa-lado);
+    margin: var(--ui-espaco-1) 0;
 }
 
-/* GRUPOS (Adicionar camada, edição, Ferramentas, Rótulos; ui/ferramentas.js): os botões do grupo ficam numa área
-   rebaixada (fundo um pouco mais escuro e sombra interna) que se abre e se fecha deslizando, empurrando os botões de baixo.
-   Fechado: altura zero (a linha da grade vai de 0fr a 1fr), sem o espaço entre os botões (a margem negativa o desconta)
-   e invisível (fora do Tab e dos leitores de tela) depois de fechar; sem animação com movimento reduzido */
-.caixa-ferramentas .ferramenta-grupo {
-    flex-shrink: 0;
-    display: grid;
-    grid-template-rows: 0fr;
-    width: 100%;
-    margin-top: calc(-1 * var(--caixa-espaco));
-    border-radius: var(--ui-raio-sm);
-    background: var(--ui-fundo);
-    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ui-texto) 22%, transparent);
+/* PAINEL DAS BARRAS DE FERRAMENTAS: desliza da direita, como a barra lateral da esquerda, na largura das colunas; o botão que o
+   recolhe fica no canto de cima dele. Cada coluna (um botão) tem o ícone, o nome e a barra, na largura que ela tem no mapa */
+.ferramentas-veu {
+    position: absolute;
+    inset: 0;
+    z-index: 26;   /* acima da pesquisa (25) */
+    background: color-mix(in srgb, var(--ui-texto) 28%, transparent);
+    opacity: 0;
     visibility: hidden;
-    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s 0.25s;
+    pointer-events: none;   /* recolhendo, já não segura os toques no mapa */
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 
-.caixa-ferramentas .ferramenta-grupo.aberto {
-    grid-template-rows: 1fr;
-    margin-top: 0;
+.ferramentas-veu:has(+ .aberta) {
+    pointer-events: auto;
+    opacity: 1;
     visibility: visible;
-    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s;
+    transition: opacity 0.2s ease;
 }
 
-.caixa-ferramentas .ferramenta-grupo-recorte {
+.ferramentas-painel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 27;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0 var(--ui-espaco-5);
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-fundo);
+    box-shadow: var(--ui-sombra-lg);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.ferramentas-painel.aberta {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.2s ease;
+}
+
+.ferramentas-titulo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    height: var(--mapa-caixa-topo);
+    margin: 0;
+    padding-left: var(--ui-espaco-2);
+    font-size: var(--ui-fonte-lg);
+    font-weight: var(--ui-peso-semi);
+    color: var(--ui-texto);
+}
+
+.ferramentas-colunas {
     min-height: 0;
-    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-espaco-2);
+    padding-bottom: var(--ui-espaco-6);
+    overflow: auto;
+    scrollbar-width: none;
 }
 
-.caixa-ferramentas .ferramenta-grupo-itens {
+.ferramentas-colunas::-webkit-scrollbar {
+    display: none;
+}
+
+.ferramentas-coluna {
+    flex-shrink: 0;
+    width: 60px;
+    padding: var(--ui-espaco-2) 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--caixa-espaco);
-    padding: var(--caixa-espaco) 0;
+    gap: var(--ui-espaco-4);
+    border: 0;
+    border-radius: var(--ui-raio-sm);
+    background: none;
+    color: var(--ui-primaria);
+    cursor: pointer;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .caixa-ferramentas .ferramenta-grupo,
-    .caixa-ferramentas .ferramenta-grupo.aberto {
-        transition: none;
+.ferramentas-coluna-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--mapa-caixa-largura);
+    height: var(--mapa-caixa-largura);
+    border-radius: var(--ui-raio-sm);
+    background: var(--ui-primaria);
+    color: var(--ui-superficie);
+    font-size: var(--ui-fonte-xl);
+    transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+    .ferramentas-coluna:hover .ferramentas-coluna-icone {
+        background: var(--ui-primaria-hover);
     }
 }
 
-/* Adicionar camada: o círculo quase do tamanho do botão, para chamar a atenção */
-.caixa-ferramentas .ferramenta-adicionar .icone {
-    font-size: calc(var(--mapa-ferramenta-lado) * 0.8);
+.ferramentas-coluna-nome {
+    font-size: var(--ui-fonte-sm);
+    font-weight: var(--ui-peso-semi);
+}
+
+.ferramentas-coluna-itens {
+    box-sizing: border-box;
+    width: var(--mapa-caixa-largura);
+    padding: var(--ui-zoom-padding) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-espaco-1);
+    border-radius: var(--ui-barra-raio);
+    background: var(--ui-barra-fundo);
+    box-shadow: var(--ui-barra-sombra);
+}
+
+.ferramentas-coluna-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--mapa-caixa-lado);
+    height: var(--mapa-caixa-lado);
+    font-size: var(--ui-flutuante-icone-tamanho);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caixa-ferramentas,
+    .caixa-ferramentas.oculta,
+    .ferramentas-veu,
+    .ferramentas-veu:has(+ .aberta),
+    .ferramentas-painel,
+    .ferramentas-painel.aberta {
+        transition: none;
+    }
 }
 
 /* Salvar com mudança não salva: em destaque, amarelo com ícone escuro */
@@ -382,10 +514,13 @@
     outline-offset: -1px;
 }
 
-/* CANTO DE CIMA À DIREITA DO MAPA: a barra de zoom (viewport-toolbar), no mesmo topo da caixa de ferramentas e à
-   esquerda dela */
+/* BARRA DE ZOOM (viewport-toolbar): no meio da base do mapa, nas duas telas */
 .mapa-flutuante {
-    right: var(--mapa-caixa-recuo);
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 /* BARRA DE PESQUISA (js/pesquisa/): no topo, à esquerda, até antes da barra de zoom (--mapa-zoom-largura, medida por
@@ -828,34 +963,19 @@
     flex-shrink: 0;
 }
 
-/* TELA PEQUENA: a caixa de ferramentas fica mais estreita; a barra flutuante desce para o meio da base do
-   mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
+/* TELA PEQUENA: a pesquisa fica entre os dois botões do topo */
 @media (max-width: 991.98px) {
-    /* botões menores (--mapa-ferramenta-lado, tokens-app.css) e mais juntos, para os 18 caberem sem rolar num celular de 740 px */
-    .caixa-ferramentas {
-        --caixa-espaco: var(--ui-espaco-2);
-    }
-
-    /* a atribuição do mapa vai para a esquerda: a caixa, que desce até perto da base do mapa, não a cobre */
+    /* a atribuição do mapa fica à esquerda: a barra de ferramentas, que pode descer até perto da base do mapa, não a cobre */
     .mapa .ol-attribution {
         right: auto;
         left: 0;
     }
 
-    /* pesquisa: entre o ☰ e a caixa de ferramentas, na largura que sobra */
+    /* pesquisa: entre o ☰ e o botão das barras de ferramentas, na largura que sobra */
     .pesquisa {
         left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-flutuante-espaco));
         right: var(--mapa-caixa-recuo);
         max-width: none;
-    }
-
-    /* no meio do espaço à esquerda da caixa de ferramentas, para não encostar nela */
-    .mapa-flutuante {
-        top: auto;
-        right: auto;
-        bottom: 24px;
-        left: calc((100% - var(--mapa-caixa-recuo)) / 2);
-        transform: translateX(-50%);
     }
 
     .gps-rodape {

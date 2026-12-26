@@ -2,7 +2,7 @@
  * estado de arrasto; em edição, o cursor muda sobre o vértice (mover) e sobre o ponto do meio (cruz), como quando a feição
  * é selecionada depois de Editar; sobre a feição, a mão de apontar; nas ferramentas que esperam o toque numa feição
  * (Mesclar, Separar sobrepostas, Excluir vértice), a mão de apontar no mapa todo. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = { type: 'Feature', properties: { nome: 'Q' }, geometry: { type: 'Polygon', coordinates: [[[-47.95, -15.85], [-47.85, -15.85], [-47.85, -15.75], [-47.95, -15.75], [-47.95, -15.85]]] } };
@@ -20,7 +20,7 @@ module.exports = {
         await page.mouse.click(...meio);   // selecionada fora da edição, no caminho do Leaflet
         await page.waitForTimeout(300);
         afirmar.ok(await page.evaluate(async () => !!(await import('./js/nucleo/aplicativo-estado.js')).state.feicaoAtual), 'feição selecionada antes de Editar');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         const cursor = async (pt) => { await page.mouse.move(...pt, { steps: 4 }); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.getElementById('mapa')).cursor); };
         afirmar.igual(await cursor(meio), 'pointer', 'sobre a feição, a mão de apontar (como fora da edição)');

@@ -261,6 +261,7 @@
 <button class="br-item" id="exportar-geojson" role="menuitem" type="button">Camada em GeoJSON</button>
 <button class="br-item" id="exportar-kml" role="menuitem" type="button">Camada em KML</button>
 <button class="br-item" id="exportar-gpx" role="menuitem" type="button">Trilha em GPX</button>
+<button class="br-item" id="exportar-todas" role="menuitem" title="As camadas novas ou alteradas, ainda não salvas em arquivo: um GeoJSON para cada uma" type="button">Salvar todas</button>
 </div>
 </div>
 <div class="br-switch small gps-chave" title="GPS desligado" data-dica-sempre>
@@ -422,7 +423,7 @@
 <h3>Guardar e salvar em arquivo</h3>
 <ul>
 <li>As camadas (com o que foi salvo; as de imagem, com o arquivo) e a trilha ficam guardadas neste navegador e voltam ao abrir o aplicativo.</li>
-<li><strong>Salvar em arquivo</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto. Da camada em edição sai o que foi salvo. O arquivo é sempre novo: o que foi aberto no aplicativo não muda.</li>
+<li><strong>Salvar em arquivo</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto; <strong>Salvar todas</strong> salva as camadas novas ou alteradas, um arquivo GeoJSON com o nome de cada uma, na pasta que você escolher (se o navegador não deixa escolher a pasta, os arquivos são baixados um a um). Da camada em edição sai o que foi salvo. O arquivo é sempre novo: o que foi aberto no aplicativo não muda.</li>
 <li>Ao <strong>excluir</strong> uma camada nova ou alterada, ainda não salva em arquivo, o aplicativo avisa do que se perde e oferece salvá-la.</li>
 </ul>
 </section>

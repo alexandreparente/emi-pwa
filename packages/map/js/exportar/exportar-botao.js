@@ -5,7 +5,7 @@ import { baixarArquivo, byId } from '#interface/componentes/dom.js';
 import { bus, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Botão Salvar em arquivo do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON
+ * Botão Salvar do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON
  * (nucleo/exportar-regras.js) ou KML (gravar-kml-gpx.js), com as colunas criadas na tabela; numa camada de um tipo só, as geometrias saem como
  * MultiPolygon, MultiLineString ou MultiPoint, e a trilha do GPS em GPX (e, com a trilha selecionada, também em GeoJSON e
  * KML). O nome do arquivo leva o nome da camada e a data. Da camada em edição sai o que foi salvo. Os itens sem o que

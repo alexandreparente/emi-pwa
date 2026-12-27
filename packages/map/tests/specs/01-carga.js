@@ -248,7 +248,7 @@ module.exports = {
         await p4.waitForFunction(() => !document.getElementById('gps-switch').checked && /permissão/.test(document.body.textContent));
         await p4.close();
 
-        // rodapé: Exportar à esquerda e o switch à direita, sem se sobrepor, no computador e no celular
+        // rodapé: Salvar à esquerda e o switch à direita, sem se sobrepor, no computador e no celular
         for (const [width, height] of [[1440, 900], [375, 740]]) {
             const p5 = await ctx.browser.newPage({ viewport: { width, height } });
             await p5.goto(ctx.url + '/app.html');
@@ -258,7 +258,7 @@ module.exports = {
                     r = document.querySelector('.app-footer').getBoundingClientRect();
                 return { sobrepoe: s.left < e.right, dentro: s.right <= r.right && s.bottom <= r.bottom && s.top >= r.top, direita: r.right - s.right, mesmaLinha: Math.abs((s.top + s.bottom) - (e.top + e.bottom)) < 4 };
             });
-            afirmar.ok(!f.sobrepoe && f.dentro && f.direita < 40 && f.mesmaLinha, `rodapé em ${width}×${height}: switch à direita, sem cobrir Exportar: ` + JSON.stringify(f));
+            afirmar.ok(!f.sobrepoe && f.dentro && f.direita < 40 && f.mesmaLinha, `rodapé em ${width}×${height}: switch à direita, sem cobrir Salvar: ` + JSON.stringify(f));
             await p5.close();
         }
     }

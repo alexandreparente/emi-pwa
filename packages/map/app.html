@@ -247,13 +247,13 @@
 
 </main>
 
-<!-- RODAPÉ: Salvar em arquivo e, à direita, o switch do GPS (a dica traz a precisão, a coordenada e a trilha: js/gps/posicao.js) -->
+<!-- RODAPÉ: Salvar (em arquivo) e, à direita, o switch do GPS (a dica traz a precisão, a coordenada e a trilha: js/gps/posicao.js) -->
 <footer class="br-footer inverted app-footer">
 <div class="gps-rodape">
-<div class="tabela-menu exportar-menu">
-<button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Salvar em arquivo" class="br-button secondary small" id="exportar-btn" title="Salvar em arquivo" type="button">
-<span aria-hidden="true" class="icone icone-file-export"></span>
-<span>Salvar em arquivo</span>
+<div class="footer-acoes tabela-menu exportar-menu">
+<button aria-controls="exportar-menu" aria-expanded="false" aria-haspopup="true" aria-label="Salvar" class="br-button secondary small" id="exportar-btn" title="Salvar" type="button">
+<span aria-hidden="true" class="icone icone-floppy-disk"></span>
+<span>Salvar</span>
 </button>
 <div aria-labelledby="exportar-btn" class="br-list tabela-menu-lista" hidden="" id="exportar-menu" role="menu">
 <button class="br-item" id="exportar-geojson" role="menuitem" type="button">Camada em GeoJSON</button>
@@ -421,7 +421,7 @@
 <h3>Guardar e salvar em arquivo</h3>
 <ul>
 <li>As camadas (com o que foi salvo; as de imagem, com o arquivo) e a trilha ficam guardadas neste navegador e voltam ao abrir o aplicativo.</li>
-<li><strong>Salvar em arquivo</strong> <span aria-hidden="true" class="icone icone-file-export"></span> (no rodapé) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto; <strong>Salvar todas</strong> salva as camadas novas ou alteradas, um arquivo GeoJSON com o nome de cada uma, na pasta que você escolher (se o navegador não deixa escolher a pasta, os arquivos são baixados um a um). Da camada em edição sai o que foi salvo. O arquivo é sempre novo: o que foi aberto no aplicativo não muda.</li>
+<li><strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> (no rodapé) abre o menu: <strong>Camada em GeoJSON</strong> e <strong>Camada em KML</strong> levam a camada selecionada na lista, com nome, observação, as colunas criadas na tabela, área (ha e m²), perímetro e comprimento (com a trilha selecionada, a trilha como linha); <strong>Trilha em GPX</strong> leva a trilha com data e hora de cada ponto; <strong>Salvar todas</strong> salva as camadas novas ou alteradas, um arquivo GeoJSON com o nome de cada uma, na pasta que você escolher (se o navegador não deixa escolher a pasta, os arquivos são baixados um a um). Da camada em edição sai o que foi salvo. O arquivo é sempre novo: o que foi aberto no aplicativo não muda.</li>
 <li>Ao <strong>excluir</strong> uma camada nova ou alterada, ainda não salva em arquivo, o aplicativo avisa do que se perde e oferece salvá-la.</li>
 </ul>
 </section>

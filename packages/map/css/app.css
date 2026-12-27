@@ -833,7 +833,7 @@
 }
 
 
-/* botão Salvar em arquivo do rodapé (menu de js/ui/menu-tabela.js) */
+/* botão Salvar do rodapé (menu de js/ui/menu-tabela.js); em tela pequena, só o ícone (.footer-acoes, base.css) */
 .exportar-menu {
     flex-shrink: 0;
 }
@@ -945,8 +945,8 @@
     color: var(--ui-perigo);
 }
 
-/* RODAPÉ: Salvar em arquivo à esquerda e o switch do GPS à direita */
-/* acima das barras flutuantes e do painel (z-index até 31): o menu Salvar em arquivo abre sobre o mapa e, em tela pequena, na altura
+/* RODAPÉ: Salvar à esquerda e o switch do GPS à direita */
+/* acima das barras flutuantes e do painel (z-index até 31): o menu Salvar abre sobre o mapa e, em tela pequena, na altura
    da barra de zoom */
 .app-footer {
     z-index: 40;

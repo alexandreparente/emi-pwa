@@ -68,6 +68,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         const antes = modo;
         modo = novo;
         barra.dataset.modo = novo;
+        clearTimeout(espera);   // a busca que esperava o fim da digitação esconderia a lista do modo novo
         fecharMenu();
         lista.esconder();
         if (antes === 'rota' && novo !== 'rota') rota.fechar();

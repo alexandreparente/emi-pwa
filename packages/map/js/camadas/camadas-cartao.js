@@ -35,9 +35,9 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *    ferramentas edita e a que vai para a exportação). A camada em edição sai do mapa: quem a desenha é a edição.
  *  - Sempre há uma camada selecionada: a camada criada ou aberta, também com outra em edição (que fica inerte até ser
  *    selecionada de novo); ao excluir a selecionada, a primeira da lista; sem camadas, a trilha, se houver.
- *  - Excluir pergunta conforme a situação: com mudanças não salvas na edição (Descartar edição, Salvar edição), depois, se falta
- *    salvar em arquivo (faltaSalvar), Excluir mesmo assim ou Salvar em arquivo, que pede a confirmação de novo (o navegador
- *    não diz se o arquivo foi mesmo salvo); nas outras, só a confirmação.
+ *  - Excluir pergunta conforme a situação: com mudanças não salvas na edição (Descartar ou Salvar), depois, se falta
+ *    salvar em arquivo (faltaSalvar), Excluir ou Salvar (em arquivo), que pede a confirmação de novo (o navegador
+ *    não diz se o arquivo foi mesmo salvo); nas outras, só a confirmação. Sem botão Cancelar: o × da janela (ou Esc) desiste.
  *  - Filtro da camada (nucleo/filtro-regras.js; o diálogo é o da tabela de atributos, bus 'filtro-camada'): com ele ligado,
  *    só as feições que passam vão para o mapa (e para o toque), e a lista diz "N de M feições · filtrada".
  *  - A trilha do GPS aparece no topo da lista, com olho (bus 'trilha-visivel'), enquadrar e apagar (bus 'limpar-trilha').
@@ -212,16 +212,15 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         selecionar(state.camadas.length ? state.camadas[0].id : temTrilha() ? 'trilha' : null);
     }
 
-    /** Pergunta da exclusão: Cancelar e os botões dados ([valor, rótulo], o último em destaque); devolve o valor, ou null se cancelou */
+    /** Pergunta da exclusão, com os botões dados ([valor, rótulo], o último em destaque); devolve o valor, ou null se fechou no × */
     async function perguntarExclusao(texto, ...botoes) {
-        const r = await perguntar({ titulo: 'Excluir camada', texto,
-            botoes: [{ valor: 'nao', rotulo: 'Cancelar' }, ...botoes.map(([valor, rotulo], i) => ({ valor, rotulo, primario: i === botoes.length - 1 }))] });
-        return r === 'nao' ? null : r;
+        return perguntar({ titulo: 'Excluir camada', texto,
+            botoes: botoes.map(([valor, rotulo], i) => ({ valor, rotulo, primario: i === botoes.length - 1 })) });
     }
 
     async function pedirExclusao(c) {
         if (state.editando === c.id && state.pendente) {
-            const r = await perguntarExclusao(`A camada "${c.nome}" está em edição, com mudanças não salvas.`, ['descartar', 'Descartar edição'], ['salvar', 'Salvar edição']);
+            const r = await perguntarExclusao(`A camada "${c.nome}" está em edição, com mudanças não salvas.`, ['descartar', 'Descartar'], ['salvar', 'Salvar']);
             if (!r) return;
             if (r === 'salvar') { bus.emit('salvar-edicao', () => pedirExclusao(c)); return; }
             bus.emit('encerrar-edicao');
@@ -230,7 +229,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (faltaSalvar(c)) {
             const motivo = c.origem === 'arquivo' ? `A camada "${c.nome}" tem alterações que não estão no arquivo original. Salve-a em um novo arquivo antes de excluir, ou as alterações serão perdidas.`
                 : `A camada "${c.nome}" só existe neste aplicativo. Salve-a em arquivo antes de excluir, ou ela será perdida.`;
-            const r = await perguntarExclusao(motivo, ['excluir', 'Excluir mesmo assim'], ['salvar', 'Salvar em arquivo']);
+            const r = await perguntarExclusao(motivo, ['excluir', 'Excluir'], ['salvar', 'Salvar']);
             if (!r) return;
             if (r === 'salvar') {
                 bus.emit('salvar-em-arquivo', c);

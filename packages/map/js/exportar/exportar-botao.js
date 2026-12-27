@@ -90,7 +90,7 @@ export function iniciarExportar(notify) {
 
     bGeo.addEventListener('click', () => baixarGeoJson(escolhida()));
     bKml.addEventListener('click', () => baixar(escolhida(), 'kml', paraKml, 'application/vnd.google-earth.kml+xml'));
-    bus.on('salvar-em-arquivo', baixarGeoJson);   // Salvar em arquivo, na janela de excluir a camada (camadas/camadas-cartao.js)
+    bus.on('salvar-em-arquivo', baixarGeoJson);   // Salvar, na janela de excluir a camada (camadas/camadas-cartao.js)
     bGpx.addEventListener('click', () => baixarArquivo(`trilha-${hoje()}.gpx`, paraGpx(state.trilha), 'application/gpx+xml'));
     ['camadas', 'selecionada', 'trilha', 'edicao', 'salva-em-arquivo'].forEach(ev => bus.on(ev, atualizar));
     atualizar();

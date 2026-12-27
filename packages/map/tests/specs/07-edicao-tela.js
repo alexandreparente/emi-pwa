@@ -4,7 +4,7 @@
  * feição e descartar; propriedades da camada (nome, cor, traço); trilha na lista; guarda e lê de novo ao recarregar; tabela de atributos (escolher, editar, criar coluna, salvar, excluir, criar
  * linha); exporta a camada selecionada em GeoJSON pelo menu do rodapé, com a coluna nova. */
 const fs = require('fs'), os = require('os'), path = require('path');
-const { afirmar, ligarSelecionar, aba, escolher, mapaPronto, tocarFerramenta } = require('../lib');
+const { afirmar, ligarSelecionar, aba, escolher, mapaPronto, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Fazenda A</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-34.905,-7.105 -34.895,-7.105 -34.895,-7.095 -34.905,-7.095 -34.905,-7.105</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
@@ -40,7 +40,7 @@ module.exports = {
         });
         await page.waitForTimeout(500);
         afirmar.igual((await estado()).n, 1, 'a camada de polígonos recusa o ponto');
-        afirmar.ok(!(await page.isDisabled('#ferr-salvar')), 'Salvar ativo com mudança não salva');
+        afirmar.ok(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.pendente), 'mudança não salva: pendente');
         afirmar.ok(!(await page.$('#selecao')), 'sem o painel da seleção');
 
         const m = await page.evaluate(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
@@ -265,7 +265,7 @@ module.exports = {
             return { titulo: document.getElementById('tabela-titulo').innerText, aberta: !document.getElementById('tabela').hidden, linhas: document.querySelectorAll('#tabela-corpo .tabela-linha').length,
                 colunas: [...document.querySelectorAll('#tabela-cabecalho th')].map(t => t.innerText.trim()).filter(Boolean),
                 campos: document.querySelectorAll('#tabela-corpo .tabela-campo').length, atual: state.feicaoAtual && state.feicaoAtual.chave,
-                inativos: ['enquadrar', 'editar', 'salvar', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
+                inativos: ['enquadrar', 'editar', 'criar-coluna'].filter(b => document.getElementById('tabela-' + b).disabled) };
         });
         let tab = await tabela();
         afirmar.ok(!tab.aberta && tab.linhas === 0, 'fechada, a tabela não é montada');
@@ -273,7 +273,7 @@ module.exports = {
         tab = await tabela();
         afirmar.ok(tab.aberta && tab.titulo === 'Tabela: Lotes A' && tab.linhas === 2 && tab.campos === 0 && await page.evaluate(() => document.querySelector('.painel-aba[data-parte="tabela"]').classList.contains('ativa')), 'tabela da camada selecionada: ' + JSON.stringify(tab));
         afirmar.igual(tab.colunas, ['Nº', 'Nome', 'Observação', 'Área', 'Perímetro'], 'colunas da tabela');
-        afirmar.igual(tab.inativos, ['enquadrar', 'salvar', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
+        afirmar.igual(tab.inativos, ['enquadrar', 'criar-coluna'], 'fora da edição e sem feição escolhida, só Editar ativo');
         afirmar.ok(!(await page.$('#tabela-criar-linha')) && !(await page.$('#tabela-excluir')), 'sem os botões Criar linha e Excluir');
         afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
@@ -289,7 +289,7 @@ module.exports = {
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         await page.waitForTimeout(300);
         afirmar.igual(await destaque(), longe, 'tocar na linha não move o mapa');
-        afirmar.igual((await tabela()).inativos, ['salvar', 'criar-coluna'], 'com a feição escolhida, Enquadrar ativo');
+        afirmar.igual((await tabela()).inativos, ['criar-coluna'], 'com a feição escolhida, Enquadrar ativo');
         await page.click('#tabela-enquadrar');
         await page.waitForTimeout(600);
         const perto = await destaque();
@@ -297,7 +297,7 @@ module.exports = {
         await page.click('#tabela-editar');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });   // a lista pode estar em outra aba
         tab = await tabela();
-        afirmar.ok(tab.campos === 4 && tab.inativos.join() === 'salvar' && typeof tab.atual === 'string', 'em edição, células editáveis e a feição escolhida continua escolhida (Excluir ativo): ' + JSON.stringify(tab));
+        afirmar.ok(tab.campos === 4 && tab.inativos.length === 0 && typeof tab.atual === 'string', 'em edição, células editáveis e a feição escolhida continua escolhida (Excluir ativo): ' + JSON.stringify(tab));
         afirmar.ok(await page.evaluate(() => document.querySelector('#tabela-corpo .tabela-linha:nth-child(1)').classList.contains('is-atual')), 'linha 1 continua marcada');
         await page.click('#tabela-criar-coluna');
         await page.waitForSelector('#coluna-dialog[open]');
@@ -313,12 +313,12 @@ module.exports = {
         await page.fill('#tabela-corpo .tabela-linha:nth-child(2) .tabela-campo[data-coluna="matricula"]', 'abc');
         await page.press('#tabela-corpo .tabela-linha:nth-child(2) .tabela-campo[data-coluna="matricula"]', 'Enter');
         afirmar.ok(/"abc" não é um número/.test(await toast()), 'número inválido recusado: ' + await toast());
-        afirmar.ok(!(await page.isDisabled('#tabela-salvar')), 'Salvar ativo com atributo mudado');
-        await page.click('#tabela-salvar');
+        afirmar.ok(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.pendente), 'atributo mudado: pendente');
+        await salvarEdicao(page);
         await page.waitForTimeout(200);
         const salvos = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); const c = state.camadas.find(x => x.nome === 'Lotes A'); return { campos: c.campos, valores: c.feicoes.map(f => f.properties.matricula ?? '') }; });
         afirmar.igual(salvos, { campos: [{ nome: 'matricula', tipo: 'numero' }], valores: [12.5, ''] }, 'coluna e valor salvos na camada');
-        afirmar.ok(await page.isDisabled('#tabela-salvar'), 'Salvar inativo depois de salvar');
+        afirmar.ok(!(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.pendente)), 'depois de salvar, nada pendente');
         afirmar.ok(!(await page.$('#tabela .col-marcar, #tabela .tabela-marcar')), 'sem a coluna de marcar linhas');
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));

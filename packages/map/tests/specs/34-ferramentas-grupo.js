@@ -7,7 +7,7 @@ const { abrirMapa } = require('./01-carga');
 const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'Lote' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] });
 const BARRAS = {
     principal: ['selecionar', '-', 'nova', 'abrir', '-', 'trilha'],
-    edicao: ['selecionar', '-', 'editar', 'salvar', 'copiar', 'colar', 'desfazer', 'refazer', 'poligono', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'],
+    edicao: ['selecionar', '-', 'editar', 'copiar', 'colar', 'desfazer', 'refazer', 'poligono', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'],
     geo: ['selecionar', '-', 'camada-selecao', 'centroide', 'buffer', 'duplicar', 'mesclar-camadas', 'caixa'],
     rotulos: ['rotulos', 'medidas'],
 };
@@ -100,7 +100,7 @@ module.exports = {
             await page.click('#ferr-ocultar');
             await page.evaluate(async () => { const { bus, state } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('pedir-edicao', state.camadas[0].id); });
             await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
-            afirmar.ok(await visivel('#ferr-salvar') && await visivel('#ferr-poligono'), tela + 'começar a edição mostra a barra de Edição');
+            afirmar.ok(await visivel('#ferr-editar') && await visivel('#ferr-poligono'), tela + 'começar a edição mostra a barra de Edição');
 
             // a barra lateral e o painel não ficam abertos juntos (tela pequena)
             if (largura < 992) {

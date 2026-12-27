@@ -51,7 +51,7 @@ module.exports = {
         afirmar.ok(!e.atual, 'a feição da amarela sai da seleção');
         afirmar.igual(await laranjas(), 0, 'inerte, a amarela fica no estilo dela, sem o laranja da edição');
         afirmar.ok(await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'false') && !(await page.isDisabled('#ferr-editar')), 'Editar reflete a azul: desligado e ativo');
-        for (const b of ['salvar', 'desfazer', 'poligono', 'excluir']) afirmar.ok(await page.isDisabled('#ferr-' + b), 'as ferramentas de edição ficam inativas: ' + b);
+        for (const b of ['desfazer', 'poligono', 'excluir']) afirmar.ok(await page.isDisabled('#ferr-' + b), 'as ferramentas de edição ficam inativas: ' + b);
         afirmar.ok(/mudanças não salvas/.test(await page.innerText('.camada-em-edicao')), 'a linha da amarela diz "mudanças não salvas"');
 
         // tocar no meio (amarela por cima da azul) escolhe a feição da azul
@@ -69,7 +69,7 @@ module.exports = {
         await page.waitForTimeout(300);
         e = await estado();
         afirmar.ok(e.atual && e.atual.camada === 'amarela' && e.atual.chave === sel.chave, 'a feição que estava selecionada volta selecionada: ' + JSON.stringify(e.atual));
-        afirmar.ok(await visivel('#ferr-salvar') && !(await page.isDisabled('#ferr-salvar')) && !(await page.isDisabled('#ferr-desfazer')) && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
+        afirmar.ok(await visivel('#ferr-desfazer') && !(await page.isDisabled('#ferr-desfazer')) && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
         // a feição volta selecionada: no vermelho da seleção (o laranja é o das não selecionadas)
         afirmar.ok(await page.evaluate(() => __formas('desenho').some(p => p.getAttribute('stroke') === '#e52207')), 'o desenho volta às cores da edição');
         await page.keyboard.press('Control+z');

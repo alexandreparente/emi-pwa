@@ -24,7 +24,7 @@ import { criterioDe, filtroAtivo } from '../nucleo/filtro-regras.js';
  * Botões (formato da caixa de ferramentas):
  *  - Editar: liga e desliga a edição da camada (a mesma do Editar da caixa). Em edição, nome, observação e colunas criadas
  *    viram campos; o valor entra ao sair da célula (bus 'atributos').
- *  - Salvar: grava as mudanças (bus 'salvar-edicao'). Excluir feição fica na caixa de ferramentas.
+ *    A edição é salva ao terminar. Excluir feição fica na caixa de ferramentas.
  *  - Enquadrar feição: enquadra no mapa a feição escolhida (bus 'enquadrar-feicao'); inativo sem feição escolhida.
  *  - Criar coluna: janela com nome e tipo (texto ou número); entra vazia em todas as feições, na hora (bus 'campos-camada').
  *  - Filtro: janela com as regras (./filtro-dialogo.js); com o filtro ligado, a tabela só tem as feições que passam (na camada
@@ -46,7 +46,7 @@ export function iniciarTabela(notify) {
     const identificar = iniciarIdentificar(notify);
     let modo = null;               // 'tabela' | 'identificar' | null (os dois desligados)
     const painel = byId('tabela'), titulo = byId('tabela-titulo'), cabecalho = byId('tabela-cabecalho'), corpo = byId('tabela-corpo');
-    const bEditar = byId('tabela-editar'), bSalvar = byId('tabela-salvar');
+    const bEditar = byId('tabela-editar');
     const bEnquadrar = byId('tabela-enquadrar'), bColuna = byId('tabela-criar-coluna'), bIdentificar = byId('identificar-abrir');
     const dica = byId('tabela-dica'), bFiltro = byId('tabela-filtro');
     const dialogoFiltro = criarDialogoFiltro();
@@ -239,8 +239,6 @@ export function iniciarTabela(notify) {
         bEditar.disabled = consulta;
         bEditar.title = consulta ? 'Apenas consulta' : 'Editar camada';
         bEditar.toggleAttribute('data-dica-sempre', consulta);
-        bSalvar.disabled = !editando || !state.pendente;
-        bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         bColuna.disabled = !editando;
         bEnquadrar.disabled = chaveAtual(c) === null;
         const n = c.filtro ? c.filtro.regras.length : 0, ligadoF = filtroAtivo(c);
@@ -314,7 +312,6 @@ export function iniciarTabela(notify) {
     bAnterior.addEventListener('click', () => { if (pagina > 0) { pagina--; atualizar(); } });
     bProxima.addEventListener('click', () => { pagina++; atualizar(); });
     bEditar.addEventListener('click', () => { if (camada()) bus.emit('pedir-edicao', id); });
-    bSalvar.addEventListener('click', () => bus.emit('salvar-edicao'));
     bEnquadrar.addEventListener('click', () => {
         const c = camada(), k = c ? chaveAtual(c) : null;
         const l = k === null ? null : linhas(c).find(x => x.chave === k);
@@ -350,7 +347,6 @@ export function iniciarTabela(notify) {
     ['camadas', 'rascunho', 'preferencias'].forEach(ev => bus.on(ev, seAberta));
     bus.on('edicao', () => { if (id) { medidas.clear(); atualizar(); } else botoes(); });
     bus.on('selecionada', sincronizar);
-    bus.on('pendente', () => { if (id) botoes(); });
     bus.on('feicao-atual', marcarAtual);
     fechar();
 }

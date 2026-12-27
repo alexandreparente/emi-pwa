@@ -258,12 +258,6 @@
     }
 }
 
-/* Salvar com mudança não salva: em destaque, amarelo com ícone escuro */
-.caixa-ferramentas .botao-ferramenta.pendente:not(:disabled) {
-    background-color: var(--ui-aviso);
-    color: var(--ui-texto);
-}
-
 /* BOTÕES DA TABELA (barra lateral): botões do DS sem superfície, como os das caixas de ferramentas */
 .ferramenta {
     width: var(--mapa-ferramenta-lado);
@@ -307,12 +301,6 @@
     flex-shrink: 0;
     margin: var(--ui-espaco-2) 0;
     background: var(--ui-borda);
-}
-
-/* Salvar com mudança não salva: em destaque */
-.ferramenta.pendente:not(:disabled) {
-    background: var(--ui-aviso-claro);
-    border-color: var(--ui-aviso-borda);
 }
 
 /* Editar com a camada em edição (barra de ferramentas, tabela e Identificar feição): o amarelo translúcido da linha da camada

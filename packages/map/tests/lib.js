@@ -93,6 +93,12 @@ async function ligarSelecionar(page) {
 }
 module.exports.ligarSelecionar = ligarSelecionar;
 
+/** Grava as mudanças sem terminar a edição, para o teste seguir nela (na tela, a edição se salva ao terminar) */
+async function salvarEdicao(page) {
+    await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).bus.emit('salvar-edicao'); });
+}
+module.exports.salvarEdicao = salvarEdicao;
+
 /** Escolhe uma aba da barra lateral (Camadas, Tabela ou Identificar: 'camadas' | 'tabela' | 'identificar', ui/partes.js) */
 async function aba(page, nome) {
     await page.click(`.painel-aba[data-parte="${nome}"]`);

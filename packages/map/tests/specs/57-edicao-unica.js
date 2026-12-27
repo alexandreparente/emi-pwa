@@ -23,6 +23,9 @@ module.exports = {
         // o botão fica em uma barra de ferramentas, como o da tabela
         afirmar.ok(await page.evaluate(() => !!document.querySelector('.tabela-botoes[role="toolbar"] > #identificar-editar') && !!document.querySelector('.tabela-botoes[role="toolbar"] > #tabela-editar')), 'Editar em uma barra de ferramentas nos dois painéis');
 
+        // sem botão Salvar na barra de ferramentas nem nos painéis
+        afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas button, .card-camadas button')].filter(b => /^Salvar/.test(b.getAttribute('aria-label') || b.textContent.trim())).map(b => b.id)), [], 'sem botão Salvar da edição');
+
         // edição ligada na barra de ferramentas: tabela e Identificar já em edição, com os campos da feição abertos
         await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
@@ -58,6 +61,10 @@ module.exports = {
         await page.fill('#identificar-corpo .tabela-campo[data-coluna="hectares"]', 'abc');
         await page.press('#identificar-corpo .tabela-campo[data-coluna="hectares"]', 'Enter');
         afirmar.igual(await page.inputValue('#identificar-corpo .tabela-campo[data-coluna="hectares"]'), '1', 'número inválido: volta ao valor anterior');
+
+        // durante a edição não se salva: Ctrl+S não grava
+        await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })));
+        afirmar.igual(await nomes().then(n => n.camada), ['A', 'B'], 'nada gravado durante a edição');
 
         // desligar no Identificar termina a edição em todos, pergunta se salva e mantém a feição escolhida, em leitura
         await page.click('#identificar-editar');

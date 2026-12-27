@@ -27,20 +27,20 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
  * polígono selecionado (ele e o tocado viram a parte só de cada um e a comum, sem atributos), excluir vértice (com um polígono ou uma linha selecionados: os vértices aparecem marcados e
  * cada toque apaga o mais perto; recusa se faltarem vértices ou se o polígono ficar inválido, JSTS), excluir, desfazer e
  * refazer (historico.js), Colar feição (a geometria copiada pelo menu de contexto, state.feicaoCopiada, entra como feição nova,
- * sem atributos, e fica selecionada; inativo sem cópia; recusado, com aviso, se a camada não aceita o tipo) e Salvar, que devolve as feições à camada (bus 'salvar-camada'). Terminar a edição com mudanças
+ * sem atributos, e fica selecionada; inativo sem cópia; recusado, com aviso, se a camada não aceita o tipo). Ao salvar a edição, as feições voltam à camada (bus 'salvar-camada'). Não se salva durante a edição: terminar com mudanças
  * não salvas pergunta se deve salvar. As feições do desenho ficam em state.rascunho (bus 'rascunho').
  * Com o filtro da camada ligado (nucleo/filtro-regras.js), só as feições que passam nele vão para o desenho; as outras ficam
  * guardadas e voltam à camada, no lugar, ao salvar. A feição nova ou mudada que não passa fica no desenho até salvar; ao
  * salvar, sai dele (o app avisa).
  * Ao traçar polígono ou linha, cada vértice aparece como um círculo com borda; no polígono, o
- * vértice que faria as bordas se cruzarem é recusado, com um aviso; o arrastado que as cruza volta para onde estava ao soltar. Salvar valida os polígonos novos ou mudados (nucleo/edicao/validar.js, JSTS): com algum inválido, marca o
+ * vértice que faria as bordas se cruzarem é recusado, com um aviso; o arrastado que as cruza volta para onde estava ao soltar. Ao salvar, valida os polígonos novos ou mudados (nucleo/edicao/validar.js, JSTS): com algum inválido, marca o
  * ponto do erro no mapa e pergunta: Voltar a editar ou Salvar assim mesmo.
  * Feições múltiplas (MultiPolygon, MultiLineString, MultiPoint): como as simples; o multipolígono e a multilinha selecionados
  * mostram os vértices de todas as partes, que se movem e se inserem (cada mudança é um passo de desfazer). Ao sair da seleção,
- * aviso se o JSTS achar o multipolígono inválido; o Salvar confere de novo.
+ * aviso se o JSTS achar o multipolígono inválido; ao salvar, confere de novo.
  * Escuta: 'pedir-edicao' (id), 'encerrar-edicao' (sem perguntar), 'ferramenta', 'criar-feicao' (feição GeoJSON),
- * 'atributos' (id, { coluna: valor }), 'excluir-feicao' (id), 'salvar-edicao' (Salvar da
- * tabela; com uma função, a chama depois de salvar), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
+ * 'atributos' (id, { coluna: valor }), 'excluir-feicao' (id), 'salvar-edicao' (excluir a camada
+ * em edição; com uma função, a chama depois de salvar), 'feicao-atual' (a tabela escolheu uma feição: seleciona no desenho). Avisa 'pendente' (há mudança não salva,
  * também em state.pendente) e 'feicao-atual' ({ camada, chave: id do desenho }, ao selecionar no mapa).
  * Recebe: o mapa (mapa/mapa-ol.js) e notify(texto, tipo) (tipo 'dica': orientação ao escolher a ferramenta, que pode estar desligada). Devolve: nada. Avisa 'edicao' (id ou null).
  */
@@ -150,7 +150,7 @@ export function iniciarEdicao(mapa, notify) {
             if (f) selecionar(f.id);
         }
     }
-    const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer'), bSalvar = byId('ferr-salvar');
+    const bExcluir = byId('ferr-excluir'), bDesfazer = byId('ferr-desfazer'), bRefazer = byId('ferr-refazer');
     function botoes() {
         const c = inerte ? null : camada();   // inerte: os botões refletem a camada selecionada, fora da edição
         const consulta = !c && !!(camadaVetorial(state.selecionada) || {}).consulta;   // camada de consulta: o Editar fica inativo e a dica diz por quê
@@ -177,8 +177,6 @@ export function iniciarEdicao(mapa, notify) {
         bDesfazer.disabled = !c || !historico.podeDesfazer();
         bRefazer.disabled = !c || !historico.podeRefazer();
         const pendente = alterada();
-        bSalvar.disabled = !c || !pendente;   // inerte: a camada selecionada não tem o que salvar (a mudança da em edição segue pendente)
-        bSalvar.classList.toggle('pendente', !bSalvar.disabled);
         if (state.pendente !== pendente) { state.pendente = pendente; bus.emit('pendente', pendente); }
     }
 
@@ -397,7 +395,6 @@ export function iniciarEdicao(mapa, notify) {
     });
     bus.on('selecionada', () => { atualizarInercia(); botoes(); });
     bus.on('camadas', () => { if (inerte) desenho.redesenhar(); botoes(); });
-    bSalvar.addEventListener('click', salvar);
     window.addEventListener('beforeunload', (e) => { if (alterada()) { e.preventDefault(); e.returnValue = ''; } });
 
     bus.on('feicao-atual', (a) => {
@@ -626,7 +623,6 @@ export function iniciarEdicao(mapa, notify) {
     document.addEventListener('keydown', (e) => {
         if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.key === 'Delete' && selecionado) excluir(selecionado);
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && state.editando) { e.preventDefault(); salvar(); }
     });
 
     /** Feição nova vinda do centroide: entra na camada em edição, se o tipo couber */

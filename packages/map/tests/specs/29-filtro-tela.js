@@ -3,7 +3,7 @@
  * filtrada" e o botão fica azul, com a dica "Filtro ligado: N regras"; E e OU na ordem; desligar mostra todas e guarda as
  * regras; apagar a última regra desliga e inativa o switch; o filtro volta ao recarregar; em edição o botão fica inativo, o
  * filtro continua e a feição mudada que não passa sai do mapa ao salvar, com aviso, sem sair da camada. */
-const { afirmar, esperarAte, aba, escolher, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, aba, escolher, mapaPronto, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quadrado = (x, y) => ({ type: 'Polygon', coordinates: [[[x, y], [x + 0.001, y], [x + 0.001, y + 0.001], [x, y + 0.001], [x, y]]] });
@@ -115,7 +115,7 @@ module.exports = {
         afirmar.ok(e.linhas === 3 && e.inativo && e.dica === 'Termine a edição para mudar o filtro' && /3 de 5 feições/.test(e.resumo), 'em edição: 3 no desenho, botão inativo: ' + JSON.stringify(e));
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('atributos', state.rascunho[0].id, { hectares: 80 }); });
         afirmar.igual((await estado()).linhas, 3, 'mudada e ainda não salva: continua na tabela');
-        await page.click('#tabela-salvar');
+        await salvarEdicao(page);
         await page.waitForTimeout(400);
         const aviso = await page.evaluate(() => document.getElementById('toast').innerText);
         afirmar.ok(/não passa no filtro/.test(aviso), 'aviso ao salvar: ' + aviso);

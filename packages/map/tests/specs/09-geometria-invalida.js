@@ -1,7 +1,7 @@
 /* Geometria inválida (Chromium): validação dos polígonos (nucleo/edicao/validar.js: polígono em 8, anel com laço, poucos
  * vértices); ao traçar, um círculo em cada vértice e o vértice que cruzaria as bordas recusado; ao salvar, a janela com o
  * motivo e o ponto do erro marcado, Voltar a editar e Salvar assim mesmo. */
-const { afirmar, tocarFerramenta } = require('../lib');
+const { afirmar, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 module.exports = {
@@ -61,7 +61,7 @@ module.exports = {
         });
         await oito();
         afirmar.igual((await estado()).n, 2, 'polígono em 8 entra no desenho');
-        await page.click('#ferr-salvar');
+        await salvarEdicao(page);
         await page.waitForSelector('.pergunta-dialog[open]');
         const texto = await page.innerText('.pergunta-dialog[open]');
         afirmar.ok(/Polígono inválido/.test(texto) && /"Oito": as bordas se cruzam/.test(texto) && /Salvar assim mesmo/.test(texto) && /Voltar a editar/.test(texto) && !/Corrigir/.test(texto), 'janela com o motivo: ' + texto.replace(/\s+/g, ' '));
@@ -69,10 +69,10 @@ module.exports = {
         await page.click('.pergunta-dialog[open] .br-button:has-text("Voltar a editar")');
         await page.waitForTimeout(200);
         let e = await estado();
-        afirmar.ok(e.salvas === 0 && e.marcas === 1 && !(await page.isDisabled('#ferr-salvar')), 'voltar a editar: nada gravado, o erro continua marcado');
+        afirmar.ok(e.salvas === 0 && e.marcas === 1 && await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.pendente), 'voltar a editar: nada gravado, o erro continua marcado');
 
         // Salvar assim mesmo grava a geometria inválida
-        await page.click('#ferr-salvar');
+        await salvarEdicao(page);
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button:has-text("Salvar assim mesmo")');
         await page.waitForTimeout(300);

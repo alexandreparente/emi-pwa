@@ -1,7 +1,7 @@
 /* Aderência à posição do GPS (Chromium, GPS simulado; Configurações > Desenho, desligada por padrão): ligada, o ponto
  * traçado e o vértice arrastado perto da marca caem na coordenada da leitura; não atrai com a opção desligada, com o GPS
  * desligado, com a leitura antiga ou com precisão pior que 15 m; entre a marca e um vértice, vale o mais próximo. */
-const { afirmar, ligarSelecionar, mapaPronto, tocarFerramenta } = require('../lib');
+const { afirmar, ligarSelecionar, mapaPronto, tocarFerramenta, salvarEdicao } = require('../lib');
 
 const GPS = { latitude: -15.8, longitude: -47.9 };
 // quadrado de ~270 m com o vértice de baixo à esquerda a leste da posição
@@ -92,7 +92,7 @@ module.exports = {
         afirmar.ok(!igual(v, POS), 'ponto vizinho, fora do alcance da marca');
         afirmar.ok(igual(await tracar(22, -30), v), 'mais perto do ponto vizinho: adere a ele');
         afirmar.ok(igual(await tracar(8, -12), POS), 'mais perto da marca: adere à posição');
-        await page.click('#ferr-salvar');
+        await salvarEdicao(page);
         await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
 

@@ -4,7 +4,7 @@
  * sobre a outra deixa o multipolígono inválido (aviso). Excluir vértice marca os vértices das duas partes, apaga o tocado
  * só na parte dele e recusa deixar uma parte com menos de 3 vértices. Numa multilinha, Excluir vértice recusa deixar uma
  * parte com menos de 2 vértices e apaga o vértice do meio. */
-const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -104,7 +104,7 @@ module.exports = {
         afirmar.igual((await geom()).coordinates.map(p => p[0].length), [4, 4], 'vértice apagado na parte B');
         await page.click('#ferr-desfazer'); await page.waitForTimeout(300);
         afirmar.igual((await geom()).coordinates.map(p => p[0].length), [4, 5], 'Desfazer volta o vértice');
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
 
         // multilinha: Excluir vértice (ferramenta), recusa parte com menos de 2 vértices
         await tocarFerramenta(page, 'editar');

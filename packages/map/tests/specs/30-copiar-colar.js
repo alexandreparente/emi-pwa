@@ -45,12 +45,12 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 4);
         afirmar.ok(await page.evaluate(() => [...document.querySelectorAll('.camada-item[data-camada]')].some(e => /lote \(seleção\)/.test(e.innerText))), 'Criar camada da seleção (caixa): "lote (seleção)"');
 
-        // na edição, Copiar feição (logo abaixo de Salvar) copia a feição selecionada no desenho
+        // na edição, Copiar feição (logo abaixo de Editar) copia a feição selecionada no desenho
         await page.click('.camada-item:has-text("lote"):not(:has-text("seleção")) .queue-item-name');
         await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         const v = await page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id));
-        afirmar.igual(v.slice(v.indexOf('ferr-salvar'), v.indexOf('ferr-salvar') + 5), ['ferr-salvar', 'ferr-copiar', 'ferr-colar', 'ferr-desfazer', 'ferr-refazer'], 'na edição: Salvar, Copiar, Colar, Desfazer e Refazer');
+        afirmar.igual(v.slice(v.indexOf('ferr-editar'), v.indexOf('ferr-editar') + 5), ['ferr-editar', 'ferr-copiar', 'ferr-colar', 'ferr-desfazer', 'ferr-refazer'], 'na edição: Editar, Copiar, Colar, Desfazer e Refazer');
         await ligarSelecionar(page);
         await page.mouse.click(...meio);
         await page.waitForTimeout(300);

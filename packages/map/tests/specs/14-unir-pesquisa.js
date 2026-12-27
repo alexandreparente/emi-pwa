@@ -4,7 +4,7 @@
  * multipolígono (uma linha da tabela, área somada), que se seleciona no mapa, se divide, se separa e tem Excluir vértice ativo,
  * se salva e volta à edição; ao abrir de novo, a primeira camada vem selecionada; os avisos ficam pequenos no canto do
  * mapa, sem receber cliques (o erro, em vermelho); em tela pequena, a pesquisa cabe entre o ☰ e a caixa de ferramentas. */
-const { afirmar, ligarSelecionar, aba, mapaPronto, tocarFerramenta } = require('../lib');
+const { afirmar, ligarSelecionar, aba, mapaPronto, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
@@ -117,7 +117,7 @@ module.exports = {
         afirmar.igual((await estado()).rascunho.length, 3, 'desfazer a união');
         await page.click('#ferr-refazer'); await page.waitForTimeout(300);
         afirmar.igual((await estado()).rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'refazer a união');
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
         afirmar.igual((await estado()).feicoes, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'salvo na camada');
         await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));

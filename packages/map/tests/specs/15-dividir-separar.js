@@ -9,7 +9,7 @@
  * nela não desfaz o multipolígono (a parte intacta fica igual, com o pedaço maior), só o pedaço menor sai; Salvar grava assim. A caixa de ferramentas (com o botão novo)
  * cabe sem rolar em 1440×900 (fora e dentro da edição) e em 375×740; com mais botões que a altura (1440×600 na edição), rola
  * com a borda de baixo esmaecida. */
-const { afirmar, ligarSelecionar, tocarFerramenta } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -104,7 +104,7 @@ module.exports = {
         afirmar.igual((await estado()).rascunho, ['MultiPolygon3:Gleba:G1'], 'desfazer duas vezes junta de novo');
         await page.click('#ferr-refazer'); await page.waitForTimeout(300);
         afirmar.igual((await estado()).rascunho, ['MultiPolygon2:Gleba:G1', 'Polygon:Gleba:G1'], 'refazer a separação');
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
 
         // multilinha: Dividir parte só a linha cruzada
         await tocarFerramenta(page, 'editar');
@@ -163,7 +163,7 @@ module.exports = {
         afirmar.igual(depois.intacta, antes, 'a parte não atravessada fica igual, na mesma posição');
         afirmar.ok(depois.fica > depois.sai * 2, `fica o pedaço maior (${Math.round(depois.fica)} m² contra ${Math.round(depois.sai)} m²)`);
         afirmar.ok(/O maior pedaço ficou na feição original, com a parte não atravessada\./.test(await toast()), 'aviso: ' + await toast());
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
         const gravada = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.find(x => x.nome === 'dupla').feicoes.map(f => f.geometry.type + (f.geometry.coordinates.length)));
         afirmar.igual(gravada, ['MultiPolygon2', 'Polygon1'], 'Salvar grava o multipolígono de duas partes e o pedaço');
         afirmar.igual(erros, [], 'sem erros no console');

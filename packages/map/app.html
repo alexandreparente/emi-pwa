@@ -115,9 +115,9 @@
 <button aria-controls="identificar" aria-label="Identificar feição" aria-pressed="false" class="ferramenta" disabled="" id="identificar-abrir" title="Identificar feição" type="button"><span aria-hidden="true" class="icone icone-circle-info"></span></button>
 </div>
 <section aria-labelledby="identificar-titulo" class="tabela identificar" hidden="" id="identificar">
-<div class="identificar-cabeca">
 <h3 class="tabela-titulo" id="identificar-titulo">Identificar feição</h3>
-<button aria-label="Editar" class="ferramenta" disabled="" id="identificar-editar" title="Editar campos" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<div aria-label="Ações da feição" class="tabela-botoes" role="toolbar">
+<button aria-label="Editar" aria-pressed="false" class="ferramenta" disabled="" id="identificar-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 </div>
 <p class="identificar-vazio" id="identificar-vazio">Escolha uma feição da camada selecionada com Selecionar para ver os campos dela.</p>
 <div class="tabela-atributos" hidden="" id="identificar-quadro">
@@ -410,7 +410,7 @@
 <ul>
 <li>Abaixo da lista há dois botões, um exclui o outro: <strong>Tabela de atributos</strong> <span aria-hidden="true" class="icone icone-table"></span> e <strong>Identificar feição</strong> <span aria-hidden="true" class="icone icone-circle-info"></span>. Ligado (azul cheio), o botão mostra o seu painel; tocado de novo, desliga e o painel some. Ligar um desliga o outro. Os dois ficam inativos até que uma camada vetorial (polígono, linha ou ponto) seja selecionada na lista; enquanto isso, um aviso abaixo da lista lembra o que falta.</li>
 <li>Com a <strong>Tabela de atributos</strong> ligada, aparece a tabela da camada selecionada na lista (o nome dela fica no título); selecionar outra camada troca a tabela. Sem camada selecionada, ou com uma camada de imagem ou a trilha, o botão fica inativo.</li>
-<li><strong>Identificar feição</strong> mostra os campos da feição escolhida com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> (ou na tabela), como o Identificar feições do QGIS: uma linha por campo, o nome à esquerda e o valor à direita (Nome, Observação e as colunas), e as medidas, só para ler. O botão <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span> liga a edição da camada (se ainda não está em edição) e abre os valores para digitar; ele vira <strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span>, que grava na feição e salva a camada. Se a edição foi ligada por ele, ela termina ao salvar; se a camada já estava em edição, continua.</li>
+<li><strong>Identificar feição</strong> mostra os campos da feição escolhida com <strong>Selecionar</strong> <span aria-hidden="true" class="icone icone-arrow-pointer"></span> (ou na tabela), como o Identificar feições do QGIS: uma linha por campo, o nome à esquerda e o valor à direita (Nome, Observação e as colunas), e as medidas, só para ler. O botão <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na barra acima dos campos, liga e desliga a edição da camada, como o da tabela e o da barra de ferramentas. Com a camada em edição, os valores da feição escolhida já aparecem em campos: digite e saia do campo (ou tecle Enter).</li>
 
 <li>Uma linha por feição: nº, nome, observação, as colunas (as do arquivo carregado e as criadas) e, só para ler, as medidas (área e perímetro do polígono, comprimento da linha, nas unidades das Configurações). Camadas grandes aparecem em páginas de 100 linhas (setas abaixo da tabela).</li>
 <li>Toque numa linha para escolher a feição: ela fica destacada no mapa (selecionada, na camada em edição). <strong>Enquadrar feição</strong> <span aria-hidden="true" class="icone icone-expand"></span> leva o mapa até ela. Escolher uma feição no mapa com <strong>Selecionar</strong> marca a linha dela (e vai à página dela).</li>

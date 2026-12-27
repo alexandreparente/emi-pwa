@@ -361,8 +361,7 @@
 .card-camadas .tabela-abrir-linha,
 .card-camadas .tabela-titulo,
 .card-camadas .tabela-botoes,
-.card-camadas .tabela-paginas,
-.card-camadas .identificar-cabeca {
+.card-camadas .tabela-paginas {
     flex-shrink: 0;
 }
 
@@ -1020,20 +1019,8 @@
     font-weight: var(--ui-peso-semi);
 }
 
-/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela; título e o botão Editar/Salvar numa linha; os campos
+/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela, com o título e a barra de botões dela; os campos
    numa coluna, como o Identificar feições do QGIS (nome à esquerda, valor à direita) */
-.identificar-cabeca {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-espaco-2);
-}
-
-.identificar-cabeca .tabela-titulo {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-}
-
 .identificar-vazio {
     margin: var(--ui-espaco-3) 0 0;
     font-size: var(--ui-fonte-sm);

@@ -87,6 +87,8 @@ export function iniciarEdicao(mapa, notify) {
     // feições que o filtro da camada tira do desenho: { f (feição da camada), i (posição na camada) }; voltam no lugar ao salvar
     let ocultas = [];
     let ultimoId = 0;
+    // id no desenho → posição na camada salva: ao terminar a edição, a feição escolhida continua escolhida
+    let posicoes = new Map();
 
     // --- as feições do desenho: as do mapa (desenho.feicoes, na ordem da camada) vistas como GeoJSON
     const lidas = new WeakMap();   // feição do mapa → { g, revisao, geometry }, para não converter a cada consulta o que não mudou
@@ -244,6 +246,7 @@ export function iniciarEdicao(mapa, notify) {
         ocultas = aceitas.map((f, i) => ({ f, i })).filter(x => !passa(x.f));
         state.ocultasEdicao = ocultas.length;
         const ids = adicionar(visiveis.map(f => novaFeicao(f.geometry, f.properties)));
+        posicoes = new Map(ids.map((d, k) => [d, c.feicoes.indexOf(visiveis[k])]));
         // a feição escolhida na tabela (pela posição na camada) continua escolhida, agora pelo id no desenho
         const a = state.feicaoAtual, antes = a && a.camada === id && typeof a.chave === 'number' ? ids[visiveis.indexOf(c.feicoes[a.chave])] || null : null;
         if (a && a.camada === id) { state.feicaoAtual = null; bus.emit('feicao-atual', null); }
@@ -259,6 +262,7 @@ export function iniciarEdicao(mapa, notify) {
     }
 
     function terminar() {
+        const a = state.feicaoAtual, era = a && a.camada === state.editando && NAVEGACAO.includes(state.ferramenta) ? { camada: a.camada, chave: posicoes.get(a.chave) } : null;
         desselecionar();
         anunciar(null);
         limparErros();
@@ -274,6 +278,8 @@ export function iniciarEdicao(mapa, notify) {
         definirFerramenta(state.ferramenta === 'selecionar' ? 'selecionar' : 'pan');   // fora da edição, só 'pan' (Selecionar desligado) e Selecionar
         bus.emit('edicao', null);
         bus.emit('rascunho', []);
+        // com uma ferramenta de edição em uso, a escolha acaba com ela
+        if (era && era.chave !== undefined) { state.feicaoAtual = era; bus.emit('feicao-atual', era); }
     }
 
     /** Polígonos novos ou mudados desde o último Salvar que são inválidos: [{ f, erro }] */
@@ -315,6 +321,7 @@ export function iniciarEdicao(mapa, notify) {
         const sairam = vis.filter((f, k) => !passa(lista[k]));
         bus.emit('salvar-camada', c.id, todas, alterada());
         ocultas = todas.map((f, i) => ({ f, i })).filter(x => !passa(x.f));
+        posicoes = new Map(vis.map((f, k) => [f.id, todas.indexOf(lista[k])]).filter((x, k) => passa(lista[k])));
         state.ocultasEdicao = ocultas.length;
         if (sairam.length) {
             desselecionar();

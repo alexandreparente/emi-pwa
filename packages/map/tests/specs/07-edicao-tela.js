@@ -322,7 +322,7 @@ module.exports = {
         afirmar.ok(!(await page.$('#tabela .col-marcar, #tabela .tabela-marcar')), 'sem a coluna de marcar linhas');
         await page.click('#tabela-editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga a edição, Salvar grava
+        // Identificar feição: no lugar da tabela (um botão desliga o outro), os campos numa coluna; Editar liga e desliga a edição
         await aba(page, 'identificar');
         afirmar.ok(await page.isHidden('#tabela') && await page.isVisible('#identificar') && await page.evaluate(() => !document.querySelector('.painel-aba[data-parte="tabela"]').classList.contains('ativa')
             && document.querySelector('.painel-aba[data-parte="identificar"]').classList.contains('ativa')), 'aba Identificar: no lugar da tabela');
@@ -342,10 +342,11 @@ module.exports = {
         afirmar.ok(id1.slice(0, 3).every(x => x[1].startsWith('campo:')) && !id1[3][1].startsWith('campo:'), 'Editar: campos editáveis, medidas só leitura');
         await page.fill('#identificar-corpo .tabela-campo[data-coluna="matricula"]', '7,5');
         await page.click('#identificar-editar');
+        await page.click('.pergunta-dialog[open] .br-button.primary');   // Salvar a edição?
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         const salvoId = await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.camadas.find(c => c.nome === 'Lotes A').feicoes[1].properties.matricula; });
         id1 = await ident();
-        afirmar.ok(salvoId === 7.5 && id1[2][1] === '7,5', 'Salvar grava na feição, sai da edição que ligou e volta à leitura: ' + JSON.stringify(id1));
+        afirmar.ok(salvoId === 7.5 && id1[2][1] === '7,5', 'Salvar grava na feição, termina a edição e volta à leitura, com a mesma feição: ' + JSON.stringify(id1));
         await aba(page, 'tabela');
         afirmar.ok(await page.isVisible('#tabela') && await page.isHidden('#identificar'), 'aba Tabela: no lugar do Identificar');
         await aba(page, 'camadas');

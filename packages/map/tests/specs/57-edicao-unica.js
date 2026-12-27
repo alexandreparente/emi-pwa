@@ -28,9 +28,20 @@ module.exports = {
         await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
         await escolher(0);
         await aba(page, 'tabela');
+        await page.mouse.move(700, 400);
+        await page.waitForTimeout(250);   // a transição do fundo
+        const fundo = (id) => page.evaluate((i) => getComputedStyle(document.getElementById(i)).backgroundColor, id);
+        // o amarelo da linha da camada em edição (não selecionada na lista), nos três botões
+        const amarelo = await page.evaluate(() => { const d = document.createElement('div'); d.style.background = 'var(--ui-aviso-fundo)'; document.body.append(d);
+            const cor = getComputedStyle(d).backgroundColor; d.remove(); return cor; });
+        afirmar.igual([await fundo('ferr-editar'), await fundo('tabela-editar')], [amarelo, amarelo], 'Editar em amarelo translúcido na barra e na tabela');
         afirmar.ok(await ligado('tabela-editar') === 'true' && await page.isVisible('#tabela .tabela-campo'), 'tabela em edição');
         await aba(page, 'identificar');
         afirmar.ok(await ligado('identificar-editar') === 'true' && await page.inputValue(NOME) === 'A', 'Identificar em edição, sem outro toque');
+
+        await page.mouse.move(700, 400);
+        await page.waitForTimeout(250);
+        afirmar.igual(await fundo('identificar-editar'), amarelo, 'Editar em amarelo translúcido em Identificar');
 
         // o campo entra ao sair dele, também quando outra feição é escolhida com ele aberto; desfazer volta o valor no painel
         await page.click(NOME);
@@ -57,6 +68,7 @@ module.exports = {
             && /feição 2$/.test(await page.innerText('#identificar-titulo')), 'todos fora da edição; os valores voltam à leitura');
 
         // ligar no Identificar liga também a barra de ferramentas e a tabela
+        afirmar.ok(await fundo('ferr-editar') !== amarelo, 'fora da edição, sem o amarelo');
         await page.click('#identificar-editar');
         await page.waitForSelector(NOME);
         afirmar.igual(await ligado('ferr-editar'), 'true', 'barra de ferramentas em edição');

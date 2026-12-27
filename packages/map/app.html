@@ -117,7 +117,7 @@
 <section aria-labelledby="identificar-titulo" class="tabela identificar" hidden="" id="identificar">
 <h3 class="tabela-titulo" id="identificar-titulo">Identificar feição</h3>
 <div aria-label="Ações da feição" class="tabela-botoes" role="toolbar">
-<button aria-label="Editar" aria-pressed="false" class="ferramenta" disabled="" id="identificar-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Editar" aria-pressed="false" class="ferramenta botao-editar" disabled="" id="identificar-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 </div>
 <p class="identificar-vazio" id="identificar-vazio">Escolha uma feição da camada selecionada com Selecionar para ver os campos dela.</p>
 <div class="tabela-atributos" hidden="" id="identificar-quadro">
@@ -129,7 +129,7 @@
 <section aria-labelledby="tabela-titulo" class="tabela" hidden="" id="tabela">
 <h3 class="tabela-titulo" id="tabela-titulo">Tabela</h3>
 <div aria-label="Ações da tabela" class="tabela-botoes" role="toolbar">
-<button aria-label="Editar" aria-pressed="false" class="ferramenta" id="tabela-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Editar" aria-pressed="false" class="ferramenta botao-editar" id="tabela-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 <button aria-label="Salvar" class="ferramenta" id="tabela-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <span class="ferramenta-sep" role="separator"></span>
 <button aria-label="Enquadrar feição" class="ferramenta" id="tabela-enquadrar" title="Enquadrar feição" type="button"><span aria-hidden="true" class="icone icone-expand"></span></button>
@@ -208,7 +208,7 @@
 <button aria-label="Gravar trilha" aria-pressed="false" class="botao-ferramenta" id="ferr-trilha" title="Gravar trilha" type="button"><span aria-hidden="true" class="icone icone-route"></span></button>
 </div>
 <div aria-label="Edição" class="ferramenta-grupo" data-icone="edit" hidden="" id="grupo-edicao" role="group">
-<button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta" id="ferr-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
+<button aria-label="Editar a camada selecionada" aria-pressed="false" class="botao-ferramenta botao-editar" id="ferr-editar" title="Editar camada" type="button"><span aria-hidden="true" class="icone icone-edit"></span></button>
 <button aria-label="Salvar" class="botao-ferramenta" id="ferr-salvar" title="Salvar" type="button"><span aria-hidden="true" class="icone icone-floppy-disk"></span></button>
 <button aria-label="Copiar feição" class="botao-ferramenta" disabled="" id="ferr-copiar" title="Copiar feição" type="button"><span aria-hidden="true" class="icone icone-clone"></span></button>
 <button aria-label="Colar feição" class="botao-ferramenta" disabled="" id="ferr-colar" title="Colar feição" type="button"><span aria-hidden="true" class="icone icone-paste"></span></button>
@@ -338,7 +338,7 @@
 <section>
 <h3>Editar uma camada</h3>
 <ul>
-<li>Selecione a camada na lista e toque em <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na barra de ferramentas <strong>Edição</strong>: as feições dela passam ao desenho (em laranja, ou na cor escolhida em Configurações > Desenho) e as ferramentas de edição da barra ficam ativas (Salvar, Copiar feição, Colar feição, Desfazer, Refazer, desenho, Dividir feições, Mesclar feições, Separar feições, Separar feições sobrepostas, Excluir vértice e Excluir feição). Sem camada em edição, elas ficam inativas (Selecionar continua valendo). Uma camada nova, ou a edição começada pela tabela, mostra a barra Edição. Só uma camada é editada por vez.</li>
+<li>Selecione a camada na lista e toque em <strong>Editar</strong> <span aria-hidden="true" class="icone icone-edit"></span>, na barra de ferramentas <strong>Edição</strong>: as feições dela passam ao desenho (em laranja, ou na cor escolhida em Configurações > Desenho) e as ferramentas de edição da barra ficam ativas (Salvar, Copiar feição, Colar feição, Desfazer, Refazer, desenho, Dividir feições, Mesclar feições, Separar feições, Separar feições sobrepostas, Excluir vértice e Excluir feição). Sem camada em edição, elas ficam inativas (Selecionar continua valendo). Uma camada nova, ou a edição começada pela tabela, mostra a barra Edição. Só uma camada é editada por vez. Enquanto a camada está em edição, os botões Editar (o da barra, o da tabela e o de Identificar feição) ficam com o fundo amarelo, como a linha dela na lista.</li>
 <li><strong>Outra camada selecionada durante a edição:</strong> ao selecionar outra camada na lista, a camada em edição continua em edição (o desenho, as mudanças não salvas e o Desfazer ficam), mas não responde: fica com a cor da camada, suas feições não se selecionam nem se movem, e a linha dela na lista avisa <strong>mudanças não salvas</strong>. Editar e as ferramentas passam a valer para a camada selecionada: no mapa, só as feições dela se selecionam (também as que estão por baixo da camada em edição), e Editar pergunta se salva a camada em edição e passa a editar a selecionada. Ao selecionar de novo a camada em edição, as ferramentas de edição voltam, com a feição que estava selecionada.</li>
 <li><strong>Salvar</strong> <span aria-hidden="true" class="icone icone-floppy-disk"></span> (Ctrl+S) grava as mudanças na camada; o botão fica destacado enquanto houver mudança não salva. Para terminar, toque de novo em Editar: se houver mudança não salva, o aplicativo pergunta se deve salvar.</li>
 <li><strong>Polígono</strong> <span aria-hidden="true" class="icone icone-draw-polygon"></span>: toque nos vértices e, para fechar, no primeiro. <strong>Linha</strong> <span aria-hidden="true" class="icone icone-vector-line"></span>: toque no último vértice para terminar. <strong>Ponto</strong> <span aria-hidden="true" class="icone icone-map-pin"></span>: um toque. Só fica ativa a ferramenta do tipo da camada. A barra mostra só o botão de desenho do tipo da camada; na camada mista, os três.</li>

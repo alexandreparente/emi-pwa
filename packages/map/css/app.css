@@ -315,6 +315,23 @@
     border-color: var(--ui-aviso-borda);
 }
 
+/* Editar com a camada em edição (barra de ferramentas, tabela e Identificar feição): o amarelo translúcido da linha da camada
+   em edição (.camada-em-edicao), com um contorno fino; o ícone e o passar do mouse são os do botão desligado */
+.botao-editar.ativa:not(:disabled) {
+    --ui-flutuante-hover: var(--ui-hover);
+    --ui-flutuante-pressionado: var(--ui-pressionado);
+    background-color: var(--ui-aviso-fundo);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--ui-aviso);
+    color: var(--ui-primaria);
+}
+
+@media (hover: hover) {
+    .botao-editar.ativa:not(:disabled):hover {
+        background-image: linear-gradient(var(--ui-hover), var(--ui-hover));
+    }
+}
+
 /* janela Propriedades */
 .propriedades-corpo {
     display: flex;

@@ -234,6 +234,7 @@ module.exports = {
         await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.pergunta-dialog[open]');
         afirmar.igual(await page.evaluate(() => [...document.querySelectorAll('.pergunta-dialog[open] .br-modal-footer .br-button')].map(b => b.textContent.trim())), ['Descartar alterações', 'Salvar'], 'botões de "Salvar a edição?"');
+        afirmar.igual(await page.innerText('.pergunta-dialog[open] .pergunta-texto'), 'Deseja salvar as alterações na camada "fazenda"?', 'a pergunta, com o nome da camada');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         afirmar.ok((await estado()).editando === 'fazenda' && (await estado()).n === 0, 'fechar a janela (Esc) continua a edição');

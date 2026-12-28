@@ -368,7 +368,7 @@ export function iniciarEdicao(mapa, notify) {
         if (!state.editando) return true;
         if (alterada()) {
             const r = await perguntar({
-                titulo: 'Salvar a edição?', texto: `A camada "${camada().nome}" tem mudanças não salvas. Salvar antes de sair da edição?`,
+                titulo: 'Salvar a edição?', texto: `Deseja salvar as alterações na camada "${camada().nome}"?`,
                 botoes: [{ valor: 'descartar', rotulo: 'Descartar alterações' }, { valor: 'salvar', rotulo: 'Salvar', primario: true }],
             });
             if (!r) return false;   // janela fechada sem escolher: continua editando

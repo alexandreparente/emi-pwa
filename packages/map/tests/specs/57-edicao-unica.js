@@ -66,6 +66,17 @@ module.exports = {
         await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })));
         afirmar.igual(await nomes().then(n => n.camada), ['A', 'B'], 'nada gravado durante a edição');
 
+        // Salvar do rodapé com mudança não salva: GeoJSON e KML saem sem ela, com o aviso
+        const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
+        const FORA = /mudanças não salvas da edição ficaram de fora/;
+        for (const item of ['geojson', 'kml']) {
+            await page.evaluate(() => { document.querySelector('#toast .message-body').textContent = ''; });
+            await page.click('#exportar-btn');
+            const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportar-' + item)]);
+            const conteudo = require('fs').readFileSync(await dl.path(), 'utf8');
+            afirmar.ok(!conteudo.includes('A1') && FORA.test(await toast()), `${item}: sem a mudança, com o aviso: ` + await toast());
+        }
+
         // desligar no Identificar termina a edição em todos, pergunta se salva e mantém a feição escolhida, em leitura
         await page.click('#identificar-editar');
         await page.click('.pergunta-dialog[open] .br-button:text-is("Salvar")');
@@ -73,6 +84,12 @@ module.exports = {
         afirmar.igual(await nomes(), { rascunho: [], camada: ['A1', 'B'], atual: 1 }, 'edição salva, com a feição ainda escolhida');
         afirmar.ok(await ligado('identificar-editar') === 'false' && await ligado('ferr-editar') === 'false' && !(await page.$('#identificar-corpo .tabela-campo'))
             && /feição 2$/.test(await page.innerText('#identificar-titulo')), 'todos fora da edição; os valores voltam à leitura');
+
+        // sem mudança não salva, sem o aviso
+        await page.evaluate(() => { document.querySelector('#toast .message-body').textContent = ''; });
+        await page.click('#exportar-btn');
+        const [salvo] = await Promise.all([page.waitForEvent('download'), page.click('#exportar-geojson')]);
+        afirmar.ok(require('fs').readFileSync(await salvo.path(), 'utf8').includes('A1') && !FORA.test(await toast()), 'edição salva: o arquivo tem a mudança, sem aviso');
 
         // ligar no Identificar liga também a barra de ferramentas e a tabela
         afirmar.ok(await fundo('ferr-editar') !== amarelo, 'fora da edição, sem o amarelo');

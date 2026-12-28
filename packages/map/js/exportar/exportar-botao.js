@@ -8,7 +8,7 @@ import { bus, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado
  * Botão Salvar do rodapé (menu de js/ui/menu-tabela.js): baixa a camada selecionada na lista (state.selecionada) em GeoJSON
  * (nucleo/exportar-regras.js) ou KML (gravar-kml-gpx.js), com as colunas criadas na tabela; numa camada de um tipo só, as geometrias saem como
  * MultiPolygon, MultiLineString ou MultiPoint, e a trilha do GPS em GPX (e, com a trilha selecionada, também em GeoJSON e
- * KML). O nome do arquivo leva o nome da camada e a data. Da camada em edição sai o que foi salvo. Os itens sem o que
+ * KML). O nome do arquivo leva o nome da camada e a data. Da camada em edição sai o que foi salvo, com um aviso se houver mudança não salva. Os itens sem o que
  * exportar ficam inativos, e a dica de cada um diz o que sai. Cada camada baixada se avisa ('salva-em-arquivo', id).
  * Salvar todas: um GeoJSON por camada nova ou alterada (faltaSalvar), com o nome da camada, na pasta escolhida (File System
  * Access API); sem a API (Firefox, Safari, iPhone) ou no app Android (a ponte dele a desliga), baixa um a um. O arquivo que já
@@ -49,17 +49,19 @@ export function iniciarExportar(notify) {
         bTodas.disabled = !state.camadas.some(faltaSalvar);
     }
 
+    const FORA = 'As mudanças não salvas da edição ficaram de fora.';
     function baixar(c, ext, fazer, tipo) {
         if (!c || !c.feicoes.length) { notify('A camada selecionada está vazia.', 'aviso'); return; }
         baixarArquivo(`${nomeArquivo(c.nome)}.${ext}`, fazer(c, medidor()), tipo);
         bus.emit('salva-em-arquivo', c.id);
+        if (state.editando === c.id && state.pendente) notify(FORA, 'aviso');
     }
     const baixarGeoJson = (c) => baixar(c, 'geojson', paraGeoJson, 'application/geo+json');
 
     const contar = (n) => (n === 1 ? '1 camada salva' : `${n} camadas salvas`);
     async function salvarTodas() {
         const lista = state.camadas.filter(faltaSalvar);
-        const pendente = state.pendente ? ' As mudanças não salvas da edição ficaram de fora.' : '';
+        const pendente = state.pendente ? ' ' + FORA : '';
         if (typeof window.showDirectoryPicker !== 'function') {
             for (const c of lista) {
                 baixarArquivo(`${nomeDaCamada(c.nome)}.geojson`, paraGeoJson(c, medidor()), 'application/geo+json');

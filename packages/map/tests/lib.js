@@ -72,17 +72,16 @@ async function libsGeopackage() {
 }
 module.exports.libsGeopackage = libsGeopackage;
 
-/** Mostra uma barra de ferramentas pelo painel, como a pessoa: 'principal' | 'edicao' | 'geo' | 'rotulos' (ui/ferramentas.js) */
-async function barra(page, nome) {
-    if (!(await page.$('.ferramentas-painel.aberta'))) await page.click('#ferramentas-alternar');
-    await page.click(`.ferramentas-coluna[data-barra="${nome}"]`);
+/** Abre um grupo da barra de ferramentas, se estiver fechado: 'principal' | 'edicao' | 'geo' | 'rotulos' (ui/ferramentas.js) */
+async function grupo(page, nome) {
+    if (await page.getAttribute('#abre-' + nome, 'aria-expanded') !== 'true') await page.click('#abre-' + nome);
 }
-module.exports.barra = barra;
+module.exports.grupo = grupo;
 
-/** Toca numa ferramenta (#ferr-<nome>); se a barra dela não estiver à vista, escolhe-a antes no painel */
+/** Toca numa ferramenta (#ferr-<nome>); se o grupo dela estiver fechado, abre-o antes */
 async function tocarFerramenta(page, nome) {
     const id = '#ferr-' + nome;
-    if (!(await page.isVisible(id))) await barra(page, await page.$eval(id, b => { const g = b.closest('.ferramenta-grupo').id.replace('grupo-', ''); return g === 'comum' ? 'principal' : g; }));
+    if (!(await page.isVisible(id))) await grupo(page, await page.$eval(id, b => b.closest('.ferramenta-grupo').id.replace('grupo-', '')));
     await page.click(id);
 }
 module.exports.tocarFerramenta = tocarFerramenta;

@@ -5,9 +5,7 @@
     /* barra de ferramentas: a largura e os botões da barra de zoom, a mesma medida do ☰ e da pesquisa */
     --mapa-caixa-lado: var(--ui-zoom-lado);
     --mapa-caixa-largura: var(--ui-barra-altura);
-    /* do topo do mapa à barra de ferramentas: o botão que abre o painel fica acima dela */
-    --mapa-caixa-topo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-espaco-6));
-    /* da borda direita do mapa ao que fica ao lado da barra de ferramentas e do botão dela */
+    /* da borda direita do mapa ao que fica ao lado da barra de ferramentas */
     --mapa-caixa-recuo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-flutuante-espaco));
 }
 

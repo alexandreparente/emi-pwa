@@ -5,7 +5,7 @@
  * escolhida, com o mapa nela; volta ao recarregar (o arquivo guardado no aparelho); o arquivo sem índice espacial é recusado;
  * remover apaga o arquivo guardado. */
 const path = require('path');
-const { afirmar, esperarAte, aba, barra, mapaPronto } = require('../lib');
+const { afirmar, esperarAte, aba, grupo, mapaPronto } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -53,7 +53,7 @@ module.exports = {
         // Editar inativo, com a dica "Apenas consulta" (sem Habilitar dicas)
         const editar = await page.evaluate(() => { const b = document.getElementById('ferr-editar'); return { inativo: b.disabled, titulo: b.title, sempre: b.hasAttribute('data-dica-sempre') }; });
         afirmar.igual(editar, { inativo: true, titulo: 'Apenas consulta', sempre: true }, 'Editar inativo, dica "Apenas consulta"');
-        await barra(page, 'edicao');
+        await grupo(page, 'edicao');
         await page.hover('#ferr-editar');
         await page.waitForTimeout(600);
         const dica = await page.evaluate(() => { const d = document.querySelector('.dica-tooltip'); return d && !d.hidden ? d.innerText : null; });

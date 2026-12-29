@@ -17,7 +17,7 @@ import { NAVEGACAO, bus, camadaEditavel, camadaPorId, camadaVetorial, definirFer
 /**
  * Edição de uma camada: o botão Editar da caixa de ferramentas (ou bus 'pedir-edicao') põe as feições da camada selecionada na lista no desenho
  * (edicao/desenho-ol.js, com as interações do OpenLayers) e liga a caixa de ferramentas; sem camada em edição o desenho fica
- * vazio e as ferramentas de edição ficam inativas (começar a edição mostra a barra de Edição, ui/ferramentas.js). Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
+ * vazio e as ferramentas de edição ficam inativas (começar a edição abre o grupo Edição, ui/ferramentas.js). Ferramentas: selecionar e editar vértices (mover; inserir pelo ponto do meio), desenhar
  * polígono, linha ou ponto (só o tipo da camada), dividir (nucleo/edicao/dividir.js; linha tracejada), ativo com um
  * polígono ou uma linha selecionados, simples ou múltiplos (só as partes atravessadas se dividem; a original fica com o
  * maior pedaço de cada uma e com as partes intactas, e os outros pedaços viram feições com os atributos copiados), unir (unir.js), ativo
@@ -384,8 +384,8 @@ export function iniciarEdicao(mapa, notify) {
         if (!mesma) comecar(id);
     });
     bus.on('encerrar-edicao', () => { if (state.editando) terminar(); });
-    // outra barra de ferramentas no lugar da de edição (ui/ferramentas.js): a camada continua em edição, sem ferramenta de desenho
-    bus.on('barra-ferramentas', (nome) => { if (nome !== 'edicao' && !NAVEGACAO.includes(state.ferramenta)) definirFerramenta('selecionar'); });
+    // grupo Edição fechado, ou outro aberto (ui/ferramentas.js): a camada continua em edição, sem ferramenta de desenho
+    bus.on('grupo-ferramentas', (nome) => { if (nome !== 'edicao' && !NAVEGACAO.includes(state.ferramenta)) definirFerramenta('selecionar'); });
     bEditar.addEventListener('click', () => {
         // inerte: Editar vale para a camada selecionada (pergunta se salva a em edição e passa a editar a selecionada)
         if (inerte) { if (camadaEditavel(state.selecionada)) bus.emit('pedir-edicao', state.selecionada); return; }

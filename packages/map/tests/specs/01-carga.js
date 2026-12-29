@@ -1,5 +1,5 @@
-/* Carga (Chromium): o app abre sem erros, com o mapa (sem o zoom do Leaflet), a barra de ferramentas Principal em uma
- * coluna, abaixo do botão das barras, a barra de zoom no meio da base do mapa e a janela de Configurações; em tela pequena, a barra lateral se esconde. */
+/* Carga (Chromium): o app abre sem erros, com o mapa (sem o zoom do Leaflet), a barra de ferramentas (grupos fechados) em uma
+ * coluna, na linha da pesquisa, a barra de zoom no meio da base do mapa e a janela de Configurações; em tela pequena, a barra lateral se esconde. */
 const fs = require('fs'), path = require('path');
 const { afirmar, RAIZ, mapaPronto, tocarFerramenta } = require('../lib');
 
@@ -32,9 +32,9 @@ module.exports = {
                 zoomLeaflet: !!document.querySelector('.ol-zoom'), versao: document.querySelector('.brand-sub').textContent,
                 n: botoes.length, coluna: botoes.every(b => Math.abs(b.x - botoes[0].x) < 1), quadrados: botoes.every(b => Math.abs(b.width - b.height) < 1),
                 direita: (() => { const pq = document.getElementById('pesquisa').getBoundingClientRect(), zb = document.querySelector('.mapa-flutuante').getBoundingClientRect(),
-                    zbb = document.querySelector('.mapa-flutuante .toolbar-btn').getBoundingClientRect(), bt = document.getElementById('ferramentas-alternar').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
-                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(bt.right - caixa.right) < 1 && Math.abs(bt.width - caixa.width) < 1 && bt.bottom < caixa.top && zb.right < caixa.left && pq.right < bt.left && Math.abs(pq.left - (m.left + 14)) < 1
-                        && Math.abs(bt.top - pq.top) < 1 && Math.abs(bt.height - pq.height) < 1 && Math.abs(zb.height - pq.height) < 1 && Math.abs(m.bottom - 24 - zb.bottom) < 1 && Math.abs((zb.left + zb.right) / 2 - (m.left + m.right) / 2) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom; })(),
+                    zbb = document.querySelector('.mapa-flutuante .toolbar-btn').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+                    return m.right === innerWidth && Math.abs(caixa.right - (m.right - 14)) < 1 && Math.abs(caixa.width - pq.height) < 1 && zb.right < caixa.left && pq.right < caixa.left && Math.abs(pq.left - (m.left + 14)) < 1
+                        && Math.abs(caixa.top - pq.top) < 1 && Math.abs(zb.height - pq.height) < 1 && Math.abs(m.bottom - 24 - zb.bottom) < 1 && Math.abs((zb.left + zb.right) / 2 - (m.left + m.right) / 2) < 1 && zbb.top > zb.top && zbb.bottom < zb.bottom; })(),
                 pesquisa: (() => { const e = getComputedStyle(document.getElementById('pesquisa'));
                     return { classe: document.getElementById('pesquisa').classList.contains('barra-flutuante'), raio: e.borderTopLeftRadius, lupa: document.getElementById('pesquisa-menu-busca').disabled,
                         nome: document.getElementById('pesquisa-nome').textContent, botaoBase: !!document.getElementById('mapa-base-btn') }; })(),
@@ -52,14 +52,14 @@ module.exports = {
         });
         afirmar.ok(!r.zoomLeaflet, 'sem o controle de zoom do Leaflet');
         afirmar.igual(r.versao, 'Versão ' + v, 'versão no cabeçalho');
-        afirmar.ok(r.n === 5 && r.coluna && r.quadrados && r.direita, 'barra Principal: 5 botões quadrados (com o de ocultar) em uma coluna à direita, abaixo do botão das barras e com a largura dele, e o mapa até a borda; o botão em linha com a pesquisa, com a mesma altura; a barra de zoom no meio da base do mapa');
+        afirmar.ok(r.n === 6 && r.coluna && r.quadrados && r.direita, 'barra de ferramentas: 6 botões quadrados (grupos fechados) em uma coluna à direita, em linha com a pesquisa, e o mapa até a borda; a barra de zoom no meio da base do mapa');
         afirmar.igual(r.pesquisa, { classe: true, raio: '4px', lupa: true, nome: 'Nenhuma camada selecionada', botaoBase: false }, 'barra de pesquisa (.barra-flutuante, cantos de 4 px) sem camada: lupa inativa; sem o botão Mapa base');
         afirmar.ok(r.faixa, 'caixa e barra de zoom: botões do DS sem superfície (sem borda, fundo transparente) dentro de uma barra com o contorno dos cards, flutuando sobre o mapa, sem rolar');
         afirmar.ok(r.titulos, 'cada ferramenta tem dica e nome acessível');
         afirmar.igual(r.ativa, [], 'ao abrir, nenhuma ferramenta ligada (Selecionar desligado: o mapa só se move)');
-        afirmar.igual(r.ordem, ['ferr-selecionar', 'ferr-nova', 'ferr-abrir', 'ferr-trilha', 'ferr-ocultar'], 'barra Principal: Selecionar, Nova camada, Abrir camada, Gravar trilha e Ocultar');
+        afirmar.igual(r.ordem, ['ferr-selecionar', 'abre-principal', 'abre-edicao', 'abre-geo', 'abre-rotulos', 'ferr-trilha'], 'ordem da barra: Selecionar, os grupos Principal, Edição, Geo e Rótulos (fechados) e Gravar trilha');
         afirmar.igual(r.desenho, [], 'sem camada em edição, nenhum botão de desenho');
-        afirmar.igual(r.inativas, [], 'na barra Principal, nenhum botão inativo: ' + r.inativas.join(', '));
+        afirmar.igual(r.inativas, [], 'com os grupos fechados, nenhum botão inativo: ' + r.inativas.join(', '));
         afirmar.ok(!(await page.$('#camada-nome:not(#camada-dialog *)')) && !(await page.$('.sidebar #camada-adicionar')), 'sem os campos de criar camada na barra lateral');
         afirmar.igual(r.base, 'osm', 'mapa base padrão');
         const semCamada = () => page.evaluate(() => ({ tabela: document.getElementById('tabela-abrir').disabled, ident: document.getElementById('identificar-abrir').disabled,
@@ -146,13 +146,13 @@ module.exports = {
         const s = await pg.evaluate(() => {
             const barra = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const mapa = document.getElementById('mapa').getBoundingClientRect(), lateral = document.querySelector('.sidebar');
-            const caixa = document.querySelector('.caixa-ferramentas'), c = caixa.getBoundingClientRect(), base = document.getElementById('pesquisa').getBoundingClientRect(), menu = document.querySelector('.painel-alternar').getBoundingClientRect(), bt = document.getElementById('ferramentas-alternar').getBoundingClientRect();
-            return { caixa: mapa.right === innerWidth && c.right < innerWidth && bt.bottom < c.top && Math.abs(bt.width - c.width) < 1 && Math.abs(bt.top - menu.top) < 1 && base.right < bt.left && base.left > menu.right && Math.abs(base.top - menu.top) < 1 && Math.abs(base.height - menu.height) < 1 && c.bottom < mapa.bottom && barra.right < c.left
+            const caixa = document.querySelector('.caixa-ferramentas'), c = caixa.getBoundingClientRect(), base = document.getElementById('pesquisa').getBoundingClientRect(), menu = document.querySelector('.painel-alternar').getBoundingClientRect();
+            return { caixa: mapa.right === innerWidth && c.right < innerWidth && Math.abs(c.width - menu.width) < 1 && Math.abs(c.top - menu.top) < 1 && base.right < c.left && base.left > menu.right && Math.abs(base.top - menu.top) < 1 && Math.abs(base.height - menu.height) < 1 && c.bottom < mapa.bottom && barra.right < c.left
                     && document.getElementById('caixa-rolagem').scrollHeight <= document.getElementById('caixa-rolagem').clientHeight && !document.getElementById('caixa-alternar'), lateral: getComputedStyle(lateral).visibility,
                 abas: getComputedStyle(document.querySelector('.painel-abas')).display,
                 barraEmbaixo: barra.bottom > mapa.bottom - 40, barraNoMeio: Math.abs((barra.left + barra.right) / 2 - (mapa.left + mapa.right) / 2) < 1 };
         });
-        afirmar.ok(s.caixa, 'tela pequena: barra de ferramentas à direita, abaixo do botão dela, sem rolar; a pesquisa entre o ☰ e o botão, na altura dos dois; zoom sem encostar na caixa; o mapa até a borda');
+        afirmar.ok(s.caixa, 'tela pequena: barra de ferramentas à direita, com a largura do ☰, sem rolar; a pesquisa entre os dois, no mesmo topo; zoom sem encostar na caixa; o mapa até a borda');
         afirmar.igual(s.lateral, 'hidden', 'barra lateral oculta em tela pequena');
         afirmar.igual(s.abas, 'none', 'abas da barra ocultas com ela fechada');
         afirmar.ok(s.barraEmbaixo && s.barraNoMeio, 'barra de zoom no meio da base do mapa');

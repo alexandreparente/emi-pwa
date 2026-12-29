@@ -63,7 +63,7 @@ async function iniciar() {
     await iniciarConfiguracoes(notify, provedores);   // antes do mapa: as preferências dizem o mapa base
     const mapa = criarMapa({ ...provedores, notify });
     initComplementos();
-    iniciarFerramentas(painel);
+    iniciarFerramentas();
     iniciarCamadas(mapa, projeto.camadas, notify);
     iniciarEdicao(mapa, notify);
     iniciarBuffer();

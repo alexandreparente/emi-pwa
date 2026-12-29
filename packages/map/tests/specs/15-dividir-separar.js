@@ -42,7 +42,7 @@ module.exports = {
         await page.waitForTimeout(500);
         await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
-        // na edição (barra de Edição), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
+        // na edição (grupo Edição aberto), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
         // borda de baixo esmaecida até o fim
         await page.waitForTimeout(200);
         afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, na edição: a caixa cabe, sem rolar');
@@ -52,7 +52,6 @@ module.exports = {
         await page.evaluate(() => { const c = document.getElementById('caixa-rolagem'); c.scrollTop = c.scrollHeight; });
         await page.waitForTimeout(100);
         afirmar.ok(!(await caixa()).esmaecida, 'rolada até o fim: sem o esmaecido');
-        afirmar.ok(await page.evaluate(() => { const x = document.getElementById('ferr-ocultar').getBoundingClientRect(); return document.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2).closest('#ferr-ocultar') !== null; }), 'o X fica à vista, fora da rolagem');
         await page.evaluate(() => { document.getElementById('caixa-rolagem').scrollTop = 0; });
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.waitForTimeout(300);

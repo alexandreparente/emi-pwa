@@ -45,6 +45,7 @@ const METODOS = {
     'padrão': {},
     'geodésico, SIRGAS 2000': { metodo: 'elipsoidal', sistema: 'sirgas2000' },
     'geodésico, WGS 84': { metodo: 'elipsoidal', sistema: 'wgs84' },
+    'geodésico, EPSG:4618 (SAD69)': { metodo: 'elipsoidal', sistema: 'outro', defSistema: 'EPSG:4618' },
     'UTM do fuso': { metodo: 'plano', projecao: 'utm' },
     'EPSG:29193 (SAD69 / UTM 23S)': { metodo: 'plano', projecao: 'outra', def: 'EPSG:29193' },
 };

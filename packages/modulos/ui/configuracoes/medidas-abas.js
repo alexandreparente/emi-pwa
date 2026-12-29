@@ -1,7 +1,7 @@
 import { byId } from '#interface/componentes/dom.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { CASAS_MAX, CASAS_PADRAO, casasOk } from '#nucleo/geo/casas-decimais.js';
-import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS, definicaoProjecao } from '#nucleo/geo/medicao.js';
+import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS, definicaoProjecao, definicaoSistema } from '#nucleo/geo/medicao.js';
 import { UNIDADES, unidadesPadrao } from '#nucleo/geo/unidades.js';
 
 /**
@@ -9,7 +9,7 @@ import { UNIDADES, unidadesPadrao } from '#nucleo/geo/unidades.js';
  * editores/configuracoes/montar.js) e o comportamento. O cálculo está em nucleo/geo/medicao.js e os textos, em nucleo/geo/textos.js.
  *
  *   abaCalculos({ nota, buffer })     método e projeção da área e do comprimento, projeção do buffer (só com `buffer`) e função do
- *                                     centroide; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, med-centroide-funcao, med-restaurar
+ *                                     centroide; ids med-<area|comprimento|buffer>-<metodo|sistema|defSistema|projecao|def|msg>, med-centroide-funcao, med-restaurar
  *   abaUnidades({ nota, coordenadas })   formato das coordenadas (`coordenadas`: o padrão do aplicativo), unidades e casas decimais;
  *                                     ids pref-<coordenadas|area|comprimento> e pref-casas-<coordenadas|area|comprimento>
  *   iniciarCalculos({ ler, mudar, buffer }), iniciarUnidades({ ler, mudar })   ligam os campos; devolvem { mostrar }, que os
@@ -18,11 +18,12 @@ import { UNIDADES, unidadesPadrao } from '#nucleo/geo/unidades.js';
  */
 
 /** Blocos de uma medida: método, sistema geodésico (só no geodésico), projeção (só no planimétrico; o Albers só na área) e, em
- *  "Outra", o código EPSG ou a definição proj4 */
+ *  "Outro" e "Outra", o código EPSG ou a definição proj4 */
 const escolha = (qual, titulo) => [
     { sub: titulo },
     { selecao: { id: `med-${qual}-metodo`, rotulo: 'Método', opcoes: Object.entries(METODOS), padrao: MEDICAO_PADRAO[qual].metodo } },
     { selecao: { id: `med-${qual}-sistema`, rotulo: 'Sistema geodésico', opcoes: Object.entries(SISTEMAS), padrao: MEDICAO_PADRAO[qual].sistema, idCampo: `med-${qual}-sistema-campo` } },
+    { campo: { id: `med-${qual}-defSistema`, rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:4618 ou +proj=longlat …', max: 500, idCampo: `med-${qual}-defSistema-campo`, oculto: true } },
     { selecao: { id: `med-${qual}-projecao`, rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_DE[qual]), padrao: MEDICAO_PADRAO[qual].projecao, idCampo: `med-${qual}-projecao-campo` } },
     { campo: { id: `med-${qual}-def`, rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: `med-${qual}-def-campo`, oculto: true } },
     { msg: `med-${qual}-msg` },
@@ -87,7 +88,7 @@ export function iniciarUnidades({ ler, mudar }) {
     return { mostrar };
 }
 
-/** Aba Cálculos: mostra a projeção só no método plano e a definição só em "Outra"; guarda a cada mudança válida (a definição, ao sair
+/** Aba Cálculos: mostra a projeção só no método plano e a definição só em "Outro" e "Outra"; guarda a cada mudança válida (a definição, ao sair
  *  do campo, se o proj4 a aceita; senão, o motivo fica abaixo do campo) */
 export function iniciarCalculos({ ler, mudar, buffer = false }) {
     const QUAIS = ['area', 'comprimento', ...(buffer ? ['buffer'] : [])];   // o buffer não tem método: é sempre plano
@@ -95,7 +96,7 @@ export function iniciarCalculos({ ler, mudar, buffer = false }) {
     function mostrarMedida(qual) {
         const e = ler().medicao[qual];
         if (el(qual, 'metodo')) { el(qual, 'metodo').value = e.metodo; sincronizarSelect(el(qual, 'metodo')); }
-        if (el(qual, 'sistema')) { el(qual, 'sistema').value = e.sistema; sincronizarSelect(el(qual, 'sistema')); }
+        if (el(qual, 'sistema')) { el(qual, 'sistema').value = e.sistema; sincronizarSelect(el(qual, 'sistema')); el(qual, 'defSistema').value = e.defSistema; }
         el(qual, 'projecao').value = e.projecao;
         el(qual, 'def').value = e.def;
         sincronizarSelect(el(qual, 'projecao'));
@@ -104,16 +105,16 @@ export function iniciarCalculos({ ler, mudar, buffer = false }) {
     function visibilidade(qual) {
         const plano = !el(qual, 'metodo') || el(qual, 'metodo').value === 'plano';
         el(qual, 'projecao-campo').hidden = !plano;
-        if (el(qual, 'sistema-campo')) el(qual, 'sistema-campo').hidden = plano;
+        if (el(qual, 'sistema-campo')) { el(qual, 'sistema-campo').hidden = plano; el(qual, 'defSistema-campo').hidden = plano || el(qual, 'sistema').value !== 'outro'; }
         el(qual, 'def-campo').hidden = !plano || el(qual, 'projecao').value !== 'outra';
-        if (el(qual, 'def-campo').hidden) el(qual, 'msg').textContent = '';
+        if (el(qual, 'def-campo').hidden && (!el(qual, 'defSistema-campo') || el(qual, 'defSistema-campo').hidden)) el(qual, 'msg').textContent = '';
     }
     function gravar(qual) {
         visibilidade(qual);
-        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value, sistema: el(qual, 'sistema').value } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
-        if (e.metodo !== 'elipsoidal' && e.projecao === 'outra') {
-            if (!e.def) { el(qual, 'msg').textContent = 'Informe o código EPSG ou a definição proj4.'; return; }
-            try { definicaoProjecao(e.def); el(qual, 'msg').textContent = ''; }
+        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value, sistema: el(qual, 'sistema').value, defSistema: el(qual, 'defSistema').value.trim() } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
+        const digitada = e.metodo === 'elipsoidal' ? e.sistema === 'outro' && [definicaoSistema, e.defSistema] : e.projecao === 'outra' && [definicaoProjecao, e.def];
+        if (digitada) {
+            try { digitada[0](digitada[1]); el(qual, 'msg').textContent = ''; }
             catch (erro) { el(qual, 'msg').textContent = erro.message; return; }
         }
         const atual = ler().medicao;
@@ -130,7 +131,7 @@ export function iniciarCalculos({ ler, mudar, buffer = false }) {
     mostrar();
     QUAIS.forEach(qual => {
         ['metodo', 'sistema', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
-        el(qual, 'def').addEventListener('change', () => gravar(qual));
+        ['defSistema', 'def'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
     });
     byId('med-restaurar').addEventListener('click', () => {
         mudar({ medicao: Object.fromEntries(Object.entries(MEDICAO_PADRAO).map(([k, v]) => [k, { ...v }])) });

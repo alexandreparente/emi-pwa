@@ -6,6 +6,7 @@
  * Coordenadas [lat, lon] em graus. Funções puras.
  *
  *   distanciaM(a, b, nome?) → m       comprimentoM(coords) → m       perimetroM(rings) → m
+ *   elipsoideDe(a, f) → Geodesic de outro elipsoide
  *   elipsoide(nome = 'grs80') → Geodesic: 'grs80' (SIRGAS 2000) ou 'wgs84' (WGS 84)
  */
 /** Semieixo maior e achatamento: GRS80 (SIRGAS 2000) e WGS 84 */
@@ -23,10 +24,17 @@ export function elipsoide(nome = 'grs80') {
     return geod;
 }
 
-/** Distância geodésica (m) entre dois pontos [lat, lon], no elipsoide `nome` (GRS80 por padrão) */
+/** Elipsoide da GeographicLib com o semieixo maior `a` (m) e o achatamento `f` dados (o de um sistema geodésico digitado) */
+export function elipsoideDe(a, f) {
+    const g = globalThis.geodesic;
+    if (!g) throw new Error('Biblioteca geographiclib não carregada');
+    return new g.Geodesic.Geodesic(a, f);
+}
+
+/** Distância geodésica (m) entre dois pontos [lat, lon], no elipsoide `nome` (GRS80 por padrão) ou num já criado (elipsoideDe) */
 export function distanciaM([lat1, lon1], [lat2, lon2], nome) {
     if (lat1 === lat2 && lon1 === lon2) return 0;
-    return elipsoide(nome).Inverse(lat1, lon1, lat2, lon2, globalThis.geodesic.Geodesic.DISTANCE).s12;
+    return (nome && nome.Inverse ? nome : elipsoide(nome)).Inverse(lat1, lon1, lat2, lon2, globalThis.geodesic.Geodesic.DISTANCE).s12;
 }
 
 /** Comprimento (m) de uma linha [[lat, lon], …] */

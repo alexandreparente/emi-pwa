@@ -35,8 +35,11 @@ module.exports = {
         await conferir(['Cálculo de Área Geodésico, SIRGAS 2000'], 'área geodésica; comprimento no padrão não aparece');
         await escolher(page, 'med-area-sistema', 'wgs84');
         await conferir(['Cálculo de Área Geodésico, WGS 84'], 'WGS 84');
+        await escolher(page, 'med-area-sistema', 'outro');
+        await page.evaluate(() => { const c = document.getElementById('med-area-defSistema'); c.value = 'EPSG:4618'; c.dispatchEvent(new Event('change', { bubbles: true })); });
+        await conferir(['Cálculo de Área Geodésico, EPSG:4618'], 'outro sistema geodésico');
         await page.evaluate((l) => { window.__emilayout.st.modelo = { ...window.__emilayout.st.modelo, referencia: window.__emilayout.st.modelo.referencia + '\n' + l }; window.__emilayout.render(); }, ALBERS);
-        await conferir(['Cálculo de Área Geodésico, WGS 84'], 'modelo com a linha fixa de antes');
+        await conferir(['Cálculo de Área Geodésico, EPSG:4618'], 'modelo com a linha fixa de antes');
         afirmar.semErros(erros);
         await page.close();
     }

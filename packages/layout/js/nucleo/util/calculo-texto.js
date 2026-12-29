@@ -1,4 +1,4 @@
-import { MEDICAO_PADRAO } from '#nucleo/geo/medicao.js';
+import { MEDICAO_PADRAO, codigoEpsg } from '#nucleo/geo/medicao.js';
 
 /**
  * O método de cálculo na folha (bloco Dados cartográficos, abaixo do sistema do mapa), conforme Configurações > Cálculos: sempre o da
@@ -8,11 +8,10 @@ const ALBERS = 'Projeção Cônica Equivalente de Albers';
 const SISTEMAS = { sirgas2000: 'SIRGAS 2000', wgs84: 'WGS 84' };
 
 function metodo(e) {
-    if (e.metodo === 'elipsoidal') return 'Geodésico, ' + SISTEMAS[e.sistema];
+    if (e.metodo === 'elipsoidal') return 'Geodésico, ' + (SISTEMAS[e.sistema] || codigoEpsg(e.defSistema) || 'sistema personalizado');
     if (e.projecao === 'albers') return ALBERS;
     if (e.projecao === 'utm') return 'Projeção UTM, SIRGAS 2000';
-    const codigo = /^(?:epsg:)?(\d{4,6})$/i.exec(e.def);
-    return codigo ? 'Projeção EPSG:' + codigo[1] : 'Projeção personalizada';
+    return 'Projeção ' + (codigoEpsg(e.def) || 'personalizada');
 }
 
 /** @returns {string[]} linhas, ex.: ['Cálculo de Área Projeção Cônica Equivalente de Albers'] */

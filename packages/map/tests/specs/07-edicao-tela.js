@@ -62,8 +62,8 @@ module.exports = {
         await page.mouse.click(cx - 100, cy); await page.waitForTimeout(300);
         await page.click('#ferr-unir');
         await page.waitForTimeout(300);
-        const cores = await page.evaluate(() => [...__formas()].map(p => p.getAttribute('stroke')).filter(c => ['#9e9e9e', '#e52207'].includes(c)).sort());
-        afirmar.igual(cores, ['#9e9e9e', '#e52207'], 'em Unir, o polígono escolhido em destaque e o outro acinzentado');
+        const cores = await page.evaluate(() => [...__formas()].map(p => p.getAttribute('stroke')).filter(c => ['#9e9e9e', '#ffff00'].includes(c)).sort());
+        afirmar.igual(cores, ['#9e9e9e', '#ffff00'], 'em Unir, o polígono escolhido em destaque e o outro acinzentado');
         await page.mouse.click(cx + 100, cy); await page.waitForTimeout(500);
         afirmar.ok(!(await page.evaluate(() => [...__formas()].some(p => p.getAttribute('stroke') === '#9e9e9e'))), 'depois de unir, nada acinzentado');
         afirmar.igual((await estado()).n, 1, 'unido');
@@ -279,16 +279,16 @@ module.exports = {
         afirmar.ok(/^\d+,\d+ ha$/.test(await page.innerText('#tabela-corpo .tabela-linha .col-calculada')), 'área na tabela');
         await page.click('#tabela-corpo .tabela-linha:nth-child(1) .col-numero');
         afirmar.igual((await tabela()).atual, 0, 'linha escolhida = feição atual');
-        afirmar.ok(await page.evaluate(() => [...__formas('camada-')].some(p => p.getAttribute('stroke') === '#e52207')), 'feição atual destacada no mapa');
+        afirmar.ok(await page.evaluate(() => [...__formas('camada-')].some(p => p.getAttribute('stroke') === '#ffff00')), 'feição atual destacada no mapa');
         // a cor da feição selecionada (Configurações > Desenho) vale também fora da edição, na hora
         const corSelecao = (c) => page.evaluate((v) => { const i = document.getElementById('des-cor-selecao'); i.value = v; i.dispatchEvent(new Event('input')); return new Promise(ok => setTimeout(ok, 200)); }, c);
         await corSelecao('#00ff00');
         const tracos = await page.evaluate(() => [...__formas('camada-')].map(p => p.getAttribute('stroke')));
-        afirmar.ok(tracos.includes('#00ff00') && !tracos.includes('#e52207'), 'fora da edição, a feição selecionada na cor escolhida: ' + tracos.join());
-        await corSelecao('#e52207');
+        afirmar.ok(tracos.includes('#00ff00') && !tracos.includes('#ffff00'), 'fora da edição, a feição selecionada na cor escolhida: ' + tracos.join());
+        await corSelecao('#ffff00');
         // Enquadrar feição: tocar na linha não move o mapa; o botão (ativo com a feição escolhida) a enquadra
-        // (a feição destacada é o caminho vermelho; o tamanho dele na tela mostra o enquadramento)
-        const destaque = () => page.evaluate(() => { const p = [...__formas('camada-')].find(x => x.getAttribute('stroke') === '#e52207');
+        // (a feição destacada é o caminho amarelo; o tamanho dele na tela mostra o enquadramento)
+        const destaque = () => page.evaluate(() => { const p = [...__formas('camada-')].find(x => x.getAttribute('stroke') === '#ffff00');
             const r = p.getBoundingClientRect(); return Math.round(Math.max(r.width, r.height)); });
         await page.focus('#mapa');
         for (let i = 0; i < 4; i++) { await page.keyboard.press('Minus'); await page.waitForTimeout(350); }

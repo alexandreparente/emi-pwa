@@ -54,7 +54,7 @@ module.exports = {
 
         // multipolígono: um toque numa parte seleciona a feição inteira; mover um vértice de uma parte não muda a outra
         await tocar([-47.893, -15.792]);
-        afirmar.ok(await page.evaluate(() => __formas('desenho').filter(p => p.selecionada && p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#e52207').length === 8), 'os 8 vértices das duas partes à vista');
+        afirmar.ok(await page.evaluate(() => __formas('desenho').filter(p => p.selecionada && p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#ffff00').length === 8), 'os 8 vértices das duas partes à vista');
         const v = await px([-47.891, -15.79]);
         await arrastarPx(v, [v[0] + 20, v[1] - 20]);
         let g = await geometrias();

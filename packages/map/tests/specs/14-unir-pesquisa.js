@@ -102,14 +102,14 @@ module.exports = {
         afirmar.igual(e.rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'separados viram um multipolígono, no lugar do primeiro, com os atributos dele');
         afirmar.ok(/^Multipolígono: [\d,]+ ha/.test(await toast()), 'aviso da união: ' + await toast());
         const sel = () => page.evaluate(() => ({ dividir: document.getElementById('ferr-dividir').disabled, unir: document.getElementById('ferr-unir').disabled, vertice: document.getElementById('ferr-vertice').disabled,
-            separar: document.getElementById('ferr-separar').disabled, vermelho: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#e52207').length),
+            separar: document.getElementById('ferr-separar').disabled, amarelo: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#ffff00').length),
             linhas: document.querySelectorAll('#tabela-corpo tr').length }));
-        afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, vermelho: 1, linhas: 0 }, 'o multipolígono fica selecionado (em vermelho): Unir, Dividir, Separar e Excluir vértice ativos');
+        afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, amarelo: 1, linhas: 0 }, 'o multipolígono fica selecionado (em amarelo): Unir, Dividir, Separar e Excluir vértice ativos');
         await tocar(pts.fora);
-        afirmar.ok(!(await estado()).atual && (await sel()).vermelho === 0, 'tocar fora tira a seleção do multipolígono');
+        afirmar.ok(!(await estado()).atual && (await sel()).amarelo === 0, 'tocar fora tira a seleção do multipolígono');
         await tocar(pts.l2);
         e = await estado();
-        afirmar.ok(e.atual && typeof e.atual.chave === 'string' && (await sel()).vermelho === 1, 'tocar numa parte seleciona o multipolígono: ' + JSON.stringify(e.atual));
+        afirmar.ok(e.atual && typeof e.atual.chave === 'string' && (await sel()).amarelo === 1, 'tocar numa parte seleciona o multipolígono: ' + JSON.stringify(e.atual));
         await aba(page, 'tabela');
         await page.waitForTimeout(300);
         afirmar.igual((await sel()).linhas, 2, 'uma linha da tabela por feição (o multipolígono é uma)');

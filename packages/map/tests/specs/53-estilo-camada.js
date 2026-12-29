@@ -57,7 +57,7 @@ module.exports = {
         await page.mouse.click(pos[0] + 8, pos[1] + 8);
         await esperarAte(page, async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return state.feicaoAtual && state.feicaoAtual.chave === 0; }, { timeout: 5000 });
         const destaque = await cor('ponto', PONTO.coordinates);
-        afirmar.ok(destaque && destaque[0] > 200 && destaque[2] < 60, 'feição escolhida em vermelho, com o símbolo dela: ' + JSON.stringify(destaque));
+        afirmar.ok(destaque && destaque[0] > 200 && destaque[1] > 200 && destaque[2] < 60, 'feição escolhida em amarelo, com o símbolo dela: ' + JSON.stringify(destaque));
 
         const meio = [-34.99, -7.01];
         await mudar('poligono', { 'camada-fill': '#00ff00', 'camada-transp': '0' });

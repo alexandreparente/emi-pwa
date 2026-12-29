@@ -6,12 +6,12 @@
  *   distancia: a distância de toque, em pixels (OpenLayers, Snap e Draw): até onde o toque alcança um vértice, uma
  *              feição, o ponto de fechamento ou o ponto de aderência; uma de DISTANCIAS; padrão, 40
  *   cor:       a cor das feições da camada em edição (#rrggbb); padrão, laranja
- *   corSelecao: a cor da feição selecionada, na edição e fora dela (e da escolhida em Dividir e Mesclar); padrão, vermelho
+ *   corSelecao: a cor da feição selecionada, na edição e fora dela (e da escolhida em Dividir e Mesclar); padrão, amarelo (o do QGIS)
  *   aderenciaGps: o ponto adere também à posição do GPS (edicao/aderencia-gps.js); padrão, desligada
  * Devolve: DESENHO_PADRAO, DISTANCIAS, desenhoPadrao() (uma cópia nova) e sanearDesenho(raw).
  */
 export const DISTANCIAS = [10, 20, 30, 40, 50, 60];
-export const DESENHO_PADRAO = { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#e52207', aderenciaGps: false };
+export const DESENHO_PADRAO = { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#ffff00', aderenciaGps: false };
 
 export const desenhoPadrao = () => ({ ...DESENHO_PADRAO });
 

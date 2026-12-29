@@ -529,7 +529,7 @@ export function iniciarEdicao(mapa, notify) {
      *  Selecionar com a parte separada selecionada */
     function separar(pixel) {
         const i = desenho.parteSob(pixel);
-        if (i < 0) { notify('Toque numa das partes da feição em vermelho.'); return; }
+        if (i < 0) { notify('Toque numa das partes da feição selecionada.'); return; }
         comAlvo((original) => {
             const { parte, resto } = separarParte(original.geometry, i);
             const props = original.properties, lugar = lugarDe(original.id);

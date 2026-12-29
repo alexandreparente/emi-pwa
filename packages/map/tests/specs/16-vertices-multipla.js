@@ -1,5 +1,5 @@
 /* Vértices de feições múltiplas (Chromium). Num multipolígono de duas partes: selecionado, as partes vão para o desenho
- * (em vermelho) e Excluir vértice fica ativo; tocar numa parte e arrastar um vértice dela muda só essa parte (Desfazer
+ * (em amarelo) e Excluir vértice fica ativo; tocar numa parte e arrastar um vértice dela muda só essa parte (Desfazer
  * volta); tocar no ponto do meio de um lado (ou arrastá-lo) insere um vértice; tocar fora recompõe o multipolígono; a parte arrastada
  * sobre a outra deixa o multipolígono inválido (aviso). Excluir vértice marca os vértices das duas partes, apaga o tocado
  * só na parte dele e recusa deixar uma parte com menos de 3 vértices. Numa multilinha, Excluir vértice recusa deixar uma
@@ -21,7 +21,7 @@ module.exports = {
         const geom = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry);
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
-        const vermelhos = () => page.evaluate(() => [...__formas()].filter(p => p.getAttribute('stroke') === '#e52207').length);
+        const amarelos = () => page.evaluate(() => [...__formas()].filter(p => p.getAttribute('stroke') === '#ffff00').length);
         const marcas = () => page.evaluate(() => [...__formas('vertices-excluir')].map(p => {
             const r = p.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2];
         }));
@@ -46,7 +46,7 @@ module.exports = {
         const centroA = [caminho.x + caminho.width * 0.2, caminho.y + caminho.height / 2], centroB = [caminho.x + caminho.width * 0.8, caminho.y + caminho.height / 2];
         afirmar.ok(!(await ativo('ferr-vertice')), 'sem seleção, Excluir vértice inativo');
         await tocar(centroB);
-        afirmar.ok(await ativo('ferr-vertice') && await vermelhos() > 0, 'multipolígono selecionado (partes em vermelho): Excluir vértice ativo');
+        afirmar.ok(await ativo('ferr-vertice') && await amarelos() > 0, 'multipolígono selecionado (partes em amarelo): Excluir vértice ativo');
         afirmar.igual(await page.evaluate(() => __formas('multiplas').length), 0, 'as partes saem do painel das múltiplas e vão para o desenho');
         await page.click('#ferr-vertice');
         await page.waitForTimeout(300);
@@ -77,7 +77,7 @@ module.exports = {
         await page.click('#ferr-desfazer'); await page.waitForTimeout(300);
         // tocar fora recompõe o multipolígono (fora da seleção, sem aviso de inválido)
         await tocar([caminho.x + caminho.width / 2, caminho.y - 80]);
-        afirmar.ok(await vermelhos() === 0 && await page.evaluate(() => __formas('multiplas').length) === 1 && !/inválido/.test(await toast()),
+        afirmar.ok(await amarelos() === 0 && await page.evaluate(() => __formas('multiplas').length) === 1 && !/inválido/.test(await toast()),
             'tocar fora tira a seleção e o multipolígono volta inteiro ao painel das múltiplas');
         afirmar.igual((await geom()).coordinates[1][0].length, 6, 'a mudança continua depois de recompor');
 

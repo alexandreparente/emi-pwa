@@ -94,24 +94,28 @@
 
     <h2 id="novidades">Novidades</h2>
     <section class="app novidades">
-        <h3>EMIMap 0.6.1</h3>
+        <h3>EMIMap 0.7.0</h3>
         <ul>
-            <li>Em tela pequena, o menu Exportar abre por cima da barra de zoom. <a href="guia/emimap/exportar.html">Ver como</a></li>
+            <li><strong>Barra de ferramentas em grupos:</strong> Principal, Edição, Geo e Rótulos, um aberto por vez. <a href="guia/emimap/index.html#tela">Ver como</a></li>
+            <li><strong>Salvar ao terminar a edição:</strong> tocar de novo em Editar pergunta se quer salvar ou descartar as alterações. <a href="guia/emimap/edicao.html#editar">Ver como</a></li>
+            <li><strong>Vértices de qualquer feição:</strong> na camada em edição, mova e insira vértices sem selecionar a feição antes. <a href="guia/emimap/edicao.html#vertices">Ver como</a></li>
+            <li><strong>Salvar todas:</strong> um arquivo para cada camada nova ou alterada, de uma vez. O botão Exportar passou a se chamar Salvar. <a href="guia/emimap/exportar.html#todas">Ver como</a></li>
+            <li><strong>Mais opções no geoprocessamento:</strong> centroide de cada parte, caixa delimitadora orientada e uso só das feições selecionadas. <a href="guia/emimap/geoprocessamento.html">Ver como</a></li>
         </ul>
-        <h3>EMIMap 0.6.0</h3>
+        <h3>EMILayout 0.7.0</h3>
         <ul>
-            <li><strong>Buffer de um lado da linha:</strong> o campo Lados permite escolher esquerda, direita ou ambos. <a href="guia/emimap/geoprocessamento.html#buffer">Ver como</a></li>
-            <li><strong>Aderência à posição do GPS:</strong> o vértice desenhado perto da sua marca fica na coordenada lida. <a href="guia/emimap/edicao.html#aderencia">Ver como</a></li>
-            <li><strong>Tamanho da fonte dos rótulos:</strong> um valor para o nome e um para cada medida. <a href="guia/emimap/rotulos.html#fonte">Ver como</a></li>
-            <li><strong>Abas Cálculos e Unidades:</strong> o método de cada medida e as casas decimais do que aparece na tela. <a href="guia/emimap/calculos.html">Ver como</a></li>
+            <li><strong>Mover o mapa na folha:</strong> clique no mapa e arraste, sem mudar a escala. <a href="guia/emilayout/modelo.html#mover">Ver como</a></li>
         </ul>
-        <h3>EMILayout 0.5.3</h3>
+        <h3>EMIPhoto 0.7.0</h3>
         <ul>
-            <li>Ajuda e textos de Configurações &gt; XYZ atualizados.</li>
+            <li><strong>Ajustar o mapa no relatório:</strong> clique no mapa para mover, aproximar e afastar. <a href="guia/emiphoto/mapas.html#ajustar">Ver como</a></li>
+            <li><strong>Camadas com aparência própria:</strong> mude a ordem, o traço e as cores das camadas sobre os mapas. <a href="guia/emiphoto/mapas.html#kml">Ver como</a></li>
         </ul>
-        <h3>EMILayout 0.5.2</h3>
+        <h3>Nos três aplicativos</h3>
         <ul>
-            <li>Ajuste do título e das posições nos modelos A3 paisagem (1 imagem, lateral) e A4 retrato (2 imagens).</li>
+            <li>A janela Propriedades da camada é a mesma, com a transparência do traço e a do preenchimento separadas.</li>
+            <li>Um arquivo com pontos, linhas e polígonos vira uma camada para cada tipo.</li>
+            <li>Depois da primeira visita, o aplicativo inteiro funciona sem internet.</li>
         </ul>
         <h3>Guia do usuário</h3>
         <ul>
@@ -135,7 +139,7 @@
         </figure>
         <ul>
             <li>Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.</li>
-            <li>Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.</li>
+            <li>Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, que podem ser movidos na folha, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.</li>
             <li>Disponibiliza mapas-base XYZ (OpenStreetMap e outros) e imagens de satélite por meio de serviços STAC, como INPE Brazil Data Cube, AWS Earth Search e Microsoft Planetary Computer. Permite trabalhar com composições de bandas e índices espectrais, como NDVI.</li>
             <li>Exporta documentos em PDF pela impressão do navegador e permite converter o resultado em <strong>GeoPDF</strong>, com georreferenciamento incorporado ao próprio arquivo. O documento pode ser aberto no QGIS e em outros programas de SIG, sem necessidade de arquivos auxiliares.</li>
             <li>Oferece temas visuais editáveis e permite cadastrar itens próprios, como logotipos, cargos, timbres e mapas-base. As definições podem ser salvas e carregadas para continuar o trabalho posteriormente ou em outro computador.</li>
@@ -158,7 +162,7 @@
         <ul>
             <li>Lê fotografias JPEG e extrai dados de GPS e EXIF, como data, direção e altitude.</li>
             <li>Permite montar relatórios em formato A4, com cabeçalho personalizado, timbre, logotipo, dados do processo, textos, fotografias numeradas e legendas.</li>
-            <li>Gera mapas de localização das fotografias, com possibilidade de sobreposição de camadas KML, KMZ, GeoJSON e GPKG.</li>
+            <li>Gera mapas de localização das fotografias, com posição e zoom ajustáveis no próprio relatório e possibilidade de sobreposição de camadas KML, KMZ, GeoJSON e GPKG.</li>
             <li>Permite cadastrar itens próprios, como logotipos, cargos e timbres, além de editar temas visuais.</li>
             <li>Disponibiliza recursos para salvar e carregar definições, permitindo preservar o trabalho e retomá-lo posteriormente ou em outro computador.</li>
         </ul>
@@ -179,21 +183,21 @@
             <h3>EMIMap</h3>
             <a class="botao primario" href="emimap/app.html">Abrir o EMIMap</a>
         </div>
-        <p>Aplicativo de campo (versão 0.6.1): mapa com a posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet.</p>
+        <p>Aplicativo de campo (versão 0.7.0): mapa com a posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet.</p>
         <figure class="mockup">
             <img src="capturas/emimap-mockup.webp" width="2576" height="1438" loading="lazy"
-                 alt="Tela do EMIMap: lista de camadas à esquerda; no centro, uma rota de carro em azul sobre o OpenStreetMap, com a distância e o tempo; à direita, a caixa de ferramentas; ao lado, a mesma rota no celular">
-            <figcaption>Rota calculada no próprio aparelho, sem internet, da posição do GPS a um endereço cadastrado.</figcaption>
+                 alt="Tela do EMIMap: lista de camadas à esquerda; no centro, três áreas com nome e medida, uma estrada e pontos de vistoria sobre o OpenStreetMap; à direita, a barra de ferramentas com o grupo Geo aberto; ao lado, as mesmas camadas no celular">
+            <figcaption>Camadas de polígonos, linha e pontos, com nome e área, e a barra de ferramentas em grupos. Dados fictícios.</figcaption>
         </figure>
         <ul>
             <li>Mostra a posição do GPS, com a precisão, segue o deslocamento e grava trilhas.</li>
             <li>Carrega camadas KML, KMZ, GeoJSON e GPKG, arquivos grandes em FlatGeobuf (consulta) e imagens GeoPDF e GeoTIFF.</li>
             <li>Desenha e corrige polígonos, linhas e pontos, com aderência a vértices, bordas e à posição do GPS.</li>
-            <li>Divide, mescla e separa feições, e cria buffer (de um ou dos dois lados da linha), centroide e caixa delimitadora.</li>
+            <li>Divide, mescla e separa feições, e cria buffer (de um ou dos dois lados da linha), centroide e caixa delimitadora, da camada inteira ou só das feições selecionadas.</li>
             <li>Mede área, perímetro e comprimento por método geodésico ou planimétrico, com unidades e casas decimais à escolha.</li>
             <li>Mostra a tabela de atributos, com pesquisa, filtro e colunas próprias, e rótulos com tamanho de fonte ajustável.</li>
             <li>Traça rotas off-line a partir de arquivos EFRB compilados com dados do OpenStreetMap (OSM), disponibilizados pelo Geofabrik.</li>
-            <li>Exporta o resultado em GeoJSON e KML, e a trilha também em GPX.</li>
+            <li>Salva as camadas em GeoJSON e KML, uma a uma ou todas de uma vez, e a trilha em GPX.</li>
         </ul>
         <p class="guia-link"><a href="guia/emimap/index.html">Guia do EMIMap: passo a passo e vídeos</a></p>
     </section>
@@ -228,13 +232,11 @@
             <li><a href="https://github.com/Hopding/pdf-lib">pdf-lib</a> <span class="licenca">(MIT)</span></li>
             <li><a href="https://github.com/proj4js/proj4js">proj4js</a> <span class="licenca">(MIT)</span></li>
             <li><a href="https://github.com/sql-js/sql.js">sql.js</a> <span class="licenca">(MIT)</span></li>
-            <li><a href="https://openlayers.org/">OpenLayers</a> <span class="licenca">(só o leitor de WKB; BSD de 2 cláusulas)</span></li>
+            <li><a href="https://openlayers.org/">OpenLayers</a> <span class="licenca">(BSD de 2 cláusulas)</span></li>
             <li><a href="https://github.com/mozilla/pdf.js">PDF.js</a> <span class="licenca">(Apache 2.0)</span></li>
             <li><a href="https://geographiclib.sourceforge.io/">GeographicLib</a> <span class="licenca">(MIT)</span></li>
             <li><a href="https://github.com/topojson/topojson-client">topojson-client</a> <span class="licenca">(ISC)</span></li>
             <li><a href="https://github.com/exif-js/exif-js">exif-js</a> <span class="licenca">(MIT)</span></li>
-            <li><a href="https://leafletjs.com/">Leaflet</a> <span class="licenca">(BSD de 2 cláusulas)</span></li>
-            <li><a href="https://github.com/JamesLMilner/terra-draw">Terra Draw</a> <span class="licenca">(MIT)</span></li>
             <li><a href="https://github.com/flatgeobuf/flatgeobuf">FlatGeobuf</a> <span class="licenca">(BSD de 2 cláusulas)</span></li>
             <li><a href="https://github.com/protomaps/PMTiles">pmtiles.js</a> <span class="licenca">(BSD de 3 cláusulas)</span></li>
             <li><a href="https://github.com/danieljvsa/roadgraph-router">roadgraph-router</a> <span class="licenca">(MIT)</span></li>

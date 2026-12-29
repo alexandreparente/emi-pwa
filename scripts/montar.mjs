@@ -42,7 +42,7 @@ const FORA_DA_LISTA = /\.(md|txt|wasm)$|(^|[\\/])(LICENSE[^\\/]*|AUTHORS)$|^sw\.
 
 const args = process.argv.slice(2);
 const dev = args.includes('--dev'), site = dev || args.includes('--site');
-const VERSAO_DEV = '0.7-dev';
+const VERSAO_DEV = '0.8-dev';
 const apps = args.filter(a => !a.startsWith('--'));
 const todos = fs.readdirSync(PACOTES).filter(n => fs.existsSync(path.join(PACOTES, n, 'manifest.webmanifest')));
 for (const a of apps) if (!todos.includes(a)) { console.error(`app desconhecido: ${a} (opções: ${todos.join(', ')})`); process.exit(1); }

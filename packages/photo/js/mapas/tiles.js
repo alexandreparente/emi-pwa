@@ -2,7 +2,6 @@ import { mapEnabled } from './controls.js';
 import { pontosNaVista } from '../nucleo/geo/geo.js';
 import { desenharBase } from './mapa-ol.js';
 import { providerOf, sourceOrder, sourceSig } from '../catalogos/provedores.js';
-import { state } from '../nucleo/aplicativo-estado.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
 
 /** Aviso de falha de rede já exibido? */

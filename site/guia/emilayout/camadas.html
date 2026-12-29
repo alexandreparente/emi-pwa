@@ -28,7 +28,7 @@
         <ul>
             <li><a href="#carregar">Carregar dados vetoriais</a></li>
             <li><a href="#principal">Camada principal e ordem</a></li>
-            <li><a href="#editar">Editar camada</a></li>
+            <li><a href="#editar">Propriedades da camada</a></li>
             <li><a href="#medidas">Medidas e tabela de vértices</a></li>
             <li><a href="#legenda">Colunas da legenda</a></li>
         </ul></li>
@@ -45,7 +45,7 @@
 <h2>Carregar dados vetoriais</h2>
 <ol class="passos">
     <li>Em <strong>1. Dados Vetoriais</strong>, clique em <strong>Carregar KML, KMZ, GeoJSON ou GPKG</strong>.</li>
-    <li>Escolha um ou mais arquivos. Cada um vira uma camada na tabela.</li>
+    <li>Escolha um ou mais arquivos. Cada um vira uma camada na tabela. Um arquivo com pontos, linhas e polígonos vira uma camada para cada tipo.</li>
 </ol>
 <p>Contornos que se cruzam e coordenadas fora dos limites são apontados na hora de carregar.</p>
 <figure><img src="../imagens/emilayout-camadas.webp" width="1920" height="1200" loading="lazy" alt="Cartão Dados Vetoriais com a tabela de camadas, à esquerda, e a prévia do layout, à direita"><figcaption>Cartão 1. Dados Vetoriais.</figcaption></figure>
@@ -58,29 +58,30 @@
     <li>Para trocar a principal, clique na estrela cinza de outra camada.</li>
     <li>As setas mudam só a sobreposição: a camada de cima é desenhada por cima das demais.</li>
     <li><span class="icone icone-trash-can" aria-hidden="true"></span> remove a camada.</li>
+    <li>O desenho ao lado do nome mostra a cor e o traço da camada.</li>
 </ul>
 </section>
 
 <section id="editar">
-<h2>Editar camada</h2>
+<h2>Propriedades da camada</h2>
 <ol class="passos">
-    <li>Clique em <span class="icone icone-edit" aria-hidden="true"></span> na linha da camada.</li>
-    <li>Escolha um <strong>Modelo da camada</strong> ou ajuste o nome, o padrão do traço, as cores, a largura e a transparência.</li>
+    <li>Clique em <span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades da camada</strong>, na linha dela.</li>
+    <li>Escolha um <strong>Modelo da camada</strong> ou ajuste o nome, o padrão e a largura do traço e as cores e a transparência do traço e do preenchimento.</li>
     <li>Marque <strong>Exibir na legenda</strong>, se quiser.</li>
     <li>Clique em <strong>Salvar</strong>.</li>
 </ol>
 <figure><video src="../videos/emilayout-camada-estilo.mp4" poster="../videos/emilayout-camada-estilo.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Mudar o modelo, o nome e o traço de uma camada"></video><figcaption>Mudar o modelo, o nome e o traço de uma camada</figcaption></figure>
-<figure class="janela"><img src="../imagens/emilayout-camada.webp" width="1187" height="1472" loading="lazy" alt="Janela Editar camada, com nome, padrão do traço, cores, transparência e opções de legenda, área e tabela de vértices"><figcaption>Janela Editar camada.</figcaption></figure>
+<figure class="janela"><img src="../imagens/emilayout-camada.webp" width="1192" height="1230" loading="lazy" alt="Janela Propriedades da camada, com nome, padrão do traço, cores, transparência e opções de legenda, área e tabela de vértices"><figcaption>Janela Propriedades da camada.</figcaption></figure>
 </section>
 
 <section id="medidas">
 <h2>Medidas e tabela de vértices</h2>
-<p>Na janela <strong>Editar camada</strong>, duas opções acrescentam informação ao layout. As duas já vêm marcadas na camada principal.</p>
+<p>Na janela <strong>Propriedades da camada</strong>, duas opções acrescentam informação ao layout. As duas já vêm marcadas na camada principal.</p>
 <div class="tabela"><table>
 <thead><tr><th scope="col">Geometria</th><th scope="col">Medida</th><th scope="col">Tabela</th></tr></thead>
 <tbody>
 <tr><td>Polígono</td><td>Área</td><td>Vértices</td></tr>
-<tr><td>Linha</td><td>Comprimento</td><td>Ponto inicial</td></tr>
+<tr><td>Linha</td><td>Comprimento, medido sobre o elipsoide</td><td>Ponto inicial</td></tr>
 <tr><td>Ponto</td><td>Quantidade</td><td>Coordenadas</td></tr>
 </tbody></table></div>
 </section>

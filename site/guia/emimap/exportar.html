@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exportar · EMIMap · Guia do usuário</title>
+    <title>Salvar em arquivo · EMIMap · Guia do usuário</title>
     <meta name="description" content="Levar camadas e trilhas para outro programa ou aparelho.">
     <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
     <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
@@ -15,7 +15,7 @@
 <header>
     <div class="conteudo">
         <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
-        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Exportar</h1>
+        <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Salvar em arquivo</h1>
         <p class="resumo">Levar camadas e trilhas para outro programa ou aparelho.</p>
         <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
     </div>
@@ -34,9 +34,10 @@
     <li><a href="rota.html">Rota sem internet</a></li>
     <li><a href="calculos.html">Cálculos e unidades</a></li>
     <li><a href="mapa-base.html">Mapa base</a></li>
-    <li><a href="exportar.html" aria-current="page">Exportar</a>
+    <li><a href="exportar.html" aria-current="page">Salvar em arquivo</a>
         <ul>
             <li><a href="#camada">Camada em GeoJSON e em KML</a></li>
+            <li><a href="#todas">Salvar todas</a></li>
             <li><a href="#trilha">Trilha em GPX</a></li>
         </ul></li>
 </ul></details></nav>
@@ -47,27 +48,36 @@
 <div>
 <ol class="passos">
     <li>Selecione a camada na lista.</li>
-    <li>Toque em <span class="icone icone-file-export" aria-hidden="true"></span> <strong>Exportar</strong>, no rodapé.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>, no rodapé.</li>
     <li>Escolha <strong>Camada em GeoJSON</strong> ou <strong>Camada em KML</strong>.</li>
 </ol>
 </div>
-<figure class="celular"><video src="../videos/emimap-exportar.mp4" poster="../videos/emimap-exportar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Exportar a camada em GeoJSON"></video><figcaption>Exportar a camada em GeoJSON</figcaption></figure>
+<figure class="celular"><video src="../videos/emimap-exportar.mp4" poster="../videos/emimap-exportar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Salvar a camada em GeoJSON"></video><figcaption>Salvar a camada em GeoJSON</figcaption></figure>
 </div>
 <ul>
     <li>O arquivo sai em WGS 84, com os atributos, a área, o perímetro e o comprimento.</li>
-    <li>Da camada em edição, sai só o que foi salvo.</li>
+    <li>Da camada em edição, sai só o que já foi salvo na edição. Se algo ficou de fora, o aplicativo avisa.</li>
     <li>A camada sai inteira, mesmo com o filtro ligado.</li>
-    <li>Imagens não se exportam.</li>
+    <li>Imagens não são salvas em arquivo.</li>
 </ul>
+</section>
+
+<section id="todas">
+<h2>Salvar todas</h2>
+<ol class="passos">
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>, no rodapé.</li>
+    <li>Escolha <strong>Salvar todas</strong> e, se o navegador pedir, a pasta.</li>
+</ol>
+<p>Sai um arquivo GeoJSON para cada camada nova ou alterada. Use no fim do dia de campo, para guardar tudo de uma vez.</p>
 </section>
 
 <section id="trilha">
 <h2>Trilha em GPX</h2>
 <ol class="passos">
-    <li>Toque em <span class="icone icone-file-export" aria-hidden="true"></span> <strong>Exportar</strong>.</li>
+    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
     <li>Escolha <strong>Trilha em GPX</strong>. O arquivo leva a data e a hora de cada ponto.</li>
 </ol>
-<p>Para exportar a trilha como linha, selecione-a na lista e escolha GeoJSON ou KML.</p>
+<p>Para salvar a trilha como linha, selecione-a na lista e escolha GeoJSON ou KML.</p>
 </section>
 
 <p class="proximo"><a href="mapa-base.html">← Mapa base</a></p>

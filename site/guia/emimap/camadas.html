@@ -41,7 +41,7 @@
     <li><a href="rota.html">Rota sem internet</a></li>
     <li><a href="calculos.html">Cálculos e unidades</a></li>
     <li><a href="mapa-base.html">Mapa base</a></li>
-    <li><a href="exportar.html">Exportar</a></li>
+    <li><a href="exportar.html">Salvar em arquivo</a></li>
 </ul></details></nav>
 <main id="conteudo">
 <section id="carregar">
@@ -56,11 +56,11 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>No painel, toque em <strong>Carregar camadas</strong> ou, na caixa de ferramentas, em <span class="icone icone-circle-plus" aria-hidden="true"></span> e <span class="icone icone-folder-open" aria-hidden="true"></span> <strong>Abrir arquivo</strong>.</li>
+    <li>No painel, toque em <strong>Carregar camadas</strong> ou, na barra de ferramentas, abra o grupo <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Principal</strong> e toque em <span class="icone icone-folder-open" aria-hidden="true"></span> <strong>Abrir camada</strong>.</li>
     <li>Escolha um ou mais arquivos.</li>
-    <li>A camada entra na lista. Toque em <span class="icone icone-expand" aria-hidden="true"></span> para ir até ela.</li>
+    <li>A camada entra na lista, já selecionada. Toque em <span class="icone icone-expand" aria-hidden="true"></span> para ir até ela.</li>
 </ol>
-<p>Um arquivo com polígonos, linhas e pontos vira uma camada mista.</p>
+<p>Um arquivo com polígonos, linhas e pontos vira uma camada para cada tipo.</p>
 </div>
 <figure class="celular"><video src="../videos/emimap-carregar.mp4" poster="../videos/emimap-carregar.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Carregar um arquivo GeoJSON com três áreas"></video><figcaption>Carregar um arquivo GeoJSON com três áreas</figcaption></figure>
 </div>
@@ -69,9 +69,9 @@
 <section id="nova">
 <h2>Nova camada</h2>
 <ol class="passos">
-    <li>Toque em <span class="icone icone-circle-plus" aria-hidden="true"></span> <strong>Adicionar camada</strong> e em <span class="icone icone-file-circle-plus" aria-hidden="true"></span> <strong>Nova camada</strong>.</li>
+    <li>Abra o grupo <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Principal</strong> e toque em <span class="icone icone-file-circle-plus" aria-hidden="true"></span> <strong>Nova camada</strong>.</li>
     <li>Informe o nome e o tipo: polígono, linha ou ponto.</li>
-    <li>Toque em <strong>OK</strong>. A camada vai para o topo da lista, já em edição.</li>
+    <li>Toque em <strong>OK</strong>. A camada vai para o topo da lista, já em edição, com o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> aberto.</li>
 </ol>
 <p>Para desenhar nela, veja <a href="edicao.html#desenhar">Desenhar polígono, linha e ponto</a>.</p>
 </section>
@@ -82,7 +82,7 @@
 <ul>
     <li>A camada não se edita. Para corrigir uma feição, copie-a com <a href="geoprocessamento.html#selecao">Criar camada da seleção</a>.</li>
     <li>A pesquisa procura no arquivo inteiro: digite e tecle Enter.</li>
-    <li>A tabela, os rótulos, o buffer e a exportação usam só as feições da área visível.</li>
+    <li>A tabela, os rótulos, o buffer e o arquivo salvo usam só as feições da área visível.</li>
 </ul>
 <p class="nota">O arquivo precisa ter índice espacial. No QGIS, exporte a camada no formato FlatGeobuf: o índice vem ligado.</p>
 </section>
@@ -95,10 +95,10 @@
 <tr><td><span class="icone icone-eye" aria-hidden="true"></span> Olho</td><td>Mostra ou oculta a camada.</td></tr>
 <tr><td>Setas</td><td>Mudam a ordem. A camada de cima fica por cima no mapa.</td></tr>
 <tr><td><span class="icone icone-expand" aria-hidden="true"></span> Enquadrar</td><td>Leva o mapa até a camada.</td></tr>
-<tr><td><span class="icone icone-tools" aria-hidden="true"></span> Propriedades</td><td>Abre nome, cores e traço.</td></tr>
-<tr><td><span class="icone icone-trash-can" aria-hidden="true"></span> Remover</td><td>Tira a camada do aplicativo. O arquivo original não muda.</td></tr>
+<tr><td><span class="icone icone-tools" aria-hidden="true"></span> Propriedades</td><td>Abre o nome, o traço, as cores e o rótulo.</td></tr>
+<tr><td><span class="icone icone-trash-can" aria-hidden="true"></span> Remover</td><td>Tira a camada do aplicativo. O arquivo original não muda. Se houver algo que você ainda não guardou, o aplicativo avisa e oferece <strong>Salvar</strong>.</td></tr>
 </tbody></table></div>
-<p>A camada em edição não pode ser ocultada.</p>
+<p>O desenho ao lado do nome mostra a cor e o traço da camada. A camada em edição não pode ser ocultada. Sempre há uma camada selecionada.</p>
 </section>
 
 <section id="propriedades">
@@ -107,15 +107,17 @@
 <div>
 <ol class="passos">
     <li>Na lista, toque em <span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades</strong>.</li>
-    <li>Mude o nome, a cor e a transparência. Com 100%, fica só o contorno.</li>
-    <li>Ajuste a largura e o padrão do traço ou o tamanho do ponto.</li>
+    <li>Mude o nome.</li>
+    <li>Ajuste o padrão, a largura, a cor e a transparência do traço. No ponto, ajuste o tamanho.</li>
+    <li>Ajuste a cor e a transparência do preenchimento. Com 100% de transparência, fica só o contorno.</li>
     <li>Em <strong>Rótulo</strong>, escolha a coluna que aparece no mapa.</li>
-    <li>Toque em <strong>OK</strong>.</li>
+    <li>Confira a prévia e toque em <strong>Salvar</strong>.</li>
 </ol>
+<p>A janela é a mesma nos três aplicativos.</p>
 </div>
 <figure class="celular"><video src="../videos/emimap-propriedades.mp4" poster="../videos/emimap-propriedades.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Mudar o nome, o traço e o rótulo da camada"></video><figcaption>Mudar o nome, o traço e o rótulo da camada</figcaption></figure>
 </div>
-<figure class="janela"><img src="../imagens/emimap-propriedades.webp" width="921" height="864" loading="lazy" alt="Janela Propriedades da camada, com nome, cor, transparência, traço e rótulo"><figcaption>Propriedades da camada.</figcaption></figure>
+<figure class="janela"><img src="../imagens/emimap-propriedades.webp" width="1552" height="1054" loading="lazy" alt="Janela Propriedades da camada, com nome, traço, preenchimento, rótulo e prévia"><figcaption>Propriedades da camada.</figcaption></figure>
 </section>
 
 <p class="proximo"><a href="index.html">← Início</a><a href="imagens.html">Imagens: GeoPDF e GeoTIFF →</a></p>

@@ -31,6 +31,7 @@
         <ul>
             <li><a href="#geral">Mapa geral de localização</a></li>
             <li><a href="#secao">Mapa de localização da seção</a></li>
+            <li><a href="#ajustar">Ajustar o mapa no relatório</a></li>
             <li><a href="#imagem">Mapa de localização na imagem</a></li>
             <li><a href="#mapa-base">Mapa base</a></li>
             <li><a href="#kml">Camadas de sobreposição</a></li>
@@ -41,7 +42,7 @@
 <main id="conteudo">
 <section id="geral">
 <h2>Mapa geral de localização</h2>
-<p>Cria uma página no início, com a posição geral das fotos e o contorno dos mapas das seções. Marque a opção em <strong>7. Mapa de Localização</strong> e ajuste o nível de zoom.</p>
+<p>Cria uma página no início, com a posição geral das fotos e o contorno dos mapas das seções. Marque a opção em <strong>7. Mapa de Localização</strong>. Para mudar a posição ou o zoom, <a href="#ajustar">ajuste o mapa no relatório</a>.</p>
 <figure><img src="../imagens/emiphoto-mapa.webp" width="1920" height="1200" loading="lazy" alt="Relatório com a página do mapa geral de localização"><figcaption>Mapa geral, com o enquadramento do mapa da seção.</figcaption></figure>
 </section>
 
@@ -49,10 +50,21 @@
 <h2>Mapa de localização da seção</h2>
 <ol class="passos">
     <li>Em <strong>7. Mapa de Localização</strong>, marque <strong>Mapa de localização da seção</strong>.</li>
-    <li>Ajuste o nível de zoom.</li>
+    <li>Se precisar, <a href="#ajustar">ajuste o mapa no relatório</a>.</li>
 </ol>
 <p>Cada seção ganha uma página de mapa, com as fotos numeradas. Fotos no mesmo lugar são afastadas e ligadas ao ponto real por uma linha.</p>
-<figure><video src="../videos/emiphoto-mapa.mp4" poster="../videos/emiphoto-mapa.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Incluir o mapa de localização da seção"></video><figcaption>Incluir o mapa de localização da seção</figcaption></figure>
+<figure><video src="../videos/emiphoto-mapa.mp4" poster="../videos/emiphoto-mapa.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Incluir o mapa de localização da seção e ajustar o enquadramento"></video><figcaption>Incluir o mapa de localização da seção e ajustar o enquadramento</figcaption></figure>
+</section>
+
+<section id="ajustar">
+<h2>Ajustar o mapa no relatório</h2>
+<p>Vale para o mapa geral e para os das seções.</p>
+<ol class="passos">
+    <li>Na prévia, clique no mapa. Uma barra aparece embaixo.</li>
+    <li>Com <span class="icone icone-hand" aria-hidden="true"></span> <strong>Mover o mapa</strong> ligado, arraste o mapa ou use as setas do teclado.</li>
+    <li>Use <strong>Aproximar</strong> e <strong>Afastar</strong> para mudar o zoom. <span class="icone icone-expand" aria-hidden="true"></span> <strong>Enquadrar tudo</strong> volta ao enquadramento automático.</li>
+    <li>Clique em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> para manter o ajuste ou em <span class="icone icone-xmark" aria-hidden="true"></span> <strong>Cancelar</strong> para desistir.</li>
+</ol>
 </section>
 
 <section id="imagem">
@@ -76,7 +88,12 @@
     <li>Em <strong>Camadas de sobreposição</strong>, clique em <strong>Carregar camadas</strong>.</li>
     <li>Escolha um ou mais arquivos KML, KMZ, GeoJSON ou GPKG.</li>
 </ol>
-<p>Pontos, linhas e polígonos aparecem sobre os mapas, nas cores do tema.</p>
+<p>Pontos, linhas e polígonos aparecem sobre os mapas, nas cores do tema. Um arquivo com vários tipos vira uma camada para cada tipo.</p>
+<ul>
+    <li><span class="icone icone-eye" aria-hidden="true"></span> mostra ou oculta a camada, e as setas mudam a ordem.</li>
+    <li><span class="icone icone-tools" aria-hidden="true"></span> <strong>Propriedades da camada</strong> muda o nome, o traço e o preenchimento. Desmarque <strong>Usar as cores do tema</strong> para escolher as cores.</li>
+    <li><span class="icone icone-trash-can" aria-hidden="true"></span> remove a camada.</li>
+</ul>
 </section>
 
 <p class="proximo"><a href="cabecalho.html">← Cabeçalho e descrição</a><a href="pdf.html">Responsável, PDF e definições →</a></p>

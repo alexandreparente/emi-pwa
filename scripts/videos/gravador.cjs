@@ -77,6 +77,7 @@ async function abrir({ app, tela = 'grande', gps }) {
     // guarda o mapa do EMIMap: dá a posição na tela de uma coordenada
     const pronto = async () => {
         await page.waitForFunction(() => document.querySelectorAll('.br-select').length > 0);
+        await page.waitForTimeout(1200);   // os campos do painel são ligados depois dos catálogos; antes disso, um arquivo posto no campo se perde
         if (app === 'map') await page.evaluate(async () => { window.__mapa = (await import('./js/mapa/mapa.js')).mapaAberto; });
     };
     await page.goto(srv.url + '/app.html');

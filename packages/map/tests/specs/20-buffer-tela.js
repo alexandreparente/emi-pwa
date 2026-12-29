@@ -36,6 +36,7 @@ module.exports = {
         await tocarFerramenta(page, 'buffer');
         await page.waitForSelector('#buffer-dialog[open]');
         afirmar.ok(!(await page.isVisible('#buffer-lados')), 'camada de polígonos: sem o campo Lados');
+        afirmar.ok(await page.isDisabled('#buffer-selecionadas'), 'sem feição selecionada, Apenas feições selecionadas inativa');
         await page.fill('#buffer-distancia', '0');
         await page.click('#buffer-ok');
         afirmar.ok(/maior que zero/.test(await page.innerText('#buffer-erro')) && await page.evaluate(() => document.getElementById('buffer-dialog').open), 'distância zero recusada, a janela fica');
@@ -92,6 +93,19 @@ module.exports = {
             const xs = nova.geoms[0].coordinates.flat(2).filter((_, i) => i % 2 === 0);
             afirmar.igual([Math.min(...xs) < -47.85005, Math.max(...xs) > -47.84995], esperado, `buffer da linha, ${lado}: [oeste, leste]`);
         }
+        // Apenas feições selecionadas: com a feição escolhida na tabela, só ela
+        const escolherLote = async (i) => {
+            await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")):not(:has-text("centroide")) .queue-item-name');
+            await page.evaluate(async (k) => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoAtual = { camada: state.selecionada, chave: k }; bus.emit('feicao-atual', state.feicaoAtual); }, i);
+        };
+        await escolherLote(1);
+        await tocarFerramenta(page, 'buffer');
+        await page.waitForSelector('#buffer-dialog[open]');
+        afirmar.ok(!(await page.isDisabled('#buffer-selecionadas')) && !(await page.isChecked('#buffer-selecionadas')), 'com feição selecionada, a opção fica ativa e começa desmarcada');
+        await page.click('label[for="buffer-selecionadas"]');
+        await page.click('#buffer-ok');
+        await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, ++n);
+        afirmar.igual((await camadas())[0].props.map(p => p.nome), ['Lote 2'], 'buffer só da feição selecionada');
         await page.close();
         afirmar.semErros(erros);
     }

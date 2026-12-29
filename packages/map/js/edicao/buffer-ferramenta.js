@@ -9,7 +9,7 @@ import { bus, camadaPorId, state } from '../nucleo/aplicativo-estado.js';
  * com feições) e o item do menu de contexto (a camada da feição tocada) pedem (bus 'pedir-buffer', camada), editada ou
  * não. A projeção do cálculo é a de Configurações > Cálculos (preferencias.medicao.buffer). A janela pede a distância em
  * metros e, na camada de linhas, o lado (Esquerda, Direita ou Ambos, no sentido em que cada linha foi desenhada; no ponto e
- * no polígono o campo não aparece); OK calcula o buffer de cada feição (nucleo/edicao/buffer.js) e os põe numa camada nova de polígonos,
+ * no polígono o campo não aparece); Apenas feições selecionadas limita à feição selecionada; OK calcula o buffer de cada feição (nucleo/edicao/buffer.js) e os põe numa camada nova de polígonos,
  * "<camada> (buffer)" (bus 'criar-camada-derivada'), com os atributos de cada feição e a distância na coluna distancia_m.
  * Devolve: nada (o aviso de sucesso é o do 'criar-camada-derivada').
  */
@@ -74,7 +74,7 @@ export function ligarBotao(botao, tipos, pedido) {
 }
 
 export function iniciarBuffer() {
-    const dlg = byId('buffer-dialog'), campo = byId('buffer-distancia'), erro = byId('buffer-erro'), lados = byId('buffer-lados');
+    const dlg = byId('buffer-dialog'), campo = byId('buffer-distancia'), erro = byId('buffer-erro'), lados = byId('buffer-lados'), selecao = apenasSelecionadas(byId('buffer-selecionadas'));
     let pedido = null;   // a camada
     ligarBotao(byId('ferr-buffer'), ['poligono', 'linha', 'ponto'], 'pedir-buffer');
     dlg.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => dlg.close()));
@@ -84,6 +84,7 @@ export function iniciarBuffer() {
         pedido = camada;
         definirFeedback(erro, '');
         lados.hidden = byId('buffer-lados-nota').hidden = camada.tipo !== 'linha';
+        selecao.preparar(camada);
         dlg.showModal();
         campo.focus();
         campo.select();
@@ -95,7 +96,7 @@ export function iniciarBuffer() {
         const lado = pedido.tipo === 'linha' ? lados.querySelector('input:checked').value : 'ambos';
         let feicoes;
         try {
-            feicoes = feicoesDaCamada(pedido).map(f => ({ type: 'Feature', geometry: bufferMetros(f.geometry, d, escolha, lado), properties: { ...propriedadesDe(f), distancia_m: d } }));
+            feicoes = selecao.feicoes(pedido).map(f => ({ type: 'Feature', geometry: bufferMetros(f.geometry, d, escolha, lado), properties: { ...propriedadesDe(f), distancia_m: d } }));
         } catch (err) { definirFeedback(erro, err.message); return; }
         dlg.close();
         const campos = [...(pedido.campos || []).filter(k => k.nome !== CAMPO.nome), CAMPO];

@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "Área de estudo"}, "geometry": {"type": "Polygon", "coordinates": [[[-47.5816, -16.2598], [-47.5658, -16.2542], [-47.5508, -16.2592], [-47.5494, -16.2716], [-47.5636, -16.2762], [-47.579, -16.272], [-47.5816, -16.2598]]]}}
+]}

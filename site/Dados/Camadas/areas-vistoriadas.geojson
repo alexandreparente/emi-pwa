@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "Área 1"}, "geometry": {"type": "Polygon", "coordinates": [[[-37.2486, -7.1338], [-37.2428, -7.1328], [-37.2416, -7.137], [-37.2472, -7.1384], [-37.2486, -7.1338]]]}},
+{"type": "Feature", "properties": {"name": "Área 2"}, "geometry": {"type": "Polygon", "coordinates": [[[-37.2366, -7.1248], [-37.2302, -7.1234], [-37.2294, -7.1288], [-37.2356, -7.1296], [-37.2366, -7.1248]]]}}
+]}

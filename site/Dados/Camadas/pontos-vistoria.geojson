@@ -1,0 +1,7 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "P1", "tipo": "Porteira"}, "geometry": {"type": "Point", "coordinates": [-34.8684, -7.1436]}},
+{"type": "Feature", "properties": {"name": "P2", "tipo": "Nascente"}, "geometry": {"type": "Point", "coordinates": [-34.8646, -7.1428]}},
+{"type": "Feature", "properties": {"name": "P3", "tipo": "Marco"}, "geometry": {"type": "Point", "coordinates": [-34.8588, -7.1462]}},
+{"type": "Feature", "properties": {"name": "P4", "tipo": "Cerca"}, "geometry": {"type": "Point", "coordinates": [-34.856, -7.1412]}},
+{"type": "Feature", "properties": {"name": "P5", "tipo": "Açude"}, "geometry": {"type": "Point", "coordinates": [-34.86, -7.1512]}}
+]}

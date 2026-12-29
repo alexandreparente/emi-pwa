@@ -1,0 +1,5 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "Área 1", "uso": "Mata", "ano": 2024}, "geometry": {"type": "Polygon", "coordinates": [[[-34.8668, -7.1418], [-34.8606, -7.1408], [-34.8588, -7.1462], [-34.864, -7.1482], [-34.8676, -7.1456], [-34.8668, -7.1418]]]}},
+{"type": "Feature", "properties": {"name": "Área 2", "uso": "Mata", "ano": 2025}, "geometry": {"type": "Polygon", "coordinates": [[[-34.864, -7.1482], [-34.8588, -7.1462], [-34.8572, -7.1512], [-34.8622, -7.1526], [-34.864, -7.1482]]]}},
+{"type": "Feature", "properties": {"name": "Área 3", "uso": "Pastagem", "ano": 2025}, "geometry": {"type": "Polygon", "coordinates": [[[-34.8606, -7.1408], [-34.8545, -7.1402], [-34.853, -7.1448], [-34.8588, -7.1462], [-34.8606, -7.1408]]]}}
+]}

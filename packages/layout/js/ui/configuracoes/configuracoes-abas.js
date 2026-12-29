@@ -26,7 +26,7 @@ montarConfiguracoes({
                 { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
             ],
         },
-        abaCalculos({ nota: 'Definem como a área, o comprimento e o centroide são calculados. O método da área aparece no bloco Dados cartográficos.' }),
+        abaCalculos({ comprimento: 'Comprimento', nota: 'Definem como a área, o comprimento e o centroide são calculados. O método da área aparece no bloco Dados cartográficos.' }),
         abaUnidades({ coordenadas: MEDIDAS_PADRAO.coordenadas, nota: 'Definem como coordenadas, áreas e comprimentos aparecem no layout. As coordenadas UTM da tabela não mudam: ficam em metros, no fuso da carta.' }),
         {
             id: 'escalas', rotulo: 'Escalas',

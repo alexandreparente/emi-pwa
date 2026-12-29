@@ -8,7 +8,7 @@ import { UNIDADES, unidadesPadrao } from '#nucleo/geo/unidades.js';
  * Abas Cálculos e Unidades da janela de Configurações, as mesmas no EMIMap e no EMILayout: a descrição (para
  * editores/configuracoes/montar.js) e o comportamento. O cálculo está em nucleo/geo/medicao.js e os textos, em nucleo/geo/textos.js.
  *
- *   abaCalculos({ nota, buffer })     método e projeção da área e do comprimento, projeção do buffer (só com `buffer`) e função do
+ *   abaCalculos({ nota, comprimento, buffer })   (`comprimento`: o subtítulo dessa medida) método e projeção da área e do comprimento, projeção do buffer (só com `buffer`) e função do
  *                                     centroide; ids med-<area|comprimento|buffer>-<metodo|sistema|defSistema|projecao|def|msg>, med-centroide-funcao, med-restaurar
  *   abaUnidades({ nota, coordenadas })   formato das coordenadas (`coordenadas`: o padrão do aplicativo), unidades e casas decimais;
  *                                     ids pref-<coordenadas|area|comprimento> e pref-casas-<coordenadas|area|comprimento>
@@ -36,12 +36,12 @@ const escolhaBuffer = () => [
     { msg: 'med-buffer-msg' },
 ];
 
-export const abaCalculos = ({ nota, buffer = false }) => ({
+export const abaCalculos = ({ nota, comprimento = 'Comprimento e perímetro', buffer = false }) => ({
     id: 'medicoes', rotulo: 'Cálculos',
     blocos: [
         { nota },
         ...escolha('area', 'Área'),
-        ...escolha('comprimento', 'Comprimento e perímetro'),
+        ...escolha('comprimento', comprimento),
         ...(buffer ? escolhaBuffer() : []),
         { sub: 'Centroide' },
         { selecao: { id: 'med-centroide-funcao', rotulo: 'Função', opcoes: Object.entries(FUNCOES_CENTROIDE), padrao: MEDICAO_PADRAO.centroide.funcao } },

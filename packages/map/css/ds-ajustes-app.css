@@ -23,6 +23,18 @@
     display: none !important;
 }
 
+/* Mesclar camadas: com a lista de camadas aberta, ela passa por cima da borda da janela, que não rola (sem isto, uma barra de
+   rolagem na janela e outra na lista). A janela fica no meio da tela e a lista abre perto do meio dela: a altura vai até a
+   borda de baixo da tela; 404px é a altura máxima do DS */
+#mesclar-dialog:has(.br-list[expanded]),
+#mesclar-dialog:has(.br-list[expanded]) .br-modal-body {
+    overflow: visible;
+}
+
+#mesclar-dialog .br-select .br-list {
+    max-height: min(404px, calc(50dvh - var(--ui-espaco-9)));
+}
+
 /* Tipo da camada nova (Adicionar camada, .camada-tipos em app.css): os radios ficam lado a lado, sem a margem que o DS põe
    entre radios empilhados */
 .camada-tipos .br-radio + .br-radio {

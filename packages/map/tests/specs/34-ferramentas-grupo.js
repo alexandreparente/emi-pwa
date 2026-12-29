@@ -7,7 +7,7 @@ const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Fea
 const GRUPOS = {
     principal: ['nova', 'abrir'],
     edicao: ['editar', 'copiar', 'colar', 'desfazer', 'refazer', 'poligono', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'],
-    geo: ['camada-selecao', 'centroide', 'buffer', 'duplicar', 'mesclar-camadas', 'caixa'],
+    geo: ['camada-selecao', 'centroide', 'buffer', 'caixa', 'duplicar', 'mesclar-camadas'],
     rotulos: ['rotulos', 'medidas'],
 };
 /** O que a barra mostra com o grupo dado aberto (null: todos fechados) */

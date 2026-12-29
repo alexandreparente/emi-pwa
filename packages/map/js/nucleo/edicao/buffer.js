@@ -19,19 +19,19 @@ export const DISTANCIA_MAX = 100000;
 /** Segmentos por quarto de círculo nos cantos arredondados (o padrão do JSTS é 8) */
 const SEGMENTOS = 16;
 /** Casas decimais das coordenadas devolvidas (1e-9° ≈ 0,1 mm; a mesma precisão do desenho) */
-const arred = (v) => Math.round(v * 1e9) / 1e9;
+export const arred = (v) => Math.round(v * 1e9) / 1e9;
 
-function libs() {
+export function libs() {
     const { jsts, proj4 } = globalThis;
     if (!jsts || !proj4) throw new Error('Bibliotecas jsts/proj4 não carregadas');
     return { jsts, proj4 };
 }
 
 /** Aplica fn a cada posição [x, y] de coordenadas GeoJSON de qualquer profundidade */
-const mapear = (c, fn) => (typeof c[0] === 'number' ? fn(c) : c.map(x => mapear(x, fn)));
+export const mapear = (c, fn) => (typeof c[0] === 'number' ? fn(c) : c.map(x => mapear(x, fn)));
 
 /** Meio do retângulo envolvente das posições [lon, lat] */
-function centro(coords) {
+export function centro(coords) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     mapear(coords, ([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
     return [(x0 + x1) / 2, (y0 + y1) / 2];

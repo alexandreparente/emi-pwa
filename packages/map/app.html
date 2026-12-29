@@ -224,9 +224,9 @@
 <button aria-label="Criar camada da seleção" class="botao-ferramenta" disabled="" id="ferr-camada-selecao" title="Criar camada da seleção" type="button"><span aria-hidden="true" class="icone icone-layer-group"></span></button>
 <button aria-label="Centroide" class="botao-ferramenta" disabled="" id="ferr-centroide" title="Centroide" type="button"><span aria-hidden="true" class="icone icone-circle-dot"></span></button>
 <button aria-label="Buffer" class="botao-ferramenta" disabled="" id="ferr-buffer" title="Buffer" type="button"><span aria-hidden="true" class="icone icone-bacon"></span></button>
+<button aria-label="Caixa delimitadora" class="botao-ferramenta" disabled="" id="ferr-caixa" title="Caixa delimitadora" type="button"><span aria-hidden="true" class="icone icone-border-none"></span></button>
 <button aria-label="Duplicar a camada" class="botao-ferramenta" disabled="" id="ferr-duplicar" title="Duplicar a camada" type="button"><span aria-hidden="true" class="icone icone-copy"></span></button>
 <button aria-label="Mesclar camadas" class="botao-ferramenta" disabled="" id="ferr-mesclar-camadas" title="Mesclar camadas" type="button"><span aria-hidden="true" class="icone icone-object-group"></span></button>
-<button aria-label="Caixa delimitadora" class="botao-ferramenta" disabled="" id="ferr-caixa" title="Caixa delimitadora" type="button"><span aria-hidden="true" class="icone icone-border-none"></span></button>
 </div></div></div>
 <button aria-controls="grupo-rotulos" aria-expanded="false" aria-label="Grupo Rótulos" class="botao-ferramenta" data-abre="rotulos" id="abre-rotulos" title="Rótulos" type="button"><span aria-hidden="true" class="icone icone-tag"></span></button>
 <div aria-label="Rótulos" class="ferramenta-grupo" id="grupo-rotulos" role="group"><div class="ferramenta-grupo-recorte"><div class="ferramenta-grupo-itens">
@@ -345,9 +345,9 @@
 <li><strong>Outro grupo durante a edição:</strong> ao fechar o grupo Edição ou abrir outro, a camada continua em edição, e a ferramenta de desenho volta a Selecionar. O botão do grupo Edição fica destacado, na cor da feição em edição, para lembrar. Para terminar a edição, abra de novo o grupo Edição e toque em Editar.</li>
 <li><strong>Centroide</strong> <span aria-hidden="true" class="icone icone-circle-dot"></span>: selecione na lista uma camada de polígonos, toque em Centroide e escolha as opções. <strong>Criar centroide para cada parte</strong> dá um ponto a cada parte do multipolígono; desmarcada, um ponto por feição. <strong>Apenas feições selecionadas</strong> limita à feição selecionada (sem feição selecionada na camada, a opção fica inativa). O centroide de cada polígono entra numa camada nova de pontos, "nome da camada (centroide)", com os atributos da feição. Não precisa estar editando. Também está no menu de contexto (Criar centroide), para a camada da feição tocada.</li>
 <li><strong>Buffer</strong> <span aria-hidden="true" class="icone icone-bacon"></span>: selecione na lista uma camada vetorial, toque em Buffer e informe a distância em metros. Na camada de linhas, <strong>Lados</strong> define onde fica o buffer: <strong>Ambos</strong> (o padrão), <strong>Esquerda</strong> ou <strong>Direita</strong> de quem percorre a linha no sentido em que ela foi desenhada (o do nº dos vértices); de um lado só, as pontas não são arredondadas. <strong>Apenas feições selecionadas</strong> limita o buffer à feição selecionada (sem feição selecionada na camada, a opção fica inativa). O buffer de cada feição entra numa camada nova de polígonos, "nome da camada (buffer)", com os atributos da feição e a distância (coluna distancia_m). Não precisa estar editando. Também está no menu de contexto (Criar buffer), para a camada da feição tocada. A projeção do cálculo está em Configurações &gt; Cálculos.</li>
+<li><strong>Caixa delimitadora</strong> <span aria-hidden="true" class="icone icone-border-none"></span>: selecione na lista uma camada de polígonos ou de linhas, toque em Caixa delimitadora e escolha as opções. Cada feição dá o menor retângulo de lados norte-sul e leste-oeste que a contém (em graus, como as "Caixas delimitadoras" do QGIS), numa camada nova de polígonos, "nome da camada (caixa delimitadora)", com os atributos da feição. <strong>Caixa delimitadora orientada</strong> gira o retângulo para ele ter a menor área possível, medida em metros (como a "Caixa delimitadora mínima orientada" do QGIS), numa camada "nome da camada (caixa delimitadora orientada)". <strong>Apenas feições selecionadas</strong> limita à feição selecionada (sem feição selecionada na camada, a opção fica inativa). Uma linha só norte-sul ou só leste-oeste (na orientada, qualquer linha reta) não tem área no retângulo e fica de fora; camadas de pontos não têm caixa delimitadora.</li>
 <li><strong>Duplicar a camada</strong> <span aria-hidden="true" class="icone icone-copy"></span>: a camada selecionada na lista, inteira (todas as feições, com os atributos, o estilo, os rótulos e o filtro; na camada em edição, como está no desenho), vira uma camada nova, "nome da camada (cópia)". A camada de consulta (FlatGeobuf) e a de imagem não se duplicam.</li>
 <li><strong>Mesclar camadas</strong> <span aria-hidden="true" class="icone icone-object-group"></span>: selecione na lista uma camada de polígonos, linhas ou pontos, toque em Mesclar camadas e escolha, na janela, outra camada do mesmo tipo. As feições das duas entram numa camada nova, "nome da camada (mesclada com nome da outra)", com a união das colunas (a coluna que falta numa feição fica vazia); as originais não mudam. Camadas de tipos diferentes, mistas, de consulta (FlatGeobuf) ou de imagem não se mesclam; sem outra camada do mesmo tipo, o botão fica inativo.</li>
-<li><strong>Caixa delimitadora</strong> <span aria-hidden="true" class="icone icone-border-none"></span>: selecione na lista uma camada de polígonos ou de linhas e toque em Caixa delimitadora. Cada feição dá o menor retângulo de lados norte-sul e leste-oeste que a contém (em graus, como as "Caixas delimitadoras" do QGIS), numa camada nova de polígonos, "nome da camada (caixa delimitadora)", com os atributos da feição. Uma linha só norte-sul ou só leste-oeste não tem área no retângulo e fica de fora; camadas de pontos não têm caixa delimitadora.</li>
 <li><strong>Colar feição</strong> <span aria-hidden="true" class="icone icone-paste"></span>: a feição copiada pelo menu de contexto (<strong>Copiar feição</strong>) entra como feição nova da camada em edição, só a geometria, com Nome e Observação vazios, e fica selecionada. O botão fica logo abaixo de Copiar feição e fica inativo sem feição copiada. Se a camada não aceita o tipo (por exemplo, um polígono numa camada de linhas), a feição não é colada e o aplicativo avisa.</li>
 <li><strong>Excluir</strong> apaga a feição selecionada. <strong>Desfazer</strong> e <strong>Refazer</strong> (Ctrl+Z e Ctrl+Y) valem para tudo o que foi feito desde que a edição começou.</li>
 </ul>
@@ -618,6 +618,29 @@
 </div>
 </dialog>
 
+<dialog aria-labelledby="caixa-titulo" class="help-dialog pergunta-dialog camada-dialog" id="caixa-dialog">
+<div class="br-modal">
+<div class="br-modal-header">
+<h2 class="modal-title" id="caixa-titulo">Caixa delimitadora</h2>
+<button aria-label="Fechar" class="br-button close circle" data-fechar="" type="button"><span aria-hidden="true" class="icone icone-xmark"></span></button>
+</div>
+<div class="br-modal-body">
+<div class="br-checkbox small">
+<input id="caixa-orientada" type="checkbox"/>
+<label for="caixa-orientada">Caixa delimitadora orientada</label>
+</div>
+<div class="br-checkbox small">
+<input id="caixa-selecionadas" type="checkbox"/>
+<label for="caixa-selecionadas">Apenas feições selecionadas</label>
+</div>
+<p class="report-info">O menor retângulo que contém cada feição, de lados norte-sul e leste-oeste; orientada, girado para ter a menor área. Eles entram numa camada nova de polígonos, "nome da camada (caixa delimitadora)".</p>
+</div>
+<div class="br-modal-footer justify-content-end">
+<button class="br-button secondary small" data-fechar="" type="button">Cancelar</button>
+<button class="br-button primary small" id="caixa-ok" type="button">OK</button>
+</div>
+</div>
+</dialog>
 <!-- Mesclar camadas (grupo Geo da barra de ferramentas; js/edicao/mesclar-camadas.js) -->
 <dialog aria-labelledby="mesclar-titulo" class="help-dialog pergunta-dialog camada-dialog" id="mesclar-dialog">
 <div class="br-modal">

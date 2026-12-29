@@ -24,6 +24,9 @@ module.exports = {
         await carregar('lotes.geojson', [TRIANGULO, MULTI], 2);
         afirmar.ok(!(await page.isDisabled('#ferr-caixa')), 'camada de polígonos: ativa');
         await tocarFerramenta(page, 'caixa');
+        await page.waitForSelector('#caixa-dialog[open]');
+        afirmar.ok(await page.isDisabled('#caixa-selecionadas') && !(await page.isChecked('#caixa-orientada')), 'sem feição selecionada, Apenas feições selecionadas inativa; Orientada desmarcada');
+        await page.click('#caixa-ok');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 3);
         let r = await nova();
         afirmar.igual([r.nome, r.tipo, r.feicoes.length], ['lotes (caixa delimitadora)', 'poligono', 2], 'camada nova de polígonos, um retângulo por feição');
@@ -37,9 +40,28 @@ module.exports = {
         await carregar('ruas.geojson', [{ type: 'Feature', properties: { nome: 'Diagonal' }, geometry: { type: 'LineString', coordinates: [[-47.9, -15.8], [-47.85, -15.75]] } },
             { type: 'Feature', properties: { nome: 'Reta' }, geometry: { type: 'LineString', coordinates: [[-47.9, -15.8], [-47.85, -15.8]] } }], 4);
         await tocarFerramenta(page, 'caixa');
+        await page.waitForSelector('#caixa-dialog[open]');
+        afirmar.ok(await page.isDisabled('#caixa-selecionadas') && !(await page.isChecked('#caixa-orientada')), 'sem feição selecionada, Apenas feições selecionadas inativa; Orientada desmarcada');
+        await page.click('#caixa-ok');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 5);
         r = await nova();
         afirmar.igual([r.nome, r.feicoes.map(f => f.p.nome)], ['ruas (caixa delimitadora)', ['Diagonal']], 'linhas: só a que tem área no retângulo');
+
+        // orientada, só da feição selecionada: um retângulo de 400 × 100 m girado 30° volta igual (a caixa comum teria quase 3 vezes a área)
+        const M = 111320, cosLat = Math.cos(15.8 * Math.PI / 180), giro = Math.PI / 6;
+        const cantos = [[0, 0], [400, 0], [400, 100], [0, 100], [0, 0]].map(([x, y]) => [-47.6 + (x * Math.cos(giro) - y * Math.sin(giro)) / (M * cosLat), -15.8 + (x * Math.sin(giro) + y * Math.cos(giro)) / M]);
+        await carregar('girado.geojson', [{ type: 'Feature', properties: { nome: 'Girado' }, geometry: { type: 'Polygon', coordinates: [cantos] } }, TRIANGULO], 6);
+        await page.click('.camada-item:has-text("girado") .queue-item-name');
+        await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js'); state.feicaoAtual = { camada: state.selecionada, chave: 0 }; bus.emit('feicao-atual', state.feicaoAtual); });
+        await tocarFerramenta(page, 'caixa');
+        await page.click('label[for="caixa-orientada"]');
+        await page.click('label[for="caixa-selecionadas"]');
+        await page.click('#caixa-ok');
+        await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 7);
+        r = await nova();
+        afirmar.igual([r.nome, r.feicoes.map(f => f.p.nome)], ['girado (caixa delimitadora orientada)', ['Girado']], 'orientada, só da feição selecionada');
+        const longe = Math.max(...cantos.map(p => Math.min(...r.feicoes[0].c.map(q => Math.hypot((p[0] - q[0]) * M * cosLat, (p[1] - q[1]) * M)))));
+        afirmar.ok(r.feicoes[0].c.length === 5 && longe < 3, `o retângulo girado volta igual (até ${longe.toFixed(2)} m)`);
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();
     },

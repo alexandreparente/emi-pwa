@@ -117,6 +117,7 @@ async function mapaPronto(page) {
     await page.waitForSelector('#mapa .ol-viewport');
     await page.evaluate(async () => {
         const { mapaAberto: m } = await import('./js/mapa/mapa.js');
+        const { state } = await import('./js/nucleo/aplicativo-estado.js');
         const hex = (c) => { const n = c && /rgba?\((\d+), (\d+), (\d+)/.exec(c); return n ? '#' + n.slice(1).map(v => Number(v).toString(16).padStart(2, '0')).join('') : null; };
         const forma = (g, traco, preenche, raio) => ({
             geometria: g,
@@ -127,19 +128,20 @@ async function mapaPronto(page) {
                 return new DOMRect(r.x + a.x - raio, r.y + a.y - raio, b.x - a.x + 2 * raio, b.y - a.y + 2 * raio);
             },
         });
+        // selecionada: com pontos de apoio e fora da cor da edição (as não selecionadas também mostram os vértices e os pontos do meio)
         const daCamada = (c) => c.getSource().getFeatures().flatMap(f => {
             const e = f.getStyle() || c.getStyle(), lista = [typeof e === 'function' ? e(f, m.ol.getView().getResolution()) : e].flat().filter(Boolean);
             return lista.flatMap((x, i) => {
                 const g = x.getGeometryFunction()(f), ponto = /Point/.test(g.getType()), im = x.getImage();
                 if (ponto && !im) return [];
                 const alvos = ponto && i > 0 && g.getPoints ? g.getPoints() : [g];
-                return alvos.map(y => Object.assign(forma(y, ponto ? im.getStroke() : x.getStroke(), ponto ? im.getFill() : x.getFill(), ponto ? im.getRadius() : 0), { feicao: f, apoio: i > 0, selecionada: lista.length > 1 }));
+                return alvos.map(y => Object.assign(forma(y, ponto ? im.getStroke() : x.getStroke(), ponto ? im.getFill() : x.getFill(), ponto ? im.getRadius() : 0), { feicao: f, apoio: i > 0, selecionada: lista.length > 1 && hex((lista[0].getStroke() || lista[0].getImage().getStroke()).getColor()) !== state.preferencias.desenho.cor }));
             });
         });
         window.__formas = (nome = '') => {
             const vetoriais = m.ol.getAllLayers().filter(c => c.getSource() && c.getSource().getFeatures && c.getVisible());
             const de = (n) => vetoriais.filter(c => (c.get('nome') || '').startsWith(n)).flatMap(daCamada);
-            if (nome === 'multiplas') return de('desenho').filter(x => /Multi/.test(x.feicao.getGeometry().getType()) && !x.selecionada);
+            if (nome === 'multiplas') return de('desenho').filter(x => /Multi/.test(x.feicao.getGeometry().getType()) && !x.apoio && !x.selecionada);
             if (nome === 'vertices-excluir') return de('desenho').filter(x => x.apoio && x.getAttribute('stroke') === '#e52207' && x.getAttribute('fill') === '#ffffff');
             const tracados = nome ? [] : m.ol.getInteractions().getArray().filter(i => i.finishDrawing).flatMap(i => daCamada(i.getOverlay()));
             return [...de(nome), ...tracados];

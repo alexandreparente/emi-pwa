@@ -102,7 +102,7 @@ module.exports = {
         afirmar.igual(e.rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'separados viram um multipolígono, no lugar do primeiro, com os atributos dele');
         afirmar.ok(/^Multipolígono: [\d,]+ ha/.test(await toast()), 'aviso da união: ' + await toast());
         const sel = () => page.evaluate(() => ({ dividir: document.getElementById('ferr-dividir').disabled, unir: document.getElementById('ferr-unir').disabled, vertice: document.getElementById('ferr-vertice').disabled,
-            separar: document.getElementById('ferr-separar').disabled, amarelo: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#ffff00').length),
+            separar: document.getElementById('ferr-separar').disabled, amarelo: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#f5f52d').length),
             linhas: document.querySelectorAll('#tabela-corpo tr').length }));
         afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, amarelo: 1, linhas: 0 }, 'o multipolígono fica selecionado (em amarelo): Unir, Dividir, Separar e Excluir vértice ativos');
         await tocar(pts.fora);

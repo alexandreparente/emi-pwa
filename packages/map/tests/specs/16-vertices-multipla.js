@@ -21,7 +21,7 @@ module.exports = {
         const geom = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry);
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
-        const amarelos = () => page.evaluate(() => [...__formas()].filter(p => p.getAttribute('stroke') === '#ffff00').length);
+        const amarelos = () => page.evaluate(() => [...__formas()].filter(p => p.getAttribute('stroke') === '#f5f52d').length);
         const marcas = () => page.evaluate(() => [...__formas('vertices-excluir')].map(p => {
             const r = p.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2];
         }));

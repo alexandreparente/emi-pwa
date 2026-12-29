@@ -71,7 +71,7 @@ module.exports = {
         afirmar.ok(e.atual && e.atual.camada === 'amarela' && e.atual.chave === sel.chave, 'a feição que estava selecionada volta selecionada: ' + JSON.stringify(e.atual));
         afirmar.ok(await visivel('#ferr-desfazer') && !(await page.isDisabled('#ferr-desfazer')) && await page.evaluate(() => document.getElementById('ferr-editar').getAttribute('aria-pressed') === 'true'), 'Editar ligado e as ferramentas de edição de volta');
         // a feição volta selecionada: no amarelo da seleção (o laranja é o das não selecionadas)
-        afirmar.ok(await page.evaluate(() => __formas('desenho').some(p => p.getAttribute('stroke') === '#ffff00')), 'o desenho volta às cores da edição');
+        afirmar.ok(await page.evaluate(() => __formas('desenho').some(p => p.getAttribute('stroke') === '#f5f52d')), 'o desenho volta às cores da edição');
         await page.keyboard.press('Control+z');
         await page.waitForTimeout(200);
         afirmar.igual((await estado()).rascunho, ['Amarela 1'], 'na amarela, Ctrl+Z desfaz a mudança (o histórico ficou)');

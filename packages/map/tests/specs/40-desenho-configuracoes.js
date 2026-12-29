@@ -63,16 +63,16 @@ module.exports = {
         await page.evaluate(async () => { const { definirFerramenta } = await import('./js/nucleo/aplicativo-estado.js'); definirFerramenta('selecionar'); });
         await page.mouse.click(r.x + r.w / 2, r.y + r.h / 2);   // seleciona o quadrado
         await page.waitForTimeout(200);
-        afirmar.ok((await cores()).includes('#ffff00'), 'a selecionada em amarelo por padrão: ' + (await cores()).join());
+        afirmar.ok((await cores()).includes('#f5f52d'), 'a selecionada em amarelo por padrão: ' + (await cores()).join());
         await page.click('#settings-btn');
         await page.waitForSelector('#settings-dialog[open]');
         await page.click('#settings-tab-desenho');
-        afirmar.igual(await page.inputValue('#des-cor-selecao'), '#ffff00', 'campo da cor da selecionada com o amarelo');
+        afirmar.igual(await page.inputValue('#des-cor-selecao'), '#f5f52d', 'campo da cor da selecionada com o amarelo');
         await page.evaluate(() => { const c = document.getElementById('des-cor-selecao'); c.value = '#00ff00'; c.dispatchEvent(new Event('input')); });
         await page.waitForTimeout(200);
         cs = await cores();
-        afirmar.ok(cs.includes('#00ff00') && !cs.includes('#ffff00') && (await desenho()).corSelecao === '#00ff00', 'a cor nova da selecionada vale na hora: ' + cs.join());
-        await page.evaluate(() => { const c = document.getElementById('des-cor-selecao'); c.value = '#ffff00'; c.dispatchEvent(new Event('input')); });
+        afirmar.ok(cs.includes('#00ff00') && !cs.includes('#f5f52d') && (await desenho()).corSelecao === '#00ff00', 'a cor nova da selecionada vale na hora: ' + cs.join());
+        await page.evaluate(() => { const c = document.getElementById('des-cor-selecao'); c.value = '#f5f52d'; c.dispatchEvent(new Event('input')); });
         await page.click('#settings-close');
 
         await page.click('#settings-btn');
@@ -94,13 +94,13 @@ module.exports = {
         await page.click('label[for="des-aderencia"]');
         await page.evaluate(() => { const s = document.getElementById('des-distancia'); s.value = '10'; s.dispatchEvent(new Event('change')); });
         await page.click('#settings-close');
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#ffff00', aderenciaGps: false }, 'aderência ligada e distância de 10 px nas preferências');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#f5f52d', aderenciaGps: false }, 'aderência ligada e distância de 10 px nas preferências');
         await page.waitForTimeout(300);
         await page.reload();
         await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
         await page.waitForTimeout(500);
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#ffff00', aderenciaGps: false }, 'guardadas ao abrir de novo');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 10, cor: '#ff7a00', corSelecao: '#f5f52d', aderenciaGps: false }, 'guardadas ao abrir de novo');
         r = await caixa();   // o vértice no lugar em que o mapa abriu
         await page.click('.camada-item[data-camada] .queue-item-name');
         await tocarFerramenta(page, 'editar');
@@ -114,10 +114,10 @@ module.exports = {
         await page.click('#settings-tab-desenho');
         await page.click('label[for="des-aderencia"]');
         await page.evaluate(() => { const c = document.getElementById('des-cor'); c.value = '#123456'; c.dispatchEvent(new Event('input')); });
-        afirmar.igual(await desenho(), { aderencia: false, distancia: 10, cor: '#123456', corSelecao: '#ffff00', aderenciaGps: false }, 'opções mudadas antes de restaurar');
+        afirmar.igual(await desenho(), { aderencia: false, distancia: 10, cor: '#123456', corSelecao: '#f5f52d', aderenciaGps: false }, 'opções mudadas antes de restaurar');
         await page.click('#des-restaurar');
-        afirmar.igual(await desenho(), { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#ffff00', aderenciaGps: false }, 'Restaurar padrões');
-        afirmar.ok(await page.isChecked('#des-aderencia') && await page.inputValue('#des-distancia') === '40' && await page.inputValue('#des-cor') === '#ff7a00' && await page.inputValue('#des-cor-selecao') === '#ffff00', 'os campos mostram os padrões');
+        afirmar.igual(await desenho(), { aderencia: true, distancia: 40, cor: '#ff7a00', corSelecao: '#f5f52d', aderenciaGps: false }, 'Restaurar padrões');
+        afirmar.ok(await page.isChecked('#des-aderencia') && await page.inputValue('#des-distancia') === '40' && await page.inputValue('#des-cor') === '#ff7a00' && await page.inputValue('#des-cor-selecao') === '#f5f52d', 'os campos mostram os padrões');
         await page.click('#settings-close');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();

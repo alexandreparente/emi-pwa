@@ -1,97 +1,115 @@
-/* Caixa de ferramentas, grupos (Chromium): Ferramentas mostra e oculta os botões dele (Criar camada da seleção, Centroide,
- * Buffer, Duplicar, Mesclar camadas, Caixa delimitadora), logo abaixo, e Adicionar camada, os dele (Nova camada, Abrir arquivo), um grupo de cada vez; Editar mostra as ferramentas de edição; os dois grupos não ficam à vista juntos:
- * começar a edição fecha as Ferramentas, e abrir as Ferramentas na edição recolhe as de edição, sem terminar a edição;
- * Editar (ou fechar as Ferramentas) as mostra de novo, e com elas à vista Editar termina a edição. O grupo abre e fecha
- * deslizando (sem movimento reduzido), numa área rebaixada (fundo mais escuro e sombra interna). */
-const { afirmar } = require('../lib');
+/* Barra de ferramentas (Chromium): Selecionar, os grupos Principal, Edição, Geo e Rótulos, que abrem e fecham no lugar, um de cada
+ * vez, e Gravar trilha, fora dos grupos e por último. Começar a edição abre o grupo Edição; fechá-lo não a termina. */
+const { afirmar, grupo } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const LOTE = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { nome: 'Lote' }, geometry: { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] } }] });
-const GRUPO = ['ferr-camada-selecao', 'ferr-centroide', 'ferr-buffer', 'ferr-duplicar', 'ferr-mesclar-camadas', 'ferr-caixa'];
+const GRUPOS = {
+    principal: ['nova', 'abrir'],
+    edicao: ['editar', 'copiar', 'colar', 'desfazer', 'refazer', 'poligono', 'dividir', 'unir', 'separar', 'sobrepostas', 'vertice', 'excluir'],
+    geo: ['camada-selecao', 'centroide', 'buffer', 'caixa', 'duplicar', 'mesclar-camadas'],
+    rotulos: ['rotulos', 'medidas'],
+};
+/** O que a barra mostra com o grupo dado aberto (null: todos fechados) */
+const barraCom = (aberto) => ['selecionar', '-', ...Object.keys(GRUPOS).flatMap(g => ['abre-' + g, ...(g === aberto ? GRUPOS[g] : [])]), '-', 'trilha'];
 
 module.exports = {
-    nome: 'Caixa de ferramentas: Ferramentas mostra e oculta o grupo dele, exclusivo com Editar',
+    nome: 'Barra de ferramentas: grupos que abrem e fecham no lugar, um de cada vez; Gravar trilha por último; a edição continua com o grupo fechado',
     async run(ctx) {
-        const { page, erros } = await abrirMapa(ctx, 1400, 850);
-        const vistos = () => page.evaluate(() => [...document.querySelectorAll('.caixa-ferramentas .botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.id));
-        const aberto = () => page.evaluate(() => document.getElementById('ferr-ferramentas').getAttribute('aria-expanded') === 'true');
-        const editando = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.editando);
+        for (const [largura, altura] of [[1400, 850], [390, 800]]) {
+            const tela = `${largura}×${altura}: `;
+            const { page, erros } = await abrirMapa(ctx, largura, altura);
+            const vistos = () => page.evaluate(() => [...document.querySelectorAll('#caixa-rolagem .botao-ferramenta, #caixa-rolagem .ferramenta-sep')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => (b.id ? b.id.replace('ferr-', '') : '-')));
+            const estado = () => page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return { editando: !!state.editando, ferramenta: state.ferramenta }; });
+            const abridor = (g) => page.evaluate((n) => { const b = document.getElementById('abre-' + n); return { aberto: b.getAttribute('aria-expanded') === 'true', destaque: b.matches('.botao-editar.ativa'), nome: b.getAttribute('aria-label') }; }, g);
+            const inteiro = (id) => page.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(), c = document.getElementById('caixa-rolagem').getBoundingClientRect(); return b.top >= c.top - 1 && b.bottom <= c.bottom + 1; }, id);
 
-        afirmar.ok(!(await vistos()).some(id => GRUPO.includes(id)) && !(await aberto()), 'ao abrir, o grupo Ferramentas fica fechado');
-        await page.click('#ferr-ferramentas');
-        let v = await vistos();
-        const i = v.indexOf('ferr-ferramentas');
-        afirmar.igual(v.slice(i, i + 1 + GRUPO.length), ['ferr-ferramentas', ...GRUPO], 'Ferramentas aberto: os botões dele logo abaixo');
-        afirmar.ok(await aberto() && await page.evaluate(() => document.getElementById('ferr-ferramentas').classList.contains('ativa')), 'Ferramentas destacado e aria-expanded');
-        await page.click('#ferr-ferramentas');
-        afirmar.ok(!(await vistos()).some(id => GRUPO.includes(id)), 'tocar de novo fecha o grupo');
+            afirmar.igual(await vistos(), barraCom(null), tela + 'ao abrir, todos os grupos fechados e Gravar trilha por último');
+            afirmar.ok(await page.evaluate(() => document.querySelector('#abre-geo .icone').classList.contains('icone-toolbox')), tela + 'grupo Geo com a caixa de ferramentas');
 
-        // Adicionar camada: Nova camada e Abrir arquivo logo abaixo; um grupo aberto de cada vez
-        await page.click('#ferr-adicionar');
-        v = await vistos();
-        afirmar.igual(v.slice(0, 3), ['ferr-adicionar', 'ferr-nova', 'ferr-abrir'], 'Adicionar camada: Nova camada e Abrir arquivo logo abaixo');
-        await page.click('#ferr-ferramentas');
-        v = await vistos();
-        afirmar.ok(!v.includes('ferr-nova') && GRUPO.every(id => v.includes(id)), 'abrir Ferramentas fecha Adicionar camada');
-        await page.click('#ferr-adicionar');
-        v = await vistos();
-        afirmar.ok(v.includes('ferr-nova') && !v.some(id => GRUPO.includes(id)), 'e o contrário');
-        const [seletor] = await Promise.all([page.waitForEvent('filechooser'), page.click('#ferr-abrir')]);
-        afirmar.ok(seletor.isMultiple(), 'Abrir arquivo abre a escolha de arquivos (vários de uma vez)');
-        await page.click('#ferr-nova');
-        await page.waitForSelector('#camada-nova-dialog[open]');
-        await page.click('#camada-nova-dialog .br-button.secondary');
-        await page.click('#ferr-adicionar');
+            afirmar.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#abre-edicao .icone')).maskImage.includes('compass-drafting.svg')), tela + 'grupo Edição com o compasso');
 
-        // com Ferramentas aberto, começar a edição fecha o grupo
-        await page.setInputFiles('#camadas-arquivo', { name: 'lote.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(LOTE) });
-        await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
-        await page.click('.camada-item[data-camada] .queue-item-name');
-        await page.click('#ferr-ferramentas');
-        await page.click('#ferr-editar');
-        await page.waitForSelector('.camada-em-edicao');
-        v = await vistos();
-        afirmar.ok(!(await aberto()) && !v.some(id => GRUPO.includes(id)) && v.includes('ferr-salvar'), 'Editar fecha as Ferramentas e mostra as de edição: ' + v.join(', '));
+            // cada grupo abre abaixo do botão dele e fecha o anterior; a barra cabe na tela, com 40 px e botões de 32 px
+            for (const nome of ['edicao', 'geo', 'rotulos', 'principal']) {
+                await page.click('#abre-' + nome);
+                afirmar.igual(await vistos(), barraCom(nome), tela + 'grupo ' + nome);
+                const g = await page.evaluate((n) => {
+                    const r = (s) => document.querySelector(s).getBoundingClientRect(), c = r('#caixa-ferramentas'), m = r('#mapa'), b = r('#abre-' + n), d = r('#grupo-' + n), s = r('#caixa-rolagem > .ferramenta-sep'), l = document.getElementById('caixa-rolagem');
+                    return { barra: c.width, lados: [...document.querySelectorAll(`#grupo-${n} .botao-ferramenta:not([hidden])`)].every(x => x.getBoundingClientRect().width === 32 && x.getBoundingClientRect().height === 32), abaixo: d.top >= b.bottom,
+                        divisor: s.left > c.left + 1 && s.right < c.right - 1, dentro: c.bottom <= m.bottom - 14, cabe: l.scrollHeight <= l.clientHeight };
+                }, nome);
+                afirmar.igual(g, { barra: 40, lados: true, abaixo: true, divisor: true, dentro: true, cabe: true }, tela + 'posição e dimensões, grupo ' + nome);
+            }
+            await page.click('#abre-principal');
+            afirmar.igual(await vistos(), barraCom(null), tela + 'tocar de novo fecha o grupo');
 
-        // na edição, abrir as Ferramentas recolhe as de edição, e a camada continua em edição
-        await page.click('#ferr-poligono');
-        await page.click('#ferr-ferramentas');
-        v = await vistos();
-        afirmar.ok(await editando() && await aberto() && !v.includes('ferr-salvar') && !v.includes('ferr-poligono') && GRUPO.every(id => v.includes(id)), 'Ferramentas na edição: recolhe as de edição, a edição continua: ' + v.join(', '));
-        afirmar.igual(await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.ferramenta), 'selecionar', 'o desenho recolhido volta a Selecionar');
-        // Editar, com as de edição recolhidas, mostra-as de novo (não termina a edição) e fecha as Ferramentas
-        await page.click('#ferr-editar');
-        v = await vistos();
-        afirmar.ok(await editando() && !(await aberto()) && v.includes('ferr-salvar') && !v.some(id => GRUPO.includes(id)), 'Editar: volta às de edição, Ferramentas fechado');
-        // fechar as Ferramentas também mostra as de edição
-        await page.click('#ferr-ferramentas');
-        await page.click('#ferr-ferramentas');
-        afirmar.ok((await vistos()).includes('ferr-salvar') && await editando(), 'fechar Ferramentas: as de edição voltam');
-        // com as de edição à vista, Editar termina a edição
-        await page.click('#ferr-editar');
-        await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.ok(!(await vistos()).includes('ferr-salvar'), 'Editar com as de edição à vista: termina a edição');
+            // tela baixa: a barra rola até o grupo aberto
+            await page.setViewportSize({ width: largura, height: 420 });
+            await page.click('#abre-rotulos');
+            await page.waitForTimeout(100);
+            afirmar.ok(await inteiro('abre-rotulos') && await inteiro('ferr-medidas'), tela + 'sem altura, a barra rola até o grupo aberto');
+            await page.click('#abre-rotulos');
+            await page.setViewportSize({ width: largura, height: altura });
 
-        // o grupo abre deslizando (sem movimento reduzido), numa área rebaixada: fundo mais escuro que a caixa e sombra interna
-        await page.emulateMedia({ reducedMotion: 'no-preference' });
-        const altura = () => page.evaluate(() => document.getElementById('grupo-ferramentas').getBoundingClientRect().height);
-        const trilhaY = () => page.evaluate(() => document.getElementById('ferr-trilha').getBoundingClientRect().y);
-        const y0 = await trilhaY();
-        await page.click('#ferr-ferramentas');
-        await page.waitForTimeout(80);
-        const [hMeio, yMeio] = [await altura(), await trilhaY()];
-        await page.waitForTimeout(400);
-        const [hFim, yFim] = [await altura(), await trilhaY()];
-        afirmar.ok(hMeio > 0 && hMeio < hFim && yMeio > y0 && yMeio < yFim, `abre deslizando e empurra os de baixo: altura ${hMeio} → ${hFim}, Gravar trilha ${y0} → ${yMeio} → ${yFim}`);
-        const estilo = await page.evaluate(() => { const g = getComputedStyle(document.getElementById('grupo-ferramentas')), c = getComputedStyle(document.getElementById('caixa-ferramentas'));
-            return { fundo: g.backgroundColor, caixa: c.backgroundColor, sombra: g.boxShadow }; });
-        afirmar.ok(estilo.fundo !== estilo.caixa && /inset/.test(estilo.sombra), 'área do grupo rebaixada: ' + JSON.stringify(estilo));
-        await page.click('#ferr-ferramentas');
-        await page.waitForTimeout(80);
-        const hFechando = await altura();
-        await page.waitForTimeout(400);
-        afirmar.ok(hFechando > 0 && hFechando < hFim && (await altura()) === 0 && Math.abs((await trilhaY()) - y0) < 1 && !(await vistos()).includes('ferr-centroide'), 'fecha deslizando, e Gravar trilha volta ao lugar');
-        afirmar.igual(erros, [], 'sem erros no console');
-        await page.close();
+            // Nova camada e Abrir camada
+            await grupo(page, 'principal');
+            const [seletor] = await Promise.all([page.waitForEvent('filechooser'), page.click('#ferr-abrir')]);
+            afirmar.ok(seletor.isMultiple(), tela + 'Abrir camada abre a escolha de arquivos (vários de uma vez)');
+            await page.click('#ferr-nova');
+            await page.waitForSelector('#camada-nova-dialog[open]');
+            await page.click('#camada-nova-dialog .br-button.secondary');
+
+            // edição: abrir o grupo não a começa; fechar o grupo, ou abrir outro, não a termina
+            await page.setInputFiles('#camadas-arquivo', { name: 'lote.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(LOTE) });
+            await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
+            await page.evaluate(() => document.querySelector('.camada-item[data-camada] .queue-item-name').click());
+            await page.click('#ferr-selecionar');
+            await grupo(page, 'edicao');
+            afirmar.ok(!(await estado()).editando && (await estado()).ferramenta === 'selecionar' && await page.isDisabled('#ferr-poligono'), tela + 'abrir Edição não começa a edição: as ferramentas esperam Editar');
+            await page.click('#ferr-editar');
+            await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
+            afirmar.igual(await abridor('edicao'), { aberto: true, destaque: false, nome: 'Grupo Edição' }, tela + 'em edição, com o grupo aberto: o destaque é o do Editar');
+            for (const [como, tocar] of [['outro grupo', 'geo'], ['fechar o grupo', 'edicao']]) {
+                await page.click('#ferr-poligono');
+                await page.click('#abre-' + tocar);
+                afirmar.igual(await estado(), { editando: true, ferramenta: 'selecionar' }, `${tela}${como}: a edição continua, e o desenho volta a Selecionar`);
+                afirmar.igual(await abridor('edicao'), { aberto: false, destaque: true, nome: 'Grupo Edição, camada em edição' }, `${tela}${como}: o botão do grupo Edição fica destacado`);
+                await grupo(page, 'edicao');
+            }
+            afirmar.ok((await estado()).editando && await page.getAttribute('#ferr-editar', 'aria-pressed') === 'true', tela + 'de volta à Edição, ainda em edição');
+            await page.click('#ferr-editar');
+            await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+            await page.click('#abre-edicao');
+            afirmar.igual(await abridor('edicao'), { aberto: false, destaque: false, nome: 'Grupo Edição' }, tela + 'terminada a edição, sem o destaque');
+
+            // começar a edição por outro caminho (menu, Nova camada) abre o grupo Edição
+            await grupo(page, 'rotulos');
+            await page.evaluate(async () => { const { bus, state } = await import('./js/nucleo/aplicativo-estado.js'); bus.emit('pedir-edicao', state.camadas[0].id); });
+            await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
+            afirmar.igual(await vistos(), barraCom('edicao'), tela + 'começar a edição abre o grupo Edição');
+            await page.click('#ferr-editar');
+            await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
+            await page.click('#abre-edicao');
+
+            // desliza (sem movimento reduzido), empurrando os de baixo, numa área rebaixada
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+            const medir = () => page.evaluate(() => [document.getElementById('grupo-geo').getBoundingClientRect().height, document.getElementById('ferr-trilha').getBoundingClientRect().y]);
+            const [h0, y0] = await medir();
+            await page.click('#abre-geo');
+            await page.waitForTimeout(80);
+            const [hMeio, yMeio] = await medir();
+            await page.waitForTimeout(400);
+            const [hFim, yFim] = await medir();
+            afirmar.ok(h0 === 0 && hMeio > 0 && hMeio < hFim && yMeio > y0 && yMeio < yFim, `${tela}abre deslizando e empurra os de baixo: altura ${h0} → ${hMeio} → ${hFim}, Gravar trilha ${y0} → ${yMeio} → ${yFim}`);
+            const estilo = await page.evaluate(() => { const g = getComputedStyle(document.getElementById('grupo-geo')), c = getComputedStyle(document.getElementById('caixa-ferramentas')); return { fundo: g.backgroundColor, caixa: c.backgroundColor, sombra: g.boxShadow }; });
+            afirmar.ok(estilo.fundo !== estilo.caixa && /inset/.test(estilo.sombra), tela + 'área do grupo rebaixada: ' + JSON.stringify(estilo));
+            await page.click('#abre-geo');
+            await page.waitForTimeout(480);
+            const [hFechado, yFechado] = await medir();
+            afirmar.ok(hFechado === 0 && Math.abs(yFechado - y0) < 1, tela + 'fecha, e Gravar trilha volta ao lugar');
+            afirmar.igual(await vistos(), barraCom(null), tela + 'fechado, o grupo fica fora do Tab');
+            afirmar.igual(erros, [], tela + 'sem erros no console');
+            await page.close();
+        }
     },
 };

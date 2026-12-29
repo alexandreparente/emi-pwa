@@ -43,7 +43,7 @@ module.exports = {
             'padrão: área planimétrica (com a projeção), comprimento geodésico (com o sistema geodésico, sem projeção)');
         const opcoes = (id) => page.evaluate((i) => [...document.getElementById(i).options].map(o => o.value + '=' + o.textContent), id);
         afirmar.igual(await opcoes('med-area-metodo'), ['elipsoidal=Geodésico / elipsoidal', 'plano=Planimétrico'], 'métodos');
-        afirmar.igual(await opcoes('med-comprimento-sistema'), ['sirgas2000=SIRGAS 2000 (Geográfico), EPSG:4674', 'wgs84=WGS 84 (Geográfico), EPSG:4326'], 'sistemas geodésicos');
+        afirmar.igual(await opcoes('med-comprimento-sistema'), ['sirgas2000=SIRGAS 2000 (Geográfico), EPSG:4674', 'wgs84=WGS 84 (Geográfico), EPSG:4326', 'outro=Outro (código EPSG ou definição proj4)'], 'sistemas geodésicos');
         afirmar.igual((await opcoes('med-comprimento-projecao')).map(o => o.split('=')[0]), ['utm', 'outra'], 'comprimento sem o Albers');
         afirmar.igual((await opcoes('med-area-projecao')).map(o => o.split('=')[0]), ['albers', 'utm', 'outra'], 'área com o Albers');
 
@@ -57,11 +57,33 @@ module.exports = {
         afirmar.igual((await guardada()).projecao, 'albers', 'definição inválida não grava');
         await page.fill('#med-area-def', 'EPSG:31983');
         await page.press('#med-area-def', 'Tab');
-        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', projecao: 'outra', def: 'EPSG:31983' }, 'EPSG:31983 gravado');
+        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', defSistema: '', projecao: 'outra', def: 'EPSG:31983' }, 'EPSG:31983 gravado');
         await page.click('#settings-close');
         await page.waitForTimeout(300);
         const utm = await tabela();
         afirmar.ok(utm.area !== antes.area && /EPSG:31983/.test(utm.dicaArea) && utm.perimetro === antes.perimetro, 'área em UTM na tabela: ' + JSON.stringify([antes, utm]));
+
+        // geodésico com outro sistema: o projetado é recusado com o motivo; EPSG:4618 (SAD69) grava e aparece na dica
+        await abrirAba();
+        await escolher(page, 'med-area-metodo', 'elipsoidal');
+        afirmar.ok(await page.isHidden('#med-area-defSistema-campo'), 'sem o campo do código no SIRGAS 2000');
+        await escolher(page, 'med-area-sistema', 'outro');
+        afirmar.ok(await page.isVisible('#med-area-defSistema-campo'), 'campo do código em "Outro"');
+        await page.fill('#med-area-defSistema', 'EPSG:31983');
+        await page.press('#med-area-defSistema', 'Tab');
+        afirmar.ok(/sistema projetado/.test(await page.innerText('#med-area-msg')), 'motivo da recusa: ' + await page.innerText('#med-area-msg'));
+        await page.fill('#med-area-defSistema', 'EPSG:4618');
+        await page.press('#med-area-defSistema', 'Tab');
+        const sad = await guardada();
+        afirmar.igual([sad.metodo, sad.sistema, sad.defSistema, await page.innerText('#med-area-msg')], ['elipsoidal', 'outro', 'EPSG:4618', ''], 'EPSG:4618 gravado');
+        await page.click('#settings-close');
+        await page.waitForTimeout(300);
+        afirmar.ok(/geodésico, EPSG:4618/.test((await tabela()).dicaArea), 'dica da área: ' + (await tabela()).dicaArea);
+        await abrirAba();
+        await page.fill('#med-area-defSistema', '');
+        await escolher(page, 'med-area-sistema', 'sirgas2000');
+        await escolher(page, 'med-area-metodo', 'plano');
+        await page.click('#settings-close');
 
         // comprimento planimétrico (UTM): a projeção aparece, o sistema geodésico some; o perímetro muda
         await abrirAba();
@@ -76,7 +98,7 @@ module.exports = {
         // guardada ao recarregar
         await page.reload();
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
-        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', projecao: 'outra', def: 'EPSG:31983' }, 'escolha guardada');
+        afirmar.igual(await guardada(), { metodo: 'plano', sistema: 'sirgas2000', defSistema: '', projecao: 'outra', def: 'EPSG:31983' }, 'escolha guardada');
         await abrirAba();
         afirmar.ok(await page.inputValue('#med-area-def') === 'EPSG:31983' && (await vis())['area-def'], 'aba mostra a escolha guardada');
 

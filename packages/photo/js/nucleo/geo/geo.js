@@ -1,24 +1,36 @@
-/** Projeção inversa: pixel do mundo (zoom z) → [lat, lon] */
+import { createXYZ, fromLonLat, toLonLat } from '#nucleo/vendor/ol-ladrilhos/ol-ladrilhos.min.js';
+
+/**
+ * Web Mercator do mapa base (blocos de 256 px), pelo OpenLayers. Os mapas usam pixels do mundo: x e y contados do
+ * canto noroeste do mundo, num zoom que pode ser fracionário.
+ */
+const grade = createXYZ({ tileSize: 256, maxZoom: 19 });
+const [OESTE, , , NORTE] = grade.getExtent();
+/** Metros do Web Mercator por pixel no zoom z */
+const resolucao = (z) => grade.getResolution(0) / 2 ** z;
+
+/** Pixel do mundo (zoom z) → [lat, lon] */
 export function mapLatLon(x, y, z) {
-    const sc = 256 * Math.pow(2, z);
-    return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / sc))) * 180 / Math.PI, x / sc * 360 - 180];
+    const [lon, lat] = toLonLat([OESTE + x * resolucao(z), NORTE - y * resolucao(z)]);
+    return [lat, lon];
 }
 
+/** Latitude e longitude → pixel do mundo (zoom z) */
 export function mapWorldPx(lat, lon, z) {
-    const sc = 256 * Math.pow(2, z);
-    const sin = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180);
-    return { x: (lon + 180) / 360 * sc, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * sc };
+    const [x, y] = fromLonLat([lon, lat]);
+    return { x: (x - OESTE) / resolucao(z), y: (NORTE - y) / resolucao(z) };
 }
 
-/** Área (canto NO e SE) exibida no mapa de uma seção, com o zoom de seção e o tamanho do quadro */
-export function sectionFrame(exifs, W, H, zoom, fallbackBounds) {
-    const pts = exifs.filter(x => x && x.latitude != null && x.longitude != null).map(x => [x.latitude, x.longitude]);
-    const src = pts.length ? pts : (fallbackBounds || []);
-    if (!src.length) return null;
-    const la = src.map(q => q[0]), lo = src.map(q => q[1]);
-    const a = mapWorldPx(Math.max(...la), Math.min(...lo), zoom), b = mapWorldPx(Math.min(...la), Math.max(...lo), zoom);
-    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    return { nw: mapLatLon(cx - W / 2, cy - H / 2, zoom), se: mapLatLon(cx + W / 2, cy + H / 2, zoom) };
+/** Área (canto NO e SE) exibida num mapa de W × H px; vista = { lat, lon, z } (centro e zoom) */
+export function areaDaVista({ lat, lon, z }, W, H) {
+    const c = mapWorldPx(lat, lon, z);
+    return { nw: mapLatLon(c.x - W / 2, c.y - H / 2, z), se: mapLatLon(c.x + W / 2, c.y + H / 2, z) };
+}
+
+/** Posição, em px, de cada [lat, lon] num mapa de W × H px na vista { lat, lon, z } */
+export function pontosNaVista(pontos, { lat, lon, z }, W, H) {
+    const c = mapWorldPx(lat, lon, z);
+    return pontos.map(p => { const q = mapWorldPx(p[0], p[1], z); return { x: q.x - c.x + W / 2, y: q.y - c.y + H / 2 }; });
 }
 
 /**

@@ -6,7 +6,7 @@ module.exports = {
     nome: 'Buffer: distância geodésica dos vértices, área de ponto, linha, polígono e multiponto, distância inválida',
     async run() {
         const { bufferMetros } = await modulo('js/nucleo/edicao/buffer.js');
-        const { distanciaM } = await modulo('js/nucleo/geo/geodesia.js');
+        const { distanciaM } = await modulo('base/nucleo/geo/geodesia.js');
         const { medir } = await modulo('js/nucleo/geo/feicoes.js');
         const { deAlbers, paraAlbers } = await modulo('base/nucleo/geo/geometria.js');
         const area = (g) => medir(g).areaM2;

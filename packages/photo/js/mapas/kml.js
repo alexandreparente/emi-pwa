@@ -1,121 +1,133 @@
-import { onMapChange } from './controls.js';
+import { larguraNaPagina, onMapChange } from './controls.js';
 import { state } from '../nucleo/aplicativo-estado.js';
-import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { coresDoTema, estiloNovo, LIMITES_MM, medidasPadrao, resolverEstilo, TIPO_DA_FEICAO, TRACO_PADRAO, validarEstilo } from '../nucleo/geo/estilo-sobreposicao.js';
+import { parseVector, readVectorFile } from '#nucleo/vector/readers.js';
+import { parteDoTipo, separarPorTipo } from '#nucleo/vector/por-tipo.js';
+import { rotuloTipo, simboloSvg } from '#nucleo/vector/estilo-camada.js';
+import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
+import { byId, criar } from '#interface/componentes/dom.js';
+import { linhaCamada, mostrarCamadas } from '#interface/componentes/govbr-ds-mod/lista-camadas/lista-camadas.js';
 import { showToast } from '#interface/componentes/govbr-ds-mod/toast/toast.js';
-import { hexToRGBA } from '../nucleo/util/cor-formato.js';
+import { criarPropriedadesCamada } from '#modulos/editores/propriedades-camada/propriedades-camada.js';
 
-/** Lê um KML (Point, LineString, Polygon, MultiGeometry) com os estilos básicos do arquivo */
-export function parseKml(text, fileName) {
-    const doc = new DOMParser().parseFromString(text, 'application/xml');
-    if (doc.getElementsByTagName('parsererror').length) throw new Error('KML inválido');
-    const txt = (el, tag) => { const n = el && el.getElementsByTagName(tag)[0]; return n ? n.textContent.trim() : ''; };
-    const col = (h) => /^[0-9a-fA-F]{8}$/.test(h) ? { rgb: '#' + h.slice(6, 8) + h.slice(4, 6) + h.slice(2, 4), a: parseInt(h.slice(0, 2), 16) / 255 } : null;
-    const styleOf = (el) => {
-        const lc = col(txt(el.getElementsByTagName('LineStyle')[0], 'color'));
-        const ps = el.getElementsByTagName('PolyStyle')[0];
-        const pc = col(txt(ps, 'color'));
-        const ic = col(txt(el.getElementsByTagName('IconStyle')[0], 'color'));
-        return { line: lc && lc.rgb, fill: pc && hexToRGBA(pc.rgb, pc.a), noFill: txt(ps, 'fill') === '0', point: ic && ic.rgb };
-    };
-    const styles = {};
-    Array.from(doc.getElementsByTagName('Style')).forEach(el => { const id = el.getAttribute('id'); if (id) styles['#' + id] = styleOf(el); });
-    Array.from(doc.getElementsByTagName('StyleMap')).forEach(el => {
-        const id = el.getAttribute('id');
-        const n = Array.from(el.getElementsByTagName('Pair')).find(pr => txt(pr, 'key') === 'normal');
-        if (id && n) styles['#' + id] = { ref: txt(n, 'styleUrl') };
-    });
-    const resolve = (pm) => {
-        const inl = Array.from(pm.children).find(c => c.tagName === 'Style');
-        let st = inl ? styleOf(inl) : styles[txt(pm, 'styleUrl')];
-        if (st && st.ref) st = styles[st.ref];
-        st = st || {};
-        const line = st.line || '#e11d48';
-        return { line, fill: st.noFill ? null : (st.fill || hexToRGBA(line, 0.2)), point: st.point || line };
-    };
-    const coords = (el) => txt(el, 'coordinates').split(/\s+/).map(t => t.split(',').map(Number))
-        .filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
-    const features = [];
-    Array.from(doc.getElementsByTagName('Placemark')).forEach(pm => {
-        const name = txt(pm, 'name'), style = resolve(pm);
-        Array.from(pm.getElementsByTagName('Point')).forEach(g => { const c = coords(g); if (c.length) features.push({ type: 'point', name, style, c: c[0] }); });
-        Array.from(pm.getElementsByTagName('LineString')).forEach(g => { const c = coords(g); if (c.length > 1) features.push({ type: 'line', name, style, c }); });
-        Array.from(pm.getElementsByTagName('Polygon')).forEach(g => {
-            const rings = Array.from(g.getElementsByTagName('LinearRing')).map(coords).filter(r => r.length > 2);
-            if (rings.length) features.push({ type: 'poly', name, style, rings });
-        });
-    });
-    if (!features.length) throw new Error('O KML não tem pontos, linhas ou polígonos.');
+const MAX_NOME = 80;
+let serie = 0;   // identifica cada camada lida, na lista e no cache dos mapas
+
+/** Camada de sobreposição de um arquivo lido (nucleo/vector/readers.js): o texto, que as definições guardam, as feições, se está visível e
+ *  o estilo (nucleo/geo/estilo-sobreposicao.js). `parte`: as feições de um tipo só (nucleo/vector/por-tipo.js) */
+export function criarCamada(file, text, { kind, sufixo, features }) {
     let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
-    const eat = (c) => { minLa = Math.min(minLa, c[0]); maxLa = Math.max(maxLa, c[0]); minLo = Math.min(minLo, c[1]); maxLo = Math.max(maxLo, c[1]); };
-    features.forEach(f => { if (f.type === 'point') eat(f.c); else if (f.type === 'line') f.c.forEach(eat); else f.rings.forEach(r => r.forEach(eat)); });
-    return { name: txt(doc.getElementsByTagName('Document')[0] || doc.documentElement, 'name') || fileName, features,
-             bounds: [[minLa, minLo], [maxLa, maxLo]], sig: fileName + ':' + text.length + ':' + Date.now() };
+    features.forEach(f => (f.kind === 'point' ? [f.c] : f.kind === 'line' ? f.coords : f.rings.flat()).forEach(([la, lo]) => {
+        minLa = Math.min(minLa, la); maxLa = Math.max(maxLa, la); minLo = Math.min(minLo, lo); maxLo = Math.max(maxLo, lo);
+    }));
+    const id = 'camada-' + (++serie);
+    return { id, file, text, tipo: kind, sufixo, visivel: true, estilo: estiloNovo(TIPO_DA_FEICAO[kind]), data: { name: file.replace(/\.[^.]+$/, '') + sufixo, features, bounds: [[minLa, minLo], [maxLa, maxLo]], sig: id } };
 }
 
-/** Camadas KML carregadas; state.kmlData reúne todas para o desenho e o enquadramento */
+/** Camada das definições salvas ({ file, text, tipo, nome, visivel, estilo }), relida do texto */
+export function relerCamada({ file, text, tipo, nome, visivel, estilo }) {
+    const l = criarCamada(file, text, parteDoTipo(parseVector(text, file), tipo));
+    if (typeof nome === 'string' && nome.trim()) l.data.name = nome.trim().slice(0, MAX_NOME);
+    l.visivel = visivel !== false;
+    if (estilo) l.estilo = validarEstilo(estilo, TIPO_DA_FEICAO[l.tipo]);
+    return l;
+}
+
+/** Camadas carregadas (KML, KMZ, GeoJSON, GPKG), uma por tipo de feição do arquivo, na ordem da lista: a primeira fica por cima no mapa.
+ *  state.kmlData reúne as visíveis para o desenho (da de baixo para a de cima) e o enquadramento */
 export const kmlLayers = [];
 
 export function rebuildKml() {
-    if (!kmlLayers.length) { state.kmlData = null; return; }
-    let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
-    kmlLayers.forEach(l => {
-        const bd = l.data.bounds;
-        minLa = Math.min(minLa, bd[0][0]); maxLa = Math.max(maxLa, bd[1][0]);
-        minLo = Math.min(minLo, bd[0][1]); maxLo = Math.max(maxLo, bd[1][1]);
-    });
+    const visiveis = kmlLayers.filter(l => l.visivel).reverse();
+    if (!visiveis.length) { state.kmlData = null; return; }
+    const cantos = visiveis.map(l => l.data.bounds), lim = (f, i, j) => Math[f](...cantos.map(b => b[i][j]));
     state.kmlData = {
-        name: kmlLayers.map(l => l.data.name).join(', '),
-        features: [].concat(...kmlLayers.map(l => l.data.features)),
-        bounds: [[minLa, minLo], [maxLa, maxLo]],
-        sig: kmlLayers.map(l => l.data.sig).join('+')
+        camadas: visiveis.map(l => ({ features: l.data.features, tipo: TIPO_DA_FEICAO[l.tipo], estilo: l.estilo })),
+        bounds: [[lim('min', 0, 0), lim('min', 0, 1)], [lim('max', 1, 0), lim('max', 1, 1)]],
+        sig: visiveis.map(l => l.data.sig + JSON.stringify(l.estilo)).join('+')
     };
 }
 
+/** Cores do tema em uso (report/render.js avisa a cada desenho): as da lista e da prévia; antes do primeiro relatório, preto no branco */
+let cores = { marker: { fill: '#ffffff', stroke: '#111111' }, overlay: { line: '#111111' } };
+export function usarCoresDoTema(novas) {
+    if (JSON.stringify(novas) === JSON.stringify(cores)) return;
+    cores = novas;
+    renderKmlList();
+}
+
+const tracoPadrao = () => larguraNaPagina() * TRACO_PADRAO;
+const mudou = () => { rebuildKml(); renderKmlList(); onMapChange(); };
+const detalheDe = (l) => `${l.file} · ${rotuloTipo(TIPO_DA_FEICAO[l.tipo])} · ${l.data.features.length} ${l.data.features.length === 1 ? 'feição' : 'feições'}`;
+
+function linha(l, i) {
+    const nome = l.data.name, tipo = TIPO_DA_FEICAO[l.tipo], trocar = (d) => { [kmlLayers[i], kmlLayers[i + d]] = [kmlLayers[i + d], l]; mudou(); };
+    return linhaCamada({
+        id: l.id, nome, detalhe: detalheDe(l), oculta: !l.visivel, simbolo: simboloSvg(resolverEstilo(l.estilo, tipo, cores, tracoPadrao()), tipo, { largura: '22px', altura: '11px' }),
+        aoAbrir: () => abrirPropriedades(l),
+        botoes: [
+            { acao: 'visibilidade', icone: l.visivel ? 'eye' : 'eye-slash', ligado: l.visivel, titulo: l.visivel ? 'Ocultar camada' : 'Mostrar camada', aria: `${l.visivel ? 'Ocultar' : 'Mostrar'} a camada ${nome}`, fn: () => { l.visivel = !l.visivel; mudou(); } },
+            { acao: 'subir', icone: 'chevron-up', titulo: 'Subir', aria: `Subir a camada ${nome}`, inativo: i === 0, fn: () => trocar(-1) },
+            { acao: 'descer', icone: 'chevron-down', titulo: 'Descer', aria: `Descer a camada ${nome}`, inativo: i === kmlLayers.length - 1, fn: () => trocar(1) },
+            { acao: 'editar', icone: 'tools', titulo: 'Propriedades da camada', aria: `Propriedades da camada ${nome}`, fn: () => abrirPropriedades(l) },
+            { acao: 'excluir', icone: 'trash-can', titulo: 'Remover camada', aria: `Remover a camada ${nome}`, fn: () => { kmlLayers.splice(i, 1); mudou(); } }]
+    }).item;
+}
+
 export function renderKmlList() {
-    const list = document.getElementById('kml-list');
-    document.getElementById('kml-count-label').textContent = 'Camadas (' + kmlLayers.length + ')';
-    document.getElementById('kml-remove').disabled = !kmlLayers.length;
-    list.innerHTML = '';
-    if (!kmlLayers.length) { list.innerHTML = '<div class="queue-empty-msg">Nenhuma camada carregada.</div>'; return; }
-    kmlLayers.forEach((l, i) => {
-        const item = document.createElement('div');
-        item.className = 'br-item queue-item';
-        const nm = document.createElement('span');
-        nm.className = 'queue-item-name';
-        nm.textContent = (i + 1) + '. ' + l.file + ' (' + l.data.features.length + ')';
-        nm.title = l.file;
-        const rm = document.createElement('span');
-        rm.className = 'queue-item-remove';
-        rm.innerHTML = iconeHtml('trash-can');
-        rm.title = 'Remover camada';
-        rm.onclick = () => { kmlLayers.splice(i, 1); rebuildKml(); renderKmlList(); onMapChange(); };
-        item.appendChild(nm);
-        item.appendChild(rm);
-        list.appendChild(item);
+    byId('kml-count-label').textContent = 'Camadas (' + kmlLayers.length + ')';
+    byId('kml-remove').disabled = !kmlLayers.length;
+    mostrarCamadas(byId('kml-list'), kmlLayers.map(linha), criar('div', 'queue-empty-msg', 'Nenhuma camada carregada.'));
+}
+
+/* ---------------- Propriedades da camada ---------------- */
+let janela = null;
+
+function criarJanela() {
+    const tema = byId('camada-tema');
+    janela = criarPropriedadesCamada({
+        medidas: { unidade: 'mm', ...LIMITES_MM }, maxNome: MAX_NOME, depois: byId('camada-depois'),
+        resolver: (e, tipo) => resolverEstilo({ ...e, tema: tema.checked }, tipo, cores, tracoPadrao())
     });
+    tema.addEventListener('change', () => aplicarTema(tema.dataset.tipo));
+}
+
+/** Com as cores do tema, os campos de cor mostram as dele e ficam inativos */
+function aplicarTema(tipo) {
+    const sim = byId('camada-tema').checked;
+    janela.coresAtivas(!sim);
+    janela.preencher(sim ? coresDoTema(cores, tipo) : {});
+}
+
+function abrirPropriedades(l) {
+    const tipo = TIPO_DA_FEICAO[l.tipo], tema = byId('camada-tema'), pad = medidasPadrao(tracoPadrao()), mm = (v) => Math.round(v * 100) / 100;
+    tema.checked = l.estilo.tema; tema.dataset.tipo = tipo;
+    janela.abrir({
+        nome: l.data.name, tipo, estilo: l.estilo,
+        padroes: { largura: mm(pad.largura), tamanho: mm(pad.tamanho) },
+        salvar: ({ nome, ...estilo }) => { l.data.name = nome; l.estilo = validarEstilo({ ...estilo, tema: tema.checked }, tipo); mudou(); }
+    });
+    aplicarTema(tipo);
 }
 
 export function initKml() {
+    criarJanela();
     document.getElementById('kml-upload').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files);
         for (const file of files) {
             try {
-                const kmlText = await file.text();
-                kmlLayers.push({ file: file.name, text: kmlText, data: parseKml(kmlText, file.name) });
+                const { text, features } = await readVectorFile(file, carregarGeopackage);
+                kmlLayers.unshift(...separarPorTipo(features).map(p => criarCamada(file.name, text, p)).reverse());   // por cima das que já estavam; pontos sobre linhas sobre polígonos
             } catch (err) {
                 showToast('Não foi possível ler ' + file.name + ': ' + err.message, 'erro');
             }
         }
         e.target.value = '';
-        rebuildKml();
-        renderKmlList();
-        onMapChange();
+        mudou();
     });
     document.getElementById('kml-remove').addEventListener('click', () => {
         kmlLayers.length = 0;
-        rebuildKml();
-        renderKmlList();
-        onMapChange();
+        mudou();
     });
     renderKmlList();
 }

@@ -16,7 +16,7 @@
     <div class="conteudo">
         <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a></p>
         <h1><img src="../../emimap/assets/icons/icon.svg" alt="">EMIMap</h1>
-        <p class="resumo">Mapa de campo: posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet. Versão 0.6.0.</p>
+        <p class="resumo">Mapa de campo: posição do GPS, camadas, desenho e edição de áreas, medidas e rotas sem internet. Versão 0.7.0.</p>
         <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
     </div>
 </header>
@@ -40,7 +40,7 @@
     <li><a href="rota.html">Rota sem internet</a></li>
     <li><a href="calculos.html">Cálculos e unidades</a></li>
     <li><a href="mapa-base.html">Mapa base</a></li>
-    <li><a href="exportar.html">Exportar</a></li>
+    <li><a href="exportar.html">Salvar em arquivo</a></li>
 </ul></details></nav>
 <main id="conteudo">
 <section id="inicio">
@@ -49,8 +49,8 @@
     <li>Carregue um arquivo em <strong>Carregar camadas</strong> ou crie uma <a href="camadas.html#nova">camada nova</a>.</li>
     <li>Toque no nome da camada, na lista, para selecioná-la. As ferramentas agem sobre a camada selecionada.</li>
     <li>Ligue o <strong>GPS</strong> para ver a sua posição.</li>
-    <li>Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> para desenhar ou corrigir, e em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong> para gravar.</li>
-    <li>Use <strong>Exportar</strong> para levar a camada a outro programa.</li>
+    <li>No grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong>, toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> para desenhar ou corrigir. Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> para terminar e salvar.</li>
+    <li>Use <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>, no rodapé, para guardar a camada em arquivo e levá-la a outro programa.</li>
 </ol>
 </section>
 
@@ -67,7 +67,7 @@
 <a class="cartao" href="rota.html"><strong>Rota sem internet</strong>Traçar o caminho até um endereço ou um ponto do mapa, com a rede de ruas guardada no aparelho.</a>
 <a class="cartao" href="calculos.html"><strong>Cálculos e unidades</strong>Como a área, o comprimento e o buffer são calculados e como aparecem na tela.</a>
 <a class="cartao" href="mapa-base.html"><strong>Mapa base</strong>Trocar o mapa de fundo e preparar o uso sem internet.</a>
-<a class="cartao" href="exportar.html"><strong>Exportar</strong>Levar camadas e trilhas para outro programa ou aparelho.</a>
+<a class="cartao" href="exportar.html"><strong>Salvar em arquivo</strong>Levar camadas e trilhas para outro programa ou aparelho.</a>
 </div>
 </section>
 
@@ -78,11 +78,11 @@
 <tbody>
 <tr><td>Painel, à esquerda</td><td>As abas <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Camadas</strong>, <span class="icone icone-table" aria-hidden="true"></span> <strong>Tabela</strong> e <span class="icone icone-circle-info" aria-hidden="true"></span> <strong>Identificar feição</strong>. No celular, <span class="icone icone-bars" aria-hidden="true"></span> abre o painel.</td></tr>
 <tr><td>Barra de pesquisa, no topo</td><td>O nome da camada selecionada, a pesquisa e a rota.</td></tr>
-<tr><td>Caixa de ferramentas, à direita</td><td>Adicionar camada, selecionar, editar, ferramentas, trilha e rótulos. As ferramentas de edição aparecem ao tocar em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</td></tr>
-<tr><td>Barra de zoom</td><td>Aproximar, afastar, <strong>Ajustar</strong> à camada e <span class="icone icone-location-crosshairs" aria-hidden="true"></span> <strong>Minha posição</strong>.</td></tr>
-<tr><td>Rodapé</td><td><strong>Exportar</strong> e a chave do <strong>GPS</strong>.</td></tr>
+<tr><td>Barra de ferramentas, à direita</td><td><span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong>, os grupos <span class="icone icone-layer-group" aria-hidden="true"></span> <strong>Principal</strong>, <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong>, <span class="icone icone-toolbox" aria-hidden="true"></span> <strong>Geo</strong> e <span class="icone icone-tag" aria-hidden="true"></span> <strong>Rótulos</strong> e <span class="icone icone-route" aria-hidden="true"></span> <strong>Gravar trilha</strong>. Toque em um grupo para abri-lo; os outros se fecham.</td></tr>
+<tr><td>Barra de zoom, embaixo</td><td>Aproximar, afastar, <strong>Ajustar</strong> à camada e <span class="icone icone-location-crosshairs" aria-hidden="true"></span> <strong>Minha posição</strong>.</td></tr>
+<tr><td>Rodapé</td><td><strong>Salvar</strong>, que guarda camadas e trilha em arquivo, e a chave do <strong>GPS</strong>.</td></tr>
 </tbody></table></div>
-<figure><img src="../imagens/emimap-geral.webp" width="1920" height="1200" loading="lazy" alt="EMIMap com a lista de camadas à esquerda, três áreas com nome e medida no mapa e a caixa de ferramentas à direita"><figcaption>EMIMap na tela grande.</figcaption></figure>
+<figure><img src="../imagens/emimap-geral.webp" width="1920" height="1200" loading="lazy" alt="EMIMap com a lista de camadas à esquerda, três áreas com nome e medida no mapa e a barra de ferramentas à direita"><figcaption>EMIMap na tela grande.</figcaption></figure>
 </section>
 
 <section id="problemas">
@@ -90,6 +90,7 @@
 <dl>
 <dt>Tocar em uma feição não faz nada</dt><dd>Ligue <span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong> e confira se a camada da feição é a selecionada na lista.</dd>
 <dt>Um botão está inativo</dt><dd>Selecione antes uma camada na lista. Dividir, mesclar e separar pedem também uma feição selecionada.</dd>
+<dt>As edições sumiram</dt><dd>O que não foi salvo se perde se o aplicativo fechar. Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e em <strong>Salvar</strong> de tempos em tempos.</dd>
 <dt>O GPS não liga</dt><dd>Permita a localização no navegador e ligue a localização do aparelho.</dd>
 <dt>Uma camada não pode ser editada</dt><dd>FlatGeobuf e imagens são só de consulta. No FlatGeobuf, abra o menu da feição e use <a href="geoprocessamento.html#selecao">Criar camada da seleção</a>.</dd>
 <dt>A rota não é calculada</dt><dd>A origem e o destino precisam estar na mesma rede de ruas carregada. Veja <a href="rota.html">Rota sem internet</a>.</dd>

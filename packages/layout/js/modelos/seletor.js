@@ -91,7 +91,7 @@ export function initModelos({ agendar, imagens, notas }) {
         if (!camadas.length || !computeDocumento({ camadas, modelo: mod, escalas: state.escalas })) {
             camadas = [{ id: 'amostra', file: 'Exemplo.kml', features: parseKml(KML_AMOSTRA, 'Exemplo'), nome: 'Área desmatada', modeloId: '', padrao: 'poligono', ponto: 'circulo', cor: '#e01b1b', tabelaVertices: true }];
         }
-        const doc = computeDocumento({ camadas, modelo: mod, escala: state.escala, escalas: state.escalas });
+        const doc = computeDocumento({ camadas, modelo: mod, escala: state.escala, escalas: state.escalas, medicao: state.medidas.medicao });
         return buildPages({ modelo: mod, doc, st: { ...state, arquivos: camadas, localizacoes: {} }, tema: state.tema });
     }
 

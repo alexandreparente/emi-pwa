@@ -147,6 +147,34 @@
     object-fit: cover;
 }
 
+/* Ajuste do mapa (js/mapas/ajuste.js): o mapa interativo cobre o quadro como a imagem (object-fit: cover) */
+.rp-mapbox.rp-ajustavel { cursor: pointer; }
+
+.rp-mapbox.em-ajuste {
+    overflow: hidden;
+    cursor: default;
+    box-shadow: 0 0 0 1mm var(--rp-focus-color, #0ea5e9);
+}
+
+.rp-mapa-ajuste {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(var(--escala));
+    background: #e5e7eb;
+}
+
+.rp-mapa-ajuste.com-mao {
+    cursor: grab;
+    touch-action: none;
+}
+
+.rp-mapa-ajuste > canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
 .rp-mapcap {
     flex: none;
     margin-top: 2mm;
@@ -278,6 +306,9 @@
 }
 
 @media print {
+    .rp-mapa-ajuste { display: none; }   /* sai a imagem do último ajuste salvo */
+    .rp-mapbox.em-ajuste { box-shadow: none; }
+
     /* a interface que some na impressão está em css/base.css (compartilhado) */
     html,
     body,

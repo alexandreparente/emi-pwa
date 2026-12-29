@@ -4,6 +4,9 @@
  * literal; ignora comentários. Especificadores locais: relativos ('./x.js', '../y.js') e de pacote compartilhado
  * ('#nucleo/util/bus.js', pelo import map do app.html e pelo package.json do app montado). URL fica de fora. */
 
+/** Arquivo que a montagem gera na raiz de cada app (não está em packages/): a lista do que o service worker baixa na instalação */
+export const LISTA_DE_ARQUIVOS = 'arquivos-do-app.js';
+
 /** Pacotes compartilhados que o import map nomeia (#pacote/) */
 export const PACOTES_DO_MAPA = ['nucleo', 'plataforma', 'interface', 'modulos'];
 

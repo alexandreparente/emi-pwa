@@ -1,7 +1,7 @@
 /* Duplicar a camada (Chromium): o botão do grupo Ferramentas copia a camada selecionada inteira, com as feições (também as
  * que o filtro esconde), os atributos, o estilo, os rótulos e o filtro, numa camada nova "<nome> (cópia)"; a original não
  * muda; na camada em edição, vale o desenho; sem camada vetorial selecionada, o botão fica inativo. */
-const { afirmar } = require('../lib');
+const { afirmar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const poli = (x, nome) => ({ type: 'Feature', properties: { nome, area_ha: 1 }, geometry: { type: 'Polygon', coordinates: [[[x, -15.8], [x + 0.01, -15.8], [x + 0.01, -15.79], [x, -15.79], [x, -15.8]]] } });
@@ -14,7 +14,6 @@ module.exports = {
         const camadas = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => ({
             id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem, cor: c.cor, espessura: c.espessura, rotulos: !!c.rotulos, filtro: c.filtro || null,
             feicoes: c.feicoes.map(f => f.properties.nome + ':' + f.properties.area_ha + ':' + f.geometry.coordinates[0][0].join(',')) })));
-        await page.click('#ferr-ferramentas');
         afirmar.ok(await page.isDisabled('#ferr-duplicar'), 'sem camada selecionada: Duplicar inativo');
         await page.setInputFiles('#camadas-arquivo', { name: 'lotes.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(LOTES) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 1);
@@ -27,7 +26,7 @@ module.exports = {
             bus.emit('filtro-camada', c.id, { ligado: true, regras: [{ coluna: 'nome', regra: 'igual', valor: 'A', condicao: 'e' }] });
         });
         afirmar.ok(!(await page.isDisabled('#ferr-duplicar')), 'camada vetorial selecionada: Duplicar ativo');
-        await page.click('#ferr-duplicar');
+        await tocarFerramenta(page, 'duplicar');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 2);
         const [copia, original] = await camadas();
         afirmar.igual(copia.nome, 'lotes (cópia)', 'nome da cópia');
@@ -42,14 +41,13 @@ module.exports = {
 
         // na camada em edição, vale o desenho: uma feição a mais
         await page.click('.camada-item[data-camada]:has-text("lotes (cópia)") .queue-item-name');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await page.evaluate(async () => { const { state, bus } = await import('./js/nucleo/aplicativo-estado.js');
             bus.emit('criar-feicao', { type: 'Feature', properties: { nome: 'C' }, geometry: { type: 'Polygon', coordinates: [[[-47.86, -15.8], [-47.85, -15.8], [-47.85, -15.79], [-47.86, -15.79], [-47.86, -15.8]]] } }); });
         await page.waitForTimeout(200);
         const nDesenho = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho.length);
-        await page.click('#ferr-ferramentas');   // recolhe as de edição; a edição continua
-        await page.click('#ferr-duplicar');
+        await tocarFerramenta(page, 'duplicar');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item[data-camada]').length === 3);
         const nova = (await camadas())[0];
         afirmar.ok(nova.nome === 'lotes (cópia) (cópia)' && nova.feicoes.length === nDesenho, 'cópia da camada em edição, com o desenho (' + nDesenho + ' feições): ' + nova.nome + ' ' + nova.feicoes.length);

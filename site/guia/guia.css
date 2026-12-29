@@ -83,6 +83,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 22px 24px; border-top: 1px 
 
 /* ícones de ferramentas que só o EMIMap tem (ficam no app.css dele, não no CSS comum) */
 .icone-delete-vertex { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); mask-image: url("../emimap/assets/icons/ferramentas/delete-vertex.svg"); }
+.icone-compass-drafting { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/compass-drafting.svg"); mask-image: url("../emimap/assets/icons/ferramentas/compass-drafting.svg"); }
 .icone-separar-sobrepostas { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); mask-image: url("../emimap/assets/icons/ferramentas/separar-sobrepostas.svg"); }
 .icone-vector-line { -webkit-mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); mask-image: url("../emimap/assets/icons/ferramentas/vector-line.svg"); }
 .icone-virar { -webkit-mask-image: url("../emimap/assets/icons/rota/virar.svg"); mask-image: url("../emimap/assets/icons/rota/virar.svg"); }

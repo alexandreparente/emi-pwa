@@ -1,13 +1,14 @@
-const fotos = require('../dados/fotos.cjs');
+const { relatorio } = require('../dados/completo.cjs');
 module.exports = {
-    app: 'photo', titulo: 'Montar um relatório fotográfico', pagina: 'emiphoto/index.html#inicio',
-    resultado: 'relatório com duas fotos por página e o título digitado',
-    preparar: G => G.espera(1500),
+    app: 'photo', titulo: 'Um relatório completo', pagina: 'emiphoto/index.html#inicio',
+    mostra: true,
+    resultado: 'relatório de três páginas: cabeçalho e mapa, fotos numeradas e responsáveis',
+    async preparar(G) { await relatorio(G); await G.folha(0, 10); },
     async gravar(G) {
-        await G.legenda('1. Selecione as fotos'); await G.arquivo('label[for="files-upload"], .drop-btn:has(#files-upload)', fotos); await G.espera(2000);
-        await G.rolar('#report-layout'); await G.legenda('2. Escolha as imagens por página'); await G.escolher('report-layout', '1x2'); await G.espera(600);
-        await G.rolar('#title-text'); await G.legenda('3. Edite o título'); await G.clicar('#title-text', 600); await G.digitar('#title-text', 'VISTORIA DE CAMPO'); await G.espera(500);
-        await G.legenda('4. Imprimir gera o PDF'); await G.ir('#report-print-btn', 700); await G.espera(1900);
+        await G.legenda('Logotipo, timbre, título e processo'); await G.espera(1700);
+        await G.legenda('Mapa com a posição das fotos'); await G.folha(0, 1800, 330); await G.espera(1800);
+        await G.legenda('Fotos numeradas, com posição e data'); await G.folha(1, 1800, 130); await G.espera(1300); await G.folha(1, 1800, 620); await G.espera(900);
+        await G.legenda('Local, data e responsáveis'); await G.folha(2, 1800); await G.espera(2000);
     },
-    conferir: G => G.page.evaluate(() => /VISTORIA DE CAMPO/.test(document.querySelector('.rpage').textContent) ? null : 'sem o título')
+    conferir: G => G.page.evaluate(() => { const t = document.querySelector('.report-viewport').textContent; return ['Minha Instituição', 'RELATÓRIO DE VISTORIA', 'Processo nº', 'Foto 05', 'Maria Exemplo', 'outubro de 2026'].filter(x => !t.includes(x)).join() || null; })
 };

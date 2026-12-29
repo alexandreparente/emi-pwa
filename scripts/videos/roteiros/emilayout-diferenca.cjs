@@ -14,9 +14,12 @@ module.exports = {
     async preparar(G) {
         const p = G.page;
         await p.setInputFiles('#arquivo', [area()]); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.espera(2500); await G.valor('stac-fonte', 'earth-search'); await G.espera(2500);
-        await ndvi(G, '2026-03-01', '2026-05-31'); await ndvi(G, '2026-08-01', '2026-09-30');
+        await ndvi(G, '2026-03-01', '2026-05-31');
+        // antes da segunda: o aviso "imagem carregada" dá lugar ao dela, que fica fora do layout
+        await p.waitForFunction(() => /imagem carregada/.test(document.body.innerText), null, { timeout: 90000 });
+        await ndvi(G, '2026-08-01', '2026-09-30');
         await p.waitForFunction(() => document.querySelectorAll('[aria-label^="Diferença"], [title^="Diferença"]').length > 0, null, { timeout: 90000 });
-        await p.waitForFunction(() => /imagem carregada/.test(document.body.innerText), null, { timeout: 90000 }); await G.espera(5000);
+        await G.espera(3000);
         await G.js('#rp-zoom-reset');
         await p.evaluate(() => document.querySelector('[aria-label^="Diferença"], [title^="Diferença"]').scrollIntoView({ block: 'center' })); await G.espera(1500);
     },

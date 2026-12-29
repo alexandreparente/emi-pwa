@@ -4,7 +4,7 @@
  * multipolígono (uma linha da tabela, área somada), que se seleciona no mapa, se divide, se separa e tem Excluir vértice ativo,
  * se salva e volta à edição; ao abrir de novo, a primeira camada vem selecionada; os avisos ficam pequenos no canto do
  * mapa, sem receber cliques (o erro, em vermelho); em tela pequena, a pesquisa cabe entre o ☰ e a caixa de ferramentas. */
-const { afirmar, ligarSelecionar, aba } = require('../lib');
+const { afirmar, ligarSelecionar, aba, mapaPronto, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => ({ type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]] });
@@ -30,12 +30,11 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.waitForTimeout(400);
 
-        // marca da cor da camada antes do nome
-        const marca = await page.evaluate(() => { const m = document.querySelector('.camada-item .queue-item-name > span:first-child > .camada-marca'), r = m.getBoundingClientRect();
-            const q = m.querySelector('.icone-square');   // ícone square (SVG) na cor da camada
-            return { cor: q && getComputedStyle(q).backgroundColor, lado: [Math.round(r.width), Math.round(r.height)], antes: m === m.parentElement.firstChild, texto: m.parentElement.textContent }; });
+        // desenho da feição, na cor da camada, antes do nome
+        const marca = await page.evaluate(() => { const i = document.querySelector('.camada-item'), f = i.querySelector('.camada-simbolo rect');
+            return { cor: f && f.style.stroke, antes: i.firstElementChild.classList.contains('camada-simbolo'), texto: i.querySelector('.camada-titulo').textContent }; });
         const hex = (await estado()).cor, rgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
-        afirmar.ok(marca.cor === rgb && marca.antes && marca.lado[0] === marca.lado[1] && marca.lado[0] <= 12 && marca.texto === 'lotes', 'quadrado pequeno com a cor da camada antes do nome: ' + JSON.stringify(marca) + ' ' + rgb);
+        afirmar.igual(marca, { cor: rgb, antes: true, texto: 'lotes' }, 'desenho do polígono com a cor da camada antes do nome');
 
         // pesquisa: nome da camada selecionada; a lupa abre o campo
         const barra = () => page.evaluate(() => ({ nome: document.getElementById('pesquisa-nome').hidden ? null : document.getElementById('pesquisa-nome').textContent,
@@ -84,14 +83,14 @@ module.exports = {
         // os dois lotes, embaixo (o da esquerda é o Lote 1); o sítio, em cima
         const pts = await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
-            const ps = [...document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`)].map(p => p.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
+            const ps = [...__formas(`camada-${state.camadas[0].id}`)].map(p => p.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
             ps.sort((a, b) => a[1] - b[1]);
             const [l1, l2] = ps.slice(1).sort((a, b) => a[0] - b[0]);
             const m = document.getElementById('mapa').getBoundingClientRect();
             return { l1, l2, sitio: ps[0], fora: [m.x + 30, m.y + m.height - 60] };
         });
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         await ligarSelecionar(page);
         await tocar(pts.l1);
@@ -103,14 +102,14 @@ module.exports = {
         afirmar.igual(e.rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'separados viram um multipolígono, no lugar do primeiro, com os atributos dele');
         afirmar.ok(/^Multipolígono: [\d,]+ ha/.test(await toast()), 'aviso da união: ' + await toast());
         const sel = () => page.evaluate(() => ({ dividir: document.getElementById('ferr-dividir').disabled, unir: document.getElementById('ferr-unir').disabled, vertice: document.getElementById('ferr-vertice').disabled,
-            separar: document.getElementById('ferr-separar').disabled, vermelho: Math.min(1, [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('stroke') === '#e52207').length),
+            separar: document.getElementById('ferr-separar').disabled, amarelo: Math.min(1, [...__formas()].filter(p => p.getAttribute('stroke') === '#f5f52d').length),
             linhas: document.querySelectorAll('#tabela-corpo tr').length }));
-        afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, vermelho: 1, linhas: 0 }, 'o multipolígono fica selecionado (em vermelho): Unir, Dividir, Separar e Excluir vértice ativos');
+        afirmar.igual(await sel(), { dividir: false, unir: false, vertice: false, separar: false, amarelo: 1, linhas: 0 }, 'o multipolígono fica selecionado (em amarelo): Unir, Dividir, Separar e Excluir vértice ativos');
         await tocar(pts.fora);
-        afirmar.ok(!(await estado()).atual && (await sel()).vermelho === 0, 'tocar fora tira a seleção do multipolígono');
+        afirmar.ok(!(await estado()).atual && (await sel()).amarelo === 0, 'tocar fora tira a seleção do multipolígono');
         await tocar(pts.l2);
         e = await estado();
-        afirmar.ok(e.atual && typeof e.atual.chave === 'string' && (await sel()).vermelho === 1, 'tocar numa parte seleciona o multipolígono: ' + JSON.stringify(e.atual));
+        afirmar.ok(e.atual && typeof e.atual.chave === 'string' && (await sel()).amarelo === 1, 'tocar numa parte seleciona o multipolígono: ' + JSON.stringify(e.atual));
         await aba(page, 'tabela');
         await page.waitForTimeout(300);
         afirmar.igual((await sel()).linhas, 2, 'uma linha da tabela por feição (o multipolígono é uma)');
@@ -118,11 +117,11 @@ module.exports = {
         afirmar.igual((await estado()).rascunho.length, 3, 'desfazer a união');
         await page.click('#ferr-refazer'); await page.waitForTimeout(300);
         afirmar.igual((await estado()).rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'refazer a união');
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
         afirmar.igual((await estado()).feicoes, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'salvo na camada');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
-        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return document.querySelectorAll(`.leaflet-camada-${state.camadas[0].id}-pane path`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
+        afirmar.ok(await page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return __formas(`camada-${state.camadas[0].id}`).length === 2; }), 'fora da edição, o multipolígono é uma feição no mapa');
         afirmar.ok(/\(2 partes\)/.test(await page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas[0].feicoes[0].geometry.coordinates.length === 2 ? '(2 partes)' : '';
@@ -130,14 +129,15 @@ module.exports = {
 
         // ao abrir de novo: a primeira camada vem selecionada (pesquisa e Editar já valem nela); o multipolígono volta à edição
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.waitForTimeout(400);
         afirmar.ok((await estado()).sel && await page.evaluate(() => document.querySelector('.camada-item').classList.contains('active') && document.getElementById('pesquisa-nome').textContent === 'lotes' && !document.getElementById('ferr-editar').disabled),
             'ao abrir, a primeira camada da lista fica selecionada');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
         afirmar.igual((await estado()).rascunho, ['MultiPolygon:Lote 1', 'Polygon:Sítio São José'], 'o multipolígono volta à edição');
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         afirmar.semErros(erros);
         await page.close();
 

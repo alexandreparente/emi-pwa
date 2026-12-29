@@ -9,7 +9,7 @@
  * nela não desfaz o multipolígono (a parte intacta fica igual, com o pedaço maior), só o pedaço menor sai; Salvar grava assim. A caixa de ferramentas (com o botão novo)
  * cabe sem rolar em 1440×900 (fora e dentro da edição) e em 375×740; com mais botões que a altura (1440×600 na edição), rola
  * com a borda de baixo esmaecida. */
-const { afirmar, ligarSelecionar } = require('../lib');
+const { afirmar, ligarSelecionar, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const quad = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]];
@@ -32,7 +32,7 @@ module.exports = {
         const toast = () => page.evaluate(() => document.getElementById('toast').innerText);
         const ativo = (id) => page.evaluate((i) => !document.getElementById(i).disabled, id);
         const tocar = async ([x, y]) => { await page.mouse.click(x, y); await page.waitForTimeout(300); };
-        const caixa = () => page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+        const caixa = () => page.evaluate(() => { const c = document.getElementById('caixa-rolagem'), r = document.getElementById('caixa-ferramentas').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
             return { rola: c.scrollHeight > c.clientHeight, dentro: r.bottom <= m.bottom, esmaecida: c.classList.contains('rola-abaixo') }; });
         afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, fora da edição: a caixa de ferramentas cabe, sem rolar');
 
@@ -40,26 +40,26 @@ module.exports = {
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForSelector('.camada-em-edicao');
-        // na edição (Ferramentas fechado), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
+        // na edição (grupo Edição aberto), a caixa cabe; com a tela mais baixa que os botões, rola, dentro do mapa, com a
         // borda de baixo esmaecida até o fim
         await page.waitForTimeout(200);
         afirmar.igual(await caixa(), { rola: false, dentro: true, esmaecida: false }, '1440×900, na edição: a caixa cabe, sem rolar');
-        await page.setViewportSize({ width: 1440, height: 600 });
+        await page.setViewportSize({ width: 1440, height: 500 });
         await page.waitForTimeout(300);
-        afirmar.igual(await caixa(), { rola: true, dentro: true, esmaecida: true }, '1440×600, na edição: a caixa rola, com a borda de baixo esmaecida');
-        await page.evaluate(() => { const c = document.getElementById('caixa-ferramentas'); c.scrollTop = c.scrollHeight; });
+        afirmar.igual(await caixa(), { rola: true, dentro: true, esmaecida: true }, '1440×500, na edição: a caixa rola, com a borda de baixo esmaecida');
+        await page.evaluate(() => { const c = document.getElementById('caixa-rolagem'); c.scrollTop = c.scrollHeight; });
         await page.waitForTimeout(100);
         afirmar.ok(!(await caixa()).esmaecida, 'rolada até o fim: sem o esmaecido');
-        await page.evaluate(() => { document.getElementById('caixa-ferramentas').scrollTop = 0; });
+        await page.evaluate(() => { document.getElementById('caixa-rolagem').scrollTop = 0; });
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.waitForTimeout(300);
         await ligarSelecionar(page);
         // centros das três partes, da esquerda para a direita: o Leaflet desenha o multipolígono num só caminho (painel das
         // múltiplas); as partes têm 0,004° de largura, com 0,002° entre elas (centros a 1/8, 1/2 e 7/8 da largura)
         const partes = () => page.evaluate(() => {
-            const ps = [...document.querySelectorAll('.leaflet-desenho-multi-pane path')].map(p => p.getBoundingClientRect());
+            const ps = [...__formas('multiplas')].map(p => p.getBoundingClientRect());
             if (ps.length !== 1) return [];
             const r = ps[0];
             return [1 / 8, 1 / 2, 7 / 8].map(f => [r.x + r.width * f, r.y + r.height / 2, r.height]);
@@ -103,10 +103,10 @@ module.exports = {
         afirmar.igual((await estado()).rascunho, ['MultiPolygon3:Gleba:G1'], 'desfazer duas vezes junta de novo');
         await page.click('#ferr-refazer'); await page.waitForTimeout(300);
         afirmar.igual((await estado()).rascunho, ['MultiPolygon2:Gleba:G1', 'Polygon:Gleba:G1'], 'refazer a separação');
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
 
         // multilinha: Dividir parte só a linha cruzada
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', RIOS);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
@@ -116,7 +116,7 @@ module.exports = {
         await page.waitForTimeout(500);
         await ligarSelecionar(page);
         // a multilinha num só caminho: a parte de baixo (-15,80) fica na base do retângulo dele
-        const linhas = await page.evaluate(() => [...document.querySelectorAll('.leaflet-desenho-multi-pane path')].map(p => p.getBoundingClientRect()));
+        const linhas = await page.evaluate(() => [...__formas('multiplas')].map(p => p.getBoundingClientRect()));
         afirmar.igual(linhas.length, 1, 'a multilinha aparece (um caminho)');
         const [lx, ly, lw] = [linhas[0].x, linhas[0].bottom, linhas[0].width];
         await tocar([lx + lw / 2, ly]);
@@ -132,7 +132,7 @@ module.exports = {
         afirmar.igual((await estado()).rascunho, ['MultiLineString2:Rio:'], 'desfazer volta a multilinha');
 
         // o caso relatado: multipolígono de duas partes, selecionado tocando a parte a cortar (explodida no desenho)
-        await page.click('#ferr-editar');
+        await tocarFerramenta(page, 'editar');
         await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
         await page.setInputFiles('#camadas-arquivo', DUPLA);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
@@ -141,10 +141,10 @@ module.exports = {
         await page.click('#mapa-ajustar');
         await page.waitForTimeout(500);
         await ligarSelecionar(page);
-        const caminho = await page.evaluate(() => { const r = document.querySelector('.leaflet-desenho-multi-pane path').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+        const caminho = await page.evaluate(() => { const r = __formas('multiplas')[0].getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
         const bx = caminho.x + caminho.w * 0.8, by = caminho.y + caminho.h / 2;   // centro da parte da direita
         await tocar([bx, by]);
-        afirmar.ok(await ativo('ferr-dividir') && await page.evaluate(() => document.querySelectorAll('.leaflet-desenho-multi-pane path').length) === 0,
+        afirmar.ok(await ativo('ferr-dividir') && await page.evaluate(() => __formas('multiplas').length) === 0,
             'multipolígono selecionado pela parte a cortar: as partes estão no desenho (explodidas) e Dividir ativo');
         const antes = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.rascunho[0].geometry.coordinates[0]);
         await page.click('#ferr-dividir');
@@ -162,14 +162,14 @@ module.exports = {
         afirmar.igual(depois.intacta, antes, 'a parte não atravessada fica igual, na mesma posição');
         afirmar.ok(depois.fica > depois.sai * 2, `fica o pedaço maior (${Math.round(depois.fica)} m² contra ${Math.round(depois.sai)} m²)`);
         afirmar.ok(/O maior pedaço ficou na feição original, com a parte não atravessada\./.test(await toast()), 'aviso: ' + await toast());
-        await page.click('#ferr-salvar'); await page.waitForTimeout(300);
+        await salvarEdicao(page); await page.waitForTimeout(300);
         const gravada = await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.find(x => x.nome === 'dupla').feicoes.map(f => f.geometry.type + (f.geometry.coordinates.length)));
         afirmar.igual(gravada, ['MultiPolygon2', 'Polygon1'], 'Salvar grava o multipolígono de duas partes e o pedaço');
         afirmar.igual(erros, [], 'sem erros no console');
         await page.close();
 
         const { page: p2, erros: e2 } = await abrirMapa(ctx, 375, 740);
-        const cabe = await p2.evaluate(() => { const c = document.getElementById('caixa-ferramentas'), r = c.getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
+        const cabe = await p2.evaluate(() => { const c = document.getElementById('caixa-rolagem'), r = document.getElementById('caixa-ferramentas').getBoundingClientRect(), m = document.getElementById('mapa').getBoundingClientRect();
             const bs = [...c.querySelectorAll('.botao-ferramenta')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => b.getBoundingClientRect());
             const z = document.querySelector('.mapa-flutuante').getBoundingClientRect();
             const sobre = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;

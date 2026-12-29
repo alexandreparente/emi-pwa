@@ -1,4 +1,4 @@
-import { n3 } from '../util/texto.js';
+import { n3 } from '#nucleo/util/numeros.js';
 import { scaleBar } from '../geo/scale.js';
 
 /**

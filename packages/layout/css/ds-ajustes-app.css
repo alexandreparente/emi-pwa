@@ -6,22 +6,7 @@
 
 .camada-btn.is-excluir.br-button.circle { color: var(--ui-perigo); }
 
-/* janela de edição */
-.camada-dialog .br-modal-body > * + * { margin-top: var(--ui-espaco-6); }
-
-.camada-dialog .br-modal-body { overflow: auto; }
-
-.camada-dialog .br-modal-footer { display: flex; gap: var(--ui-espaco-4); padding: var(--ui-espaco-6) var(--ui-espaco-7); border-top: 1px solid var(--ui-borda); }
-
-.camada-dialog .br-modal-footer.justify-content-end { justify-content: flex-end; }
-
 .sidebar .row-2 .br-input { min-width: 0; width: 100%; }
-
-.camada-dialog .br-input,
-.camada-dialog .br-textarea {
-    width: 100%;
-    max-width: none;
-}
 
 /* Cartão inativo: o modelo em uso não tem o bloco que ele controla */
 .br-card.is-inativo { opacity: var(--ui-desabilitado); }

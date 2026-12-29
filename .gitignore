@@ -16,3 +16,6 @@
 # dados brutos do OpenStreetMap para gerar as redes de rotas (scripts/gerar-efrb.mjs): grandes demais para o Git
 /scripts/OSM/*.pbf
 /docs/
+
+# fotos originais usadas como fonte dos exemplos do guia: grandes e com a posição real; não vão para o Git nem para o site
+/site/Dados/Relatorio/

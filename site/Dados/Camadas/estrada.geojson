@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "Trecho 1", "piso": "Terra"}, "geometry": {"type": "LineString", "coordinates": [[-34.879, -7.153], [-34.8765, -7.1512], [-34.8738, -7.1506], [-34.8712, -7.1488], [-34.869, -7.1462], [-34.8684, -7.1436]]}}
+]}

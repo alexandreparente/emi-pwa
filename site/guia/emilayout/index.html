@@ -16,7 +16,7 @@
     <div class="conteudo">
         <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a></p>
         <h1><img src="../../emilayout/assets/icons/icon.svg" alt="">EMILayout</h1>
-        <p class="resumo">Layouts cartográficos e cartas-imagem em PDF e GeoPDF, a partir de arquivos vetoriais e imagens de satélite. Versão 0.5.2.</p>
+        <p class="resumo">Layouts cartográficos e cartas-imagem em PDF e GeoPDF, a partir de arquivos vetoriais e imagens de satélite. Versão 0.7.0.</p>
         <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html" aria-current="page">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html">EMIMap</a></nav>
     </div>
 </header>
@@ -37,32 +37,35 @@
     <li><a href="textos.html">Textos e responsável</a></li>
     <li><a href="decoracoes.html">Decorações do Mapa</a></li>
     <li><a href="pdf.html">PDF, GeoPDF e definições</a></li>
+    <li><a href="calculos.html">Cálculos e unidades</a></li>
     <li><a href="configuracoes.html">Configurações</a></li>
 </ul></details></nav>
 <main id="conteudo">
 <section id="inicio">
 <h2>Montar um layout</h2>
+<figure><video src="../videos/emilayout-completo.mp4" poster="../videos/emilayout-completo.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Uma carta-imagem completa, com todos os blocos preenchidos. Dados fictícios"></video><figcaption>Uma carta-imagem completa, com todos os blocos preenchidos. Dados fictícios</figcaption></figure>
 <ol class="passos">
-    <li>Em <strong>1. Dados Vetoriais</strong>, carregue o arquivo da área.</li>
+    <li>Em <strong>1. Dados Vetoriais</strong>, carregue os arquivos da área e das outras camadas.</li>
     <li>Em <strong>2. Estilo Visual e Cores</strong>, escolha o tema.</li>
     <li>Em <strong>3. Configurações do Layout</strong>, escolha o modelo. A escala é calculada automaticamente.</li>
     <li>Em <strong>4. Imagens</strong>, adicione uma <a href="imagens.html">imagem de satélite</a> ou um <a href="composicoes.html#xyz">mapa base</a>.</li>
     <li>Preencha o <a href="textos.html">cabeçalho, os dados e o responsável</a>.</li>
     <li>Clique em <span class="icone icone-print" aria-hidden="true"></span> <strong>Imprimir</strong> e <a href="pdf.html">salve como PDF</a>.</li>
 </ol>
-<figure><video src="../videos/emilayout-camadas.mp4" poster="../videos/emilayout-camadas.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Montar um layout: carregar a área, escolher o tema e o modelo"></video><figcaption>Montar um layout: carregar a área, escolher o tema e o modelo</figcaption></figure>
+<figure><video src="../videos/emilayout-camadas.mp4" poster="../videos/emilayout-camadas.webp" width="1724" height="972" controls muted playsinline preload="none" aria-label="Demonstração: Montar um layout: carregar as camadas, escolher o tema e o modelo"></video><figcaption>Montar um layout: carregar as camadas, escolher o tema e o modelo</figcaption></figure>
 </section>
 
 <section id="paginas">
 <h2>Funções do EMILayout</h2>
 <div class="cartoes paginas">
 <a class="cartao" href="camadas.html"><strong>Camadas e legenda</strong>Carregar os dados vetoriais e definir como aparecem no mapa e na legenda.</a>
-<a class="cartao" href="modelo.html"><strong>Modelo, escala e tema</strong>Escolher a disposição da folha, a escala e a aparência.</a>
+<a class="cartao" href="modelo.html"><strong>Modelo, escala e tema</strong>Escolher a disposição da folha, a posição do mapa, a escala e a aparência.</a>
 <a class="cartao" href="imagens.html"><strong>Imagens de satélite</strong>Buscar cenas em catálogos STAC e colocá-las nos mapas do layout.</a>
 <a class="cartao" href="composicoes.html"><strong>Composições e outras fontes</strong>Combinar bandas, calcular índices, comparar datas e usar mapa base ou arquivo próprio.</a>
 <a class="cartao" href="textos.html"><strong>Textos e responsável</strong>Logotipo, cabeçalho, dados, fontes, notas e assinatura.</a>
 <a class="cartao" href="decoracoes.html"><strong>Decorações do Mapa</strong>Seta de norte, escala gráfica, grade e moldura.</a>
 <a class="cartao" href="pdf.html"><strong>PDF, GeoPDF e definições</strong>Gerar o arquivo final e guardar o trabalho para continuar depois.</a>
+<a class="cartao" href="calculos.html"><strong>Cálculos e unidades</strong>Como a área, o comprimento e o centroide são calculados e como aparecem na folha.</a>
 <a class="cartao" href="configuracoes.html"><strong>Configurações</strong>Cadastrar itens próprios, que se somam aos do aplicativo.</a>
 </div>
 </section>
@@ -72,7 +75,7 @@
 <p>À esquerda ficam os cartões numerados, na ordem do trabalho. À direita, a prévia da folha, que muda na hora.</p>
 <ul>
     <li><strong>Zoom:</strong> use os botões ou <kbd>Ctrl</kbd> e a roda do mouse. <strong>Ajustar</strong> enquadra a página.</li>
-    <li><strong>Mover:</strong> clique na folha e arraste.</li>
+    <li><strong>Mover a folha:</strong> clique fora dos mapas e arraste. Para mover o mapa dentro da folha, clique nele e use <a href="modelo.html#mover">a barra do mapa</a>.</li>
     <li><strong>Rodapé:</strong> Salvar, Imprimir e GeoPDF.</li>
 </ul>
 <figure><img src="../imagens/emilayout-geral.webp" width="1920" height="1200" loading="lazy" alt="EMILayout com o painel de imagens à esquerda e, à direita, a prévia de uma carta-imagem com cor natural e NDVI"><figcaption>Painel de controle e prévia do layout.</figcaption></figure>

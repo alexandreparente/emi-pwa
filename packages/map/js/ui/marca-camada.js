@@ -2,7 +2,7 @@ import { criar } from '#interface/componentes/dom.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 
 /**
- * Marca de uma camada, antes do nome (na lista de camadas e na barra de pesquisa): o ícone square na cor da camada
+ * Marca de uma camada, antes do nome na barra de pesquisa: o ícone square na cor da camada
  * (vetorial e trilha) ou, sem cor, o ícone de imagem (GeoPDF, GeoTIFF). O estilo é o de .camada-marca (css/app.css).
  * Recebe: a cor (CSS) ou null. Devolve: o elemento <span>.
  */

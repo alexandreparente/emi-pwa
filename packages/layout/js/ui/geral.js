@@ -1,4 +1,4 @@
-import { carregarPreferencias, salvarPreferencias } from '../persistencia/preferencias.js';
+import { atualizarPreferencias, carregarPreferencias } from '../persistencia/preferencias.js';
 import { carregarEscalasPadrao } from '../catalogos/escalas-numericas.js';
 import { sanitizeEscalas } from '../nucleo/geo/scale.js';
 import { refreshSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
@@ -22,7 +22,7 @@ export async function initGeral(onChange) {
     let proprias = []; // escalas acrescentadas pelo usuário (é o que se grava)
 
     const guardar = async () => {
-        try { await salvarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, dicas: state.dicas, escalas: proprias }); }
+        try { await atualizarPreferencias({ reamostragem: state.reamostragem, compressao: state.compressao, dicas: state.dicas, escalas: proprias }); }
         catch (err) { showToast('Não foi possível salvar a preferência (' + err.message + ').', 'erro'); }
     };
     const msg = (t, erro) => definirFeedback($('settings-escala-msg'), t || '', erro ? 'erro' : 'sucesso');

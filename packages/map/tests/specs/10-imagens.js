@@ -1,10 +1,10 @@
 /* Camadas de imagem (Chromium): GeoTIFF (ortofoto) e GeoPDF gerado pelo próprio EMILayout (fixtures/), postos sobre o mapa base
- * e reprojetados ao Web Mercator. Confere as cores dos blocos (metade azul e metade amarela do GeoTIFF; o mapa vermelho e a
+ * e reprojetados ao Web Mercator pelo OpenLayers. Confere as cores dos blocos (metade azul e metade amarela do GeoTIFF; o mapa vermelho e a
  * margem branca da folha do GeoPDF), a georreferência (canto do quadro no terreno), a escolha do mapa num PDF com dois, o
  * recorte "só o mapa", o PDF sem georreferência, a ordem (imagens entre o mapa base e as camadas vetoriais, subir e descer
  * só entre as imagens), a transparência, a volta depois de recarregar (arquivo guardado no navegador) e a remoção. */
 const path = require('path');
-const { afirmar } = require('../lib');
+const { afirmar, mapaPronto, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const FIX = path.join(__dirname, '..', 'fixtures');
@@ -13,14 +13,8 @@ const GEOJSON = { type: 'FeatureCollection', features: [{ type: 'Feature', prope
 /** Cores ao longo da linha horizontal do centro do mapa, lidas dos blocos (canvas) da camada de imagem `id` */
 const linhaCentral = (page, id) => page.evaluate((id) => {
     const m = document.getElementById('mapa').getBoundingClientRect(), y = m.y + m.height / 2;
-    const blocos = [...document.querySelectorAll(`.leaflet-camada-${id}-pane canvas.bloco-imagem`)].map(c => ({ c, r: c.getBoundingClientRect() }));
-    const pts = [];
-    for (let x = Math.ceil(m.x); x < m.right; x += 2) {
-        const b = blocos.find(({ r }) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
-        if (!b) { pts.push([x, 0, 0, 0, 0]); continue; }
-        const px = Math.floor((x - b.r.left) * b.c.width / b.r.width), py = Math.floor((y - b.r.top) * b.c.height / b.r.height);
-        pts.push([x, ...b.c.getContext('2d').getImageData(px, py, 1, 1).data]);
-    }
+    const camada = __camada('camada-' + id), pts = [];
+    for (let x = Math.ceil(m.x); x < m.right; x += 2) pts.push([x, ...(__pixel(camada, x, y) || [0, 0, 0, 0])]);
     return pts;
 }, id);
 
@@ -50,7 +44,7 @@ module.exports = {
         const camadas = () => page.evaluate(async () => {
             const { state } = await import('./js/nucleo/aplicativo-estado.js');
             return state.camadas.map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, imagem: c.imagem, transparencia: c.transparencia,
-                z: Number((document.querySelector(`.leaflet-camada-${c.id}-pane`) || { style: {} }).style.zIndex) }));
+                z: __camada('camada-' + c.id)?.getZIndex() }));
         });
         const linhas = () => page.$$eval('.camada-item', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
 
@@ -85,6 +79,30 @@ module.exports = {
         afirmar.igual([cor(a.em(0.25)), cor(a.em(0.75))], ['azul', 'amarelo'], 'cores da ortofoto (esquerda, direita)');
         afirmar.ok(/GeoTIFF/.test((await linhas())[0]), 'linha da lista: ' + (await linhas())[0]);
 
+        // reprojeção pelo OpenLayers: um bloco todo dentro da ortofoto sai sem falhas entre os triângulos, e a divisa das cores fica
+        // onde o proj4 a põe (a imagem está em UTM; tolerância de 1 pixel do bloco)
+        const bloco = await page.evaluate(async () => {
+            const { abrirFonte } = await import('./js/camadas/imagem.js'), { abrirTiff } = await import('./base/nucleo/raster/cog.js');
+            const { DEF_MERCATOR, defDaImagem } = await import('./base/nucleo/raster/crs.js');
+            const blob = await (await fetch('tests/fixtures/ortofoto-teste.tif')).blob();
+            const im = await (await abrirTiff(blob)).getImage(0), [x0, y0, x1, y1] = im.getBoundingBox();
+            const pr = proj4(defDaImagem({}, im.getGeoKeys()), DEF_MERCATOR), meio = pr.forward([(x0 + x1) / 2, (y0 + y1) / 2]), l = (x1 - x0) / 8;
+            const bb = [meio[0] - l, meio[1] - l, meio[0] + l, meio[1] + l], LADO = 512;
+            const cv = await (await abrirFonte(blob, { formato: 'tif' })).desenharBloco(bb, LADO);
+            const d = cv.getContext('2d').getImageData(0, 0, LADO, LADO).data;
+            let falhas = 0, desvio = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i] < 255) falhas++;
+            for (const lin of [10, 256, 500]) {
+                let col = 0;
+                while (col < LADO && d[(lin * LADO + col) * 4] < 128) col++;   // azul até a divisa; depois, amarelo
+                const y = pr.inverse([meio[0], bb[3] - (lin + 0.5) / LADO * 2 * l])[1];
+                desvio = Math.max(desvio, Math.abs(col - (pr.forward([(x0 + x1) / 2, y])[0] - bb[0]) / (2 * l) * LADO));
+            }
+            return { falhas, desvio };
+        });
+        afirmar.igual(bloco.falhas, 0, 'bloco sem falhas');
+        afirmar.ok(bloco.desvio <= 1, `divisa das cores no lugar (desvio de ${bloco.desvio.toFixed(2)} px)`);
+
         // GeoPDF com dois mapas: pergunta qual; Mapa 1 (vermelho), folha inteira com a margem branca
         await page.setInputFiles('#camadas-arquivo', path.join(FIX, 'geopdf-emilayout.pdf'));
         await page.waitForSelector('.pergunta-dialog[open]');
@@ -103,7 +121,7 @@ module.exports = {
         // só o mapa: a margem some (transparente), o mapa continua
         await page.click(`.camada-item:nth-child(1) .queue-item-edit`);
         await page.waitForSelector('#camada-dialog[open]');
-        afirmar.ok(await page.isVisible('#camada-recorte-bloco') && await page.isHidden('#camada-traco-grupo') && await page.isHidden('#camada-cor-bloco') && await page.isHidden('#camada-rotulo-bloco') && await page.isVisible('#camada-transparencia-bloco'), 'propriedades da imagem: nome, transparência e recorte, sem traço nem rótulo');
+        afirmar.ok(await page.isVisible('#camada-recorte-bloco') && await page.isHidden('#camada-padrao-bloco') && await page.isHidden('#camada-cor-bloco') && await page.isHidden('#camada-fill-bloco') && await page.isHidden('#camada-rotulo-bloco') && await page.isVisible('#camada-transp-bloco'), 'propriedades da imagem: nome, transparência e recorte, sem traço nem rótulo');
         afirmar.igual(await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim())), ['Nome', 'Transparência (%)', 'Mostrar'], 'campos do GeoPDF');
         afirmar.ok(await page.isHidden('#camada-previa'), 'sem prévia de estilo na imagem');
         await page.evaluate(() => { const s = document.getElementById('camada-recorte'); s.value = 'mapa'; s.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -133,9 +151,8 @@ module.exports = {
         const botoesRotulo = () => page.evaluate(() => ['ferr-rotulos', 'ferr-medidas'].map(id => { const b = document.getElementById(id);
             return b.disabled ? 'inativo' : b.classList.contains('ativa') && b.getAttribute('aria-pressed') === 'true' ? 'ligado' : 'desligado'; }));
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#ferr-grupo-rotulos');   // o grupo Rótulos: Rótulos das feições e Rotular medidas
         afirmar.igual(await botoesRotulo(), ['desligado', 'desligado'], 'camada vetorial selecionada: botões clicáveis, desligados');
-        await page.click('#ferr-rotulos');
+        await tocarFerramenta(page, 'rotulos');
         afirmar.igual(await botoesRotulo(), ['ligado', 'desligado'], 'Rótulos ligado na camada');
         const flags = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.map(c => [c.tipo, !!c.rotulos, !!c.medidas]));
         afirmar.igual((await flags())[0], ['ponto', true, false], 'estado guardado na camada');
@@ -153,14 +170,15 @@ module.exports = {
         await page.click('.camada-item:nth-child(2) .queue-item-edit');
         await page.waitForSelector('#camada-dialog[open]');
         afirmar.igual(await page.$$eval('#camada-dialog label', ls => ls.filter(l => l.offsetParent).map(l => l.textContent.trim())), ['Nome', 'Transparência (%)'], 'campos do GeoTIFF: nome e transparência');
-        await page.fill('#camada-transparencia', '40');
+        await page.fill('#camada-transp', '40');
         await page.click('#camada-salvar');
         await page.waitForTimeout(200);
-        const op = await page.evaluate((id) => getComputedStyle(document.querySelector(`.leaflet-camada-${id}-pane .leaflet-layer`)).opacity, tif);
+        const op = await page.evaluate((id) => String(__camada('camada-' + id).getOpacity()), tif);
         afirmar.igual(op, '0.6', 'opacidade da ortofoto');
 
         // recarregar: as imagens voltam do navegador (arquivo guardado), com recorte e transparência
         await page.reload();
+        await mapaPronto(page);
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         cs = await camadas();
         afirmar.ok(cs[1].id === tif && cs[1].transparencia === 40 && cs[2].imagem.recorte === 'mapa', 'camadas de imagem restauradas: ' + JSON.stringify(cs.map(c => [c.nome, c.transparencia])));
@@ -170,14 +188,14 @@ module.exports = {
         a = await amostrar(page, pdf);
         afirmar.igual(cor(a.em(0.5)), 'vermelho', 'GeoPDF desenhado de novo depois de recarregar');
 
-        // remover: some do mapa e o arquivo sai do navegador
+        // excluir: some do mapa e o arquivo sai do navegador
         await page.click('.camada-item:nth-child(3) .queue-item-remove');
-        await page.click('.pergunta-dialog[open] .br-button:has-text("Remover")');
+        await page.click('.pergunta-dialog[open] .br-button:has-text("Excluir")');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 2);
         const r = await page.evaluate(async (id) => {
             const { lerArquivo } = await import('./js/persistencia/arquivos.js');
             await new Promise(ok => setTimeout(ok, 200));
-            return { arquivo: await lerArquivo(id), blocos: document.querySelectorAll(`.leaflet-camada-${id}-pane canvas`).length };
+            return { arquivo: await lerArquivo(id), blocos: __camada('camada-' + id) ? 1 : 0 };
         }, pdf);
         afirmar.ok(!r.arquivo && r.blocos === 0, 'GeoPDF removido do mapa e do navegador: ' + JSON.stringify(r));
         afirmar.semErros(erros);

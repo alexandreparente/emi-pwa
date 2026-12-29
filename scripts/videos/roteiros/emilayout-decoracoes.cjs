@@ -1,9 +1,9 @@
-const { area } = require('../dados/layout.cjs');
+const { conjunto } = require('../dados/layout.cjs');
 module.exports = {
     app: 'layout', titulo: 'Mudar as decorações do mapa', pagina: 'emilayout/decoracoes.html#norte',
     resultado: 'outra seta de norte, escala dupla, grade em cruz e moldura náutica',
     async preparar(G) {
-        await G.page.setInputFiles('#arquivo', [area()]); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.espera(3000); await G.js('#rp-zoom-reset');
+        await G.page.setInputFiles('#arquivo', conjunto()); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.espera(3000); await G.js('#rp-zoom-reset');
         await G.page.evaluate(() => document.querySelector('#norte-gallery-btn').scrollIntoView({ block: 'center' })); await G.espera(1200);
     },
     async gravar(G) {

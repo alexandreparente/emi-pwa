@@ -1,6 +1,6 @@
 /* Configurações > Rótulos (Chromium): Tamanho da fonte do nome e de cada medida. Padrão de 12 px em todos; muda o rótulo no
  * mapa na hora, só o do elemento; valor inválido volta ao guardado; a escolha fica guardada ao recarregar. */
-const { afirmar } = require('../lib');
+const { afirmar, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const QUADRADO = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Lote' }, geometry: { type: 'Polygon',
@@ -16,9 +16,8 @@ module.exports = {
         await page.setInputFiles('#camadas-arquivo', { name: 'quadrado.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(QUADRADO)) });
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 1);
         await page.click('.camada-item:nth-child(1) .queue-item-name');
-        await page.click('#ferr-grupo-rotulos');
-        await page.click('#ferr-rotulos');
-        await page.click('#ferr-medidas');
+        await tocarFerramenta(page, 'rotulos');
+        await tocarFerramenta(page, 'medidas');
         await page.waitForSelector('.rotulo-area', { state: 'attached' });   // o marcador tem 0 × 0 px: o Playwright o dá por oculto
         /** Tamanho na tela de cada linha do rótulo do polígono: [nome, área] */
         const tamanhos = () => page.evaluate(() => [...document.querySelectorAll('.rotulo-area > span > span')].map(e => getComputedStyle(e).fontSize));

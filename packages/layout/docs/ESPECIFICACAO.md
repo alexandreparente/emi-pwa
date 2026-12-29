@@ -109,7 +109,7 @@ Regras:
 ### Casos de borda
 - **F01-CB01** Arquivo sem pontos/linhas/polígonos: erro "não tem pontos, linhas ou polígonos".
 - **F01-CB02** KMZ sem `.kml` interno, ZIP corrompido ou compressão não suportada: erro específico por arquivo; os demais arquivos selecionados continuam sendo lidos.
-- **F01-CB03** GPKG sem tabela de geometrias, com texto UTF-16 ou com SRS que o proj4 não resolve: erro explicando o motivo.
+- **F01-CB03** GPKG sem tabela de geometrias, com geometria curva, com SRS que o proj4 não resolve ou com datum sem transformação conhecida: erro explicando o motivo.
 - **F01-CB04** Vários arquivos selecionados de uma vez, com um inválido: os válidos entram; o inválido gera erro individual.
 - **F01-CB05** Anel de polígono com poucos pontos distintos, polígono com furo fora do contorno, furos que se cruzam: recusados (F01-CA03).
 - **F01-CB06** MultiGeometry/MultiPolygon: cada parte vira uma feição (a contagem do aviso conta as partes).
@@ -252,18 +252,20 @@ Produzir os números e o enquadramento que o documento afirma — área, coorden
 ### Comportamento esperado
 - **F04-US01** Como analista, a escala é automática: a maior escala da lista do modelo em que a(s) feição(ões) da principal cabem na moldura; posso fixar outra escala.
 - **F04-US02** Como analista, a grade e as coordenadas são UTM SIRGAS 2000, na zona do centro geográfico da principal.
-- **F04-US03** Como revisor, a área em hectares segue um método único e documentado.
+- **F04-US03** Como revisor, a área segue o método escolhido em Configurações > Cálculos (o mesmo cálculo do EMIMap), e a folha diz qual foi.
 
 Regras:
 1. **Zona/hemisfério:** pela média das coordenadas da camada principal.
-2. **Área:** soma das áreas de cada polígono da principal, calculadas pelo JSTS em **Albers de área igual** (paralelos −2° e −22°, origem −12°/−54°, falsa origem 5.000.000 / 10.000.000, GRS80), via proj4. Por ser equivalente, a área plana é a do elipsoide. **Sobreposição é contada em duplicidade; não há dissolução.** O aviso de F01 informa isso quando há mais de uma feição.
-3. **Ponto na superfície:** calculado pelo JSTS (`getInteriorPoint`) sobre o conjunto de polígonos da principal, convertido para UTM; é o "centróide" exibido (F02) e usado nos itens automáticos de dados.
-4. **Linhas/pontos:** a medida é o comprimento (m ou km) ou a contagem de pontos; o "centróide" cai na média dos pontos.
+2. **Área:** soma das áreas de cada polígono da principal, pelo método de Configurações > Cálculos (`#nucleo/geo/medicao.js`, a base única com o EMIMap). No padrão, calculadas pelo JSTS em **Albers de área igual** (paralelos −2° e −22°, origem −12°/−54°, falsa origem 5.000.000 / 10.000.000, GRS80), via proj4. Por ser equivalente, a área plana é a do elipsoide. **Sobreposição é contada em duplicidade; não há dissolução.** O aviso de F01 informa isso quando há mais de uma feição.
+3. **Centroide:** a função de Configurações > Cálculos (ponto na superfície, o padrão, ou centro de massa). O ponto na superfície é calculado pelo JSTS (`getInteriorPoint`) sobre o conjunto de polígonos da principal, convertido para UTM; é o "centróide" exibido (F02) e usado nos itens automáticos de dados.
+4. **Linhas/pontos:** a medida é o comprimento (pelo método de Cálculos; padrão, geodésico) ou a contagem de pontos; o "centróide" cai na média dos pontos.
 5. **Enquadramento:** caixa da principal, centrada na moldura, com a margem definida no modelo; pontos muito próximos (ou um só) enquadram pelo menos 1.000 m.
 6. **Escala:** escolhida entre as escalas permitidas (Configurações > Geral); se a feição não cabe nem na menor, o layout sinaliza estouro.
 7. **Múltiplas molduras:** todas as molduras sem escala própria compartilham a escala global, calculada para a menor delas; molduras com escala fixa usam a sua.
 8. **Intervalo da grade:** uma expressão só para qualquer escala 1:E, sem tabela e sem depender do tamanho do mapa: o menor valor de {1; 2; 2,5; 5} × 10^k metros tal que intervalo / E × 1000 ≥ `GRADE_MIN_MM` (40 mm entre as linhas no papel; `nucleo/geo/scale.js`). Ex.: 1:5000 → 200 m; 1:7500 → 500 m; 1:25000 → 1000 m. Um intervalo definido no modelo para a escala (`grade.intervalos`) tem prioridade.
-9. **Tabela de vértices:** vértices numerados em sequência por camada com tabela ligada; coordenadas geográficas e UTM.
+9. **Tabela de vértices:** vértices numerados em sequência por camada com tabela ligada; coordenadas geográficas (no formato de Configurações > Unidades; inicial, graus, minutos e segundos) e UTM (sempre em metros, no fuso da carta).
+10. **Unidades:** a área, o comprimento, o centroide e as casas decimais saem como em Configurações > Unidades, com os textos do EMIMap (`#nucleo/geo/textos.js`).
+11. **Método na folha:** o bloco Dados cartográficos escreve o método da área e, se há linhas e ele não é o padrão, o do comprimento.
 
 ### Critérios de aceite
 | ID | Critério | Verificação |
@@ -275,6 +277,8 @@ Regras:
 | F04-CA05 | Área de referência: uma ou duas áreas calculadas no QGIS/GDAL (elipsoidal) coincidem com a do aplicativo dentro de tolerância a definir. | **pendente** (Q02) |
 | F04-CA06 | Fixar uma escala na lista a aplica a todos os mapas sem escala própria. | manual |
 | F04-CA07 | O intervalo da grade é sempre redondo (1; 2; 2,5 ou 5 × 10^k m) e deixa pelo menos `GRADE_MIN_MM` entre as linhas no papel, em qualquer escala (1:7500 → 500 m). | spec 23 |
+| F04-CA08 | Para a mesma feição e as mesmas opções, EMILayout e EMIMap dão valor e texto iguais. | testes/estaticos/calculo-unico.mjs |
+| F04-CA09 | A linha do cálculo na folha acompanha o método e não estoura o bloco. | spec 34 |
 
 ### Casos de borda
 - **F04-CB01** Camada na fronteira entre zonas UTM: usa a zona do centro; as feições do outro lado são projetadas na mesma zona (aceita distorção maior).
@@ -478,7 +482,7 @@ Preencher o documento com o conteúdo textual e institucional exigido pelo proce
 
 ### Comportamento esperado
 - **F08-US01** **Cabeçalho:** escolho o timbre (órgão, até 4 linhas) e escrevo o título em um único campo multilinha (1ª linha título, demais subtítulos).
-- **F08-US02** **Dados:** escolho o tipo (Nome, CPF/CNPJ, Processo nº…), preencho e adiciono; a lista compõe o bloco de dados; itens automáticos (área em hectares, centróide, município) podem ser inseridos.
+- **F08-US02** **Dados:** escolho o tipo (Nome, CPF/CNPJ, Processo nº…), preencho e adiciono; a lista compõe o bloco de dados; itens automáticos (área, centróide, município) podem ser inseridos.
 - **F08-US03** **Fontes:** adiciono fontes cartográficas (ex.: IBGE); valem para o layout inteiro; sugestões vêm do catálogo e de Configurações > Fontes.
 - **F08-US04** **Notas:** escrevo notas do layout quando o modelo tem o bloco Notas.
 - **F08-US05** **Responsável:** escolho nome/cargo de listas padronizadas, local e data; a cidade do rodapé é a localização informada.
@@ -551,7 +555,7 @@ Regras:
 - **F09-CB04** Municípios com buracos (enclaves): o furo é respeitado no teste de pertinência.
 
 ### Restrições
-- **F09-RE01** Sem rede: a malha está em `vendor/ibge/` (≈ 5 m de quantização; 4 MB, 1,3 MB compactada).
+- **F09-RE01** Sem rede: a malha está em `itens/malha-ibge/`, dividida por estado (≈ 5 m de quantização; 4,6 MB, 1,5 MB compactada).
 - **F09-RE02** A malha não é simplificada adicionalmente (piora a localização perto de divisas).
 
 ### Fora de escopo
@@ -615,7 +619,7 @@ Permitir refazer um layout exatamente como foi feito (arquivo de definições) e
 
 ### Comportamento esperado
 - **F11-US01** Como analista, **Salvar** grava em um `.json` os arquivos, os papéis das camadas, os campos e as imagens escolhidas; **Carregar definições** refaz o layout.
-- **F11-US02** Como gestor, em Configurações defino: Geral (impressão, escalas), Modelos, Temas, STAC, Composições, XYZ, Logotipos, Timbres, Legenda (modelos de camada), Fontes, Dados, Equipe/cargos; com a **estrela** marco o padrão aplicado ao abrir.
+- **F11-US02** Como gestor, em Configurações defino: Geral (impressão), Cálculos, Unidades, Escalas, Modelos, Temas, STAC, Composições, XYZ, Logotipos, Timbres, Legenda (modelos de camada), Fontes, Dados, Equipe/cargos; com a **estrela** marco o padrão aplicado ao abrir.
 - **F11-US03** Como analista, os padrões estrelados entram sozinhos ao abrir o aplicativo.
 - **F11-US04** Como gestor, ao cadastrar um serviço STAC informo nome, endereço, coleções, **recursos selecionados**, **recurso de miniatura** e **serviço de token SAS** (os quatro últimos opcionais). Recursos selecionados (ex.: `TCI`) limitam a lista da janela de resultados a esses nomes, sem diferenciar maiúsculas; vazio lista todos. O recurso usado no mapa é escolhido na janela de resultados (F07-US02). O nome do serviço é também o texto da fonte na legenda da imagem (`{fonte}`). **Testar servidor** percorre o caminho do card Imagens e mostra cada etapa (✓ funciona, ! aviso, ✗ impede): página da API e busca, coleção com imagem RGB, busca de um item, recurso RGB, miniatura e leitura dos primeiros bytes da imagem. A coleção encontrada (com o campo vazio) e um serviço de token que funcionou são preenchidos no formulário.
 - **F11-US05** Como gestor, em **Composições** cadastro composições de bandas STAC: nome, tipo **RGB** (bandas no vermelho, no verde e no azul) ou **índice** (fórmula, valor mínimo e máximo e a **rampa de cores**, escolhida numa lista que mostra o nome curto e a faixa de cada rampa; e, marcando **Habilitar cálculo de índice de diferença temporal**, a faixa e a rampa dessa diferença). As rampas vêm do catálogo do aplicativo (`itens/rampas/rampas.json`: sequenciais para o índice, divergentes para a diferença, entre elas três de severidade de queima: Severidade USGS, a padrão da diferença e a do dNBR, Fogo sobre fundo neutro e Cicatriz incandescente; as receitas do catálogo citam a rampa pelo id); a composição do usuário guarda as cores da rampa escolhida. As do aplicativo aparecem com cadeado e **se editam sem perder o original**: o lápis abre a composição no formulário e Atualizar grava a minha versão, que ocupa o lugar dela em toda a interface com o mesmo id (marca "editado" na lista; a seta no lugar do cadeado, ou **Restaurar padrão do aplicativo** no formulário, apaga a minha versão depois de confirmar). Se o aplicativo trouxer outra versão da original, a marca vira "original atualizado". Nome repetido de outra composição do aplicativo é recusado. As composições entram na janela de resultados (F07, regra 12).

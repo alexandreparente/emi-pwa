@@ -5,7 +5,8 @@ import { validarReceita, resumoReceita, permiteDiferenca, nomeDiferenca, rampaDa
 import { esc } from '../../nucleo/util/texto.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { parseStacRoot } from '../../nucleo/util/tiles.js';
-import { COR_PRINCIPAL, PADROES, TIPOS_GEOM, TRANSP_PADRAO, LARGURA_PRINCIPAL, transpValida, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO, preenche, corNova, simboloSvg, estiloDe } from '../../nucleo/camadas/estilo.js';
+import { COR_PRINCIPAL, LARGURA_PRINCIPAL, larguraValida, tamanhoValido, TAMANHO_PONTO, LARGURA_PONTO, corNova, estiloDe } from '../../nucleo/camadas/estilo.js';
+import { PADROES, TIPOS_GEOM, TRANSP_PADRAO, transpValida, preenche, simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { opcoesPadrao } from '../../camadas/padrao-geometria-seletor.js';
 import { normalizarModelo } from '../../nucleo/camadas/modelo-camada.js';
 import { XYZ_OFICIAIS, XYZ_PADRAO } from '../../catalogos/provedores.js';
@@ -304,7 +305,7 @@ function exportModelo() {
 const FORM = (label, p, fill, clear) => ({ label, msg: `settings-${p}-msg`, button: `settings-${p}-add`, cancel: `settings-${p}-cancel`, fill, clear });
 
 /** Ordem das abas, da esquerda para a direita (os ids de configuracoes-abas.js) */
-const ABAS = ['geral', 'escalas', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'nortes', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
+const ABAS = ['geral', 'medicoes', 'unidades', 'escalas', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'nortes', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
 
 
 const extras = {

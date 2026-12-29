@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "A1", "tipo": "Amostra de solo"}, "geometry": {"type": "Point", "coordinates": [-47.5748, -16.262]}},
+{"type": "Feature", "properties": {"name": "A2", "tipo": "Amostra de solo"}, "geometry": {"type": "Point", "coordinates": [-47.564, -16.2592]}},
+{"type": "Feature", "properties": {"name": "A3", "tipo": "Amostra de solo"}, "geometry": {"type": "Point", "coordinates": [-47.5562, -16.2686]}},
+{"type": "Feature", "properties": {"name": "A4", "tipo": "Amostra de solo"}, "geometry": {"type": "Point", "coordinates": [-47.568, -16.2716]}}
+]}

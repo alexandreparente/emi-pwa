@@ -1,6 +1,6 @@
 import { registrarRender } from './blocos-registro.js';
 import { esc } from '../util/texto.js';
-import { simboloSvg } from '../camadas/estilo.js';
+import { simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { simboloFixo, municipiosDoMapa } from '../camadas/camadas-ordem.js';
 import { nomeFixa, legendaFixa } from '../camadas/estilo-fixas.js';
 import { formatarData } from '#nucleo/util/data.js';

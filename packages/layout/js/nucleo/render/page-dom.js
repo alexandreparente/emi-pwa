@@ -1,8 +1,11 @@
 import { paginarTabelas } from '../layout/blocos-geom.js';
 import { marcasHtml } from '../geopdf/geopdf-marcas.js';
 import { ROTULOS_COLUNAS, TITULO_TABELAS, colunasDaTabela, tituloDaCamada } from '../util/tabela-titulos.js';
-import { esc, n3 } from '../util/texto.js';
-import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
+import { esc } from '../util/texto.js';
+import { n3 } from '#nucleo/util/numeros.js';
+import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
+import { textoGrau } from '#nucleo/geo/textos.js';
+import { MEDIDAS_PADRAO } from '../medidas-opcoes.js';
 import { pageDims, rotuloBloco } from '../layout/model.js';
 import { ehPaginaPropria } from '../blocos/tipos.js';
 import { tituloBloco } from '../blocos/titulo.js';
@@ -28,18 +31,19 @@ function desenha(b, ctx) {
 }
 
 function paginaTabela(ctx, b, cols, g, i) {
-    const t = ctx.modelo.tabela, fmtO = { dec: 2, sep: ',' };
+    // coordenadas geográficas e comprimento: Configurações > Unidades; UTM: sempre em metros, no fuso da carta
+    const t = ctx.modelo.tabela, u = (ctx.st && ctx.st.medidas) || MEDIDAS_PADRAO, grau = (v, eixo) => textoGrau(v, eixo, u.coordenadas, u.casas[u.coordenadas]);
     const fmt = (c, r) => {
         const v = r[c.id];
-        if (c.fmt === 'lat-dms') return formatDms(r.lat, 'lat', fmtO);
-        if (c.fmt === 'lon-dms') return formatDms(r.lon, 'lon', fmtO);
+        if (c.fmt === 'lat-dms') return grau(r.lat, 'lat');
+        if (c.fmt === 'lon-dms') return grau(r.lon, 'lon');
         if (c.fmt === 'utm') return formatNumberPt(Math.round(v));
-        if (c.fmt === 'metros') return formatNumberPt(v, 2);
+        if (c.fmt === 'comprimento') return formatNumberPt(u.comprimento === 'km' ? v / 1000 : v, u.casas.comprimento);
         return v;
     };
     let h = `<div class="bk ttl l" data-bloco="${esc(b.id)}" data-tipo="tabela" style="left:${n3(b.x)}mm;top:${n3(b.y)}mm;width:${n3(b.w)}mm;height:${g.tituloH}mm"><section class="bl bl-tt">${tituloBloco(b, ctx.st, (b.props && b.props.titulo) || TITULO_TABELAS)}</section></div>`;
     cols.forEach(({ tabela, linhas: linhasCol, cont }, ci) => {
-        const rot = ROTULOS_COLUNAS[tabela.tipo] || {}, colunas = colunasDaTabela(tabela.tipo, t.colunas), somaW = colunas.reduce((s, c) => s + c.w, 0);
+        const rot = ROTULOS_COLUNAS[tabela.tipo] || {}, colunas = colunasDaTabela(tabela.tipo, t.colunas, u.comprimento), somaW = colunas.reduce((s, c) => s + c.w, 0);
         // título da coluna: tipo e nome da camada
         const padrao = tituloDaCamada(tabela.tipo, tabela.nome), chave = b.id + ':' + tabela.id;
         const base = ((ctx.st.titulosBloco || {})[chave]) || padrao, cap = base + (cont ? ' (continuação)' : '');

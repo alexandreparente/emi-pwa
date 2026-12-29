@@ -1,4 +1,4 @@
-import { distanciaM } from '../geo/geodesia.js';
+import { distanciaM } from '#nucleo/geo/geodesia.js';
 
 /**
  * Regras das leituras do GPS: o que é aproveitado e quando um ponto entra na trilha.

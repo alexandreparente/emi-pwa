@@ -1,7 +1,7 @@
 /* Mesclar camadas (Chromium): a camada selecionada e outra do mesmo tipo, escolhida na janela, viram uma camada nova com
  * as feições das duas e a união das colunas criadas; as originais não mudam; só camadas do mesmo tipo aparecem na
  * janela; sem outra do mesmo tipo, o botão fica inativo. */
-const { afirmar, escolher } = require('../lib');
+const { afirmar, escolher, tocarFerramenta } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 const poli = (x, props) => ({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [[[x, -15.8], [x + 0.01, -15.8], [x + 0.01, -15.79], [x, -15.79], [x, -15.8]]] } });
@@ -15,7 +15,6 @@ module.exports = {
             await page.setInputFiles('#camadas-arquivo', { name: nome, mimeType: 'application/geo+json', buffer: geo(features) });
             await page.waitForFunction((k) => document.querySelectorAll('.camada-item[data-camada]').length === k, n);
         };
-        await page.click('#ferr-ferramentas');
         await carregar('lotes.geojson', [poli(-47.9, { nome: 'A', dono: 'Ana' })], 1);
         afirmar.ok(await page.isDisabled('#ferr-mesclar-camadas'), 'sem outra camada do mesmo tipo: Mesclar camadas inativo');
         await carregar('ruas.geojson', [{ type: 'Feature', properties: { nome: 'R' }, geometry: { type: 'LineString', coordinates: [[-47.9, -15.8], [-47.8, -15.8]] } }], 2);
@@ -30,7 +29,7 @@ module.exports = {
         });
         await page.click('.camada-item[data-camada]:has-text("glebas") .queue-item-name');
         afirmar.ok(!(await page.isDisabled('#ferr-mesclar-camadas')), 'com outra camada de polígonos: ativo');
-        await page.click('#ferr-mesclar-camadas');
+        await tocarFerramenta(page, 'mesclar-camadas');
         await page.waitForSelector('#mesclar-dialog[open]');
         afirmar.igual(await page.evaluate(() => [...document.getElementById('mesclar-camada').options].map(o => o.text)), ['lotes'], 'na janela, só as camadas do mesmo tipo (sem a de linhas nem a própria)');
         afirmar.igual(await page.innerText('#mesclar-origem'), 'glebas', 'a janela diz a camada selecionada');

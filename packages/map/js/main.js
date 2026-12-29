@@ -79,7 +79,7 @@ async function iniciar() {
     initMenusTabela();
     iniciarExportar(notify);
     if (projeto.camadas.length || projeto.trilha.length) bus.emit('ajustar');
-    if (projeto.camadas.length) bus.emit('selecionar-camada', projeto.camadas[0].id);   // ao abrir, a primeira da lista fica selecionada
+    bus.emit('selecionar-camada', projeto.camadas.length ? projeto.camadas[0].id : 'trilha');   // ao abrir, a primeira da lista fica selecionada; sem camadas, a trilha
 }
 
 // Falha na carga: o aviso aparece no lugar do mapa, em vez de uma tela em branco

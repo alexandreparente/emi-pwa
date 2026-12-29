@@ -1,5 +1,7 @@
 import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { readVectorFile } from '#nucleo/vector/readers.js';
+import { separarPorTipo } from '#nucleo/vector/por-tipo.js';
+import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { todosModelos, novaCamada, novoIdArquivo, normalizarModelo } from '../nucleo/camadas/modelo-camada.js';
 import { mesclarOficiais, proprios } from '#nucleo/util/substituicoes.js';
 import { arranjar } from '../persistencia/padroes.js';
@@ -54,25 +56,29 @@ export function initCarga({ agendar, camadas, dados }) {
         acertarPrincipal(); state.ordem = reconciliar(state.ordem, state.arquivos); state.arquivos = ordenarArquivos(state.ordem, state.arquivos); dados.tirarOrfas(); camadas().renderLista(); avisarPrincipal(erros); agendar();
     }
 
-    /** Lê os arquivos escolhidos e já os insere como camadas, na ordem; a primeira da lista é a principal */
+    /** Lê os arquivos escolhidos e já os insere como camadas, na ordem, uma por tipo de feição do arquivo; a primeira inserida é a principal */
     async function carregarArquivos(files) {
         const erros = [], modelos = modelosCamada();
         let n = 0;
         for (const f of files) {
             try {
-                const { text, features } = await readVectorFile(f);
-                // camada com polígono inválido (contorno que se cruza, furo fora etc.): avisa e não carrega
-                const invalida = textoInvalidez(validarFeicoes(features));
-                if (invalida) throw new Error(invalida + ' A camada não foi carregada.');
-                const c = novaCamada({ id: novoIdArquivo(), file: f.name, text, features }, state.arquivos.length, modelos, state.arquivos.map(x => x.cor));
-                state.arquivos.push(c);
-                if (c.principal && c.tabelaVertices) dados.inserirArea(c);   // a principal (a primeira inserida) já nasce com a área calculada
-                n++;
+                const { text, features } = await readVectorFile(f, carregarGeopackage);
+                const novas = [];
+                separarPorTipo(features).forEach(p => {
+                    // camada com polígono inválido (contorno que se cruza, furo fora etc.): avisa e não carrega; as dos outros tipos entram
+                    const invalida = textoInvalidez(validarFeicoes(p.features));
+                    if (invalida) { erros.push(`Não foi possível ler ${f.name}: ${invalida} A camada${p.sufixo} não foi carregada.`); return; }
+                    const todas = [...state.arquivos, ...novas];
+                    novas.push(novaCamada({ id: novoIdArquivo(), file: f.name, text, geometria: p.kind, features: p.features }, todas.length, modelos, todas.map(x => x.cor), p.sufixo));
+                });
+                state.arquivos.push(...[...novas].reverse());   // na lista, a de cima fica por cima: pontos, linhas e polígonos
+                novas.filter(c => c.principal && c.tabelaVertices).forEach(c => dados.inserirArea(c));   // a principal (a primeira inserida) já nasce com a área calculada
+                n += novas.length;
             } catch (e) {
                 erros.push(`Não foi possível ler ${f.name}: ${e.message}`);   // só na barra lateral, junto da lista (avisarPrincipal), sem repetir no aviso flutuante
             }
         }
-        if (n) showToast(n === 1 ? 'Camada adicionada. Use o lápis para editar.' : `${n} camadas adicionadas. Use o lápis para editar cada uma.`, 'sucesso');
+        if (n) showToast(n === 1 ? 'Camada adicionada. Use a ferramenta para mudar as propriedades.' : `${n} camadas adicionadas. Use a ferramenta para mudar as propriedades de cada uma.`, 'sucesso');
         aoMudar(erros);
     }
 

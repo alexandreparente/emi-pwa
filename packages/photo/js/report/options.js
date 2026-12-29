@@ -42,8 +42,6 @@ export function readReportOptions() {
         /** Estilo visual (Card 2), lido uma vez: quem desenha o recebe por aqui */
         style: resolveStyle(),
         textAlign: document.getElementById('report-text-align').value,
-        logo: { scale: parseFloat(logoScaleInput.value) / 100 },
-        zoomSection: Number(document.getElementById('map-zoom-section').value),
-        zoomOverview: Number(document.getElementById('map-zoom-overview').value)
+        logo: { scale: parseFloat(logoScaleInput.value) / 100 }
     };
 }

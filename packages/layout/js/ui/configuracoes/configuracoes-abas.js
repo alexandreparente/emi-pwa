@@ -1,4 +1,6 @@
 import { montarConfiguracoes, fimCadastro, fimArquivos } from '#modulos/editores/configuracoes/montar.js';
+import { abaCalculos, abaUnidades } from '#modulos/ui/configuracoes/medidas-abas.js';
+import { MEDIDAS_PADRAO } from '../../nucleo/medidas-opcoes.js';
 
 /**
  * Abas da janela de Configurações do EMILayout: o que cada uma tem (textos, campos e botões). O HTML sai de
@@ -24,6 +26,8 @@ montarConfiguracoes({
                 { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
             ],
         },
+        abaCalculos({ comprimento: 'Comprimento', nota: 'Definem como a área, o comprimento e o centroide são calculados. O método da área aparece no bloco Dados cartográficos.' }),
+        abaUnidades({ coordenadas: MEDIDAS_PADRAO.coordenadas, nota: 'Definem como coordenadas, áreas e comprimentos aparecem no layout. As coordenadas UTM da tabela não mudam: ficam em metros, no fuso da carta.' }),
         {
             id: 'escalas', rotulo: 'Escalas',
             blocos: [

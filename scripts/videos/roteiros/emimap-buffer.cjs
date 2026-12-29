@@ -5,7 +5,7 @@ module.exports = {
     async preparar(G) { await areasEstrada(G, [-34.8725, -7.1485]); await marcar(G, 'Áreas'); },
     async gravar(G) {
         await G.legenda('1. Abra o painel e selecione a camada'); await selecionar(G, 'Estrada');
-        await G.legenda('2. Abra Ferramentas e toque em Buffer'); await G.clicar('#ferr-ferramentas', 700); await G.clicar('#ferr-buffer', 600);
+        await G.legenda('2. Abra Geo e toque em Buffer'); await G.clicar('#abre-geo', 700); await G.clicar('#ferr-buffer', 600);
         await G.legenda('3. Informe a distância, em metros'); await G.clicar('#buffer-distancia', 600); await G.digitar('#buffer-distancia', '50'); await G.espera(400);
         await G.legenda('4. Escolha o lado: Esquerda, Direita ou Ambos'); await G.clicar('label[for="buffer-lados-direita"]', 600); await G.espera(700);
         await G.legenda('5. Toque em OK'); await G.clicar('#buffer-ok', 600);

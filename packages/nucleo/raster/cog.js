@@ -22,15 +22,26 @@ import { defDaImagem, defUtm } from './crs.js';
  */
 export async function lerRecorte(p) {
     const { dw, dh, quadro: q, metodo = 'bilinear', onStatus = () => {} } = p;
+    const j = await lerJanela(p);
+    onStatus('Reprojetando…');
+    const out = warpMalha(j.rgba, j.sw, j.sh, j.gt, [q.x0, q.y0, q.x1, q.y1], dw, dh, j.fwd, 16, metodo);
+    return { rgba: out, dw, dh, nivel: j.nivel, janela: j.w };
+}
+
+/**
+ * O trecho que cobre o quadro, em cores e ainda no sistema da imagem (o EMIMap o reprojeta pelo OpenLayers). Mesmos parâmetros
+ * de `lerRecorte`, sem `metodo`.
+ * @returns {Promise<{rgba:Uint8ClampedArray, sw:number, sh:number, gt:{x0:number,y0:number,dx:number,dy:number}, fwd:Function, nivel:number, w:number[]}>}
+ *   gt: canto superior esquerdo e tamanho do pixel do trecho; fwd(x, y): do sistema do quadro para o da imagem
+ */
+export async function lerJanela(p) {
+    const { onStatus = () => {} } = p;
     const j = await abrirJanela(p);
     const im = j.im, spp = im.getSamplesPerPixel();
     const amostras = spp >= 3 ? [0, 1, 2].concat(spp >= 4 ? [3] : []) : [0];
     onStatus('Baixando pixels (' + j.sw + '×' + j.sh + ')…');
     const ras = await im.readRasters({ window: j.w, samples: amostras, interleave: true });
-    const rgba = paraRgba(ras, j.sw * j.sh, amostras.length, im.getGDALNoData ? im.getGDALNoData() : null);
-    onStatus('Reprojetando…');
-    const out = warpMalha(rgba, j.sw, j.sh, j.gt, [q.x0, q.y0, q.x1, q.y1], dw, dh, j.fwd, 16, metodo);
-    return { rgba: out, dw, dh, nivel: j.nivel, janela: j.w };
+    return { ...j, rgba: paraRgba(ras, j.sw * j.sh, amostras.length, im.getGDALNoData ? im.getGDALNoData() : null) };
 }
 
 /**
@@ -84,6 +95,7 @@ async function abrirJanela({ fonte, tiff: aberto, item = {}, quadro: q, zona, su
     const niveis = [];
     for (let i = 0; i < n; i++) {
         const im = i === 0 ? base : await tiff.getImage(i);
+        if (i > 0 && !nivelReduzido(im)) continue;
         const res = i === 0 ? base.getResolution() : im.getResolution(base);
         niveis.push({ im, rx: Math.abs(res[0]), ry: Math.abs(res[1]) });
     }
@@ -103,6 +115,18 @@ async function abrirJanela({ fonte, tiff: aberto, item = {}, quadro: q, zona, su
     if (j.vazia) throw Object.assign(new Error('A imagem não cobre a área do mapa'), { foraDaArea: true });   // marca lida pelos avisos (nucleo/layout/imagens.js)
     const gt = { x0: j.ox + j.w[0] * nv.rx, y0: j.oy - j.w[1] * nv.ry, dx: nv.rx, dy: -nv.ry };
     return { im: nv.im, w: j.w, sw: j.w[2] - j.w[0], sh: j.w[3] - j.w[1], gt, fwd, nivel: esc };
+}
+
+/**
+ * A imagem é um nível reduzido (overview) da base, e não outra coisa guardada no mesmo arquivo: a máscara de transparência,
+ * que tem o mesmo tamanho do nível, ou outra página. Pelas marcas do TIFF que a geotiff.js lê (o critério do readRasters
+ * dela, mais a exclusão das máscaras dos níveis): NewSubfileType com o bit 1 (reduzida) e sem o bit 4 (máscara), ou
+ * SubfileType 2. O readRasters não é usado direto porque arredonda a janela para pixels inteiros do nível escolhido e não
+ * informa qual foi, e a reprojeção precisa da posição exata.
+ */
+function nivelReduzido(im) {
+    const tipo = im.fileDirectory.getValue('NewSubfileType') || 0;
+    return !(tipo & 4) && ((tipo & 1) === 1 || im.fileDirectory.getValue('SubfileType') === 2);
 }
 
 /** Abre o GeoTIFF/COG: endereço (lido por trechos, HTTP Range), arquivo local (Blob, também por trechos) ou ArrayBuffer */

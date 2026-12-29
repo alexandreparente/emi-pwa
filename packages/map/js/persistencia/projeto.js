@@ -1,5 +1,5 @@
 import { armazenamento } from '#plataforma/persistencia/armazenamento.js';
-import { colunasDe, sanearCampos } from '../nucleo/camadas-regras.js';
+import { colunasDe, padraoDoTraco, sanearCampos, separarMista } from '../nucleo/camadas-regras.js';
 import { sanearFiltro } from '../nucleo/filtro-regras.js';
 
 /**
@@ -34,15 +34,18 @@ export async function lerProjeto() {
     const [camadas, trilha] = await Promise.all([ler(CAMADAS), ler(TRILHA)]);
     return {
         camadas: camadas.filter(c => c && typeof c.id === 'string' && typeof c.nome === 'string' && TIPOS.includes(c.tipo) && Array.isArray(c.feicoes) && (c.tipo !== 'imagem' || imagemOk(c.imagem)) && (!c.consulta || consultaOk(c.consulta)))
-            .map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem === 'arquivo' ? 'arquivo' : 'criada', visivel: c.visivel !== false, cor: String(c.cor || ''),
-                espessura: c.espessura, traco: c.traco, transparencia: c.transparencia, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.consulta ? [] : c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}), ...(c.consulta ? { consulta: c.consulta } : {}), filtro: c.filtro }))
-            .map(c => ({ ...c, filtro: sanearFiltro(c.filtro, colunasDe(c)) })),
+            // sem a marca (guardada por versão anterior), não se sabe se foi mudada: conta como não salva em arquivo
+            .map(c => ({ id: c.id, nome: c.nome, tipo: c.tipo, origem: c.origem === 'arquivo' ? 'arquivo' : 'criada', semArquivo: c.semArquivo !== false, visivel: c.visivel !== false, cor: String(c.cor || ''),
+                padrao: c.padrao, traco: c.traco, ponto: c.ponto, preenchimento: c.preenchimento, espessura: c.espessura, transparencia: c.transparencia, transpTraco: c.transpTraco, transpPonto: c.transpPonto, raio: c.raio, campos: sanearCampos(c.campos), rotulos: c.rotulos === true, rotulo: typeof c.rotulo === 'string' ? c.rotulo : '', medidas: c.medidas === true, feicoes: c.consulta ? [] : c.feicoes.filter(feicaoOk), ...(c.tipo === 'imagem' ? { imagem: c.imagem } : {}), ...(c.consulta ? { consulta: c.consulta } : {}), filtro: c.filtro }))
+            .map(c => ({ ...c, filtro: sanearFiltro(c.filtro, colunasDe(c)) }))
+            .flatMap(separarMista)
+            .map(({ traco, ...c }) => ({ ...c, padrao: c.padrao || padraoDoTraco(c.tipo, traco) })),
         trilha: trilha.filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)),
     };
 }
 
-/** Grava as camadas (só os dados: id, nome, tipo, origem, visibilidade, estilo, colunas criadas, rótulos e medidas ligados, coluna dos rótulos, feições e, na de imagem, a descrição;
+/** Grava as camadas (só os dados: id, nome, tipo, origem, se falta salvar em arquivo, visibilidade, estilo, colunas criadas, rótulos e medidas ligados, coluna dos rótulos, feições e, na de imagem, a descrição;
  * na de consulta, a descrição do arquivo, sem as feições, que são as da área visível; o filtro, se tem regras: nucleo/filtro-regras.js) */
-export const gravarCamadas = (lista) => gravar(CAMADAS, lista.map(({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos, rotulos, rotulo, medidas, feicoes, imagem, consulta, filtro }) =>
-    ({ id, nome, tipo, origem, visivel, cor, espessura, traco, transparencia, raio, campos: campos || [], rotulos: !!rotulos, rotulo: rotulo || '', medidas: !!medidas, feicoes: consulta ? [] : feicoes, ...(imagem ? { imagem } : {}), ...(consulta ? { consulta } : {}), ...(filtro && filtro.regras && filtro.regras.length ? { filtro } : {}) })));
+export const gravarCamadas = (lista) => gravar(CAMADAS, lista.map(({ id, nome, tipo, origem, semArquivo, visivel, cor, padrao, ponto, preenchimento, espessura, transparencia, transpTraco, transpPonto, raio, campos, rotulos, rotulo, medidas, feicoes, imagem, consulta, filtro }) =>
+    ({ id, nome, tipo, origem, semArquivo: !!semArquivo, visivel, cor, padrao, ponto, preenchimento, espessura, transparencia, transpTraco, transpPonto, raio, campos: campos || [], rotulos: !!rotulos, rotulo: rotulo || '', medidas: !!medidas, feicoes: consulta ? [] : feicoes, ...(imagem ? { imagem } : {}), ...(consulta ? { consulta } : {}), ...(filtro && filtro.regras && filtro.regras.length ? { filtro } : {}) })));
 export const gravarTrilha = (pontos) => gravar(TRILHA, pontos);

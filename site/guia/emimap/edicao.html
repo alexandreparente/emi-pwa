@@ -47,20 +47,22 @@
     <li><a href="rota.html">Rota sem internet</a></li>
     <li><a href="calculos.html">Cálculos e unidades</a></li>
     <li><a href="mapa-base.html">Mapa base</a></li>
-    <li><a href="exportar.html">Exportar</a></li>
+    <li><a href="exportar.html">Salvar em arquivo</a></li>
 </ul></details></nav>
 <main id="conteudo">
 <section id="editar">
 <h2>Selecionar, Editar e Salvar</h2>
 <ol class="passos">
     <li>Selecione a camada na lista.</li>
-    <li>Toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>. As ferramentas de edição aparecem, e as feições mudam de cor.</li>
-    <li>Toque em uma feição para selecioná-la. Ela fica em vermelho.</li>
-    <li>Faça as mudanças e toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Na barra de ferramentas, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>. O botão fica na cor das feições em edição.</li>
+    <li>Faça as mudanças. Para dividir, mesclar, separar ou excluir, toque antes na feição: a selecionada fica em amarelo.</li>
     <li>Para terminar, toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Na pergunta <strong>Salvar a edição?</strong>, toque em <strong>Salvar</strong> ou em <strong>Descartar alterações</strong>.</li>
 </ol>
-<p><span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong> funciona também fora da edição, para consultar uma feição. Só respondem as feições da camada selecionada na lista. Uma camada é editada por vez.</p>
-<figure><img src="../imagens/emimap-edicao.webp" width="1920" height="1200" loading="lazy" alt="Camada em edição, com uma área selecionada em vermelho e os vértices à vista"><figcaption>Camada em edição: em vermelho, a feição selecionada.</figcaption></figure>
+<p class="nota atencao">O que não foi salvo se perde se o aplicativo fechar. Em edições longas, salve e volte a editar de tempos em tempos.</p>
+<p><span class="icone icone-arrow-pointer" aria-hidden="true"></span> <strong>Selecionar</strong>, no topo da barra, funciona também fora da edição, para consultar uma feição. Só respondem as feições da camada selecionada na lista. Desligar o botão desfaz a seleção.</p>
+<p>Uma camada é editada por vez. Fechar o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> não encerra a edição: o botão do grupo continua destacado. As cores da seleção e da edição mudam em <strong>Configurações > Desenho</strong>.</p>
+<figure><img src="../imagens/emimap-edicao.webp" width="1920" height="1200" loading="lazy" alt="Camada em edição, com uma área selecionada em amarelo e os vértices à vista"><figcaption>Camada em edição: em amarelo, a feição selecionada.</figcaption></figure>
 </section>
 
 <section id="desenhar">
@@ -68,11 +70,11 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>Crie uma <a href="camadas.html#nova">camada nova</a> ou toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> em uma camada existente.</li>
+    <li>Crie uma <a href="camadas.html#nova">camada nova</a> ou selecione uma camada existente, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
     <li>Toque na ferramenta: <span class="icone icone-draw-polygon" aria-hidden="true"></span> <strong>Desenhar polígono</strong>, <span class="icone icone-vector-line" aria-hidden="true"></span> <strong>Desenhar linha</strong> ou <span class="icone icone-map-pin" aria-hidden="true"></span> <strong>Marcar ponto</strong>.</li>
     <li>Marque os vértices com um toque em cada lugar.</li>
     <li>Para fechar o polígono, toque no primeiro vértice. Para terminar a linha, toque de novo no último.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>Só aparece a ferramenta do tipo da camada. Um vértice que faria as bordas se cruzarem é recusado, com um aviso.</p>
 </div>
@@ -85,10 +87,10 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>Com a camada em edição, toque na feição. Os vértices aparecem.</li>
+    <li>Com a camada em edição, aproxime o mapa até ver os vértices. Não é preciso selecionar a feição.</li>
     <li>Arraste um vértice para movê-lo.</li>
     <li>Arraste o ponto do meio de um lado para inserir um vértice.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>Ao salvar, o aplicativo confere os polígonos novos ou alterados. Se algum tiver bordas cruzadas, o ponto do erro fica marcado no mapa, e você escolhe entre voltar a editar e salvar assim mesmo.</p>
 </div>
@@ -105,7 +107,7 @@
     <li>Com a camada em edição, toque em <span class="icone icone-draw-polygon" aria-hidden="true"></span> <strong>Desenhar polígono</strong>.</li>
     <li>Toque perto do vértice da área vizinha. O ponto gruda nele.</li>
     <li>Marque os outros pontos e feche no primeiro.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 </div>
 <figure class="celular"><video src="../videos/emimap-aderencia.mp4" poster="../videos/emimap-aderencia.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Desenhar uma área com a mesma divisa da vizinha"></video><figcaption>Desenhar uma área com a mesma divisa da vizinha</figcaption></figure>
@@ -117,7 +119,7 @@
 <tr><td>Habilitar aderência à posição do GPS</td><td>A sua posição. Vem desligada. Vale com o GPS ligado, precisão de até 15 m e leitura dos últimos 30 segundos.</td></tr>
 </tbody></table></div>
 <p>Para desenhar o contorno andando, ligue a segunda opção e toque perto da sua marca em cada canto da área.</p>
-<figure class="janela"><img src="../imagens/emimap-desenho.webp" width="1240" height="1315" loading="lazy" alt="Aba Desenho das Configurações do EMIMap, com as duas opções de aderência, a distância de toque e as cores da edição"><figcaption>Configurações > Desenho.</figcaption></figure>
+<figure class="janela"><img src="../imagens/emimap-desenho.webp" width="1440" height="1536" loading="lazy" alt="Aba Desenho das Configurações do EMIMap, com as duas opções de aderência, a distância de toque e as cores da edição"><figcaption>Configurações > Desenho.</figcaption></figure>
 </section>
 
 <section id="copiar-colar">
@@ -127,9 +129,9 @@
 <ol class="passos">
     <li>Selecione na lista a camada de origem.</li>
     <li>Mantenha o dedo sobre a feição, ou clique com o botão direito, e escolha <span class="icone icone-clone" aria-hidden="true"></span> <strong>Copiar feição</strong>.</li>
-    <li>Selecione a camada de destino e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Selecione a camada de destino, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
     <li>Toque em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>Só a geometria é copiada: o nome e os atributos ficam vazios. As duas camadas precisam ser do mesmo tipo.</p>
 </div>
@@ -142,12 +144,12 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>Selecione a camada e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Selecione a camada, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
     <li>Toque na área ou na linha que vai ser dividida.</li>
     <li>Toque em <span class="icone icone-scissors" aria-hidden="true"></span> <strong>Dividir feições</strong>.</li>
     <li>Trace a linha de corte de um lado a outro, passando um pouco da borda.</li>
     <li>Toque de novo no último ponto para terminar. O aviso mostra a área de cada parte.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>Cada parte fica com o nome e os atributos da original.</p>
 </div>
@@ -160,10 +162,10 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>Selecione a camada e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Selecione a camada, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
     <li>Toque na primeira feição.</li>
     <li>Toque em <span class="icone icone-object-group" aria-hidden="true"></span> <strong>Mesclar feições</strong> e depois na outra feição.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>A feição mesclada fica com o nome e os atributos da primeira. Feições que não se tocam viram uma só, com várias partes.</p>
 </div>
@@ -177,12 +179,12 @@
 <div class="lado">
 <div>
 <ol class="passos">
-    <li>Selecione a camada e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
-    <li>Toque em um dos lotes. Os dois ficam em vermelho, e a área é a total.</li>
+    <li>Selecione a camada, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong>.</li>
+    <li>Toque em um dos lotes. Os dois ficam em amarelo, e a área é a total.</li>
     <li>Toque em <span class="icone icone-object-ungroup" aria-hidden="true"></span> <strong>Separar feições</strong>.</li>
     <li>Toque no lote que vai virar uma feição à parte. O aviso mostra a área dele.</li>
     <li>Toque em cada lote para conferir: agora a seleção é de um só, e cada um tem a sua área.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>A parte separada leva os mesmos atributos. Se a feição tiver mais de duas partes, continue tocando nas que quer separar. O botão fica inativo se a feição tiver uma parte só.</p>
 <p>Para ver as áreas no mapa, ligue <span class="icone icone-tape" aria-hidden="true"></span> <a href="rotulos.html">Rotular medidas</a>.</p>
@@ -199,11 +201,11 @@
 <ol class="passos">
     <li>Prepare as camadas: o rio, a APP, que é o <a href="geoprocessamento.html#buffer">buffer</a> do rio, e o lote.</li>
     <li>Selecione a camada da APP. Mantenha o dedo sobre a APP, ou clique com o botão direito, e escolha <span class="icone icone-clone" aria-hidden="true"></span> <strong>Copiar feição</strong>.</li>
-    <li>Selecione a camada do lote e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>.</li>
+    <li>Selecione a camada do lote, abra o grupo <span class="icone icone-compass-drafting" aria-hidden="true"></span> <strong>Edição</strong> e toque em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e em <span class="icone icone-paste" aria-hidden="true"></span> <strong>Colar feição</strong>.</li>
     <li>Toque no lote, fora da APP, para selecioná-lo.</li>
     <li>Toque em <span class="icone icone-separar-sobrepostas" aria-hidden="true"></span> <strong>Separar feições sobrepostas</strong> e depois na APP. O aviso mostra as três áreas.</li>
     <li>Toque na parte da APP que ficou fora do lote e em <span class="icone icone-trash-can" aria-hidden="true"></span> <strong>Excluir</strong>.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 <p>As partes ficam sem nome e sem atributos: preencha-os na <a href="tabela.html">tabela</a>. Para ver as áreas no mapa, ligue <span class="icone icone-tape" aria-hidden="true"></span> <a href="rotulos.html">Rotular medidas</a>.</p>
 </div>
@@ -228,7 +230,7 @@
 <ol class="passos">
     <li>Com a camada em edição, toque na feição.</li>
     <li>Toque em <span class="icone icone-trash-can" aria-hidden="true"></span> <strong>Excluir</strong>.</li>
-    <li>Toque em <span class="icone icone-floppy-disk" aria-hidden="true"></span> <strong>Salvar</strong>.</li>
+    <li>Toque de novo em <span class="icone icone-edit" aria-hidden="true"></span> <strong>Editar</strong> e, na pergunta, em <strong>Salvar</strong>.</li>
 </ol>
 </div>
 <figure class="celular"><video src="../videos/emimap-excluir.mp4" poster="../videos/emimap-excluir.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Excluir um vértice e uma área"></video><figcaption>Excluir um vértice e uma área</figcaption></figure>

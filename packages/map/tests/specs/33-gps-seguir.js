@@ -1,7 +1,7 @@
 /* Minha posição seguindo (Chromium, GPS simulado): começa no zoom 17; o zoom (botão −) continua seguindo, no nível
  * escolhido, e a leitura seguinte não volta ao 17; Ajustar para de seguir, e a leitura seguinte não desfaz o enquadramento;
  * tocar de novo volta a seguir. */
-const { afirmar } = require('../lib');
+const { afirmar, mapaPronto } = require('../lib');
 
 module.exports = {
     nome: 'Minha posição: o zoom continua seguindo no nível escolhido; Ajustar para de seguir',
@@ -10,13 +10,9 @@ module.exports = {
         const page = await contexto.newPage();
         const erros = [];
         page.on('pageerror', e => erros.push(e.message));
-        await page.addInitScript(() => {
-            let l;
-            Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: (v) => { l = v; if (v && v.Map) v.Map.addInitHook(function () { window.__mapaTeste = this; }); } });
-        });
         await page.route(/tile\.openstreetmap\.org/, r => r.abort());
         await page.goto(ctx.url + '/app.html');
-        await page.waitForSelector('.leaflet-container');
+        await mapaPronto(page);
         const vista = () => page.evaluate(() => { const m = window.__mapaTeste, c = m.getCenter();
             return { z: m.getZoom(), lat: +c.lat.toFixed(4), lon: +c.lng.toFixed(4), gps: document.getElementById('mapa-posicao').dataset.gps || '' }; });
         const ler = async (lat, lon) => { await contexto.setGeolocation({ latitude: lat, longitude: lon, accuracy: 5 }); await page.waitForTimeout(1200); };

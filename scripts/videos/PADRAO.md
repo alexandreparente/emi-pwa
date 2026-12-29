@@ -32,7 +32,9 @@ Precisa de: Google Chrome, `ffmpeg` e `ffprobe` instalados, e internet (mapa de 
 | Cursor | Círculo amarelo e, na tela grande, a seta. Um anel azul marca o clique; o toque longo tem anel mais demorado. |
 | Legendas | A primeira é o título. Depois, uma por passo, numerada, com o nome exato do botão. A última começa com "Pronto:". |
 | Texto | "Toque em" no EMIMap, "Clique em" nos outros. Uma linha só, sem cobrir o botão do passo. |
-| Dados | Os de `dados/`, sempre os mesmos. O `carta-imagem.pdf` é uma folha do EMILayout, com imagem Sentinel-2 (Copernicus). Lotes e áreas fictícios; nenhum dado de pessoa ou de processo real; sem marca de órgão público. |
+| Dados | Sempre os mesmos: as camadas de `site/Dados/Camadas` (lidas por `dados/mapa.cjs` e `dados/layout.cjs`) e as fotos de `dados/fotos`, cópias reduzidas com posição fictícia. O `carta-imagem.pdf` é uma folha do EMILayout, com imagem Sentinel-2 (Copernicus). Lotes e áreas fictícios; nenhum dado de pessoa ou de processo real; sem marca de órgão público. |
+| Exemplo completo | `dados/completo.cjs` preenche um relatório e uma carta inteiros, com pessoas e processo fictícios. Os vídeos de abertura (`mostra`) não têm passos nem cursor, e a capa é do começo. |
+| Logotipos | Na galeria e nas folhas, só os ícones do EMILayout, do EMIPhoto e do EMIMap (`dados/logotipos.cjs`). |
 | Espera | Só se corta a espera da internet (`cortar` e `voltar`) ou de abrir o aplicativo de novo (`reabrir`). No primeiro caso, a legenda do vídeo na página avisa. |
 
 ## Roteiro

@@ -1,8 +1,8 @@
 import { rpInfo, rpPageStyle, rpPages, rpPrint, rpView } from '../ui/elementos.js';
 import { mapEnabled, mapKmlSig, mapSettings } from '../mapas/controls.js';
 import { mapColorsOf } from '../mapas/draw.js';
-import { sectionFrame } from '../nucleo/geo/geo.js';
-import { colorsSig, mapPageInfo, overviewFramesInfo } from '../mapas/pages.js';
+import { usarCoresDoTema } from '../mapas/kml.js';
+import { colorsSig, mapPageInfo, overviewFramesInfo, quadroDaSecao } from '../mapas/pages.js';
 import { sourceSig } from '../catalogos/provedores.js';
 import { fileKey, fotosVisiveis } from '../nucleo/fotos/order.js';
 import { buildPages, groupFiles, numberPhotos, rootFolderName, rotulosDasFotos } from '../nucleo/relatorio/model.js';
@@ -45,6 +45,7 @@ export async function renderReport() {
     const mapColors = mapColorsOf(opts.style);
     const { W, H, cols, rows, perPage } = opts;
     state.reportDims = { w: W, h: H };
+    usarCoresDoTema(mapColors);   // a lista de camadas mostra o desenho nas cores do relatório
     rpPageStyle.textContent = '@page{size:A4 ' + (opts.landscape ? 'landscape' : 'portrait') + ';margin:0}';
     rpPages.style.setProperty('--pw', W + 'mm');
     rpPages.style.setProperty('--ph', (H - 0.6) + 'mm');
@@ -85,17 +86,17 @@ export async function renderReport() {
         rpInfo.textContent = 'Carregando mapa geral…';
         const frames = [];
         (opts.sections ? groups : [{ title: '', files }]).forEach(g => {
-            const fr = sectionFrame(g.files.map(exifOf), mapW, mapH, opts.zoomSection, state.kmlData ? state.kmlData.bounds : null);
-            if (fr) frames.push({ title: g.title, nw: fr.nw, se: fr.se });
+            const quadro = quadroDaSecao(g.title, g.files.map(exifOf), mapW, mapH);
+            if (quadro) frames.push(quadro);
         });
-        overviewInfo = await overviewFramesInfo(frames, mapW, mapH, opts.zoomOverview, mapColors);
+        overviewInfo = await overviewFramesInfo(frames, files.map(exifOf), mapW, mapH, mapColors);
         if (stale()) return;
     }
     if (opts.sectionMaps) {
         for (const g of groups) {
             if (!g.title && opts.sections) continue;
             rpInfo.textContent = 'Carregando mapa' + (g.title ? ' da seção ' + g.title : '') + '…';
-            g.mapInfo = await mapPageInfo(g.files.map(exifOf), mapW, mapH, opts.zoomSection, numsOf(g.files), mapColors);
+            g.mapInfo = await mapPageInfo(g.title, g.files.map(exifOf), mapW, mapH, numsOf(g.files), mapColors);
             if (stale()) return;
         }
     }

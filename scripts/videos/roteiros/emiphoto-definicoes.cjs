@@ -1,9 +1,10 @@
 const fotos = require('../dados/fotos.cjs');
 let salvo;
+const { logotipo } = require('../dados/logotipos.cjs');
 module.exports = {
     app: 'photo', titulo: 'Salvar e retomar o relatório', pagina: 'emiphoto/pdf.html#definicoes',
     resultado: 'com o aplicativo aberto de novo, as fotos e o arquivo salvo trazem o relatório de volta',
-    async preparar(G) { await G.page.setInputFiles('#files-upload', fotos); await G.espera(3000); await G.valor('title-text', 'VISTORIA DE CAMPO'); await G.valor('report-layout', '1x2'); await G.espera(1200); await G.js('#rp-zoom-reset'); await G.espera(800); },
+    async preparar(G) { await G.page.setInputFiles('#files-upload', fotos); await G.espera(1500); await logotipo(G, 'EMIPhoto'); await G.espera(3000); await G.valor('title-text', 'VISTORIA DE CAMPO'); await G.valor('report-layout', '1x2'); await G.espera(1200); await G.js('#rp-zoom-reset'); await G.espera(800); },
     async gravar(G) {
         await G.legenda('1. Clique em Salvar'); const espera = G.page.waitForEvent('download'); await G.clicar('#report-save-settings-btn', 800); salvo = await (await espera).path();
         await G.legenda('Guarde o arquivo .json junto com as fotos'); await G.espera(2000);

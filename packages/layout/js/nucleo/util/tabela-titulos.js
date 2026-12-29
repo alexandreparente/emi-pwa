@@ -11,14 +11,14 @@ export const ROTULOS_COLUNAS = {
     ponto: { ponto: 'Ponto' }
 };
 
-/** Coluna do comprimento (m), só nas tabelas de linhas: calculado em UTM */
-const COLUNA_COMPRIMENTO = { id: 'comp', rotulo: 'Comp. (m)', w: 22, fmt: 'metros' };
+/** Coluna do comprimento, só nas tabelas de linhas: o mesmo cálculo da lista Dados, em metros ou, com a unidade 'km', em quilômetros */
+const colunaComprimento = (unidade) => ({ id: 'comp', rotulo: unidade === 'km' ? 'Comp. (km)' : 'Comp. (m)', w: 22, fmt: 'comprimento' });
 
 /** Colunas de cada tipo: pontos e linhas não têm a coluna Nº (área); linhas ganham o comprimento no fim */
-export function colunasDaTabela(tipo, colunas) {
+export function colunasDaTabela(tipo, colunas, unidade = 'auto') {
     if (tipo === 'poligono') return colunas;
     const sem = colunas.filter(c => c.id !== 'area');
-    return tipo === 'linha' ? [...sem, COLUNA_COMPRIMENTO] : sem;
+    return tipo === 'linha' ? [...sem, colunaComprimento(unidade)] : sem;
 }
 
 /** Título padrão da tabela de uma camada: "Lista de Vértices: <nome>" (polígonos) ou "Lista de <nome>" (linhas e pontos) */

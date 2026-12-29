@@ -1,5 +1,5 @@
 import { fromUtm, toUtm } from '#nucleo/geo/utm.js';
-import { obterMalha } from './malha-ibge.js';
+import { malhaDaExtensao } from './malha-ibge.js';
 import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
@@ -19,10 +19,10 @@ export async function atualizarMunicipiosMapa(agendar) {
     const pedido = chave;
     state.malhaMapaPedida = pedido;
     try {
-        const malha = await obterMalha();
-        if (state.malhaMapaPedida !== pedido) return;   // outro pedido mais novo
         const cantos = [[x0 - mx, y0 - my], [x1 + mx, y0 - my], [x1 + mx, y1 + my], [x0 - mx, y1 + my]].map(([e, n]) => fromUtm(e, n, doc.zone, doc.south));
         const lon0 = Math.min(...cantos.map(c => c.lon)), lon1 = Math.max(...cantos.map(c => c.lon)), lat0 = Math.min(...cantos.map(c => c.lat)), lat1 = Math.max(...cantos.map(c => c.lat));
+        const malha = await malhaDaExtensao([lon0, lat0, lon1, lat1]);
+        if (state.malhaMapaPedida !== pedido) return;   // outro pedido mais novo
         const tol = 0.15 * maiorDen / 1000;   // metros
         const aneis = [];
         malha.municipios.forEach(m => {

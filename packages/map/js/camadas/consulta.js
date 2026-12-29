@@ -32,8 +32,7 @@ export function criarLeitor(mapa, c, aoMudar, aoErro) {
         const minha = ++vez;
         try {
             const { lib, url } = await abrir();
-            const b = mapa.getBounds().pad(0.1);
-            const feicoes = await lerArea(lib, url, c.consulta, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+            const feicoes = await lerArea(lib, url, c.consulta, mapa.limites(0.1));
             if (minha !== vez) return;
             const a = state.feicaoAtual, atual = a && a.camada === c.id ? c.feicoes[a.chave] : null;
             if (atual && !feicoes.some(f => f.id === atual.id)) feicoes.push(atual);

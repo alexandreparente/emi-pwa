@@ -88,7 +88,7 @@ module.exports = {
 
         // mexer em outra camada sem selecioná-la (na aba Camadas) não refaz a tabela
         await aba(page, 'camadas');
-        await page.click('.camada-item:has-text("outra") button[aria-label="Ocultar"]');
+        await page.click('.camada-item:has-text("outra") button[title="Ocultar"]');
         await page.waitForTimeout(300);
         e = await estado();
         afirmar.ok(e.titulo === 'Tabela: grade' && e.linhas === 100, 'a tabela continua na camada selecionada');

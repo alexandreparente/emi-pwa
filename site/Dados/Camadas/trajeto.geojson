@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "properties": {"name": "Trajeto"}, "geometry": {"type": "LineString", "coordinates": [[-37.25, -7.1395], [-37.2464, -7.1362], [-37.2442, -7.1347], [-37.239, -7.1302], [-37.2349, -7.1265], [-37.2321, -7.1278], [-37.2318, -7.1251]]}}
+]}

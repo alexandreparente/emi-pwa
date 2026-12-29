@@ -1,3 +1,4 @@
+import { SUFIXO_DEV } from '#nucleo/util/edicao.js';
 /**
  * Cache dos ladrilhos do mapa base para uso sem internet (Configurações > Mapa base > Uso sem internet). Rede primeiro: com
  * internet, o ladrilho vem do servidor (o navegador segue os cabeçalhos de cache dele) e uma cópia fica guardada; sem
@@ -12,7 +13,7 @@
  *   usoCache() → Promise<number>      bytes guardados
  *   limparCache() → Promise<void>     apaga os guardados
  */
-const NOME = 'emimap-ladrilhos';
+const NOME = 'emimap-ladrilhos' + SUFIXO_DEV;
 const TAMANHO = 'x-emimap-tamanho';   // cabeçalho da cópia com o tamanho em bytes
 
 let ligado = false, limite = 0, total = null;

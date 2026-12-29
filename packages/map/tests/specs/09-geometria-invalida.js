@@ -1,7 +1,7 @@
 /* Geometria inválida (Chromium): validação dos polígonos (nucleo/edicao/validar.js: polígono em 8, anel com laço, poucos
  * vértices); ao traçar, um círculo em cada vértice e o vértice que cruzaria as bordas recusado; ao salvar, a janela com o
  * motivo e o ponto do erro marcado, Voltar a editar e Salvar assim mesmo. */
-const { afirmar } = require('../lib');
+const { afirmar, tocarFerramenta, salvarEdicao } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 module.exports = {
@@ -32,15 +32,14 @@ module.exports = {
         afirmar.ok(r.quadrado.motivo === null, 'quadrado válido');
 
         // camada nova, em edição, com a ferramenta de polígono
-        if (!(await page.isVisible('#ferr-nova'))) await page.click('#ferr-adicionar');   // Adicionar camada > Nova camada
-        await page.click('#ferr-nova');
+        await tocarFerramenta(page, 'nova');
         await page.fill('#camada-nova-nome', 'Lotes');
         await page.click('#camada-nova-ok');
         await page.waitForSelector('.camada-em-edicao');
         const m = await page.evaluate(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
         const A = [m.x - 100, m.y - 100], B = [m.x + 100, m.y + 100], C = [m.x + 100, m.y - 100], D = [m.x - 100, m.y + 100];
         for (const p of [A, B, C]) { await page.mouse.click(...p); await page.waitForTimeout(150); }
-        const pontos = await page.evaluate(() => [...document.querySelectorAll('.leaflet-container path')].filter(p => p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#ff7a00').length);
+        const pontos = await page.evaluate(() => [...__formas()].filter(p => p.getAttribute('fill') === '#ffffff' && p.getAttribute('stroke') === '#ff7a00').length);
         afirmar.ok(pontos >= 3, `círculo em cada vértice traçado (${pontos})`);
         await page.mouse.move(...D); await page.waitForTimeout(150);
         await page.mouse.click(...D); await page.waitForTimeout(300);
@@ -62,7 +61,7 @@ module.exports = {
         });
         await oito();
         afirmar.igual((await estado()).n, 2, 'polígono em 8 entra no desenho');
-        await page.click('#ferr-salvar');
+        await salvarEdicao(page);
         await page.waitForSelector('.pergunta-dialog[open]');
         const texto = await page.innerText('.pergunta-dialog[open]');
         afirmar.ok(/Polígono inválido/.test(texto) && /"Oito": as bordas se cruzam/.test(texto) && /Salvar assim mesmo/.test(texto) && /Voltar a editar/.test(texto) && !/Corrigir/.test(texto), 'janela com o motivo: ' + texto.replace(/\s+/g, ' '));
@@ -70,10 +69,10 @@ module.exports = {
         await page.click('.pergunta-dialog[open] .br-button:has-text("Voltar a editar")');
         await page.waitForTimeout(200);
         let e = await estado();
-        afirmar.ok(e.salvas === 0 && e.marcas === 1 && !(await page.isDisabled('#ferr-salvar')), 'voltar a editar: nada gravado, o erro continua marcado');
+        afirmar.ok(e.salvas === 0 && e.marcas === 1 && await page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.pendente), 'voltar a editar: nada gravado, o erro continua marcado');
 
         // Salvar assim mesmo grava a geometria inválida
-        await page.click('#ferr-salvar');
+        await salvarEdicao(page);
         await page.waitForSelector('.pergunta-dialog[open]');
         await page.click('.pergunta-dialog[open] .br-button:has-text("Salvar assim mesmo")');
         await page.waitForTimeout(300);

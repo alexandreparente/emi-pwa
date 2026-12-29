@@ -4,6 +4,7 @@ import { initCombobox } from '#interface/componentes/govbr-ds-mod/combobox/combo
 import { loadLogoCatalog } from '#plataforma/catalogos/logotipos.js';
 import { initGallery } from '#modulos/logotipos/logotipos-galeria.js';
 import { initLogo } from '#modulos/logotipos/logo.js';
+import { initAjusteDeMapas } from './mapas/ajuste.js';
 import { initMapControls } from './mapas/controls.js';
 import { loadProviders, syncUserProviders } from './catalogos/provedores.js';
 import { initKml } from './mapas/kml.js';
@@ -83,6 +84,7 @@ async function iniciar() {
     initGallery(state);
     initQueue();
     initMapControls();
+    initAjusteDeMapas();
     initKml();
     initResponsibles();
     zoom.init();

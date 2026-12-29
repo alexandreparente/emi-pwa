@@ -3,6 +3,7 @@
  * Liga ao Android o que o WebView não faz sozinho, sem mudar o código do app:
  * - downloads: <a download> com blob: ou data: (dom.js baixarArquivo, definições, imagens) → EMINativo, que pergunta
  *   onde salvar. Os bytes vão em partes de base64 (PARTE bytes), para arquivos grandes como o GeoPDF;
+ * - escolha de pasta (showDirectoryPicker): o MainActivity não a atende; desligada, o app salva por downloads;
  * - window.print() → impressão do Android (EMINativo.imprimir), no papel do @page da página (o layout tem A3, A4...);
  * Recebe: window.EMINativo (inicio, parte, fim, imprimir). Devolve: nada.
  */
@@ -65,6 +66,8 @@
         }
         return papel;
     }
+
+    window.showDirectoryPicker = undefined;
 
     window.print = () => nativo.imprimir(...papelMm());
 })();

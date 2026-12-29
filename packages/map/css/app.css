@@ -2,7 +2,7 @@
    O que é comum aos aplicativos (cabeçalho, barra lateral, barra flutuante, janelas) está nos CSS do compartilhado. */
 
 /* ÁREA DO MAPA: o mapa ocupa tudo; a barra flutuante (viewport-toolbar, viewer.css) e os painéis ficam por cima.
-   isolation: os painéis internos do Leaflet (z-index 400+) ficam dentro do mapa, abaixo da barra e dos painéis. */
+   isolation: as camadas internas do OpenLayers ficam dentro do mapa, abaixo da barra e dos painéis. */
 .mapa-area {
     flex: 1;
     min-width: 0;
@@ -16,25 +16,37 @@
     inset: 0;
     isolation: isolate;
     z-index: 0;
+    cursor: grab;
+}
+
+.mapa:active {
+    cursor: grabbing;
 }
 
 .mapa .aviso {
     margin: var(--ui-espaco-8);
 }
 
-/* CAIXA DE FERRAMENTAS: uma coluna de botões (.botao-ferramenta, viewer.css: o desenho dos botões da caixa de
-   ferramentas do editor de modelos, o mesmo da barra de zoom e do Mapa base) dentro de uma barra (.barra-flutuante,
-   viewer.css: o contorno dos cards), flutuando sobre o mapa, no canto de cima à direita, na mesma linha da barra de zoom
-   e do Mapa base (que ficam à esquerda dela). Os separadores viram um espaço a mais entre os grupos. Fixa, nas duas telas; a altura é a do conteúdo e, só se não couber (tela
-   baixa), rola sem barra, com a borda de baixo esmaecida enquanto houver botões abaixo. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
+/* BARRA DE FERRAMENTAS (ui/ferramentas.js): uma coluna de botões (.botao-ferramenta, viewer.css: o desenho dos botões da caixa
+   de ferramentas do editor de modelos, o mesmo da barra de zoom) dentro de uma barra (.barra-flutuante, viewer.css: o contorno
+   dos cards), no canto de cima à direita do mapa, na linha da pesquisa e com a largura do ☰ (--mapa-caixa-largura,
+   tokens-app.css), igual nas duas telas. A altura é a do conteúdo; se não couber (tela baixa), os botões rolam sem barra de
+   rolagem, com a borda de baixo esmaecida. Os botões .ferramenta da tabela, na barra lateral, têm o desenho deles (abaixo) */
 .caixa-ferramentas {
+    --caixa-espaco: var(--ui-espaco-1);   /* entre os botões */
     position: absolute;
     top: var(--mapa-borda);
     right: var(--mapa-borda);
     z-index: 20;
     max-height: calc(100% - 2 * var(--mapa-borda));
     width: var(--mapa-caixa-largura);
-    --caixa-espaco: var(--ui-flutuante-espaco);   /* entre os botões (menor na tela pequena) */
+    padding: var(--ui-zoom-padding) 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.caixa-rolagem {
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -44,14 +56,57 @@
     scrollbar-width: none;   /* rola sem barra (dedo, roda do mouse, teclado), como a aba do GovBR-DS */
 }
 
-.caixa-ferramentas::-webkit-scrollbar {
+.caixa-rolagem::-webkit-scrollbar {
     display: none;
 }
 
 /* há botões abaixo do que se vê (ui/ferramentas.js): a borda de baixo esmaece, no lugar da barra de rolagem */
-.caixa-ferramentas.rola-abaixo {
+.caixa-rolagem.rola-abaixo {
     -webkit-mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
     mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ui-espaco-6)), transparent);
+}
+
+/* GRUPOS (Principal, Edição, Geo e Rótulos): os botões do grupo ficam numa área rebaixada (fundo um pouco mais escuro e
+   sombra interna) que se abre e se fecha deslizando, empurrando os botões de baixo. Fechado: altura zero (a linha da grade
+   vai de 0fr a 1fr), sem o espaço entre os botões (a margem negativa o desconta) e invisível (fora do Tab e dos leitores de
+   tela) depois de fechar; sem animação com movimento reduzido */
+.ferramenta-grupo {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 100%;
+    margin-top: calc(-1 * var(--caixa-espaco));
+    background: var(--ui-fundo);
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ui-texto) 22%, transparent);
+    visibility: hidden;
+    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s 0.25s;
+}
+
+.ferramenta-grupo.aberto {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    visibility: visible;
+    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s;
+}
+
+.ferramenta-grupo-recorte {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ferramenta-grupo-itens {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--caixa-espaco);
+    padding: var(--ui-espaco-2) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ferramenta-grupo,
+    .ferramenta-grupo.aberto {
+        transition: none;
+    }
 }
 
 .caixa-ferramentas .botao-ferramenta[hidden] {
@@ -60,71 +115,15 @@
 
 .caixa-ferramentas .botao-ferramenta {
     flex-shrink: 0;
-    width: var(--mapa-ferramenta-lado);
+    width: var(--mapa-caixa-lado);
     min-width: 0;
-    height: var(--mapa-ferramenta-lado);
+    height: var(--mapa-caixa-lado);
 }
 
+/* divisor: uma linha da largura dos botões, sem tocar nas bordas da barra */
 .caixa-ferramentas .ferramenta-sep {
-    flex-shrink: 0;
-    height: 0;
-    margin: 0;
-    background: none;
-}
-
-/* GRUPOS (Adicionar camada, edição, Ferramentas, Rótulos; ui/ferramentas.js): os botões do grupo ficam numa área
-   rebaixada (fundo um pouco mais escuro e sombra interna) que se abre e se fecha deslizando, empurrando os botões de baixo.
-   Fechado: altura zero (a linha da grade vai de 0fr a 1fr), sem o espaço entre os botões (a margem negativa o desconta)
-   e invisível (fora do Tab e dos leitores de tela) depois de fechar; sem animação com movimento reduzido */
-.caixa-ferramentas .ferramenta-grupo {
-    flex-shrink: 0;
-    display: grid;
-    grid-template-rows: 0fr;
-    width: 100%;
-    margin-top: calc(-1 * var(--caixa-espaco));
-    border-radius: var(--ui-raio-sm);
-    background: var(--ui-fundo);
-    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ui-texto) 22%, transparent);
-    visibility: hidden;
-    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s 0.25s;
-}
-
-.caixa-ferramentas .ferramenta-grupo.aberto {
-    grid-template-rows: 1fr;
-    margin-top: 0;
-    visibility: visible;
-    transition: grid-template-rows 0.25s ease, margin-top 0.25s ease, visibility 0s;
-}
-
-.caixa-ferramentas .ferramenta-grupo-recorte {
-    min-height: 0;
-    overflow: hidden;
-}
-
-.caixa-ferramentas .ferramenta-grupo-itens {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--caixa-espaco);
-    padding: var(--caixa-espaco) 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .caixa-ferramentas .ferramenta-grupo,
-    .caixa-ferramentas .ferramenta-grupo.aberto {
-        transition: none;
-    }
-}
-
-/* Adicionar camada: o círculo quase do tamanho do botão, para chamar a atenção */
-.caixa-ferramentas .ferramenta-adicionar .icone {
-    font-size: calc(var(--mapa-ferramenta-lado) * 0.8);
-}
-
-/* Salvar com mudança não salva: em destaque, amarelo com ícone escuro */
-.caixa-ferramentas .botao-ferramenta.pendente:not(:disabled) {
-    background-color: var(--ui-aviso);
-    color: var(--ui-texto);
+    width: var(--mapa-caixa-lado);
+    margin: var(--ui-espaco-1) 0;
 }
 
 /* BOTÕES DA TABELA (barra lateral): botões do DS sem superfície, como os das caixas de ferramentas */
@@ -172,10 +171,21 @@
     background: var(--ui-borda);
 }
 
-/* Salvar com mudança não salva: em destaque */
-.ferramenta.pendente:not(:disabled) {
-    background: var(--ui-aviso-claro);
-    border-color: var(--ui-aviso-borda);
+/* Editar com a camada em edição (barra de ferramentas, tabela e Identificar feição): o fundo da linha da camada em edição
+   (.camada-em-edicao), na cor da feição em edição (--mapa-edicao, tokens-app.css), com um contorno fino; o ícone e o passar do mouse são os do botão desligado */
+.botao-editar.ativa:not(:disabled) {
+    --ui-flutuante-hover: var(--ui-hover);
+    --ui-flutuante-pressionado: var(--ui-pressionado);
+    background-color: var(--mapa-edicao-fundo);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--mapa-edicao);
+    color: var(--ui-primaria);
+}
+
+@media (hover: hover) {
+    .botao-editar.ativa:not(:disabled):hover {
+        background-image: linear-gradient(var(--ui-hover), var(--ui-hover));
+    }
 }
 
 /* janela Propriedades */
@@ -224,8 +234,7 @@
 .card-camadas .tabela-abrir-linha,
 .card-camadas .tabela-titulo,
 .card-camadas .tabela-botoes,
-.card-camadas .tabela-paginas,
-.card-camadas .identificar-cabeca {
+.card-camadas .tabela-paginas {
     flex-shrink: 0;
 }
 
@@ -377,10 +386,13 @@
     outline-offset: -1px;
 }
 
-/* CANTO DE CIMA À DIREITA DO MAPA: a barra de zoom (viewport-toolbar), no mesmo topo da caixa de ferramentas e à
-   esquerda dela */
+/* BARRA DE ZOOM (viewport-toolbar): no meio da base do mapa, nas duas telas */
 .mapa-flutuante {
-    right: var(--mapa-caixa-recuo);
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 /* BARRA DE PESQUISA (js/pesquisa/): no topo, à esquerda, até antes da barra de zoom (--mapa-zoom-largura, medida por
@@ -689,28 +701,12 @@
 }
 
 
-/* botão Exportar do rodapé (menu de js/ui/menu-tabela.js) */
+/* botão Salvar do rodapé (menu de js/ui/menu-tabela.js); em tela pequena, só o ícone (.footer-acoes, base.css) */
 .exportar-menu {
     flex-shrink: 0;
 }
 
-/* LISTA DE CAMADAS: as linhas da lista (lista-itens.css) */
-.camada-item button {
-    border: 0;
-    background: none;
-    font: inherit;
-}
-
-.camada-item button:disabled {
-    opacity: var(--ui-desabilitado);
-    cursor: default;
-}
-
-.camada-oculta .queue-item-name {
-    opacity: 0.5;
-}
-
-/* marca antes do nome: o ícone square (Font Awesome) na cor da camada (--camada-cor, posta pelo js/camadas/), com um
+/* marca antes do nome, na barra de pesquisa: o ícone square (Font Awesome) na cor da camada (--camada-cor), com um
    contorno fino para a cor branca aparecer; na camada de imagem, o ícone de imagem */
 .camada-marca {
     display: inline-flex;
@@ -732,14 +728,14 @@
     color: var(--ui-texto-fraco);
 }
 
-/* camada em edição: faixa à esquerda, fundo amarelo (o da mensagem de aviso) e "Camada em edição" em preto e negrito;
+/* camada em edição: faixa à esquerda e fundo na cor da feição em edição (--mapa-edicao, tokens-app.css) e "Camada em edição" em preto e negrito;
    selecionada, fica o fundo da seleção (o texto continua em negrito) */
 .camada-em-edicao {
-    box-shadow: inset 3px 0 0 var(--ui-aviso);
+    box-shadow: inset 3px 0 0 var(--mapa-edicao);
 }
 
 .camada-em-edicao:not(.active) {
-    background: var(--ui-aviso-fundo);
+    background: var(--mapa-edicao-fundo);
 }
 
 .camada-em-edicao .queue-item-detalhe {
@@ -750,7 +746,7 @@
     color: var(--ui-texto-preto);
 }
 
-/* janelas Adicionar camada e Propriedades da camada: campos em pares (cor e transparência, largura e padrão do traço); prévia do estilo */
+/* campos em pares nas Configurações (modulos/editores/configuracoes/montar.js) */
 .camada-par {
     display: flex;
     gap: var(--ui-espaco-6);
@@ -762,34 +758,6 @@
     min-width: 0;
 }
 
-/* prévia à esquerda do Nome, na altura do campo; a largura segue a do desenho (viewBox) */
-.camada-cabeca {
-    display: flex;
-    gap: var(--ui-espaco-6);
-    align-items: flex-end;
-}
-
-.camada-nome-campo {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.camada-previa {
-    display: block;
-    flex: 0 0 auto;
-    height: 56px;
-    width: auto;
-    max-width: 50%;
-    border: 1px solid var(--ui-borda);
-    border-radius: var(--ui-raio-sm);
-    background: var(--ui-fundo-sutil);
-}
-
-/* sem estilo de traço nas camadas de imagem: o hidden precisa vencer o display acima */
-.camada-previa[hidden] {
-    display: none;
-}
-
 /* posição do GPS: o ícone location-crosshairs em azul, com contorno branco para aparecer sobre qualquer mapa */
 .marca-gps {
     display: flex;
@@ -799,7 +767,23 @@
     filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 2px var(--ui-superficie));
 }
 
-.marca-gps .icone { width: 26px; height: 26px; }
+.marca-gps .icone { width: 26px; height: 26px; transform: translate(-50%, -50%); }
+
+/* ponto do erro de um polígono inválido (js/edicao/edicao-camada.js): um anel centrado nele */
+.marca-erro-geometria > span {
+    display: block;
+    width: 25px;
+    height: 25px;
+    border: 3px solid var(--ui-perigo);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* ícone do grupo Edição (assets/icons/ferramentas/compass-drafting.svg): Font Awesome Free 7.3.1, sem mudanças (CC BY 4.0) */
+.icone-compass-drafting {
+    -webkit-mask-image: url("../assets/icons/ferramentas/compass-drafting.svg");
+    mask-image: url("../assets/icons/ferramentas/compass-drafting.svg");
+}
 
 /* ícone da ferramenta Excluir vértice (assets/icons/ferramentas/delete-vertex.svg) */
 .icone-delete-vertex {
@@ -835,8 +819,8 @@
     color: var(--ui-perigo);
 }
 
-/* RODAPÉ: Exportar à esquerda e o switch do GPS à direita */
-/* acima das barras flutuantes e do painel (z-index até 31): o menu Exportar abre sobre o mapa e, em tela pequena, na altura
+/* RODAPÉ: Salvar à esquerda e o switch do GPS à direita */
+/* acima das barras flutuantes e do painel (z-index até 31): o menu Salvar abre sobre o mapa e, em tela pequena, na altura
    da barra de zoom */
 .app-footer {
     z-index: 40;
@@ -857,34 +841,19 @@
     flex-shrink: 0;
 }
 
-/* TELA PEQUENA: a caixa de ferramentas fica mais estreita; a barra flutuante desce para o meio da base do
-   mapa (como no editor de modelos); os painéis começam abaixo do botão da barra lateral e ocupam a largura do mapa */
+/* TELA PEQUENA: a pesquisa fica entre o ☰ e a barra de ferramentas */
 @media (max-width: 991.98px) {
-    /* botões menores (--mapa-ferramenta-lado, tokens-app.css) e mais juntos, para os 18 caberem sem rolar num celular de 740 px */
-    .caixa-ferramentas {
-        --caixa-espaco: var(--ui-espaco-2);
-    }
-
-    /* a atribuição do mapa vai para a esquerda: a caixa, que desce até perto da base do mapa, não a cobre */
-    .mapa .leaflet-bottom.leaflet-right {
+    /* a atribuição do mapa fica à esquerda: a barra de ferramentas, que pode descer até perto da base do mapa, não a cobre */
+    .mapa .ol-attribution {
         right: auto;
         left: 0;
     }
 
-    /* pesquisa: entre o ☰ e a caixa de ferramentas, na largura que sobra */
+    /* pesquisa: entre o ☰ e a barra de ferramentas, na largura que sobra */
     .pesquisa {
         left: calc(var(--alternar-margem) + var(--alternar-lado) + var(--ui-flutuante-espaco));
         right: var(--mapa-caixa-recuo);
         max-width: none;
-    }
-
-    /* no meio do espaço à esquerda da caixa de ferramentas, para não encostar nela */
-    .mapa-flutuante {
-        top: auto;
-        right: auto;
-        bottom: 24px;
-        left: calc((100% - var(--mapa-caixa-recuo)) / 2);
-        transform: translateX(-50%);
     }
 
     .gps-rodape {
@@ -929,20 +898,8 @@
     font-weight: var(--ui-peso-semi);
 }
 
-/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela; título e o botão Editar/Salvar numa linha; os campos
+/* IDENTIFICAR FEIÇÃO (js/tabela/identificar.js): no lugar da tabela, com o título e a barra de botões dela; os campos
    numa coluna, como o Identificar feições do QGIS (nome à esquerda, valor à direita) */
-.identificar-cabeca {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-espaco-2);
-}
-
-.identificar-cabeca .tabela-titulo {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-}
-
 .identificar-vazio {
     margin: var(--ui-espaco-3) 0 0;
     font-size: var(--ui-fonte-sm);
@@ -977,12 +934,6 @@
 
 .tabela-atributos[hidden] {
     display: none;
-}
-
-/* camadas que não respondem ao toque (js/camadas/: com o Pan, e com Selecionar as que não são a selecionada na lista); o
-   Leaflet põe pointer-events nos traços interativos, então a regra precisa chegar a eles */
-.camada-inerte .leaflet-interactive {
-    pointer-events: none !important;
 }
 
 /* Tipo da camada nova (Adicionar camada): radio do DS, as três opções numa linha, com alvo de toque confortável */
@@ -1166,12 +1117,12 @@
 }
 
 /* edição, nas ferramentas que esperam o toque numa feição (Mesclar, Separar, Separar sobrepostas, Excluir vértice;
-   edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada do Leaflet */
-.leaflet-container.escolher-feicao:not(.leaflet-dragging) {
+   edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada */
+.mapa.escolher-feicao:not(:active) {
     cursor: pointer;
 }
 
-.leaflet-container.rota-marcando {
+.mapa.rota-marcando {
     cursor: crosshair;
 }
 

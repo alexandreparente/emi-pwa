@@ -45,14 +45,13 @@ import { bus, camadaEditavel, camadaPorId, medidor, state } from '../nucleo/apli
  *  - Ferramenta Selecionar (caixa de ferramentas), fora da edição: tocar numa feição da camada selecionada na lista a escolhe
  *    (state.feicaoAtual: Identificar feição e a linha da tabela); tocar fora dela tira a escolha. As feições das outras
  *    camadas, e todas com Selecionar desligado, não respondem ao toque. Trocar a camada selecionada
- *    tira a escolha, e desligar Selecionar também (a escolha feita na tabela ou na pesquisa, com ele desligado, fica). A feição atual fica destacada em vermelho. A camada em edição é a edição que seleciona.
+ *    tira a escolha, e desligar Selecionar também (a escolha feita na tabela ou na pesquisa, com ele desligado, fica). A feição atual fica destacada na cor da feição selecionada (Configurações > Desenho), a mesma da edição. A camada em edição é a edição que seleciona.
  * Escuta: 'filtro-camada' (id, filtro), 'mostrar-feicao-consulta' (id, feição: o resultado da pesquisa numa camada de consulta), 'selecionar-camada' (id), 'salvar-camada' (id, feições, mudaram?), 'salva-em-arquivo' (id), 'criar-camada-derivada' ({ origem, sufixo, tipo, campos, feicoes }), 'criar-camada-da-feicao' (camada, feição), 'edicao', 'trilha',
  * 'campos-camada' (id, colunas criadas na tabela), 'feicao-atual', 'enquadrar-feicao' (feição: o botão Enquadrar da tabela).
  * Recebe: o mapa (mapa/mapa-ol.js), as camadas guardadas e notify(texto). Devolve: nada. Avisa 'camadas', 'selecionada' e 'feicao-atual'.
  */
 const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const contarFeicoes = (n) => `${n} ${n === 1 ? 'feição' : 'feições'}`;
-const COR_ATUAL = '#e52207';
 /** Distância (px) do toque ao traço ou ao ponto que ainda escolhe a feição */
 const ALCANCE = 5;
 const ehImagem = (c) => c.tipo === 'imagem';
@@ -162,11 +161,13 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         const a = state.feicaoAtual, c = a && camadaPorId(a.camada), v = c && vistas.get(c.id);
         const item = v && v.itens && a.camada !== state.editando && v.itens[a.chave];
         if (!item) return;
-        const o = opcoesDoEstilo(c), estilo = mapa.estilo({ ...o, color: COR_ATUAL, fillColor: COR_ATUAL, borda: COR_ATUAL, opacity: 1, weight: o.weight + 2 });
+        const o = opcoesDoEstilo(c), cor = state.preferencias.desenho.corSelecao;
+        const estilo = mapa.estilo({ ...o, color: cor, fillColor: cor, borda: cor, opacity: 1, weight: o.weight + 2 });
         [estilo].flat().forEach(e => e.setZIndex(1));   // por cima das outras da camada
         item.setStyle(estilo);
         destacada = item;
     }
+    bus.on('preferencias', destacarAtual);   // a cor nova vale na hora
 
     /** Ordem no mapa pela posição na lista (o primeiro, por cima), abaixo da trilha (590) e do desenho (600+); as imagens,
      * entre o mapa base (200) e as camadas vetoriais (410+) */

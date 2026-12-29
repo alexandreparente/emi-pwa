@@ -34,17 +34,34 @@ module.exports = {
         await page.mouse.move(700, 400);
         await page.waitForTimeout(250);   // a transição do fundo
         const fundo = (id) => page.evaluate((i) => getComputedStyle(document.getElementById(i)).backgroundColor, id);
-        // o amarelo da linha da camada em edição (não selecionada na lista), nos três botões
-        const amarelo = await page.evaluate(() => { const d = document.createElement('div'); d.style.background = 'var(--ui-aviso-fundo)'; document.body.append(d);
-            const cor = getComputedStyle(d).backgroundColor; d.remove(); return cor; });
-        afirmar.igual([await fundo('ferr-editar'), await fundo('tabela-editar')], [amarelo, amarelo], 'Editar em amarelo translúcido na barra e na tabela');
+        // o fundo da linha da camada em edição (não selecionada na lista), nos três botões: a cor da feição em edição a 25% sobre branco
+        const rgb = (cor) => page.evaluate((c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); }, cor);
+        const perto = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
+        const destaque = await fundo('ferr-editar');
+        afirmar.ok(perto(await rgb(destaque), [255, 222, 191]), 'destaque no laranja padrão, a 25%: ' + destaque);
+        afirmar.igual([await fundo('ferr-editar'), await fundo('tabela-editar')], [destaque, destaque], 'Editar com o mesmo destaque na barra e na tabela');
         afirmar.ok(await ligado('tabela-editar') === 'true' && await page.isVisible('#tabela .tabela-campo'), 'tabela em edição');
         await aba(page, 'identificar');
         afirmar.ok(await ligado('identificar-editar') === 'true' && await page.inputValue(NOME) === 'A', 'Identificar em edição, sem outro toque');
 
         await page.mouse.move(700, 400);
         await page.waitForTimeout(250);
-        afirmar.igual(await fundo('identificar-editar'), amarelo, 'Editar em amarelo translúcido em Identificar');
+        afirmar.igual(await fundo('identificar-editar'), destaque, 'Editar com o mesmo destaque em Identificar');
+
+        // a cor escolhida em Configurações > Desenho vale na hora no botão (fundo e contorno) e na linha da camada (fundo e faixa)
+        const escolherCor = (c) => page.evaluate((v) => { const i = document.getElementById('des-cor'); i.value = v; i.dispatchEvent(new Event('input')); }, c);
+        await escolherCor('#0000ff');
+        await page.waitForTimeout(250);
+        const azul = await page.evaluate(() => {
+            const l = document.querySelector('.camada-em-edicao'), ativa = l.classList.contains('active');
+            l.style.transition = 'none'; l.classList.remove('active');   // selecionada, a linha tem o fundo da seleção
+            const e = getComputedStyle(l), b = getComputedStyle(document.getElementById('ferr-editar'));
+            const r = { botao: b.backgroundColor, contorno: b.boxShadow, linha: e.backgroundColor, faixa: e.boxShadow };
+            l.classList.toggle('active', ativa); l.style.transition = '';
+            return r;
+        });
+        afirmar.ok(perto(await rgb(azul.botao), [191, 191, 255]) && perto(await rgb(azul.linha), [191, 191, 255]) && /rgb\(0, 0, 255\)/.test(azul.contorno) && /rgb\(0, 0, 255\)/.test(azul.faixa), 'cor escolhida no botão e na linha da camada: ' + JSON.stringify(azul));
+        await escolherCor('#ff7a00');
 
         // o campo entra ao sair dele, também quando outra feição é escolhida com ele aberto; desfazer volta o valor no painel
         await page.click(NOME);
@@ -92,7 +109,7 @@ module.exports = {
         afirmar.ok(require('fs').readFileSync(await salvo.path(), 'utf8').includes('A1') && !FORA.test(await toast()), 'edição salva: o arquivo tem a mudança, sem aviso');
 
         // ligar no Identificar liga também a barra de ferramentas e a tabela
-        afirmar.ok(await fundo('ferr-editar') !== amarelo, 'fora da edição, sem o amarelo');
+        afirmar.ok(await fundo('ferr-editar') !== destaque, 'fora da edição, sem o destaque');
         await page.click('#identificar-editar');
         await page.waitForSelector(NOME);
         afirmar.igual(await ligado('ferr-editar'), 'true', 'barra de ferramentas em edição');

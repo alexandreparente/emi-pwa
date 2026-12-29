@@ -71,6 +71,10 @@ export function iniciarEdicao(mapa, notify) {
     });
     // Configurações > Desenho: a aderência e as cores valem na hora, também no meio de um traçado
     bus.on('preferencias', desenho.redesenhar);
+    // o destaque da edição (botão Editar, linha da camada na lista) segue a cor da feição em edição (tokens-app.css)
+    const pintarDestaque = () => document.documentElement.style.setProperty('--mapa-edicao', state.preferencias.desenho.cor);
+    bus.on('preferencias', pintarDestaque);
+    bus.on('edicao', pintarDestaque);
     // pontos dos erros de geometria achados ao salvar (somem na próxima mudança)
     let marcasErro = [];
     const limparErros = () => { marcasErro.forEach(mapa.tirarMarca); marcasErro = []; };

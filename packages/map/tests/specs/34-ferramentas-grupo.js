@@ -21,7 +21,7 @@ module.exports = {
             const { page, erros } = await abrirMapa(ctx, largura, altura);
             const vistos = () => page.evaluate(() => [...document.querySelectorAll('#caixa-rolagem .botao-ferramenta, #caixa-rolagem .ferramenta-sep')].filter(b => b.checkVisibility({ visibilityProperty: true })).map(b => (b.id ? b.id.replace('ferr-', '') : '-')));
             const estado = () => page.evaluate(async () => { const { state } = await import('./js/nucleo/aplicativo-estado.js'); return { editando: !!state.editando, ferramenta: state.ferramenta }; });
-            const abridor = (g) => page.evaluate((n) => { const b = document.getElementById('abre-' + n); return { aberto: b.getAttribute('aria-expanded') === 'true', amarelo: b.matches('.botao-editar.ativa'), nome: b.getAttribute('aria-label') }; }, g);
+            const abridor = (g) => page.evaluate((n) => { const b = document.getElementById('abre-' + n); return { aberto: b.getAttribute('aria-expanded') === 'true', destaque: b.matches('.botao-editar.ativa'), nome: b.getAttribute('aria-label') }; }, g);
             const inteiro = (id) => page.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(), c = document.getElementById('caixa-rolagem').getBoundingClientRect(); return b.top >= c.top - 1 && b.bottom <= c.bottom + 1; }, id);
 
             afirmar.igual(await vistos(), barraCom(null), tela + 'ao abrir, todos os grupos fechados e Gravar trilha por último');
@@ -68,19 +68,19 @@ module.exports = {
             afirmar.ok(!(await estado()).editando && (await estado()).ferramenta === 'selecionar' && await page.isDisabled('#ferr-poligono'), tela + 'abrir Edição não começa a edição: as ferramentas esperam Editar');
             await page.click('#ferr-editar');
             await page.waitForSelector('.camada-em-edicao', { state: 'attached' });
-            afirmar.igual(await abridor('edicao'), { aberto: true, amarelo: false, nome: 'Grupo Edição' }, tela + 'em edição, com o grupo aberto: o amarelo é o do Editar');
+            afirmar.igual(await abridor('edicao'), { aberto: true, destaque: false, nome: 'Grupo Edição' }, tela + 'em edição, com o grupo aberto: o destaque é o do Editar');
             for (const [como, tocar] of [['outro grupo', 'geo'], ['fechar o grupo', 'edicao']]) {
                 await page.click('#ferr-poligono');
                 await page.click('#abre-' + tocar);
                 afirmar.igual(await estado(), { editando: true, ferramenta: 'selecionar' }, `${tela}${como}: a edição continua, e o desenho volta a Selecionar`);
-                afirmar.igual(await abridor('edicao'), { aberto: false, amarelo: true, nome: 'Grupo Edição, camada em edição' }, `${tela}${como}: o botão do grupo Edição fica amarelo`);
+                afirmar.igual(await abridor('edicao'), { aberto: false, destaque: true, nome: 'Grupo Edição, camada em edição' }, `${tela}${como}: o botão do grupo Edição fica destacado`);
                 await grupo(page, 'edicao');
             }
             afirmar.ok((await estado()).editando && await page.getAttribute('#ferr-editar', 'aria-pressed') === 'true', tela + 'de volta à Edição, ainda em edição');
             await page.click('#ferr-editar');
             await page.waitForFunction(() => !document.querySelector('.camada-em-edicao'));
             await page.click('#abre-edicao');
-            afirmar.igual(await abridor('edicao'), { aberto: false, amarelo: false, nome: 'Grupo Edição' }, tela + 'terminada a edição, sem o amarelo');
+            afirmar.igual(await abridor('edicao'), { aberto: false, destaque: false, nome: 'Grupo Edição' }, tela + 'terminada a edição, sem o destaque');
 
             // começar a edição por outro caminho (menu, Nova camada) abre o grupo Edição
             await grupo(page, 'rotulos');

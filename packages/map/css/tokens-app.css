@@ -7,6 +7,9 @@
     --mapa-caixa-largura: var(--ui-barra-altura);
     /* da borda direita do mapa ao que fica ao lado da barra de ferramentas */
     --mapa-caixa-recuo: calc(var(--mapa-borda) + var(--mapa-caixa-largura) + var(--ui-flutuante-espaco));
+    /* destaque da camada em edição: --mapa-edicao é a cor da feição em edição, de Configurações > Desenho (posta por
+       edicao/edicao-camada.js); o fundo é ela a 25% sobre branco, a mesma força do fundo da mensagem de aviso */
+    --mapa-edicao-fundo: color-mix(in srgb, var(--mapa-edicao) 25%, var(--ui-superficie));
 }
 
 /* o lado dos botões da tabela acompanha a altura da janela, entre um mínimo e o lado padrão */

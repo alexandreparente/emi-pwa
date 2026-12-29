@@ -8,7 +8,7 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    .aberto anima a abertura, app.css), um de cada vez; ao abrir o aplicativo, todos fechados. Se o grupo aberto não couber
  *    na altura, a barra rola até ele. Começar a edição (bus 'edicao') abre o de Edição.
  *  - Cada troca avisa 'grupo-ferramentas' (nome, ou null com todos fechados): fora do de Edição, a camada continua em edição,
- *    sem ferramenta de desenho (edicao/), e o botão do grupo Edição fica com o amarelo do botão Editar.
+ *    sem ferramenta de desenho (edicao/), e o botão do grupo Edição fica com o destaque do botão Editar.
  * Destaca a ferramenta ativa (aria-pressed e .ativa) e troca a ferramenta pelos botões com data-ferramenta. Selecionar liga e
  * desliga: desligado, a ferramenta é 'pan' (só mover o mapa, sem botão); as de desenho só valem com camada em edição.
  * Atalhos: Esc volta a Selecionar; Ctrl+Z e Ctrl+Y vão aos botões Desfazer e Refazer.
@@ -48,7 +48,7 @@ export function iniciarFerramentas() {
             const sim = b.dataset.abre === aberto, editando = b.dataset.abre === 'edicao' && !!state.editando && !sim;
             grupoDe(b).classList.toggle('aberto', sim);
             b.classList.toggle('ativa', sim || editando);
-            b.classList.toggle('botao-editar', editando);   // fechado com a camada em edição: o amarelo do Editar (app.css)
+            b.classList.toggle('botao-editar', editando);   // fechado com a camada em edição: o destaque do Editar (app.css)
             b.setAttribute('aria-expanded', String(sim));
             b.setAttribute('aria-label', `Grupo ${nomes.get(b)}${editando ? ', camada em edição' : ''}`);
         });

@@ -171,14 +171,14 @@
     background: var(--ui-borda);
 }
 
-/* Editar com a camada em edição (barra de ferramentas, tabela e Identificar feição): o amarelo translúcido da linha da camada
-   em edição (.camada-em-edicao), com um contorno fino; o ícone e o passar do mouse são os do botão desligado */
+/* Editar com a camada em edição (barra de ferramentas, tabela e Identificar feição): o fundo da linha da camada em edição
+   (.camada-em-edicao), na cor da feição em edição (--mapa-edicao, tokens-app.css), com um contorno fino; o ícone e o passar do mouse são os do botão desligado */
 .botao-editar.ativa:not(:disabled) {
     --ui-flutuante-hover: var(--ui-hover);
     --ui-flutuante-pressionado: var(--ui-pressionado);
-    background-color: var(--ui-aviso-fundo);
+    background-color: var(--mapa-edicao-fundo);
     border-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--ui-aviso);
+    box-shadow: inset 0 0 0 1px var(--mapa-edicao);
     color: var(--ui-primaria);
 }
 
@@ -728,14 +728,14 @@
     color: var(--ui-texto-fraco);
 }
 
-/* camada em edição: faixa à esquerda, fundo amarelo (o da mensagem de aviso) e "Camada em edição" em preto e negrito;
+/* camada em edição: faixa à esquerda e fundo na cor da feição em edição (--mapa-edicao, tokens-app.css) e "Camada em edição" em preto e negrito;
    selecionada, fica o fundo da seleção (o texto continua em negrito) */
 .camada-em-edicao {
-    box-shadow: inset 3px 0 0 var(--ui-aviso);
+    box-shadow: inset 3px 0 0 var(--mapa-edicao);
 }
 
 .camada-em-edicao:not(.active) {
-    background: var(--ui-aviso-fundo);
+    background: var(--mapa-edicao-fundo);
 }
 
 .camada-em-edicao .queue-item-detalhe {

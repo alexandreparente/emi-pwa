@@ -6,7 +6,9 @@ import { state } from '../nucleo/aplicativo-estado.js';
 
 /**
  * O desenho da edição, com as interações do OpenLayers: traçar polígono, linha, ponto e a linha de corte (Draw), mover, inserir e
- * tirar vértices da feição selecionada, simples ou múltipla (Modify), e a aderência (Snap). Não sabe de camadas, histórico nem
+ * tirar vértices (Modify), e a aderência (Snap). Com Selecionar, movem-se e inserem-se vértices em qualquer feição do desenho, simples
+ * ou múltipla, uma de cada vez: a que está sob o ponteiro, com prioridade para a selecionada. Nas não selecionadas, só com espaço
+ * entre os vértices (ESPACO_EDITAR): de longe, arrastar o mapa não pega um vértice. Não sabe de camadas, histórico nem
  * botões, que são de edicao-camada.js. Próprio, porque o OpenLayers não tem: os pontos do meio dos lados (só neles o arrasto insere
  * vértice, para arrastar o mapa sobre uma borda não mudar a feição) e a recusa da borda que cruza outra (JSTS).
  *   const d = criarDesenho(mapa, { aoTracar(geometria), aoCortar(geometria), aoTocar(pixel), aoEditar(), aoRecusar(), estiloInerte() })
@@ -43,22 +45,28 @@ const meiosDe = (g) => trechos(g).flatMap(({ pontos, fechado }) => pontos.flatMa
 /** Os vértices ficam, em média, a mais de ESPACO_VERTICE px uns dos outros? (pela caixa da geometria: longe, milhares de círculos
  *  sobrepostos só escondem a feição e deixam o mapa lento) */
 const ESPACO_VERTICE = 8;
-function cabemVertices(g, resolucao) {
-    const [o, s, l, n] = g.getExtent();
-    return 2 * (l - o + n - s) / resolucao >= ESPACO_VERTICE * g.getFlatCoordinates().length / g.getStride();
+/** O mesmo, para mover e inserir vértices nas não selecionadas (os pontos do meio à vista dizem que dá); nos pontos, a distância ao
+ *  ponto vizinho */
+const ESPACO_EDITAR = 40;
+function cabemVertices(g, resolucao, espaco = ESPACO_VERTICE) {
+    const cabe = (partes) => partes.reduce((t, p) => { const [o, s, l, n] = p.getExtent(); return t + 2 * (l - o + n - s); }, 0) / resolucao >= espaco * g.getFlatCoordinates().length / g.getStride();
+    // na múltipla, a caixa de cada parte (a de todas inclui o vazio entre elas), só se a de todas passar
+    return cabe([g]) && (!g.getType().startsWith('Multi') || cabe(g.getPolygons ? g.getPolygons() : g.getLineStrings()));
 }
 
 export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRecusar, estiloInerte }) {
     const { ol } = mapa, pref = () => state.preferencias.desenho;
-    const feicoes = new Collection(), selecionadas = new Collection(), atraem = new Collection();
-    let ferramenta = 'pan', alvo = null, inerte = false, traco = null, marcados = 0, terminou = false, escolhida = null;
+    const feicoes = new Collection(), editaveis = new Collection(), atraem = new Collection();
+    let ferramenta = 'pan', alvo = null, inerte = false, traco = null, marcados = 0, terminou = false, escolhida = null, pega = null;   // pega: a feição cujo vértice está sob o ponteiro
     const selecionada = () => escolhida;
     const graus = (pontos) => mapa.escrever(new MultiPoint(pontos)).coordinates;
 
     // --- estilos (guardados pelas opções: a função de estilo roda a cada quadro)
     const guardados = new Map();
     const estilo = (o) => { const k = JSON.stringify(o); if (!guardados.has(k)) guardados.set(k, mapa.estilo(o)); return guardados.get(k); };
-    function pontos(lista, o) { const e = estilo(o).clone(); e.setGeometry(new MultiPoint(lista)); e.setZIndex(2); return e; }
+    /** Dá para mover e inserir vértices nela sem a selecionar? (a de polígono ou linha; o ponto, em aoAlcance) */
+    const ehEditavel = (g, resolucao) => !/Point/.test(g.getType()) && cabemVertices(g, resolucao, ESPACO_EDITAR);
+    function pontos(lista, o, z = 2) { const e = estilo(o).clone(); e.setGeometry(new MultiPoint(lista)); e.setZIndex(z); return e; }
     const alca = (radius, fillColor, borda) => ({ color: fillColor, borda, weight: 2, radius });
     function estiloDaFeicao(f, resolucao) {
         if (inerte) return estilo(estiloInerte());
@@ -66,9 +74,11 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
         const cor = destaque ? pref().corSelecao : alvo ? CINZA : pref().cor;
         const base = estilo({ color: cor, weight: ehPonto ? 2 : (destaque ? 3 : 2) + (ehLinha ? 1 : 0), fillOpacity: destaque ? 0.2 : alvo ? 0.08 : 0.25, radius: 7, borda: ehPonto ? BRANCO : cor });
         if (ferramenta === 'vertice' && f === alvo) return [base, pontos(verticesDe(g), alca(7, BRANCO, VERMELHO))];
-        // nas simples, os vértices à vista em toda a camada em edição, se há espaço para eles
+        // nas não selecionadas, os vértices à vista se há espaço para eles, e os pontos do meio se há espaço para editar
+        if (!sel && ferramenta === 'selecionar' && ehEditavel(g, resolucao)) return [base, pontos(meiosDe(g), alca(3, pref().cor, BRANCO)), pontos(verticesDe(g), alca(4, BRANCO, pref().cor))];
         if (!sel || ferramenta !== 'selecionar') return (tipo === 'Polygon' || tipo === 'LineString') && cabemVertices(g, resolucao) ? [base, pontos(verticesDe(g), alca(4, BRANCO, pref().cor))] : base;
-        return [base, pontos(meiosDe(g), alca(4, pref().corSelecao, BRANCO)), pontos(verticesDe(g), alca(6, BRANCO, pref().corSelecao))];
+        // na divisa comum, por cima dos da vizinha: é a selecionada que se move
+        return [base, pontos(meiosDe(g), alca(4, pref().corSelecao, BRANCO), 3), pontos(verticesDe(g), alca(6, BRANCO, pref().corSelecao), 3)];
     }
     const camada = new VectorLayer({ source: new VectorSource({ features: feicoes }), style: estiloDaFeicao, zIndex: 600, properties: { nome: 'desenho' }, updateWhileInteracting: true, updateWhileAnimating: true });
     ol.addLayer(camada);
@@ -115,20 +125,57 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
         return d;
     }
 
-    // --- editar a selecionada
+    // --- mover e inserir vértices
     const pertoDe = (lista, pixel, alcance) => lista.map(c => { const p = ol.getPixelFromCoordinate(c); return { c, d: p ? Math.hypot(p[0] - pixel[0], p[1] - pixel[1]) : Infinity }; })
         .filter(x => x.d <= alcance).sort((a, b) => a.d - b.d)[0];
-    const naAlca = (pixel) => {
-        const g = ferramenta === 'selecionar' && !inerte && selecionada() && selecionada().getGeometry();
+    const alcaDe = (f, pixel) => {
+        const g = ferramenta === 'selecionar' && !inerte && f && f.getGeometry();
         return !g ? null : g.getType() === 'Point' ? (pertoDe([g.getCoordinates()], pixel, ALCANCE_FEICAO) ? 'vertice' : null) : pertoDe(verticesDe(g), pixel, ALCANCE_ALCA) ? 'vertice' : pertoDe(meiosDe(g), pixel, ALCANCE_ALCA) ? 'meio' : null;
     };
-    const editar = new Modify({ features: selecionadas, pixelTolerance: ALCANCE_ALCA, style: (f) => (naAlca(ol.getPixelFromCoordinate(f.getGeometry().getCoordinates())) && estilo(alca(7, pref().corSelecao, BRANCO))) || undefined, deleteCondition: () => false,
-        condition: (e) => primaryAction(e) && !!naAlca(e.pixel), insertVertexCondition: (e) => naAlca(e.pixel) === 'meio' });
+    const naAlca = (pixel) => alcaDe(selecionada(), pixel);
+    /** Feição com vértice ou ponto do meio sob o ponto da tela: a selecionada, se for o caso; senão, a do vértice mais próximo (depois, a
+     *  do ponto do meio) e, na divisa comum, a que tem o ponto da tela dentro */
+    function aoAlcance(pixel) {
+        if (ferramenta !== 'selecionar' || inerte) return null;
+        if (naAlca(pixel)) return selecionada();
+        const c = ol.getCoordinateFromPixel(pixel), resolucao = ol.getView().getResolution();
+        if (!c) return null;
+        const perto = (px) => camada.getSource().getFeaturesInExtent([c[0] - px * resolucao, c[1] - px * resolucao, c[0] + px * resolucao, c[1] + px * resolucao]);
+        const achadas = perto(ALCANCE_ALCA).filter(f => f !== selecionada()).flatMap(f => {
+            const g = f.getGeometry(), ponto = g.getType() === 'Point';
+            if (ponto ? perto(ESPACO_EDITAR).filter(x => x.getGeometry().getType() === 'Point').length > 1 : !ehEditavel(g, resolucao)) return [];
+            const tipo = alcaDe(f, pixel);
+            if (!tipo) return [];
+            const { d } = pertoDe(ponto ? [g.getCoordinates()] : tipo === 'vertice' ? verticesDe(g) : meiosDe(g), pixel, ALCANCE_ALCA);
+            return [{ f, ordem: [tipo === 'vertice' ? 0 : 1, Math.round(d), g.intersectsCoordinate(c) ? 0 : 1] }];
+        });
+        achadas.sort((a, b) => a.ordem[0] - b.ordem[0] || a.ordem[1] - b.ordem[1] || a.ordem[2] - b.ordem[2]);
+        return achadas.length ? achadas[0].f : null;
+    }
+    /** Entrega ao Modify só a feição dada (null: nenhuma): na divisa comum, ele moveria juntos os vértices das duas */
+    function pegar(f) {
+        if (f === pega) return;
+        const largada = pega;
+        pega = f;
+        editaveis.clear();
+        if (f) editaveis.push(f);
+        [largada, f].forEach(x => x && atualizarAderencia(x));
+    }
+    // antes das interações, que recebem o evento depois do mapa
+    let arrastou = false;
+    ol.on('pointermove', (e) => { if (!e.dragging && state.editando) pegar(aoAlcance(e.pixel)); });
+    ol.on('pointerdown', (e) => { arrastou = false; if (state.editando) pegar(aoAlcance(e.pixel)); });
+    ol.on('pointerdrag', () => { arrastou = true; });
+    const editar = new Modify({ features: editaveis, pixelTolerance: ALCANCE_ALCA, style: (f) => (alcaDe(pega, ol.getPixelFromCoordinate(f.getGeometry().getCoordinates())) && estilo(alca(7, pega === selecionada() ? pref().corSelecao : pref().cor, BRANCO))) || undefined, deleteCondition: () => false,
+        condition: (e) => primaryAction(e) && !!alcaDe(pega, e.pixel), insertVertexCondition: (e) => alcaDe(pega, e.pixel) === 'meio' });
     let antes = null, tirando = false;
-    editar.on('modifystart', () => { antes = selecionada() && selecionada().getGeometry().clone(); });
+    editar.on('modifystart', () => { antes = pega && pega.getGeometry().clone(); });
     editar.on('modifyend', () => {
         if (tirando) return;
-        const f = selecionada(), g = f && mapa.escrever(f.getGeometry());
+        const f = pega;
+        // tocar sem arrastar numa não selecionada só a seleciona: não insere vértice
+        if (f && f !== selecionada() && !arrastou) { f.setGeometry(antes); return; }
+        const g = f && mapa.escrever(f.getGeometry());
         // cada parte por si: partes do multipolígono que se sobrepõem são conferidas ao sair da seleção e ao salvar
         const partes = !g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
         const erro = partes.map(coordinates => validarPoligono({ type: 'Polygon', coordinates })).find(e => e && CRUZA.includes(e.tipo));
@@ -144,11 +191,11 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
     const pontosTracados = mapa.ler({ type: 'Point', coordinates: [0, 0] });
     ol.addInteraction(new Snap({ features: atraem, pixelTolerance: pref().distancia }));
     const conferirGps = aderenciaGps(mapa, atraem);
-    ol.on(['pointermove', 'pointerdown', 'pointerdrag', 'pointerup'], () => { if (tracando() || selecionada()) conferirGps(); });
+    ol.on(['pointermove', 'pointerdown', 'pointerdrag', 'pointerup'], () => { if (tracando() || selecionada() || pega) conferirGps(); });
     function por(f, sim) { const esta = f.get('atrai') === true; if (sim === esta) return; f.set('atrai', sim, true); if (sim) atraem.push(f); else atraem.remove(f); }
-    /** Atraem as feições do desenho, menos a selecionada (o vértice arrastado aderiria ao lugar de onde saiu) e a múltipla que se
+    /** Atraem as feições do desenho, menos a selecionada e a que se edita (o vértice arrastado aderiria ao lugar de onde saiu) e a múltipla que se
      *  divide (o corte começaria em cima dela, sem a atravessar) */
-    const atualizarAderencia = (f) => por(f, pref().aderencia && !inerte && !(f === selecionada() && ferramenta === 'selecionar')
+    const atualizarAderencia = (f) => por(f, pref().aderencia && !inerte && !((f === selecionada() || f === pega) && ferramenta === 'selecionar')
         && !(f === alvo && ferramenta === 'dividir' && f.getGeometry().getType().startsWith('Multi')));
     function atualizarTraco() {
         const ps = pref().aderencia ? pontosDoTraco() : [];
@@ -156,7 +203,7 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
         por(pontosTracados, ps.length > 0);
     }
     feicoes.on('add', ({ element }) => atualizarAderencia(element));
-    feicoes.on('remove', ({ element }) => por(element, false));
+    feicoes.on('remove', ({ element }) => { if (element === pega) { pega = null; editaveis.clear(); } por(element, false); });
 
     /** Feição do desenho sob o ponto da tela: o polígono, só com o ponto dentro; a linha e o ponto, com folga */
     function sob(pixel, filtro = () => true) {
@@ -167,7 +214,7 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
     // o cursor diz o que o toque faz ali: mover o vértice, inserir no ponto do meio ou escolher a feição
     ol.on('pointermove', (e) => {
         if (e.dragging || !state.editando || inerte || ferramenta !== 'selecionar') return;
-        const a = naAlca(e.pixel);
+        const a = alcaDe(pega, e.pixel);
         mapa.elemento.style.cursor = a === 'vertice' ? 'move' : a === 'meio' ? 'crosshair' : sob(e.pixel) ? 'pointer' : '';
     });
 
@@ -183,6 +230,7 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
         usar(nome) {
             if (tracando()) { tracando().abortDrawing(); tracando().setActive(false); }
             ferramenta = nome;
+            pegar(null);
             if (tracando()) tracando().setActive(true);
             editar.setActive(nome === 'selecionar' || nome === 'vertice');
             mapa.duploToqueAproxima(!tracando() && nome !== 'vertice');
@@ -190,9 +238,9 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
             redesenhar();
         },
         // o multiponto selecionado não se edita: só muda de cor
-        selecionar(f) { escolhida = f; selecionadas.clear(); if (f && f.getGeometry().getType() !== 'MultiPoint') selecionadas.push(f); redesenhar(); },
+        selecionar(f) { escolhida = f; pegar(null); redesenhar(); },
         destacar(f) { alvo = f; camada.changed(); },
-        inerte(sim) { inerte = sim; redesenhar(); },
+        inerte(sim) { inerte = sim; pegar(null); redesenhar(); },
         sob,
         parteSob(pixel) {
             const g = alvo.getGeometry(), tipo = g.getType();
@@ -205,9 +253,9 @@ export function criarDesenho(mapa, { aoTracar, aoCortar, aoTocar, aoEditar, aoRe
             const g = alvo.getGeometry(), perto = pertoDe(verticesDe(g), pixel, ALCANCE_VERTICE), total = verticesDe(g).length, copia = g.clone();
             if (!perto) return 'longe';
             tirando = true;
-            selecionadas.clear();
-            selecionadas.push(alvo);
-            try { editar.removePoint(perto.c); } finally { selecionadas.clear(); tirando = false; }
+            editaveis.clear();
+            editaveis.push(alvo);
+            try { editar.removePoint(perto.c); } finally { editaveis.clear(); tirando = false; }
             return verticesDe(alvo.getGeometry()).length === total ? 'minimo' : copia;
         },
     };

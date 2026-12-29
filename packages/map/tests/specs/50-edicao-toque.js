@@ -46,7 +46,7 @@ module.exports = {
 
         // vértices das não selecionadas: à vista de perto; de longe, sem espaço entre eles, não
         const circulos = () => page.evaluate(() => __formas('desenho').filter(p => p.apoio).length);
-        afirmar.igual(await circulos(), 4, 'vértices do Lote à vista');
+        afirmar.igual(await circulos(), 24, 'vértices e pontos do meio à vista: 4 e 4 do Lote, 8 e 8 da Gleba');
         await page.evaluate(() => window.__mapaTeste.setView([-15.796, -47.8955], 9));
         afirmar.igual(await circulos(), 0, 'de longe, sem os vértices');
         await page.evaluate(() => window.__mapaTeste.setView([-15.796, -47.8955], 15));

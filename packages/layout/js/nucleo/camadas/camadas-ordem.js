@@ -12,7 +12,7 @@ import { simboloSvg } from '#nucleo/vector/estilo-camada.js';
 import { estiloFixaDe, tipoFixa } from './estilo-fixas.js';
 
 export const FIXAS = [
-    { id: '@centroide', nome: 'Centróide', info: 'Ponto na superfície da camada principal, sempre dentro da área (só em polígonos)' },
+    { id: '@centroide', nome: 'Centróide', info: 'Ponto da camada principal, pela função de Configurações > Cálculos (só em polígonos)' },
     { id: '@vertices', nome: 'Vértices', info: 'Vértices numerados das camadas com tabela de vértices' },
     { id: '@municipios', nome: 'Limites municipais', info: 'Malha municipal do IBGE' }
 ];

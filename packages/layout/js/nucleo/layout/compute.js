@@ -1,6 +1,5 @@
 import { toUtm, utmZone } from '#nucleo/geo/utm.js';
-import { comprimentoM } from '#nucleo/geo/geodesia.js';
-import { areaM2 as areaDasFeicoes, pontoSuperficie } from '#nucleo/geo/geometria.js';
+import { medidorDe } from '#nucleo/geo/medicao.js';
 import { bboxOf, bboxCenter } from '../geo/polygon.js';
 import { mapaPrincipal } from './model.js';
 import { chooseScale, frameBox, intervaloGrade } from '../geo/scale.js';
@@ -51,9 +50,11 @@ export function limparEnquadramentos(j) {
  * @param {string[]} [p.ordem] ordem das camadas, de cima para baixo (st.ordem; inclui as camadas fixas, ver camadas/camadas-ordem.js)
  * @param {number} [p.escala] denominador escolhido pelo usuário (0/ausente = automática)
  * @param {object} [p.enquadramentos] centro escolhido de cada mapa (st.enquadramentos; ver centroDoMapa)
+ * @param {object} [p.medicao] método de cálculo (st.medidas.medicao, Configurações > Cálculos; sem ele, o padrão)
  * @returns {object|null} null se não há camada principal com feições
  */
-export function computeDocumento({ camadas, modelo, escala, escalas, ordem, enquadramentos }) {
+export function computeDocumento({ camadas, modelo, escala, escalas, ordem, enquadramentos, medicao }) {
+    const medidor = medidorDe(medicao);
     const lista = Array.isArray(camadas) ? camadas : [];
     const polis = (c) => c.features.filter(f => f.kind === 'poly');
     const camadaPrincipal = lista.find(c => c.principal) || lista[0];
@@ -84,7 +85,7 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem, enqu
         if (t === 'poligono') return polis(c).map(f => ({ idx: ++idx, name: f.name, camada: c.id, tipo: t, rings: f.rings.map(r => r.map(utm)), vertices: vert(f.rings[0]) }));
         const linhasF = t === 'linha' ? c.features.filter(f => f.kind === 'line' && f.coords.length) : [];
         const pts = t === 'linha' ? linhasF.map(f => f.coords[0]) : c.features.filter(f => f.kind === 'point').map(f => f.c);
-        return pts.length ? [{ idx: ++idx, name: c.nome, camada: c.id, tipo: t, rings: [], vertices: vert(pts, t === 'linha' ? linhasF.map(f => comprimentoM(f.coords)) : null) }] : [];
+        return pts.length ? [{ idx: ++idx, name: c.nome, camada: c.id, tipo: t, rings: [], vertices: vert(pts, t === 'linha' ? linhasF.map(f => medidor.comprimento(f.coords)) : null) }] : [];
     });
 
     // uma tabela por camada (na ordem da lista), com as linhas de todos os itens numerados dela
@@ -93,11 +94,10 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem, enqu
         id: c.id, nome: c.nome, tipo: tipoDe(tiposDeFeicoes(c.features)), linhas: areasUtm.filter(a => a.camada === c.id).flatMap(linhasDe)
     }));
 
-    const areaM2 = tipoPrincipal === 'poligono' ? areaDasFeicoes(camadaPrincipal.features) : 0;   // soma das áreas das feições (sem dissolver)
-    const medida = medidaDaCamada(camadaPrincipal);
+    const medida = medidaDaCamada(camadaPrincipal, medicao);
     const pu = principal.flatMap(a => a.rings[0]);
-    // o "centróide" do layout é o ponto na superfície (sempre dentro da área); sem polígonos, a média dos pontos
-    const ps = tipoPrincipal === 'poligono' ? pontoSuperficie(camadaPrincipal.features) : null;
+    // o "centróide" do layout: a função de Configurações > Cálculos (padrão, o ponto na superfície, sempre dentro da área); sem polígonos, a média dos pontos
+    const ps = tipoPrincipal === 'poligono' ? medidor.ponto(camadaPrincipal.features) : null;
     const cen = (ps && (({ e, n }) => [e, n])(toUtm(ps[0], ps[1], zone))) || [pu.reduce((s, p) => s + p[0], 0) / pu.length, pu.reduce((s, p) => s + p[1], 0) / pu.length];
     const cg = fromUtm(cen[0], cen[1], zone, south);
 
@@ -135,7 +135,7 @@ export function computeDocumento({ camadas, modelo, escala, escalas, ordem, enqu
     });
 
     return {
-        zone, south, areaM2, hectares: areaM2 / 10000, medida, tipoPrincipal, temCentroide: tipoPrincipal === 'poligono',
+        zone, south, medida, tipoPrincipal, temCentroide: tipoPrincipal === 'poligono',
         centroide: { lat: cg.lat, lon: cg.lon, e: cen[0], n: cen[1] },
         principal, areas: areasUtm, tabelas, camadas: camadasDoc, ordem: reconciliar(ordem, lista), bbox: box,
         escala: den, escalaAuto: !(escala > 0), overflow,

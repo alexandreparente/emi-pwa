@@ -20,6 +20,7 @@ import { restoreNorte } from '../norte/norte.js';
 import { restoreEscala } from './escala.js';
 import { restoreDecoracoes } from './decoracoes.js';
 import { restoreLegendaColunas } from './legenda-colunas.js';
+import { restoreMedidas } from './medidas.js';
 import { restoreTema } from './aparencia.js';
 import { limparTitulosBloco } from '../nucleo/blocos/titulo.js';
 import { fontesEfetivas } from './configuracoes/configuracoes-composicao.js';
@@ -67,7 +68,7 @@ export function initDefinicoes({ agendar, aplicarModelo, aoMudarVetores, imagens
         state.imagens = limparLigacoes(state.imagens);   // par ligado (diferença de duas datas) que não se forma mais perde a marca
         if (j.colecoes) $('stac-colecao').value = j.colecoes.join(', ');
         state.titulosBloco = limparTitulosBloco(j.titulosBloco);
-        restoreFontes(j); restoreResp(j); restoreDados(j); state.dadosAuto = { centroide: !!(j.dadosAuto && j.dadosAuto.centroide), municipio: !!(j.dadosAuto && j.dadosAuto.municipio) }; restoreEscala(j); restoreDecoracoes(j); restoreLegendaColunas(j); restoreNorte(j).then(agendar); restoreTema(j).then(agendar); restoreLogos(j).then(agendar);
+        restoreFontes(j); restoreResp(j); restoreDados(j); state.dadosAuto = { centroide: !!(j.dadosAuto && j.dadosAuto.centroide), municipio: !!(j.dadosAuto && j.dadosAuto.municipio) }; restoreEscala(j); restoreMedidas(j); restoreDecoracoes(j); restoreLegendaColunas(j); restoreNorte(j).then(agendar); restoreTema(j).then(agendar); restoreLogos(j).then(agendar);
         $('modelo').value = j.modeloId; refreshSelect($('modelo')); sincronizarCampos(); aplicarModelo(j.modeloId); aoMudarVetores(); imagens().atualizarMapas(); notas().recarregar();
     }
 

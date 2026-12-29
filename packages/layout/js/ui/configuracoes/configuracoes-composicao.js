@@ -305,7 +305,7 @@ function exportModelo() {
 const FORM = (label, p, fill, clear) => ({ label, msg: `settings-${p}-msg`, button: `settings-${p}-add`, cancel: `settings-${p}-cancel`, fill, clear });
 
 /** Ordem das abas, da esquerda para a direita (os ids de configuracoes-abas.js) */
-const ABAS = ['geral', 'escalas', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'nortes', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
+const ABAS = ['geral', 'medicoes', 'unidades', 'escalas', 'modelos', 'themes', 'stacs', 'composicoes', 'providers', 'logos', 'nortes', 'timbres', 'legendas', 'dados', 'fontes', 'people', 'roles'];
 
 
 const extras = {

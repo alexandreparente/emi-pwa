@@ -1,8 +1,8 @@
 import { bus } from '#nucleo/util/bus.js';
 import { fontesPadrao, rotulosPadrao } from './rotulos-opcoes.js';
 import { desenhoPadrao } from './desenho-opcoes.js';
-import { casasPadrao } from './casas-decimais.js';
-import { medidorDe } from './geo/medicao.js';
+import { unidadesPadrao } from '#nucleo/geo/unidades.js';
+import { medidorDe } from '#nucleo/geo/medicao.js';
 
 /**
  * Estado do EMIMap e barramento de eventos (CLAUDE.md, seção 8): um só objeto, importado pelas seções; o que muda se
@@ -40,7 +40,7 @@ export const state = {
     gravandoTrilha: false,
     trilhaVisivel: true,
     /** Configurações > Geral, Cálculos, Unidades, Rótulos, Desenho e Mapa base (persistencia/preferencias.js) */
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', casas: casasPadrao(), dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', rotulosFonte: fontesPadrao(), desenho: desenhoPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
+    preferencias: { ...unidadesPadrao(), dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', rotulosFonte: fontesPadrao(), desenho: desenhoPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
 };
 
 export { bus };

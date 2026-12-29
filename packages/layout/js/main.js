@@ -66,7 +66,7 @@ let editor = null, imagens = null, notas = null, camadas = null, modelos = null,
 /* ---------- desenho ---------- */
 function render() {
     if (!state.modelo) return;
-    state.doc = computeDocumento({ camadas: state.arquivos, modelo: state.modelo, escala: state.escala, escalas: state.escalas, ordem: state.ordem, enquadramentos: state.enquadramentos });
+    state.doc = computeDocumento({ camadas: state.arquivos, modelo: state.modelo, escala: state.escala, escalas: state.escalas, ordem: state.ordem, enquadramentos: state.enquadramentos, medicao: state.medidas.medicao });
     $('viewer-vazio').hidden = !!state.doc; $('report-pages').hidden = !state.doc;   // sem camadas: tela azul com o aviso
     $('report-viewport').classList.toggle('is-empty', !state.doc);
     semearCentroide();

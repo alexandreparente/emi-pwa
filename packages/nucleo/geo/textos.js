@@ -1,16 +1,18 @@
-import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
-import { toUtm } from '#nucleo/geo/utm.js';
-import { CASAS_PADRAO } from '../casas-decimais.js';
+import { formatDms, formatNumberPt } from './coordenadas-formato.js';
+import { toUtm } from './utm.js';
+import { CASAS_PADRAO } from './casas-decimais.js';
 
 /**
- * Textos das medidas e coordenadas mostradas na tela (painel da seleção e rodapé do GPS), no formato e com as casas
+ * Textos das medidas e coordenadas (telas do EMIMap; lista Dados e tabelas do EMILayout), no formato e com as casas
  * decimais (`casas`) de Configurações > Unidades. Funções puras.
  */
 
+/** Latitude ou longitude (`eixo`: 'lat' | 'lon'): "-7,123456°" (decimal) ou "7°07'24,44"S" (gms) */
+export const textoGrau = (v, eixo, formato = 'decimal', casas = CASAS_PADRAO[formato]) => (formato === 'gms' ? formatDms(v, eixo, { dec: casas }) : formatNumberPt(v, casas) + '°');
+
 /** "-7,123456°, -34,567890°" (decimal) ou "7°07'24,44"S, 34°34'04,40"W" (gms); latitude primeiro */
 export function textoCoordenada(lat, lon, formato = 'decimal', casas = CASAS_PADRAO[formato]) {
-    if (formato === 'gms') return formatDms(lat, 'lat', { dec: casas }) + ', ' + formatDms(lon, 'lon', { dec: casas });
-    return formatNumberPt(lat, casas) + '°, ' + formatNumberPt(lon, casas) + '°';
+    return textoGrau(lat, 'lat', formato, casas) + ', ' + textoGrau(lon, 'lon', formato, casas);
 }
 
 /** Para copiar: sempre decimal com ponto ("-7.123456, -34.567890"), o que os outros programas leem */

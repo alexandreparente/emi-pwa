@@ -5,7 +5,7 @@ module.exports = {
     nome: 'GPS: descarte acima de 15 m, trilha a cada 3 m, coordenada em graus e UTM e preferências',
     async run() {
         const { PRECISAO_MAX, leituraBoa, entraNaTrilha } = await modulo('js/nucleo/gps/leituras.js');
-        const { textoCoordenada, textoUtm, textoArea, coordenadaParaCopiar } = await modulo('js/nucleo/geo/textos.js');
+        const { textoCoordenada, textoUtm, textoArea, coordenadaParaCopiar } = await modulo('base/nucleo/geo/textos.js');
         afirmar.igual(PRECISAO_MAX, 15, 'limite de precisão');
         afirmar.ok(leituraBoa({ lat: 1, lon: 1, precisao: 15 }) && !leituraBoa({ lat: 1, lon: 1, precisao: 15.1 }), 'até 15 m');
 
@@ -21,7 +21,7 @@ module.exports = {
         afirmar.igual(textoArea(12345.678, 'ha'), '1,23 ha (12.345,68 m²)', 'área em ha');
         afirmar.igual(textoArea(12345.678, 'm2'), '12.345,68 m² (1,23 ha)', 'área em m²');
         afirmar.igual(coordenadaParaCopiar(-7.1, -34.9), '-7.100000, -34.900000', 'coordenada para copiar');
-        const { textoDistancia } = await modulo('js/nucleo/geo/textos.js');
+        const { textoDistancia } = await modulo('base/nucleo/geo/textos.js');
         afirmar.igual([textoDistancia(1234.5), textoDistancia(12345.6), textoDistancia(12345.6, 'm'), textoDistancia(1234.5, 'km')],
             ['1.234,50 m', '12,35 km', '12.345,60 m', '1,23 km'], 'unidade de comprimento (automática, m e km)');
 

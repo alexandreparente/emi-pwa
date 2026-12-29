@@ -1,7 +1,7 @@
 import { entraNaTrilha } from '../nucleo/gps/leituras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { COR_TRILHA } from '../nucleo/camadas-regras.js';
-import { textoDistancia } from '../nucleo/geo/textos.js';
+import { textoDistancia } from '#nucleo/geo/textos.js';
 import { gravarTrilha } from '../persistencia/projeto.js';
 import { byId } from '#interface/componentes/dom.js';
 import { bus, medidor, state } from '../nucleo/aplicativo-estado.js';

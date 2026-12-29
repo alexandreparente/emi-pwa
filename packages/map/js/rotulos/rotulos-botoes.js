@@ -1,7 +1,7 @@
 import { criterioDe } from '../nucleo/filtro-regras.js';
 import { colunaRotulo, textoRotulo } from '../nucleo/camadas-regras.js';
 import { medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
-import { textoArea, textoCoordenada, textoDistancia } from '../nucleo/geo/textos.js';
+import { textoArea, textoCoordenada, textoDistancia } from '#nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';
 

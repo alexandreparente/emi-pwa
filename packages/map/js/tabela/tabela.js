@@ -1,6 +1,6 @@
 import { ROTULO_TIPO, colunasDe, nomeColuna, valorColuna } from '../nucleo/camadas-regras.js';
 import { medir } from '../nucleo/geo/feicoes.js';
-import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
+import { textoArea, textoDistancia } from '#nucleo/geo/textos.js';
 import { byId, criar, fecharPeloFundo } from '#interface/componentes/dom.js';
 import { definirFeedback } from '#interface/componentes/govbr-ds-mod/mensagem/mensagem.js';
 import { bus, camadaPorId, camadaVetorial, medidor, state } from '../nucleo/aplicativo-estado.js';

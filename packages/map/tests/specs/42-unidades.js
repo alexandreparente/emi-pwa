@@ -13,7 +13,7 @@ module.exports = {
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
         const regras = await page.evaluate(async () => {
             const { sanearPreferencias } = await import('./js/persistencia/preferencias.js');
-            const t = await import('./js/nucleo/geo/textos.js');
+            const t = await import('./base/nucleo/geo/textos.js');
             return {
                 padrao: sanearPreferencias({}).casas, lida: sanearPreferencias({ casas: { decimal: 4, gms: -1, area: 1.5, comprimento: '3' } }).casas,
                 textos: [t.textoCoordenada(-7.1234567, -34.5), t.textoCoordenada(-7.1234567, -34.5, 'decimal', 2), t.textoCoordenada(-7.123456, -34.5, 'gms', 0),

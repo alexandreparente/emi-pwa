@@ -1,6 +1,6 @@
 import { Circle } from '../../vendor/ol/ol.min.js';
 import { leituraBoa, PRECISAO_MAX } from '../nucleo/gps/leituras.js';
-import { textoCoordenada, textoUtm } from '../nucleo/geo/textos.js';
+import { textoCoordenada, textoUtm } from '#nucleo/geo/textos.js';
 import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';

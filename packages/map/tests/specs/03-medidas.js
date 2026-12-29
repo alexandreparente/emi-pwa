@@ -42,7 +42,7 @@ module.exports = {
         afirmar.igual(medir({ type: 'Point', coordinates: [-47.9, -15.8] }).ponto, [-15.8, -47.9], 'ponto: [lat, lon]');
 
         // métodos de medição
-        const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('js/nucleo/geo/medicao.js');
+        const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('base/nucleo/geo/medicao.js');
         const padrao = medidorDe(sanearMedicao({}));
         afirmar.igual(sanearMedicao({}), { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { projecao: 'aeqd', def: '' }, centroide: { funcao: 'superficie' } }, 'padrão: área plana em Albers, comprimento elipsoidal, buffer na azimutal equidistante, ponto na superfície');
         afirmar.igual(sanearMedicao({ centroide: { funcao: 'x' } }).centroide, { funcao: 'superficie' }, 'função de centroide desconhecida volta ao padrão');
@@ -85,6 +85,15 @@ module.exports = {
         const motivo = (t) => { try { definicaoProjecao(t); return ''; } catch (e) { return e.message; } };
         afirmar.ok(/geográfico/.test(motivo('EPSG:4674')) && /não está entre/.test(motivo('EPSG:9999')) && /código EPSG/.test(motivo('qualquer'))
             && /proj4 não reconheceu/.test(motivo('+proj=naoexiste')) && /metros/.test(motivo('+proj=utm +zone=23 +south +units=ft')), 'definições recusadas, com o motivo');
+        // geodésico em outro sistema: SAD69 (EPSG:4618), com a troca de datum; valores do PROJ (pyproj: helmert de 3 parâmetros e Geod no aust_SA)
+        const outro = { metodo: 'elipsoidal', sistema: 'outro', defSistema: 'EPSG:4618' };
+        const q69 = { type: 'Polygon', coordinates: [[[-47.9, -15.8], [-47.89, -15.8], [-47.89, -15.79], [-47.9, -15.79], [-47.9, -15.8]]] };
+        const sad69 = medir(q69, medidorDe(sanearMedicao({ area: outro, comprimento: outro })));
+        afirmar.perto(sad69.areaM2, 1185601.337918344, 0.01, 'área geodésica no SAD69');
+        afirmar.perto(sad69.perimetroM, 4355.979785473218, 1e-5, 'perímetro geodésico no SAD69');
+        const s4674 = medir(q69, medidorDe(sanearMedicao({ area: { ...outro, defSistema: 'EPSG:4674' } }))), sirgas = medir(q69, medidorDe(sanearMedicao({ area: { metodo: 'elipsoidal' } })));
+        afirmar.perto(s4674.areaM2, sirgas.areaM2, 0.01, 'Outro com EPSG:4674 = SIRGAS 2000');
+        afirmar.igual(sanearMedicao({ area: { ...outro, defSistema: 'EPSG:31983' } }).area.sistema, 'sirgas2000', 'sistema projetado não vale no geodésico: volta ao padrão');
         afirmar.igual(sanearMedicao({ area: { metodo: 'plano', projecao: 'outra', def: 'EPSG:4674' }, comprimento: { metodo: 'x' } }).area.projecao, 'albers', 'preferência com definição inválida volta ao padrão');
     }
 };

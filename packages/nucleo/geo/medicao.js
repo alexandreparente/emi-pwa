@@ -1,14 +1,16 @@
-import { ALBERS_DEF, analisarPoligonos } from '#nucleo/geo/geometria.js';
-import { DEF_GEO, defEpsg } from '#nucleo/raster/crs.js';
-import { distanciaM, elipsoide, fechar } from '#nucleo/geo/geodesia.js';
+import { ALBERS_DEF, analisarPoligonos } from './geometria.js';
+import { DEF_GEO, defEpsg } from '../raster/crs.js';
+import { distanciaM, elipsoide, elipsoideDe, fechar } from './geodesia.js';
 
 /**
  * Método de medição da área e do comprimento (Configurações > Cálculos), cada um com a sua escolha:
- *   { metodo: 'elipsoidal' | 'plano', sistema: 'sirgas2000' | 'wgs84', projecao: 'albers' | 'utm' | 'outra', def: 'EPSG:… ou +proj=…' (só em 'outra') }
+ *   { metodo: 'elipsoidal' | 'plano', sistema: 'sirgas2000' | 'wgs84' | 'outro', defSistema: 'EPSG:… ou +proj=longlat …' (só em 'outro'),
+ *     projecao: 'albers' | 'utm' | 'outra', def: 'EPSG:… ou +proj=…' (só em 'outra') }
  *  - plano: as coordenadas vão para a projeção (proj4) e a medida é a da geometria plana do JSTS (getArea, getLength);
  *    Albers de área igual do Brasil (IBGE, a do EMILayout), UTM SIRGAS 2000 no fuso do centro da feição (no rótulo de um
  *    segmento, do centro do segmento) ou outra projeção em metros;
- *  - elipsoidal (geodésico): no elipsoide do sistema geodésico escolhido (SIRGAS 2000: GRS80; WGS 84), pela GeographicLib
+ *  - elipsoidal (geodésico): no elipsoide do sistema geodésico escolhido (SIRGAS 2000: GRS80; WGS 84; ou outro, geográfico, pelo código EPSG ou definição
+ *    proj4: as coordenadas passam para o datum dele, pelo proj4), pela GeographicLib
  *    (geodésicas de Karney: Inverse e PolygonArea), sem projeção; o resultado sai em metros (e m²).
  *  - plano (planimétrico): o Albers só na área (é de área igual e distorce as distâncias, ~1% no território); no
  *    comprimento, UTM ou outra.
@@ -22,13 +24,13 @@ import { distanciaM, elipsoide, fechar } from '#nucleo/geo/geodesia.js';
  * Bibliotecas lidas de globalThis: proj4, jsts, geodesic. Funções puras.
  *
  *   MEDICAO_PADRAO, METODOS, SISTEMAS, PROJECOES, PROJECOES_DE (as de cada medida), PROJECOES_BUFFER, FUNCOES_CENTROIDE
- *   sanearMedicao(raw) → { area, comprimento, buffer, centroide }  definicaoProjecao(texto) → def proj4 (lança Error com o motivo)
+ *   sanearMedicao(raw) → { area, comprimento, buffer, centroide }  definicaoProjecao(texto), definicaoSistema(texto) → def proj4 (lançam Error com o motivo)
  *   defBuffer(escolha, [lat, lon] do centro da feição) → def proj4 da projeção do buffer
  *   medidorDe(medicao) → { area(feicoes), comprimento(coords), perimetro(rings), distancia(a, b), ponto(feicoes), descricao: { area, comprimento } }
  * Coordenadas [lat, lon]; feições no formato dos leitores ({ kind: 'poly', rings }).
  */
 export const METODOS = { elipsoidal: 'Geodésico / elipsoidal', plano: 'Planimétrico' };
-export const SISTEMAS = { sirgas2000: 'SIRGAS 2000 (Geográfico), EPSG:4674', wgs84: 'WGS 84 (Geográfico), EPSG:4326' };
+export const SISTEMAS = { sirgas2000: 'SIRGAS 2000 (Geográfico), EPSG:4674', wgs84: 'WGS 84 (Geográfico), EPSG:4326', outro: 'Outro (código EPSG ou definição proj4)' };
 const ELIPSOIDE_DO_SISTEMA = { sirgas2000: 'grs80', wgs84: 'wgs84' };
 export const PROJECOES = { albers: 'SIRGAS 2000 / Brasil Albers (EPSG:10857)', utm: 'SIRGAS 2000 / UTM (fuso da feição)', outra: 'Outra (código EPSG ou definição proj4)' };
 /** Projeções de cada medida: o Albers só na área */
@@ -39,8 +41,8 @@ export const PROJECOES_DE = {
 export const PROJECOES_BUFFER = { aeqd: 'SIRGAS 2000 / Azimutal Equidistante (centro na feição)', utm: 'SIRGAS 2000 / UTM (fuso da feição)', outra: 'Outra (código EPSG ou definição proj4)' };
 export const FUNCOES_CENTROIDE = { superficie: 'Ponto na superfície', centroide: 'Centroide' };
 export const MEDICAO_PADRAO = Object.freeze({
-    area: Object.freeze({ metodo: 'plano', sistema: 'sirgas2000', projecao: 'albers', def: '' }),
-    comprimento: Object.freeze({ metodo: 'elipsoidal', sistema: 'sirgas2000', projecao: 'utm', def: '' }),
+    area: Object.freeze({ metodo: 'plano', sistema: 'sirgas2000', defSistema: '', projecao: 'albers', def: '' }),
+    comprimento: Object.freeze({ metodo: 'elipsoidal', sistema: 'sirgas2000', defSistema: '', projecao: 'utm', def: '' }),
     buffer: Object.freeze({ projecao: 'aeqd', def: '' }),
     centroide: Object.freeze({ funcao: 'superficie' }),
 });
@@ -51,29 +53,39 @@ function libs() {
     return { jsts, proj4 };
 }
 
-/**
- * Definição proj4 de uma projeção digitada: "EPSG:31984" (ou só "31984", entre os códigos que o aplicativo conhece) ou
- * "+proj=…". Recusa o que o proj4 não lê, o sistema geográfico (graus) e unidades que não sejam metros.
- */
-export function definicaoProjecao(texto) {
+/** Código EPSG ("EPSG:31984" ou só "31984", entre os que o aplicativo conhece) ou "+proj=…" digitado → { def, proj } (o proj4 o lê) */
+function lerDefinicao(texto, exemplo) {
     const t = String(texto || '').trim();
     if (!t) throw new Error('Informe o código EPSG ou a definição proj4.');
     let def;
     const codigo = /^(?:epsg:)?(\d{4,6})$/i.exec(t);
     if (codigo) {
         def = defEpsg(codigo[1]);
-        if (!def) throw new Error(`EPSG:${codigo[1]} não está entre os códigos que o aplicativo conhece (UTM WGS 84 e SIRGAS 2000, Web Mercator, SIRGAS 2000 / Brasil Albers). Informe a definição proj4 (+proj=…), que o epsg.io mostra.`);
+        if (!def) throw new Error(`EPSG:${codigo[1]} não está entre os códigos que o aplicativo conhece (WGS 84, SIRGAS 2000, SAD69 e Córrego Alegre 1970-72, geográficos e UTM; Web Mercator; SIRGAS 2000 / Brasil Albers). Informe a definição proj4 (+proj=…), que o epsg.io mostra.`);
     } else if (/^\+proj=/.test(t)) def = t;
-    else throw new Error('Use um código EPSG (ex. EPSG:31984) ou uma definição proj4 (+proj=…).');
+    else throw new Error(`Use um código EPSG (ex. ${exemplo}) ou uma definição proj4 (+proj=…).`);
     let proj;
     try { proj = libs().proj4.Proj(def); libs().proj4('EPSG:4326', def).forward([-50, -10]); }
     catch (e) { throw new Error('O proj4 não reconheceu a definição.'); }
+    return { def, proj };
+}
+
+/** Definição proj4 de uma projeção digitada. Recusa o que o proj4 não lê, o sistema geográfico (graus) e unidades que não sejam metros. */
+export function definicaoProjecao(texto) {
+    const { def, proj } = lerDefinicao(texto, 'EPSG:31984');
     if (def === DEF_GEO || proj.projName === 'longlat') throw new Error('É um sistema geográfico (graus): escolha um sistema projetado, em metros.');
     if (proj.units && proj.units !== 'm') throw new Error(`A unidade da projeção é "${proj.units}": use uma em metros.`);
     return def;
 }
 
-/** Uma escolha (área ou comprimento) saneada: valores conhecidos; "outra" com definição inválida volta ao padrão; uma
+/** Definição proj4 de um sistema geodésico digitado. Recusa o que o proj4 não lê e o sistema projetado. */
+export function definicaoSistema(texto) {
+    const { def, proj } = lerDefinicao(texto, 'EPSG:4618');
+    if (proj.projName !== 'longlat') throw new Error('É um sistema projetado: escolha um sistema geográfico (graus), ou o método Planimétrico.');
+    return def;
+}
+
+/** Uma escolha (área ou comprimento) saneada: valores conhecidos; "outra" e "outro" com definição inválida volta ao padrão; uma
  *  projeção que a medida não oferece (o Albers no comprimento) devolve a escolha inteira ao padrão */
 function sanearEscolha(raw, qual) {
     const r = raw && typeof raw === 'object' ? raw : {}, padrao = MEDICAO_PADRAO[qual];
@@ -81,9 +93,11 @@ function sanearEscolha(raw, qual) {
     const e = {
         metodo: METODOS[r.metodo] ? r.metodo : padrao.metodo,
         sistema: SISTEMAS[r.sistema] ? r.sistema : padrao.sistema,
+        defSistema: typeof r.defSistema === 'string' ? r.defSistema.trim().slice(0, 500) : '',
         projecao: PROJECOES_DE[qual][r.projecao] ? r.projecao : padrao.projecao,
         def: typeof r.def === 'string' ? r.def.trim().slice(0, 500) : '',
     };
+    if (e.sistema === 'outro') { try { definicaoSistema(e.defSistema); } catch { e.sistema = padrao.sistema; } }
     if (e.projecao === 'outra') { try { definicaoProjecao(e.def); } catch { e.projecao = padrao.projecao; } }
     return e;
 }
@@ -124,13 +138,19 @@ function centro(pontos) {
     return [(a + b) / 2, (c + d) / 2];
 }
 
+/** "EPSG:31984" de um código digitado, com ou sem o prefixo, ou '' (definição proj4) */
+export function codigoEpsg(texto) {
+    const c = /^(?:epsg:)?(\d{4,6})$/i.exec(String(texto || '').trim());
+    return c ? 'EPSG:' + c[1] : '';
+}
+
 /** Texto curto do método, para a tela (propriedades e tabela) */
 function descrever(e) {
+    if (e.metodo === 'elipsoidal' && e.sistema === 'outro') return 'pelo cálculo geodésico, ' + (codigoEpsg(e.defSistema) || 'sistema próprio');
     if (e.metodo === 'elipsoidal') return 'pelo cálculo geodésico, ' + (SISTEMAS[e.sistema] || SISTEMAS.sirgas2000);
     if (e.projecao === 'albers') return 'pelo cálculo planimétrico, ' + PROJECOES.albers;
     if (e.projecao === 'utm') return 'pelo cálculo planimétrico, ' + PROJECOES.utm;
-    const codigo = /^(?:epsg:)?(\d{4,6})$/i.exec(e.def);
-    return 'pelo cálculo planimétrico, ' + (codigo ? 'EPSG:' + codigo[1] : 'projeção própria');
+    return 'pelo cálculo planimétrico, ' + (codigoEpsg(e.def) || 'projeção própria');
 }
 
 function criarMedidor(medicao) {
@@ -144,10 +164,17 @@ function criarMedidor(medicao) {
     const fabrica = () => new (libs().jsts.geom.GeometryFactory)();
     const C = ([x, y]) => new (libs().jsts.geom.Coordinate)(x, y);
 
+    /** Elipsoide de uma escolha geodésica e a passagem [lat, lon] WGS 84 → [lat, lon] no datum dela (só em "outro"; o SIRGAS 2000 coincide com o WGS 84) */
+    function sistemaDe(e) {
+        if (e.sistema !== 'outro') return { el: elipsoide(ELIPSOIDE_DO_SISTEMA[e.sistema]), passar: (p) => p };
+        const def = definicaoSistema(e.defSistema), { a, b } = libs().proj4.Proj(def), c = conversor(def);
+        return { el: elipsoideDe(a, (a - b) / a), passar: ([lat, lon]) => { const [x, y] = c.forward([lon, lat]); return [y, x]; } };
+    }
+
     /** Comprimento plano (m) de uma linha [lat, lon][], pelo JSTS */
     const comprimentoPlano = (coords) => (coords.length < 2 ? 0 : fabrica().createLineString(projetar(defDe(ec, 'comprimento', coords), coords).map(C)).getLength());
     const comprimento = ec.metodo === 'elipsoidal'
-        ? (coords) => { const el = ELIPSOIDE_DO_SISTEMA[ec.sistema]; let s = 0; for (let i = 1; i < coords.length; i++) s += distanciaM(coords[i - 1], coords[i], el); return s; }
+        ? (coords) => { const { el, passar } = sistemaDe(ec), p = coords.map(passar); let s = 0; for (let i = 1; i < p.length; i++) s += distanciaM(p[i - 1], p[i], el); return s; }
         : comprimentoPlano;
 
     /** Área (m²) de um polígono (anéis [lat, lon][]): externo menos os furos */
@@ -155,9 +182,10 @@ function criarMedidor(medicao) {
         const aneis = rings.filter(r => r.length >= 3);
         if (!aneis.length) return 0;
         if (ea.metodo === 'elipsoidal') {
+            const { el, passar } = sistemaDe(ea);
             const area = (anel) => {
-                const p = elipsoide(ELIPSOIDE_DO_SISTEMA[ea.sistema]).Polygon(false);
-                const a = fechar(anel);
+                const p = el.Polygon(false);
+                const a = fechar(anel).map(passar);
                 a.slice(0, -1).forEach(([lat, lon]) => p.AddPoint(lat, lon));
                 return Math.abs(p.Compute(false, true).area);
             };

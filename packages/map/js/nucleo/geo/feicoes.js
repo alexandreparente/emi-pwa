@@ -1,5 +1,5 @@
 import { parseGeoJson } from '#nucleo/vector/readers.js';
-import { medidorDe } from './medicao.js';
+import { medidorDe } from '#nucleo/geo/medicao.js';
 
 /**
  * Feições do EMIMap: conversão entre GeoJSON (o formato do desenho, da gravação e da exportação: [lon, lat]) e o formato dos

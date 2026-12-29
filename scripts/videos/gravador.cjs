@@ -178,12 +178,13 @@ async function abrir({ app, tela = 'grande', gps, instalado = false }) {
             const p = __mapa.tela([x, y]), r = __mapa.elemento.getBoundingClientRect();
             return [r.x + p.x, r.y + p.y];
         }, [lon, lat]),
-        /** Recarrega o aplicativo, vazio, como quem o abre de novo; a espera sai do vídeo */
-        async reabrir(legenda) {
-            G.cortar();
+        /** Recarrega o aplicativo, vazio, como quem o abre de novo; a espera sai do vídeo, com o que `durante` fizer */
+        async reabrir(legenda, durante) {
+            if (inicioCorte === null) G.cortar();
             await page.reload();
             await pronto();
             await espera(1200);
+            if (durante) await durante();
             await page.evaluate(injetar, pequena);
             await page.evaluate(([x, y]) => __gv.ir(x, y, 1), pos);
             await G.legenda(legenda);

@@ -779,6 +779,12 @@
     transform: translate(-50%, -50%);
 }
 
+/* ícone do grupo Edição (assets/icons/ferramentas/compass-drafting.svg): Font Awesome Free 7.3.1, sem mudanças (CC BY 4.0) */
+.icone-compass-drafting {
+    -webkit-mask-image: url("../assets/icons/ferramentas/compass-drafting.svg");
+    mask-image: url("../assets/icons/ferramentas/compass-drafting.svg");
+}
+
 /* ícone da ferramenta Excluir vértice (assets/icons/ferramentas/delete-vertex.svg) */
 .icone-delete-vertex {
     -webkit-mask-image: url("../assets/icons/ferramentas/delete-vertex.svg");

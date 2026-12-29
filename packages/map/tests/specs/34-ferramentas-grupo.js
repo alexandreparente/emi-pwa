@@ -27,6 +27,8 @@ module.exports = {
             afirmar.igual(await vistos(), barraCom(null), tela + 'ao abrir, todos os grupos fechados e Gravar trilha por último');
             afirmar.ok(await page.evaluate(() => document.querySelector('#abre-geo .icone').classList.contains('icone-toolbox')), tela + 'grupo Geo com a caixa de ferramentas');
 
+            afirmar.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#abre-edicao .icone')).maskImage.includes('compass-drafting.svg')), tela + 'grupo Edição com o compasso');
+
             // cada grupo abre abaixo do botão dele e fecha o anterior; a barra cabe na tela, com 40 px e botões de 32 px
             for (const nome of ['edicao', 'geo', 'rotulos', 'principal']) {
                 await page.click('#abre-' + nome);

@@ -28,10 +28,10 @@ function lista() {
 
 async function grava(n) {
     const r = roteiro(n), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'guia-')), arq = path.join(tmp, n + '.mp4');
-    const G = await abrir({ app: r.app, tela: r.app === 'map' ? 'pequena' : 'grande', gps: r.gps });
+    const G = await abrir({ app: r.app, tela: r.app === 'map' ? 'pequena' : 'grande', gps: r.gps, instalado: r.instalado });
     try {
         await r.preparar(G);
-        await G.iniciar(r.titulo);
+        await G.iniciar(r.titulo, r.mostra);
         await r.gravar(G);
         const seg = await G.terminar(arq, versao(r.app));
         const falha = await r.conferir(G);

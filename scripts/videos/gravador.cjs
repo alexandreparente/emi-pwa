@@ -61,16 +61,17 @@ function injetar(toque) {
 
 /**
  * Abre o app e devolve as ações de um roteiro.
- * @param {{app:'map'|'layout'|'photo', tela?:'pequena'|'grande', gps?:{latitude:number,longitude:number,accuracy:number}}} o
+ * `instalado`: com o service worker, que serve os complementos. `mostra` (iniciar): sem o cursor e com a capa no primeiro quadro.
+ * @param {{app:'map'|'layout'|'photo', tela?:'pequena'|'grande', gps?:{latitude:number,longitude:number,accuracy:number}, instalado?:boolean}} o
  */
-async function abrir({ app, tela = 'grande', gps }) {
+async function abrir({ app, tela = 'grande', gps, instalado = false }) {
     const { largura, altura, escala } = TELAS[tela], pequena = tela === 'pequena';
     const srv = await servidor.servir({ raiz: path.join(RAIZ, 'dist', 'emi' + app), indice: 'app.html' });
     const navegador = await chromium.launch({ channel: 'chrome', args: ['--force-device-scale-factor=' + escala, `--window-size=${largura},${altura + 87}`] });
     const contexto = await navegador.newContext({
         ...(pequena ? { viewport: { width: largura, height: altura }, deviceScaleFactor: escala, isMobile: true, hasTouch: true } : { viewport: null }),
         ...(gps ? { permissions: ['geolocation'], geolocation: gps } : {}),
-        serviceWorkers: 'block', locale: 'pt-BR', timezoneId: 'America/Recife'
+        serviceWorkers: instalado ? 'allow' : 'block', locale: 'pt-BR', timezoneId: 'America/Recife'
     });
     const page = await contexto.newPage(), erros = [];
     page.on('pageerror', e => erros.push(e.message));
@@ -84,7 +85,7 @@ async function abrir({ app, tela = 'grande', gps }) {
     await pronto();
 
     const espera = ms => page.waitForTimeout(ms);
-    let pos = [largura * .5, altura * .55], cdp, quadros = [], cortes = [], inicioCorte = null;
+    let pos = [largura * .5, altura * .55], cdp, quadros = [], cortes = [], inicioCorte = null, capaInicial = false;
     const agora = () => Date.now() / 1000;
 
     const G = {
@@ -160,6 +161,16 @@ async function abrir({ app, tela = 'grande', gps }) {
             await page.evaluate(s => { const e = document.querySelector(s); (e.closest('.select-field') || e).scrollIntoView({ behavior: 'smooth', block: 'center' }); }, sel);
             await espera(750);
         },
+        /** Rola a prévia da folha, devagar, até a página `n` (de 0), mais `dy` pixels; termina quando chega */
+        folha: (n, ms, dy = 0) => page.evaluate(([n, ms, dy]) => new Promise(fim => {
+            const v = document.querySelector('.report-viewport'), f = [...document.querySelectorAll('.rpage')].filter(e => e.offsetParent)[n];
+            const de = v.scrollTop, ate = Math.min(v.scrollHeight - v.clientHeight, de + f.getBoundingClientRect().top - v.getBoundingClientRect().top - 12 + dy), t0 = performance.now();
+            (function passo(t) {
+                const k = Math.max(0, Math.min(1, (t - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                v.scrollTop = de + (ate - de) * e;
+                if (k < 1) requestAnimationFrame(passo); else fim();
+            })(t0);
+        }), [n, ms, dy]),
         /** Abre ou fecha o painel lateral (só na tela pequena; na grande ele está sempre aberto) */
         async painel() { if (pequena) { await G.clicar('.painel-alternar'); await espera(350); } },
         /** Posição na tela de uma coordenada do mapa do EMIMap */
@@ -183,8 +194,10 @@ async function abrir({ app, tela = 'grande', gps }) {
         cortar() { inicioCorte = agora(); },
         voltar() { cortes.push([inicioCorte, agora()]); inicioCorte = null; },
 
-        async iniciar(titulo) {
+        async iniciar(titulo, mostra = false) {
+            capaInicial = mostra;
             await page.evaluate(injetar, pequena);
+            if (mostra) await page.addStyleTag({ content: '#gv-cur { display: none !important }' });
             await G.legenda(titulo);
             cdp = await contexto.newCDPSession(page);
             cdp.on('Page.screencastFrame', f => {
@@ -194,7 +207,7 @@ async function abrir({ app, tela = 'grande', gps }) {
             await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: largura * escala, maxHeight: altura * escala, everyNthFrame: 1 });
             await espera(1100);
         },
-        /** Grava o MP4 e a capa (.webp, o último quadro); devolve a duração em segundos */
+        /** Grava o MP4 e a capa (.webp, o último quadro; em `mostra`, um do começo); devolve a duração em segundos */
         async terminar(saida, versao) {
             const fim = agora();
             await cdp.send('Page.stopScreencast');
@@ -212,7 +225,7 @@ async function abrir({ app, tela = 'grande', gps }) {
             const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
             ff('-f', 'concat', '-safe', '0', '-i', tmp + '/lista.txt', '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p',
                 '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-metadata', 'comment=' + versao, '-an', saida);
-            ff('-i', ultimo, '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-quality', '80', saida.replace(/\.mp4$/, '.webp'));
+            ff(...(capaInicial ? ['-ss', '1', '-i', saida, '-frames:v', '1'] : ['-i', ultimo]), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-quality', '80', saida.replace(/\.mp4$/, '.webp'));
             fs.rmSync(tmp, { recursive: true });
             return duracao(saida);
         },

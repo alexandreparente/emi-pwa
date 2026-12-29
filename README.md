@@ -14,6 +14,7 @@ Aplicativo para criação de layouts cartográficos, com recursos para composiç
 
 - Importa feições nos formatos KML, KMZ, GeoJSON e GPKG, com validação de geometrias, incluindo identificação de contornos que se cruzam e coordenadas fora dos limites.
 - Permite montar layouts a partir de modelos, com mapa principal e mapas secundários, que podem ser movidos na folha sem mudar a escala, grade UTM, escalas gráfica e numérica, seta de norte, legenda, tabela de vértices e área, localização (município e UF, com base na malha do IBGE), notas, responsáveis e logotipo.
+- Mede área, comprimento e centroide pelo método e nas unidades escolhidos em Configurações (Cálculos e Unidades), com o mesmo cálculo do EMIMap.
 - Disponibiliza mapas-base XYZ (OpenStreetMap e outros) e imagens de satélite por meio de serviços STAC, como INPE Brazil Data Cube, AWS Earth Search e Microsoft Planetary Computer. Permite trabalhar com composições de bandas e índices espectrais, como NDVI.
 - Exporta documentos em PDF pela impressão do navegador e permite converter o resultado em **GeoPDF**, com georreferenciamento incorporado ao próprio arquivo. O documento pode ser aberto no QGIS e em outros programas de SIG, sem necessidade de arquivos auxiliares.
 - Oferece temas visuais editáveis e permite cadastrar itens próprios, como logotipos, cargos, timbres e mapas-base. As definições podem ser salvas e carregadas para continuar o trabalho posteriormente ou em outro computador.

@@ -8,6 +8,8 @@ import { tituloBloco } from './titulo.js';
 import { ordemDoMapa } from '../layout/model.js';
 import { vagaDoMapa, itemDoPar } from '../layout/imagens.js';
 import { TIPOS } from './tipos.js';
+import { linhasDoCalculo, semLinhaDeCalculo } from '../util/calculo-texto.js';
+import { MEDIDAS_PADRAO } from '../medidas-opcoes.js';
 import { municipiosDoMapa } from '../camadas/camadas-ordem.js';
 
 const linhas = (t) => String(t || '').split('\n').map(esc).join('<br>');
@@ -51,6 +53,7 @@ registrarRender('dadosCartograficos', (b, { doc, modelo, st }) => {
     if (!doc) return null;
     const p = b.props || {};
     const ref = preencher(modelo.referencia || '', { zona: doc.zone, hemisferio: doc.south ? 'S' : 'N' });
-    const partes = [p.escalaNumerica !== false && `Escala Numérica: 1:${formatNumberPt(doc.escala)}`, p.referencia !== false && linhas(ref)].filter(Boolean);
+    const calculo = linhasDoCalculo((st.medidas || MEDIDAS_PADRAO).medicao, doc.camadas.some(c => c.linhas.length)), texto = [semLinhaDeCalculo(ref), ...calculo].filter(Boolean).join('\n');
+    const partes = [p.escalaNumerica !== false && `Escala Numérica: 1:${formatNumberPt(doc.escala)}`, p.referencia !== false && linhas(texto)].filter(Boolean);
     return `<section class="bl esc">${tituloBloco(b, st, p.titulo)}<p class="ref">${partes.join('<br>')}</p></section>`;
 });

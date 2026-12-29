@@ -128,7 +128,7 @@
     }
   ],
   "legendaImagem": "Imagem {n}: {fonte}{produto}, data de aquisição {data}.",
-  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}\nCálculo de Área Projeção Cônica Equivalente de Albers",
+  "referencia": "Universal Transverse Mercator (UTM)\nSIRGAS 2000 / UTM zone {zona}{hemisferio}",
   "fontes": "Instituto Brasileiro de Geografia e Estatística (IBGE)\nInstituto Nacional de Colonização e Reforma Agrária (INCRA)\nPolícia Federal (PF)\nProjeto MapBiomas\nServiço Florestal Brasileiro (SFB)\nEuropean Union's Earth Observation Programme (COPERNICUS)",
   "rodape": "{cidade}, {datahora}",
   "tabela": {

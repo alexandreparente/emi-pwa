@@ -21,6 +21,44 @@ export function feicoesDaCamada(c) {
     return fs.filter(f => f && f.geometry);
 }
 
+/** A feição selecionada da camada (state.feicaoAtual: a posição na lista ou, na camada em edição, o id no desenho), ou null */
+function feicaoSelecionada(c) {
+    const a = state.feicaoAtual;
+    if (!a || a.camada !== c.id) return null;
+    const f = state.editando === c.id ? (state.rascunho || []).find(x => x.id === a.chave) : (c.feicoes || [])[a.chave];
+    return f && f.geometry ? f : null;
+}
+
+/** Caixa de marcar Apenas feições selecionadas das janelas do grupo Geo: preparar(camada), ao abrir a janela, a desmarca e só a deixa
+ *  ativa com feição selecionada na camada; feicoes(camada) dá as que entram no cálculo */
+export function apenasSelecionadas(caixa) {
+    return {
+        preparar(c) { caixa.checked = false; caixa.disabled = !feicaoSelecionada(c); },
+        feicoes: (c) => (caixa.checked ? [feicaoSelecionada(c)].filter(Boolean) : feicoesDaCamada(c)),
+    };
+}
+
+/** Janela de opções de uma ferramenta do grupo Geo (#<nome>-dialog, com #<nome>-selecionadas e #<nome>-ok): abrir(camada). OK chama
+ *  confirmar(camada, feições) e fecha */
+export function janelaDaCamada(nome, { aoAbrir = () => {}, confirmar }) {
+    const dlg = byId(nome + '-dialog'), selecao = apenasSelecionadas(byId(nome + '-selecionadas'));
+    let pedida = null;
+    dlg.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => dlg.close()));
+    fecharPeloFundo(dlg);
+    byId(nome + '-ok').addEventListener('click', () => {
+        dlg.close();
+        if (pedida) confirmar(pedida, selecao.feicoes(pedida));
+        pedida = null;
+    });
+    return (camada) => {
+        if (!camada || !feicoesDaCamada(camada).length) return;
+        pedida = camada;
+        selecao.preparar(camada);
+        aoAbrir();
+        dlg.showModal();
+    };
+}
+
 /** A camada selecionada na lista, se vetorial e com feições (de um dos tipos aceitos), ou null */
 export function camadaEscolhida(tipos) {
     const c = camadaPorId(state.selecionada);

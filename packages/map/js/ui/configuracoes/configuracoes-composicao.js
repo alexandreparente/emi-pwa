@@ -2,9 +2,8 @@ import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
 import { fonteOk, ROTULOS } from '../../nucleo/rotulos-opcoes.js';
-import { casasOk } from '#nucleo/geo/casas-decimais.js';
 import { DESENHO_PADRAO } from '../../nucleo/desenho-opcoes.js';
-import { MEDICAO_PADRAO, definicaoProjecao } from '#nucleo/geo/medicao.js';
+import { iniciarCalculos, iniciarUnidades } from '#modulos/ui/configuracoes/medidas-abas.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
@@ -19,9 +18,8 @@ import { formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
 import { bus, state } from '../../nucleo/aplicativo-estado.js';
 
 /**
- * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as preferências da aba Unidades (formato das
- * coordenadas e unidades da área e do comprimento), a aba Cálculos (método, sistema geodésico e projeção da área e do comprimento, e a projeção do buffer, em
- * preferencias.medicao; o sistema geodésico só aparece no método geodésico, a projeção só no planimétrico e a definição só em "Outra", conferida pelo proj4) e as
+ * Configurações do EMIMap: a janela (editores/configuracoes/janela.js), as abas Cálculos e Unidades (as mesmas do
+ * EMILayout: #modulos/ui/configuracoes/medidas-abas.js; em preferencias.medicao, coordenadas, area, comprimento e casas), as
  * caixas da aba Rótulos (rot-<tipo>-<opção>, em preferencias.rotulos) e a aba Mapa base (a lista dos do aplicativo e dos
  * cadastrados, em preferencias.mapasBase; tocar num o põe em uso, preferencias.mapaBase; cadastrar um novo o põe em uso;
  * excluir um cadastrado pergunta antes) e os endereços cadastrados da aba Rotas (preferencias.enderecos: nome e coordenada,
@@ -32,7 +30,7 @@ import { bus, state } from '../../nucleo/aplicativo-estado.js';
  * Recebe: notify(texto) para avisos de leitura e a lista dos mapas base do aplicativo ({ providers, defaultId },
  * catalogos/provedores.js). Devolve: nada.
  */
-const CAMPOS = { coordenadas: 'pref-coordenadas', area: 'pref-area', comprimento: 'pref-comprimento', rotuloNome: 'rot-nome' };
+const CAMPOS = { rotuloNome: 'rot-nome' };
 
 export async function iniciarConfiguracoes(notify, provedores = { providers: [], defaultId: '' }) {
     const janela = iniciarJanela({ dialogo: 'settings-dialog', abrir: 'settings-btn', fechar: 'settings-close', abas: ['geral', 'medicoes', 'unidades', 'rotulos', 'desenho', 'mapabase', 'rotas'] });
@@ -52,14 +50,15 @@ export async function iniciarConfiguracoes(notify, provedores = { providers: [],
             mudar({ ...state.preferencias, [chave]: campo.value });
         });
     }
-    iniciarCasas(mudar);
+    const medidas = { ler: () => state.preferencias, mudar: (parte) => mudar({ ...state.preferencias, ...parte }) };
+    iniciarUnidades(medidas);
     iniciarDesenho(mudar);
     const dicas = byId('pref-dicas');
     dicas.checked = state.preferencias.dicas;
     dicas.addEventListener('change', () => {
         mudar({ ...state.preferencias, dicas: dicas.checked });
     });
-    iniciarMedicoes(mudar);
+    iniciarCalculos({ ...medidas, buffer: true });
     iniciarMapaBase(mudar, provedores);
     iniciarCacheMapaBase(mudar);
     iniciarEnderecos(mudar);
@@ -90,23 +89,6 @@ function iniciarFonte(qual, ler, por, mudar) {
     mostrar();
 }
 
-/** Casas decimais da aba Unidades (preferencias.casas, nucleo/geo/casas-decimais.js): grava a cada mudança válida; valor
- *  inválido volta ao guardado. As das coordenadas são as do formato escolhido: trocar o formato mostra as dele */
-function iniciarCasas(mudar) {
-    const chaves = { coordenadas: () => state.preferencias.coordenadas, area: () => 'area', comprimento: () => 'comprimento' };
-    for (const [qual, chave] of Object.entries(chaves)) {
-        const campo = byId('pref-casas-' + qual);
-        const mostrar = () => { campo.value = String(state.preferencias.casas[chave()]); };
-        campo.addEventListener('change', () => {
-            const n = campo.value.trim() === '' ? NaN : Number(campo.value), casas = state.preferencias.casas;
-            if (casasOk(n) && n !== casas[chave()]) mudar({ ...state.preferencias, casas: { ...casas, [chave()]: n } });
-            mostrar();
-        });
-        if (qual === 'coordenadas') byId('pref-coordenadas').addEventListener('change', mostrar);   // depois do que grava o formato
-        mostrar();
-    }
-}
-
 /** Aba Desenho (preferencias.desenho, nucleo/desenho-opcoes.js): Habilitar aderência (às feições e à posição do GPS), as cores (valem na hora, enquanto
  *  se escolhe), a distância de toque e Restaurar padrões */
 function iniciarDesenho(mudar) {
@@ -134,59 +116,6 @@ function iniciarDesenho(mudar) {
         mostrar();
     });
     mostrar();
-}
-
-/** Aba Cálculos: lê a escolha guardada, mostra a projeção só no método plano e a definição só em "Outra"; grava a cada
- * mudança válida (a definição, ao sair do campo, se o proj4 a aceita; senão, o motivo fica abaixo do campo) */
-function iniciarMedicoes(mudar) {
-    const QUAIS = ['area', 'comprimento', 'buffer'];   // o buffer não tem método: é sempre plano
-    const el = (qual, parte) => byId(`med-${qual}-${parte}`);
-    function mostrar(qual) {
-        const e = state.preferencias.medicao[qual];
-        if (el(qual, 'metodo')) { el(qual, 'metodo').value = e.metodo; sincronizarSelect(el(qual, 'metodo')); }
-        if (el(qual, 'sistema')) { el(qual, 'sistema').value = e.sistema; sincronizarSelect(el(qual, 'sistema')); }
-        el(qual, 'projecao').value = e.projecao;
-        el(qual, 'def').value = e.def;
-        sincronizarSelect(el(qual, 'projecao'));
-        visibilidade(qual);
-    }
-    function visibilidade(qual) {
-        const plano = !el(qual, 'metodo') || el(qual, 'metodo').value === 'plano';
-        el(qual, 'projecao-campo').hidden = !plano;
-        if (el(qual, 'sistema-campo')) el(qual, 'sistema-campo').hidden = plano;
-        el(qual, 'def-campo').hidden = !plano || el(qual, 'projecao').value !== 'outra';
-        if (el(qual, 'def-campo').hidden) el(qual, 'msg').textContent = '';
-    }
-    function gravar(qual) {
-        visibilidade(qual);
-        const e = { ...(el(qual, 'metodo') ? { metodo: el(qual, 'metodo').value, sistema: el(qual, 'sistema').value } : {}), projecao: el(qual, 'projecao').value, def: el(qual, 'def').value.trim() };
-        if (e.metodo !== 'elipsoidal' && e.projecao === 'outra') {
-            if (!e.def) { el(qual, 'msg').textContent = 'Informe o código EPSG ou a definição proj4.'; return; }
-            try { definicaoProjecao(e.def); el(qual, 'msg').textContent = ''; }
-            catch (erro) { el(qual, 'msg').textContent = erro.message; return; }
-        }
-        const atual = state.preferencias.medicao;
-        if (JSON.stringify(atual[qual]) === JSON.stringify(e)) return;
-        mudar({ ...state.preferencias, medicao: { ...atual, [qual]: e } });
-    }
-    // centroide: só a função (ponto na superfície ou centroide)
-    const funcao = byId('med-centroide-funcao');
-    const mostrarCentroide = () => { funcao.value = state.preferencias.medicao.centroide.funcao; sincronizarSelect(funcao); };
-    funcao.addEventListener('change', () => {
-        const atual = state.preferencias.medicao;
-        if (atual.centroide.funcao !== funcao.value) mudar({ ...state.preferencias, medicao: { ...atual, centroide: { funcao: funcao.value } } });
-    });
-    mostrarCentroide();
-    QUAIS.forEach(qual => {
-        mostrar(qual);
-        ['metodo', 'sistema', 'projecao'].forEach(p => el(qual, p)?.addEventListener('change', () => gravar(qual)));
-        el(qual, 'def').addEventListener('change', () => gravar(qual));
-    });
-    byId('med-restaurar').addEventListener('click', () => {
-        mudar({ ...state.preferencias, medicao: { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { ...MEDICAO_PADRAO.buffer }, centroide: { ...MEDICAO_PADRAO.centroide } } });
-        QUAIS.forEach(mostrar);
-        mostrarCentroide();
-    });
 }
 
 /** Aba Mapa base: a lista (do aplicativo, com cadeado, e cadastrados, com lixeira; o em uso, destacado e com ✓), tocar num

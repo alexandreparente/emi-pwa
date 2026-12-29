@@ -1,14 +1,12 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { FONTE_MAX, FONTE_MIN, FONTES, NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
-import { CASAS_MAX, CASAS_PADRAO } from '#nucleo/geo/casas-decimais.js';
 import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
 import { IDADE_MAX, PRECISAO_MAX } from '../../nucleo/gps/leituras.js';
-import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '#nucleo/geo/medicao.js';
+import { abaCalculos, abaUnidades } from '#modulos/ui/configuracoes/medidas-abas.js';
 
 /**
- * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção),
- * Unidades (formato das coordenadas, unidades de área e de comprimento; ids pref-<coordenadas|area|comprimento>, e as casas decimais de cada um, pref-casas-<coordenadas|area|comprimento>),
+ * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos e Unidades (as mesmas do EMILayout: #modulos/ui/configuracoes/medidas-abas.js),
  * Rótulos (o nome da feição que o botão Rótulos mostra, rot-nome, com o tamanho da fonte, rot-fonte-nome, e as medidas que o botão Rotular medidas mostra em cada tipo de feição; ids rot-<tipo>-<opção>, com o tamanho da fonte de cada uma, rot-fonte-<tipo>-<opção>), Desenho (opções do desenho na edição, ids des-<opção>) e Mapa base (a lista dos
  * mapas base, com o que está em uso, e o cadastro de um novo; ids settings-mapabase-<tipo|nome|url|arquivo|arquivo-nome|credito|add|msg|count|list>: Servidor XYZ ou Arquivo PMTiles; e o cache para uso sem internet,
  * settings-mapabase-cache, -cache-mb, -cache-limpar, -cache-msg)
@@ -17,27 +15,6 @@ import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES
  * O HTML sai de editores/configuracoes/montar.js; o comportamento está em configuracoes-composicao.js (preferências) e em ui/complementos-aba.js.
  * Roda antes de main.js (app.html), para os elementos já existirem quando os módulos do app os procurarem.
  */
-/** Blocos de uma medida da aba Cálculos: método, sistema geodésico (só no geodésico), projeção (só no planimétrico; o
- *  Albers só na área) e, em "Outra", o código EPSG ou a definição proj4 */
-const escolha = (qual, titulo) => [
-    { sub: titulo },
-    { selecao: { id: `med-${qual}-metodo`, rotulo: 'Método', opcoes: Object.entries(METODOS), padrao: MEDICAO_PADRAO[qual].metodo } },
-    { selecao: { id: `med-${qual}-sistema`, rotulo: 'Sistema geodésico', opcoes: Object.entries(SISTEMAS), padrao: MEDICAO_PADRAO[qual].sistema, idCampo: `med-${qual}-sistema-campo` } },
-    { selecao: { id: `med-${qual}-projecao`, rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_DE[qual]), padrao: MEDICAO_PADRAO[qual].projecao, idCampo: `med-${qual}-projecao-campo` } },
-    { campo: { id: `med-${qual}-def`, rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: `med-${qual}-def-campo`, oculto: true } },
-    { msg: `med-${qual}-msg` },
-];
-/** Bloco do buffer: só a projeção (o buffer é sempre plano) e, em "Outra", o código EPSG ou a definição proj4 */
-const escolhaBuffer = () => [
-    { sub: 'Buffer' },
-    { selecao: { id: 'med-buffer-projecao', rotulo: 'Sistema de projeção', opcoes: Object.entries(PROJECOES_BUFFER), padrao: MEDICAO_PADRAO.buffer.projecao, idCampo: 'med-buffer-projecao-campo' } },
-    { campo: { id: 'med-buffer-def', rotulo: 'Código EPSG ou definição proj4', dica: 'EPSG:31984 ou +proj=…', max: 500, idCampo: 'med-buffer-def-campo', oculto: true } },
-    { msg: 'med-buffer-msg' },
-];
-
-/** Campo Casas decimais da aba Unidades, ao lado do formato ou da unidade a que se refere */
-const casas = (qual, nome, padrao) => ({ id: `pref-casas-${qual}`, rotulo: 'Casas decimais', tipo: 'numero', attrs: { min: '0', max: String(CASAS_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Casas decimais ' + nome } });
-
 /** Campo Tamanho da fonte (px) da aba Rótulos, ao lado do rótulo a que se refere */
 const fonte = (qual, nome, padrao) => ({ id: `rot-fonte-${qual}`, rotulo: 'Tamanho da fonte', tipo: 'numero', attrs: { min: String(FONTE_MIN), max: String(FONTE_MAX), step: '1', value: String(padrao), inputmode: 'numeric', 'aria-label': 'Tamanho da fonte ' + nome } });
 
@@ -59,27 +36,8 @@ montarConfiguracoes({
                 { lista: { titulo: 'Complementos instalados', contagem: 'pref-complementos-count', lista: 'pref-complementos-list' } },
             ],
         },
-        {
-            id: 'medicoes', rotulo: 'Cálculos',
-            blocos: [
-                { nota: 'As configurações definem os sistemas de referência utilizados nas medições de áreas, comprimentos e buffers. A escolha do método e da projeção influencia a precisão e a natureza dos resultados.' },
-                ...escolha('area', 'Área'),
-                ...escolha('comprimento', 'Comprimento e perímetro'),
-                ...escolhaBuffer(),
-                { sub: 'Centroide' },
-                { selecao: { id: 'med-centroide-funcao', rotulo: 'Função', opcoes: Object.entries(FUNCOES_CENTROIDE), padrao: MEDICAO_PADRAO.centroide.funcao } },
-                { botoes: [{ id: 'med-restaurar', rotulo: 'Restaurar padrões', nome: 'Restaurar os padrões dos cálculos' }] },
-            ],
-        },
-        {
-            id: 'unidades', rotulo: 'Unidades',
-            blocos: [
-                { nota: 'Definem como coordenadas, áreas e comprimentos são apresentados no aplicativo.' },
-                { par: { campos: [{ selecao: { id: 'pref-coordenadas', rotulo: 'Coordenadas geográficas', opcoes: [['decimal', 'Graus decimais (-7,123456°)'], ['gms', 'Graus, minutos e segundos (7°07\'24,44"S)']], padrao: 'decimal' } }, casas('coordenadas', 'das coordenadas', CASAS_PADRAO.decimal)] } },
-                { par: { campos: [{ selecao: { id: 'pref-area', rotulo: 'Unidade da área', opcoes: [['ha', 'Hectares (ha)'], ['m2', 'Metros quadrados (m²)']], padrao: 'ha' } }, casas('area', 'da área', CASAS_PADRAO.area)] } },
-                { par: { campos: [{ selecao: { id: 'pref-comprimento', rotulo: 'Unidade de comprimento', opcoes: [['auto', 'Automática (m; km a partir de 10 km)'], ['m', 'Metros (m)'], ['km', 'Quilômetros (km)']], padrao: 'auto' } }, casas('comprimento', 'do comprimento', CASAS_PADRAO.comprimento)] } },
-            ],
-        },
+        abaCalculos({ buffer: true, nota: 'As configurações definem os sistemas de referência utilizados nas medições de áreas, comprimentos e buffers. A escolha do método e da projeção influencia a precisão e a natureza dos resultados.' }),
+        abaUnidades({ nota: 'Definem como coordenadas, áreas e comprimentos são apresentados no aplicativo.' }),
         {
             id: 'rotulos', rotulo: 'Rótulos',
             blocos: [

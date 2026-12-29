@@ -1,7 +1,7 @@
 import { bus } from '#nucleo/util/bus.js';
 import { fontesPadrao, rotulosPadrao } from './rotulos-opcoes.js';
 import { desenhoPadrao } from './desenho-opcoes.js';
-import { casasPadrao } from '#nucleo/geo/casas-decimais.js';
+import { unidadesPadrao } from '#nucleo/geo/unidades.js';
 import { medidorDe } from '#nucleo/geo/medicao.js';
 
 /**
@@ -40,7 +40,7 @@ export const state = {
     gravandoTrilha: false,
     trilhaVisivel: true,
     /** Configurações > Geral, Cálculos, Unidades, Rótulos, Desenho e Mapa base (persistencia/preferencias.js) */
-    preferencias: { coordenadas: 'decimal', area: 'ha', comprimento: 'auto', casas: casasPadrao(), dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', rotulosFonte: fontesPadrao(), desenho: desenhoPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
+    preferencias: { ...unidadesPadrao(), dicas: false, rotulos: rotulosPadrao(), rotuloNome: 'camada', rotulosFonte: fontesPadrao(), desenho: desenhoPadrao(), mapasBase: [], mapaBase: '', cacheMapaBase: { ligado: false, mb: 200 }, enderecos: [] },
 };
 
 export { bus };

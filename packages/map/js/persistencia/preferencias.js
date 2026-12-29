@@ -1,7 +1,7 @@
 import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
 import { NOME_FEICAO, ROTULOS, sanearFontes } from '../nucleo/rotulos-opcoes.js';
 import { sanearMedicao } from '#nucleo/geo/medicao.js';
-import { sanearCasas } from '#nucleo/geo/casas-decimais.js';
+import { sanearUnidades } from '#nucleo/geo/unidades.js';
 import { sanearDesenho } from '../nucleo/desenho-opcoes.js';
 import { sanearMapasBase } from '../nucleo/mapas-base.js';
 import { sanearEnderecos } from '../nucleo/rota-regras.js';
@@ -23,7 +23,6 @@ import { sanearEnderecos } from '../nucleo/rota-regras.js';
  * Fábrica comum em persistencia/criar-preferencias.js.
  */
 export const TAMANHOS_CACHE = [50, 100, 200, 500, 1000];   // MB
-const OPCOES = { coordenadas: ['decimal', 'gms'], area: ['ha', 'm2'], comprimento: ['auto', 'm', 'km'] };
 
 function sanearRotulos(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
@@ -36,12 +35,11 @@ function sanearRotulos(raw) {
 /** Só valores conhecidos; o resto volta ao padrão (o primeiro de cada lista; nos rótulos, o de ROTULOS) */
 export function sanearPreferencias(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    const p = Object.fromEntries(Object.entries(OPCOES).map(([k, v]) => [k, v.includes(r[k]) ? r[k] : v[0]]));
     const mapaBase = typeof r.mapaBase === 'string' && /^[\w-]{1,40}$/.test(r.mapaBase) ? r.mapaBase : '';
     const dicas = r.dicas === true;
     const c = r.cacheMapaBase && typeof r.cacheMapaBase === 'object' ? r.cacheMapaBase : {};
     const cacheMapaBase = { ligado: c.ligado === true, mb: TAMANHOS_CACHE.includes(c.mb) ? c.mb : 200 };
-    return { ...p, casas: sanearCasas(r.casas), dicas, rotulos: sanearRotulos(r.rotulos), rotuloNome: Object.hasOwn(NOME_FEICAO, r.rotuloNome) ? r.rotuloNome : 'camada', rotulosFonte: sanearFontes(r.rotulosFonte), desenho: sanearDesenho(r.desenho), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
+    return { ...sanearUnidades(r), dicas, rotulos: sanearRotulos(r.rotulos), rotuloNome: Object.hasOwn(NOME_FEICAO, r.rotuloNome) ? r.rotuloNome : 'camada', rotulosFonte: sanearFontes(r.rotulosFonte), desenho: sanearDesenho(r.desenho), medicao: sanearMedicao(r.medicao), mapasBase: sanearMapasBase(r.mapasBase), mapaBase, cacheMapaBase, enderecos: sanearEnderecos(r.enderecos) };
 }
 
 const prefs = criarPreferencias({ chave: 'emimap.preferencias', sanear: sanearPreferencias });

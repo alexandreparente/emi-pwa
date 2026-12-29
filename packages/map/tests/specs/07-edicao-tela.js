@@ -220,6 +220,7 @@ module.exports = {
         await page.click('.propriedades-dialog .br-button.primary');
         await menu(...alvo);
         await itemMenu('Criar centroide');
+        await page.click('#centroide-ok');
         await page.waitForTimeout(300);
         afirmar.igual((await estado()).camadas, ['fazenda (centroide):ponto:1', 'fazenda:poligono:1', 'Lotes A:poligono:2'], 'centroide em "fazenda (centroide)", camada de pontos');
 

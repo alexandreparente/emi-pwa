@@ -51,6 +51,9 @@ module.exports = {
 
         await page.click('.camada-item:has-text("lote"):not(:has-text("buffer")) .queue-item-name');
         await tocarFerramenta(page, 'centroide');
+        await page.waitForSelector('#centroide-dialog[open]');
+        afirmar.ok(await page.isDisabled('#centroide-selecionadas') && !(await page.isChecked('#centroide-partes')), 'Centroide: sem feição selecionada, Apenas feições selecionadas inativa; cada parte, desmarcada');
+        await page.click('#centroide-ok');
         await page.waitForFunction(() => document.querySelectorAll('.camada-item').length === 3);
         cs = await camadas();
         const c = cs.find(x => x.nome === 'lote (centroide)');
@@ -106,6 +109,27 @@ module.exports = {
         await page.click('#buffer-ok');
         await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, ++n);
         afirmar.igual((await camadas())[0].props.map(p => p.nome), ['Lote 2'], 'buffer só da feição selecionada');
+        await escolherLote(0);
+        await tocarFerramenta(page, 'centroide');
+        await page.click('label[for="centroide-selecionadas"]');
+        await page.click('#centroide-ok');
+        await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, ++n);
+        afirmar.igual((await camadas())[0].props.map(p => p.nome), ['Lote 1'], 'centroide só da feição selecionada');
+
+        // Criar centroide para cada parte: no multipolígono, um ponto por parte, com os atributos da feição
+        const gleba = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Gleba' }, geometry: { type: 'MultiPolygon', coordinates: [quad(-47.8, -15.8), quad(-47.78, -15.8)] } }] };
+        await page.setInputFiles('#camadas-arquivo', { name: 'gleba.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(gleba)) });
+        await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, ++n);
+        for (const partes of [false, true]) {
+            await page.click('.camada-item:has-text("gleba"):not(:has-text("centroide")) .queue-item-name');
+            await tocarFerramenta(page, 'centroide');
+            if (partes) await page.click('label[for="centroide-partes"]');
+            await page.click('#centroide-ok');
+            await page.waitForFunction((k) => document.querySelectorAll('.camada-item').length === k, ++n);
+            const { props, geoms } = (await camadas())[0];
+            afirmar.igual(props.map(p => p.nome), partes ? ['Gleba', 'Gleba'] : ['Gleba'], partes ? 'um ponto por parte' : 'um ponto por feição');
+            if (partes) afirmar.ok(geoms.every((g, i) => g.coordinates[0] > [-47.8, -47.78][i] && g.coordinates[0] < [-47.79, -47.77][i]), 'cada ponto dentro da parte dele: ' + JSON.stringify(geoms));
+        }
         await page.close();
         afirmar.semErros(erros);
     }

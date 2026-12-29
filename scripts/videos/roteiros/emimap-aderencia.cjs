@@ -1,4 +1,4 @@
-const { carregar, areas, estilo, marcar, vista, dados } = require('../dados/mapa.cjs');
+const { carregar, areas, estilo, marcar, vista, dados, editar, salvar } = require('../dados/mapa.cjs');
 // vizinha da Área 1: dois vértices em comum, tocados de propósito fora do lugar
 const A = [-34.8606, -7.1408], B = [-34.8588, -7.1462], C = [-34.8556, -7.1452], D = [-34.8558, -7.1410];
 module.exports = {
@@ -10,12 +10,13 @@ module.exports = {
     },
     async gravar(G) {
         const perto = async (c, dx, dy) => { const p = await G.ponto(c); return [p[0] + dx, p[1] + dy]; };
-        await G.legenda('1. Com a camada selecionada, toque em Editar'); await G.clicar('#ferr-editar', 700);
+        await G.legenda('1. Com a camada selecionada, abra Edição > Editar'); await editar(G);
         await G.legenda('2. Toque em Desenhar polígono'); await G.clicar('#ferr-poligono', 600);
         await G.legenda('3. Toque perto do vértice: o ponto gruda nele'); await G.clicar(await perto(A, 14, -8), 900); await G.espera(900);
         await G.clicar(await perto(B, 14, 8), 900); await G.espera(900);
         await G.legenda('4. Marque os outros pontos'); await G.clicar(await G.ponto(C), 500); await G.clicar(await G.ponto(D), 500);
-        await G.legenda('5. Feche no primeiro vértice e toque em Salvar'); await G.clicar(await G.ponto(A), 600); await G.clicar('#ferr-salvar', 700);
+        await G.legenda('5. Feche no primeiro vértice'); await G.clicar(await G.ponto(A), 600); await G.espera(300);
+        await G.legenda('6. Toque em Editar e em Salvar'); await salvar(G);
         await G.legenda('Pronto: a divisa é a mesma nas duas áreas'); await G.espera(1900);
     },
     conferir: async G => {

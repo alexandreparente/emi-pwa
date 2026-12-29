@@ -3,10 +3,10 @@ const fotos = require('../dados/fotos.cjs');
 let pasta;
 module.exports = {
     app: 'photo', titulo: 'Dividir o relatório em seções', pagina: 'emiphoto/pagina.html#secoes',
-    resultado: 'uma seção para cada pasta: Ponto 1 e Ponto 2',
+    resultado: 'uma seção para cada pasta: Área 1 e Área 2',
     async preparar(G) {
         pasta = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fotos-')), 'Vistoria');
-        fotos.forEach((f, i) => { const d = path.join(pasta, i < 2 ? 'Ponto 1' : 'Ponto 2'); fs.mkdirSync(d, { recursive: true }); fs.copyFileSync(f, path.join(d, path.basename(f))); });
+        fotos.forEach((f, i) => { const d = path.join(pasta, i < 2 ? 'Área 1' : 'Área 2'); fs.mkdirSync(d, { recursive: true }); fs.copyFileSync(f, path.join(d, path.basename(f))); });
         await G.espera(1000);
     },
     async gravar(G) {
@@ -17,5 +17,5 @@ module.exports = {
         await G.legenda('Pronto: cada pasta é uma seção'); await G.clicar('#rp-zoom-reset', 600);
         await G.espera(900); await G.page.evaluate(() => document.querySelectorAll('.rpage')[1].scrollIntoView({ behavior: 'smooth', block: 'start' })); await G.espera(2200);
     },
-    conferir: G => G.page.evaluate(() => { const t = [...document.querySelectorAll('.rp-section')].map(e => e.textContent.trim()); return t.some(x => /1.*Ponto 1/.test(x)) && t.some(x => /2.*Ponto 2/.test(x)) ? null : t; })
+    conferir: G => G.page.evaluate(() => { const t = [...document.querySelectorAll('.rp-section')].map(e => e.textContent.trim()); return t.some(x => /1.*Área 1/.test(x)) && t.some(x => /2.*Área 2/.test(x)) ? null : t; })
 };

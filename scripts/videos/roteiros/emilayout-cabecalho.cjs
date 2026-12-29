@@ -1,9 +1,10 @@
-const { area } = require('../dados/layout.cjs');
+const { conjunto } = require('../dados/layout.cjs');
+const { logotipo } = require('../dados/logotipos.cjs');
 module.exports = {
     app: 'layout', titulo: 'Preencher o título e os dados', pagina: 'emilayout/textos.html#cabecalho',
     resultado: 'título CARTA-IMAGEM e o dado Nome no layout',
     async preparar(G) {
-        await G.page.setInputFiles('#arquivo', [area()]); await G.valor('timbre-text', 'Minha Instituição\nMinha Diretoria\nMinha Divisão'); await G.espera(2500);
+        await G.page.setInputFiles('#arquivo', conjunto()); await G.espera(1500); await logotipo(G, 'EMILayout'); await G.valor('timbre-text', 'Minha Instituição\nMinha Diretoria\nMinha Divisão'); await G.espera(2500);
         await G.js('#rp-zoom-reset'); await G.page.evaluate(() => document.querySelector('#titulo').scrollIntoView({ block: 'center' })); await G.espera(3500);
     },
     async gravar(G) {

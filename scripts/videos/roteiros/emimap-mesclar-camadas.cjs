@@ -9,7 +9,7 @@ module.exports = {
     },
     async gravar(G) {
         await G.legenda('1. Abra o painel e selecione a camada'); await selecionar(G, 'Norte');
-        await G.legenda('2. Abra Ferramentas > Mesclar camadas'); await G.clicar('#ferr-ferramentas', 700); await G.clicar('#ferr-mesclar-camadas', 600); await G.espera(300);
+        await G.legenda('2. Abra Geo > Mesclar camadas'); await G.clicar('#abre-geo', 700); await G.clicar('#ferr-mesclar-camadas', 600); await G.espera(300);
         await G.legenda('3. Escolha a outra camada'); await G.ir('#mesclar-camada-ds', 700); await G.espera(1000);
         await G.legenda('4. Toque em OK'); await G.clicar('#mesclar-ok', 600); await G.espera(700);
         await G.legenda('Pronto: a camada nova tem as três áreas'); await G.painel(); await G.espera(2300);

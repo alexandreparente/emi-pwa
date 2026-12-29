@@ -1,9 +1,10 @@
-const { area } = require('../dados/layout.cjs');
+const { conjunto } = require('../dados/layout.cjs');
 const meio = (G, s) => G.page.locator(s).first().boundingBox().then(b => [b.x + b.width / 2, b.y + b.height / 2]);
+const { logotipo } = require('../dados/logotipos.cjs');
 module.exports = {
     app: 'layout', titulo: 'Criar um modelo de layout', pagina: 'emilayout/modelo.html#criar',
     resultado: 'modelo próprio "Carta com nota", com um bloco Texto a mais, na lista de modelos',
-    async preparar(G) { await G.page.setInputFiles('#arquivo', [area()]); await G.espera(3000); await G.js('#rp-zoom-reset'); await G.espera(800); await G.js('#settings-btn'); await G.espera(300); await G.js('#settings-tab-modelos'); await G.espera(500); },
+    async preparar(G) { await G.page.setInputFiles('#arquivo', conjunto()); await G.espera(1500); await logotipo(G, 'EMILayout'); await G.espera(3000); await G.js('#rp-zoom-reset'); await G.espera(800); await G.js('#settings-btn'); await G.espera(300); await G.js('#settings-tab-modelos'); await G.espera(500); },
     async gravar(G) {
         await G.legenda('1. Em Configurações > Modelos, clique em Criar'); await G.clicar('#settings-modelos-add', 700); await G.espera(500);
         await G.legenda('2. Dê o nome'); await G.clicar('#ed-nome', 450); await G.digitar('#ed-nome', 'Carta com nota');

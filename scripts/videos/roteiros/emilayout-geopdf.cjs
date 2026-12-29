@@ -1,11 +1,11 @@
 const fs = require('fs'), os = require('os'), path = require('path');
-const { area } = require('../dados/layout.cjs');
+const { conjunto } = require('../dados/layout.cjs');
 let pdf, baixado;
 module.exports = {
     app: 'layout', titulo: 'Gerar um GeoPDF', pagina: 'emilayout/pdf.html#geopdf',
     resultado: 'arquivo com o final -geopdf.pdf (a janela de impressão do navegador não aparece no vídeo)',
     async preparar(G) {
-        await G.page.setInputFiles('#arquivo', [area()]); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.valor('titulo', 'CARTA-IMAGEM'); await G.espera(3000); await G.js('#rp-zoom-reset'); await G.espera(800);
+        await G.page.setInputFiles('#arquivo', conjunto()); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.valor('titulo', 'CARTA-IMAGEM'); await G.espera(3000); await G.js('#rp-zoom-reset'); await G.espera(800);
         pdf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'layout-')), 'carta-imagem.pdf');
         await G.page.pdf({ path: pdf, preferCSSPageSize: true, printBackground: true }); await G.espera(800);
     },

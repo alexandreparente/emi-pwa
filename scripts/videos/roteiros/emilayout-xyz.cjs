@@ -1,9 +1,9 @@
-const { area } = require('../dados/layout.cjs');
+const { conjunto } = require('../dados/layout.cjs');
 module.exports = {
     app: 'layout', titulo: 'Usar um mapa base no layout', pagina: 'emilayout/composicoes.html#xyz',
     resultado: 'OpenStreetMap no mapa 1, com o crédito (precisa de internet)',
     async preparar(G) {
-        await G.page.setInputFiles('#arquivo', [area()]); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.espera(3000); await G.js('#rp-zoom-reset');
+        await G.page.setInputFiles('#arquivo', conjunto()); await G.valor('modelo', 'a4-retrato-1-imagem'); await G.espera(3000); await G.js('#rp-zoom-reset');
         await G.page.evaluate(() => document.querySelector('#img-provedor').closest('.select-field').scrollIntoView({ block: 'center' })); await G.espera(1500);
     },
     async gravar(G) {

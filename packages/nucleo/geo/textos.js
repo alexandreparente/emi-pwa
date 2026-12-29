@@ -1,6 +1,6 @@
-import { formatDms, formatNumberPt } from '#nucleo/geo/coordenadas-formato.js';
-import { toUtm } from '#nucleo/geo/utm.js';
-import { CASAS_PADRAO } from '../casas-decimais.js';
+import { formatDms, formatNumberPt } from './coordenadas-formato.js';
+import { toUtm } from './utm.js';
+import { CASAS_PADRAO } from './casas-decimais.js';
 
 /**
  * Textos das medidas e coordenadas mostradas na tela (painel da seleção e rodapé do GPS), no formato e com as casas

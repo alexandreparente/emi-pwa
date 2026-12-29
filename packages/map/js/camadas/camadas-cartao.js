@@ -4,7 +4,7 @@ import { padraoValido } from '#nucleo/vector/estilo-camada.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
 import { CORES, COR_TRILHA, LIMITES_ESTILO, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, estiloDoSimbolo, faltaSalvar, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, simboloDaCamada, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
-import { textoDistancia } from '../nucleo/geo/textos.js';
+import { textoDistancia } from '#nucleo/geo/textos.js';
 import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
 import { gravarCamadas } from '../persistencia/projeto.js';
 import { apagarArquivo, guardarArquivo, lerArquivo } from '../persistencia/arquivos.js';

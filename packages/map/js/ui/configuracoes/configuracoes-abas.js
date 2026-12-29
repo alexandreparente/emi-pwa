@@ -1,10 +1,10 @@
 import { montarConfiguracoes } from '#modulos/editores/configuracoes/montar.js';
 import { TAMANHOS_CACHE } from '../../persistencia/preferencias.js';
 import { FONTE_MAX, FONTE_MIN, FONTES, NOME_FEICAO } from '../../nucleo/rotulos-opcoes.js';
-import { CASAS_MAX, CASAS_PADRAO } from '../../nucleo/casas-decimais.js';
+import { CASAS_MAX, CASAS_PADRAO } from '#nucleo/geo/casas-decimais.js';
 import { DESENHO_PADRAO, DISTANCIAS } from '../../nucleo/desenho-opcoes.js';
 import { IDADE_MAX, PRECISAO_MAX } from '../../nucleo/gps/leituras.js';
-import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '../../nucleo/geo/medicao.js';
+import { FUNCOES_CENTROIDE, METODOS, MEDICAO_PADRAO, PROJECOES_BUFFER, PROJECOES_DE, SISTEMAS } from '#nucleo/geo/medicao.js';
 
 /**
  * Abas da janela de Configurações do EMIMap: Geral (Habilitar dicas e complementos), Cálculos (método e projeção da área e do comprimento, projeção do buffer; ids med-<area|comprimento|buffer>-<metodo|sistema|projecao|def|msg>, o buffer só com projeção),

@@ -8,7 +8,7 @@ import { arredondarGeometria } from '../nucleo/edicao/arredondar.js';
 import { validarPoligono } from '../nucleo/edicao/validar.js';
 import { aceita, opcoesDoEstilo, propriedadesDe } from '../nucleo/camadas-regras.js';
 import { ehMultipla, medir, partesDe, tipoDaGeometria } from '../nucleo/geo/feicoes.js';
-import { textoArea, textoDistancia } from '../nucleo/geo/textos.js';
+import { textoArea, textoDistancia } from '#nucleo/geo/textos.js';
 import { byId } from '#interface/componentes/dom.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
 import { criarDesenho } from './desenho-ol.js';

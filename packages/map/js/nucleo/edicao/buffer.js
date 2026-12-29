@@ -1,4 +1,4 @@
-import { defBuffer } from '../geo/medicao.js';
+import { defBuffer } from '#nucleo/geo/medicao.js';
 
 /**
  * Buffer em metros de uma geometria (ponto, linha ou polígono, simples ou múltiplos), pelo JSTS (Geometry.buffer).

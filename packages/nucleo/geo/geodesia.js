@@ -1,7 +1,7 @@
 /**
  * Distâncias no elipsoide GRS80 (o do SIRGAS 2000, praticamente igual ao WGS84), pelo problema inverso de Karney, com a
  * GeographicLib (vendor/geographiclib, lida de `globalThis.geodesic`): precisão de nanômetros, sem falhar em pontos quase
- * antípodas. No EMIMap, no GPS e, no método elipsoidal (o padrão), nos comprimentos e perímetros (js/nucleo/geo/medicao.js); no
+ * antípodas. No EMIMap, no GPS e, no método elipsoidal (o padrão), nos comprimentos e perímetros (medicao.js); no
  * EMILayout, no comprimento das linhas (lista Dados e tabela).
  * Coordenadas [lat, lon] em graus. Funções puras.
  *

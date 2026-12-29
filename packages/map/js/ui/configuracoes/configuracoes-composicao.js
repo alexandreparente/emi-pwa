@@ -2,9 +2,9 @@ import { iniciarJanela } from '#modulos/editores/configuracoes/janela.js';
 import { byId } from '#interface/componentes/dom.js';
 import { carregarPreferencias, salvarPreferencias } from '../../persistencia/preferencias.js';
 import { fonteOk, ROTULOS } from '../../nucleo/rotulos-opcoes.js';
-import { casasOk } from '../../nucleo/casas-decimais.js';
+import { casasOk } from '#nucleo/geo/casas-decimais.js';
 import { DESENHO_PADRAO } from '../../nucleo/desenho-opcoes.js';
-import { MEDICAO_PADRAO, definicaoProjecao } from '../../nucleo/geo/medicao.js';
+import { MEDICAO_PADRAO, definicaoProjecao } from '#nucleo/geo/medicao.js';
 import { sincronizarSelect } from '#interface/componentes/govbr-ds-mod/select/select.js';
 import { iconeHtml } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
 import { perguntar } from '#interface/componentes/govbr-ds-mod/pergunta/pergunta.js';
@@ -90,7 +90,7 @@ function iniciarFonte(qual, ler, por, mudar) {
     mostrar();
 }
 
-/** Casas decimais da aba Unidades (preferencias.casas, nucleo/casas-decimais.js): grava a cada mudança válida; valor
+/** Casas decimais da aba Unidades (preferencias.casas, nucleo/geo/casas-decimais.js): grava a cada mudança válida; valor
  *  inválido volta ao guardado. As das coordenadas são as do formato escolhido: trocar o formato mostra as dele */
 function iniciarCasas(mudar) {
     const chaves = { coordenadas: () => state.preferencias.coordenadas, area: () => 'area', comprimento: () => 'comprimento' };

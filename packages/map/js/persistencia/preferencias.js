@@ -1,7 +1,7 @@
 import { criarPreferencias } from '#plataforma/persistencia/criar-preferencias.js';
 import { NOME_FEICAO, ROTULOS, sanearFontes } from '../nucleo/rotulos-opcoes.js';
-import { sanearMedicao } from '../nucleo/geo/medicao.js';
-import { sanearCasas } from '../nucleo/casas-decimais.js';
+import { sanearMedicao } from '#nucleo/geo/medicao.js';
+import { sanearCasas } from '#nucleo/geo/casas-decimais.js';
 import { sanearDesenho } from '../nucleo/desenho-opcoes.js';
 import { sanearMapasBase } from '../nucleo/mapas-base.js';
 import { sanearEnderecos } from '../nucleo/rota-regras.js';
@@ -9,7 +9,7 @@ import { sanearEnderecos } from '../nucleo/rota-regras.js';
 /**
  * Preferências do EMIMap. Configurações > Unidades: formato das coordenadas (graus decimais ou graus, minutos e segundos) e
  * unidades da área (hectares ou metros quadrados) e do comprimento (automática, metros ou quilômetros), cada um com
- * as suas casas decimais (`casas`, nucleo/casas-decimais.js). Configurações >
+ * as suas casas decimais (`casas`, nucleo/geo/casas-decimais.js). Configurações >
  * Rótulos: o que o botão Rotular medidas mostra em cada tipo de feição (`rotulos.<tipo>.<opção>`, verdadeiro ou falso) e o
  * nome da feição que o botão Rótulos mostra (`rotuloNome`: camada, linha ou nenhum; padrão, camada), e o tamanho da
  * fonte dos rótulos, em px (`rotulosFonte`, nucleo/rotulos-opcoes.js).

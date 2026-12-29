@@ -1,4 +1,4 @@
-import { defBuffer } from '../geo/medicao.js';
+import { defBuffer } from '#nucleo/geo/medicao.js';
 import { arred, centro, libs, mapear } from './buffer.js';
 
 /**

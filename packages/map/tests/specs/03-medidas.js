@@ -42,7 +42,7 @@ module.exports = {
         afirmar.igual(medir({ type: 'Point', coordinates: [-47.9, -15.8] }).ponto, [-15.8, -47.9], 'ponto: [lat, lon]');
 
         // métodos de medição
-        const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('js/nucleo/geo/medicao.js');
+        const { MEDICAO_PADRAO, medidorDe, definicaoProjecao, sanearMedicao } = await modulo('base/nucleo/geo/medicao.js');
         const padrao = medidorDe(sanearMedicao({}));
         afirmar.igual(sanearMedicao({}), { area: { ...MEDICAO_PADRAO.area }, comprimento: { ...MEDICAO_PADRAO.comprimento }, buffer: { projecao: 'aeqd', def: '' }, centroide: { funcao: 'superficie' } }, 'padrão: área plana em Albers, comprimento elipsoidal, buffer na azimutal equidistante, ponto na superfície');
         afirmar.igual(sanearMedicao({ centroide: { funcao: 'x' } }).centroide, { funcao: 'superficie' }, 'função de centroide desconhecida volta ao padrão');

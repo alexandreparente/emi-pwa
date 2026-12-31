@@ -1,4 +1,5 @@
 import { textoCoordenada } from '#nucleo/geo/textos.js';
+import { criarCamadaDestino } from './camada-destino.js';
 import { lerLatLon } from '../nucleo/coordenada-ler.js';
 import { byId } from '#interface/componentes/dom.js';
 import { bus, state } from '../nucleo/aplicativo-estado.js';
@@ -7,7 +8,7 @@ import { bus, state } from '../nucleo/aplicativo-estado.js';
  * Modo Lat, lon da barra de pesquisa (pesquisa/pesquisa-barra.js liga e desliga): ao digitar, a lista mostra a coordenada
  * identificada (nucleo/coordenada-ler.js: sempre latitude, longitude), no formato e com as casas de Configurações > Unidades.
  * Escolher centra o mapa no ponto, põe uma marca nele e mostra, abaixo do campo, a coordenada e Criar camada, que guarda o
- * ponto na camada de pontos "Coordenadas" (bus 'criar-camada', como a rota). A marca e o botão saem ao mudar o texto, limpar ou deixar o modo.
+ * ponto na camada de pontos "Coordenadas" (bus 'criar-camada') ou na escolhida no botão (pesquisa/camada-destino.js), como a rota. A marca e o botão saem ao mudar o texto, limpar ou deixar o modo.
  * itensDeCoordenada(texto) → o item da lista (ou nenhum), que a Origem e o Destino da rota (pesquisa/rota-modo.js) também usam.
  * Recebe: { mapa, lista (pesquisa/pesquisa-resultados.js) }. Devolve: { procurar(campo), escolher(item), limpar() }.
  */
@@ -44,8 +45,8 @@ export function criarModoCoordenada({ mapa, lista }) {
         lista.esconder();
     }
 
-    byId('coordenada-camada').addEventListener('click', () => {
-        if (ponto) bus.emit('criar-camada', { nome: 'Coordenadas', tipo: 'ponto', feicao: { type: 'Feature', geometry: { type: 'Point', coordinates: [ponto.lon, ponto.lat] }, properties: { nome: ponto.nome } } });
+    criarCamadaDestino('coordenada-camada', 'Coordenadas', (para) => {
+        if (ponto) bus.emit('criar-camada', { para, nome: 'Coordenadas', tipo: 'ponto', feicao: { type: 'Feature', geometry: { type: 'Point', coordinates: [ponto.lon, ponto.lat] }, properties: { nome: ponto.nome } } });
     });
 
     return { procurar, escolher, limpar };

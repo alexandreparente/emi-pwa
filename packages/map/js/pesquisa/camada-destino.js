@@ -5,7 +5,7 @@ import { bus, state } from '../nucleo/aplicativo-estado.js';
 import { marcaCamada } from '../ui/marca-camada.js';
 
 /**
- * Botão Criar camada da pesquisa (rota), com a escolha da camada:
+ * Botão Criar camada da pesquisa (rota e Lat, lon), com a escolha da camada:
  *  - sem camada criada pelo aplicativo para isso: só "Criar camada";
  *  - com alguma: "Adicionar a «nome»" (a que recebeu por último) e a seta ▾, que abre o menu com essas camadas e Nova camada. Escolher
  *    no menu já grava nela, e ela passa a ser a do botão. As camadas do usuário não aparecem (nucleo/camadas-regras.js: camadasQueRecebem).

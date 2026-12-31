@@ -62,6 +62,15 @@ module.exports = {
             return c && { tipo: c.tipo, n: c.feicoes.length, nome: c.feicoes[0].properties.nome, xy: c.feicoes[0].geometry.coordinates.map(v => v.toFixed(6)) };
         });
         afirmar.igual(camada, { tipo: 'ponto', n: 1, nome: '-7,123456°, -34,567889°', xy: ['-34.567889', '-7.123456'] }, 'camada Coordenadas com o ponto');
+        // o botão passa a dizer a camada; o menu oferece as criadas pelo aplicativo e Nova camada
+        const pontos = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.filter(c => c.recebe === 'Coordenadas').map(c => `${c.nome}:${c.feicoes.length}`).sort());
+        afirmar.igual(await page.textContent('#coordenada-camada'), 'Adicionar a «Coordenadas»', 'o botão diz a camada');
+        await page.click('#coordenada-camada-abrir');
+        await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Nova camada")');
+        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:1'], 'Adicionar a «Coordenadas (2)»'], 'Nova camada já com o ponto, e vira a do botão');
+        await page.click('#coordenada-camada-abrir');
+        await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Coordenadas") >> nth=1');
+        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:2'], 'Adicionar a «Coordenadas»'], 'escolher a outra grava nela');
 
         await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.coordenadas = 'gms'; });
         await page.fill('#pesquisa-campo', '48.8584, 2.2945');

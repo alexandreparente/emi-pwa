@@ -41,7 +41,12 @@ bibliotecas.
 ```bash
 npm run apk            # APK de teste dos três: dist/apk/emi<app>-<versão>-debug.apk
 npm run apk:photo      # só o EMIPhoto (ou apk:layout, apk:map)
+npm run montar-apk-dev # versão em desenvolvimento dos três: dist/apk/emi<app>-0.8-dev-debug.apk
+npm run montar-apk-dev -- photo   # só o EMIPhoto (ou layout, map)
 ```
+
+O APK de desenvolvimento leva o site de `montar.mjs --dev` e instala ao lado do comum, sem substituí-lo: tem identificador
+próprio (`br.emi.emi<app>.dev`), "(dev)" no nome e dados separados. Como o `servir-dev`, refaz `dist/site`.
 
 A versão (`versionName`) é a do `manifest.webmanifest` do app; o `versionCode` é maior·10000 + menor·100 + correção
 (0.3.0 → 300). Para instalar num aparelho com a depuração USB ligada: `adb install -r dist/apk/emiphoto-0.3.0-debug.apk`.

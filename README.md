@@ -137,6 +137,7 @@ Na raiz do repositório:
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
 | `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
+| `npm run montar-apk-dev` | Monta o app Android de teste da versão em desenvolvimento (`dist/apk/emi<app>-<versão>-dev-debug.apk`), que instala ao lado do comum, com "(dev)" no nome e dados separados. Para um só: `npm run montar-apk-dev -- photo` (ou `layout`, `map`). Refaz `dist/site`. |
 | `npm run aab:photo` e `npm run aab:layout` | Monta o pacote assinado para a Play Store (`dist/apk/emi<app>-<versão>.aab`). |
 | `npm run roadgraph -- <pasta>` | Recompila o motor de rotas do EMIMap (`packages/map/vendor/roadgraph-router`) a partir do código-fonte do roadgraph-router (requer o `tsc`). |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |

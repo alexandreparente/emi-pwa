@@ -19,6 +19,7 @@
     "site": "node scripts/montar.mjs --site",
     "videos": "node scripts/videos/gravar.cjs",
     "apk": "node scripts/montar-apk.mjs",
+    "montar-apk-dev": "node scripts/montar-apk.mjs --dev",
     "apk:photo": "node scripts/montar-apk.mjs photo",
     "apk:layout": "node scripts/montar-apk.mjs layout",
     "apk:map": "node scripts/montar-apk.mjs map",

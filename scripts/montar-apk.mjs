@@ -4,9 +4,12 @@
  *   node scripts/montar-apk.mjs                 APK de teste (debug) dos três apps
  *   node scripts/montar-apk.mjs photo           só o EMIPhoto (ou layout, map)
  *   node scripts/montar-apk.mjs photo --release pacote da Play Store (.aab), assinado com a chave de publicação
+ *   node scripts/montar-apk.mjs --dev           APK de teste da versão em desenvolvimento (montar.mjs --dev): instala ao lado do
+ *                                               comum, com identificador (br.emi.emi<app>.dev), nome "(dev)" e dados próprios
  *
  * Saída: dist/apk/emi<app>-<versão>-debug.apk ou dist/apk/emi<app>-<versão>.aab. A versão é a do manifest.webmanifest
- * do app; o versionCode é maior·10000 + menor·100 + correção (0.3.0 → 300), que só cresce.
+ * do app; o versionCode é maior·10000 + menor·100 + correção (0.3.0 → 300), que só cresce. Com --dev, a versão é a do
+ * manifesto de desenvolvimento (0.8-dev → 800): dist/apk/emi<app>-0.8-dev-debug.apk.
  * Ferramentas (packages/android/README.md): JDK 17+ (JAVA_HOME, padrão ~/opt/jdk-21), SDK do Android (ANDROID_HOME,
  * padrão ~/Android/Sdk) e Gradle 8.10+ (GRADLE, padrão ~/opt/gradle-8.10.2/bin/gradle, senão o gradle do PATH).
  * O release pede a chave: EMI_KEYSTORE, EMI_KEYSTORE_SENHA, EMI_KEY_ALIAS, EMI_KEY_SENHA ou ~/.emi-android/assinatura.properties.
@@ -24,19 +27,21 @@ const APPS = ['photo', 'layout', 'map'];                  // os sabores de packa
 const CASA = os.homedir();
 
 const args = process.argv.slice(2);
-const release = args.includes('--release');
+const release = args.includes('--release'), dev = args.includes('--dev');
+if (release && dev) falhar('--dev só monta APK de teste: não combina com --release.');
 const apps = args.filter(a => !a.startsWith('--'));
 for (const a of apps) if (!APPS.includes(a)) falhar(`app desconhecido: ${a} (opções: ${APPS.join(', ')})`);
 const escolhidos = apps.length ? apps : APPS;
 
 function falhar(msg) { console.error(msg); process.exit(1); }
 
-/** Versão do app (manifest.webmanifest) e o número que a Play Store exige crescente */
+/** Versão do app (manifest.webmanifest; com --dev, o do site de desenvolvimento já montado) e o número que a Play Store exige crescente */
 function versao(app) {
-    const v = JSON.parse(fs.readFileSync(path.join(RAIZ, 'packages', app, 'manifest.webmanifest'), 'utf8')).version;
-    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v || '');
-    if (!m || +m[2] > 99 || +m[3] > 99) falhar(`${app}: versão "${v}" do manifest.webmanifest fora do formato maior.menor.correção (menor e correção até 99)`);
-    return { nome: v, codigo: +m[1] * 10000 + +m[2] * 100 + +m[3] };
+    const pasta = dev ? path.join(RAIZ, 'dist', 'site', 'dev', `emi${app}`) : path.join(RAIZ, 'packages', app);
+    const v = JSON.parse(fs.readFileSync(path.join(pasta, 'manifest.webmanifest'), 'utf8')).version;
+    const m = (dev ? /^(\d+)\.(\d+)-dev$/ : /^(\d+)\.(\d+)\.(\d+)$/).exec(v || '');
+    if (!m || +m[2] > 99 || +(m[3] || 0) > 99) falhar(`${app}: versão "${v}" do manifest.webmanifest fora do formato ${dev ? 'maior.menor-dev (menor até 99)' : 'maior.menor.correção (menor e correção até 99)'}`);
+    return { nome: v, codigo: +m[1] * 10000 + +m[2] * 100 + +(m[3] || 0) };
 }
 
 /** Primeiro caminho que existe, ou o último (para a mensagem de erro) */
@@ -80,7 +85,7 @@ if (release && !process.env.EMI_KEYSTORE && !fs.existsSync(path.join(CASA, '.emi
     falhar('Sem a chave de publicação: defina EMI_KEYSTORE (e as senhas) ou crie ~/.emi-android/assinatura.properties (veja packages/android/README.md).');
 
 // 1. o site de cada app, sem testes nem documentação
-rodar(process.execPath, [path.join(RAIZ, 'scripts', 'montar.mjs'), ...escolhidos, '--site']);
+rodar(process.execPath, [path.join(RAIZ, 'scripts', 'montar.mjs'), ...escolhidos, dev ? '--dev' : '--site']);
 
 // 2. o app nativo de cada um
 const env = ambiente();
@@ -89,7 +94,7 @@ for (const app of escolhidos) {
     const v = versao(app), sabor = nomeSabor(app);
     const tarefa = release ? `:app:bundle${sabor}Release` : `:app:assemble${sabor}Debug`;
     console.log(`\n${app}: ${tarefa} (versão ${v.nome}, código ${v.codigo})`);
-    rodar(gradle(), ['--console=plain', '-q', tarefa, `-Pversao=${v.nome}`, `-PversaoCodigo=${v.codigo}`], { cwd: ANDROID, env });
+    rodar(gradle(), ['--console=plain', '-q', tarefa, `-Pversao=${v.nome}`, `-PversaoCodigo=${v.codigo}`, ...(dev ? ['-Pdev'] : [])], { cwd: ANDROID, env });
     const gerado = release
         ? path.join(ANDROID, 'app', 'build', 'outputs', 'bundle', `${app}Release`, `app-${app}-release.aab`)
         : path.join(ANDROID, 'app', 'build', 'outputs', 'apk', app, 'debug', `app-${app}-debug.apk`);

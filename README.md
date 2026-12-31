@@ -47,10 +47,11 @@ Mapa de campo para o celular e o computador: posição do GPS, camadas, desenho 
 - Cria camadas novas a partir de outra: buffer (na linha, de um ou dos dois lados), centroide (um por feição ou por parte) e caixa delimitadora (alinhada ao norte ou orientada), da camada inteira ou só das feições selecionadas.
 - Mede área, perímetro e comprimento pelo método e nas unidades escolhidos em Configurações (Cálculos e Unidades).
 - Mostra a tabela de atributos, com colunas próprias, filtro e pesquisa, e rótulos com o nome e as medidas das feições.
+- Vai a uma coordenada geográfica digitada na barra de pesquisa (**Lat, lon**), em graus decimais ou graus, minutos e segundos, e guarda o ponto em uma camada.
 - Usa como mapa base o OpenStreetMap, um servidor XYZ cadastrado ou, sem internet, um arquivo PMTiles de imagem; também pode guardar no aparelho os ladrilhos já vistos.
 - Reúne as ferramentas em uma barra com quatro grupos: Principal, Edição, Geo e Rótulos.
 - Guarda o trabalho no navegador e salva em arquivo, em WGS84: a camada em GeoJSON ou KML, todas as camadas novas ou alteradas em GeoJSON, com área, perímetro e comprimento, e a trilha em GPX.
-- **Rota sem internet (protótipo):** o seletor da barra de pesquisa (🔍▾) troca Buscar na camada por Traçar rota, calculada no próprio aparelho, a pé, de bicicleta, de carro, moto ou caminhão, sobre uma rede de ruas do OpenStreetMap (arquivo `.efrb`, gerado com o [roadgraph-router](https://github.com/danieljvsa/roadgraph-router)). Origem no GPS, num endereço cadastrado ou num ponto tocado no mapa; destino num endereço ou num ponto do mapa; distância e tempo, e a rota vira camada de linha. A rede e os endereços se cadastram em Configurações > Rotas. Como gerar a rede: [`packages/map/vendor/roadgraph-router/LEIAME.md`](packages/map/vendor/roadgraph-router/LEIAME.md).
+- **Rota sem internet (protótipo):** o seletor da barra de pesquisa (🔍▾) troca Buscar na camada por Traçar rota, calculada no próprio aparelho, a pé, de bicicleta, de carro, moto ou caminhão, sobre uma rede de ruas do OpenStreetMap (arquivo `.efrb`, gerado com o [roadgraph-router](https://github.com/danieljvsa/roadgraph-router)). Origem no GPS, num endereço cadastrado ou num ponto tocado no mapa; destino num endereço ou num ponto do mapa; os dois aceitam coordenada digitada; distância e tempo, e a rota vira camada de linha. A rede e os endereços se cadastram em Configurações > Rotas. Como gerar a rede: [`packages/map/vendor/roadgraph-router/LEIAME.md`](packages/map/vendor/roadgraph-router/LEIAME.md).
 
 ## Como usar
 
@@ -137,6 +138,7 @@ Na raiz do repositório:
 | `npm run site` | Monta também `dist/site`, conteúdo publicado no GitHub Pages (página inicial e aplicativos, sem testes ou documentação). |
 | `npm run modelo-tema:layout` e `npm run modelo-tema:photo` | Regenera `itens/temas/_tema.css` a partir de `campos-tema.js`. |
 | `npm run apk`, `npm run apk:photo` e `npm run apk:layout` | Monta o app Android de teste (`dist/apk/emi<app>-<versão>-debug.apk`). Requisitos em [`packages/android/README.md`](packages/android/README.md). |
+| `npm run montar-apk-dev` | Monta o app Android de teste da versão em desenvolvimento (`dist/apk/emi<app>-<versão>-dev-debug.apk`), que instala ao lado do comum, com "(dev)" no nome e dados separados. Para um só: `npm run montar-apk-dev -- photo` (ou `layout`, `map`). Refaz `dist/site`. |
 | `npm run aab:photo` e `npm run aab:layout` | Monta o pacote assinado para a Play Store (`dist/apk/emi<app>-<versão>.aab`). |
 | `npm run roadgraph -- <pasta>` | Recompila o motor de rotas do EMIMap (`packages/map/vendor/roadgraph-router`) a partir do código-fonte do roadgraph-router (requer o `tsc`). |
 | `npm run ordenar` | Reorganiza as chaves de temas e modelos editados manualmente, seguindo a ordem padrão. |

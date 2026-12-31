@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tabela e consulta · EMIMap · Guia do usuário</title>
-    <meta name="description" content="Ver e preencher atributos, filtrar, pesquisar e consultar feições.">
+    <meta name="description" content="Ver e preencher atributos, filtrar, pesquisar, ir a uma coordenada e consultar feições.">
     <link rel="icon" type="image/svg+xml" href="../../emimap/assets/icons/icon.svg">
     <link rel="stylesheet" href="../../emimap/base/interface/componentes/govbr-ds-mod/icone/icone.css">
     <link rel="stylesheet" href="../guia.css">
@@ -16,7 +16,7 @@
     <div class="conteudo">
         <p class="trilha"><a href="../../index.html">Página inicial</a> › <a href="../index.html">Guia do usuário</a> › <a href="index.html">EMIMap</a></p>
         <h1><img src="../../emimap/assets/icons/icon.svg" alt="">Tabela e consulta</h1>
-        <p class="resumo">Ver e preencher atributos, filtrar, pesquisar e consultar feições.</p>
+        <p class="resumo">Ver e preencher atributos, filtrar, pesquisar, ir a uma coordenada e consultar feições.</p>
         <nav class="abas" aria-label="Aplicativos"><a href="../index.html">Início</a><a href="../emilayout/index.html">EMILayout</a><a href="../emiphoto/index.html">EMIPhoto</a><a href="../emimap/index.html" aria-current="page">EMIMap</a></nav>
     </div>
 </header>
@@ -37,6 +37,7 @@
             <li><a href="#coluna">Criar coluna e preencher</a></li>
             <li><a href="#filtro">Filtro</a></li>
             <li><a href="#pesquisa">Buscar na camada</a></li>
+            <li><a href="#barra-busca">Barra de busca: coordenadas e camadas</a></li>
             <li><a href="#contexto">Menu de contexto</a></li>
         </ul></li>
     <li><a href="rota.html">Rota sem internet</a></li>
@@ -114,6 +115,34 @@
 </div>
 <figure class="celular"><video src="../videos/emimap-pesquisa.mp4" poster="../videos/emimap-pesquisa.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Buscar a área de pastagem"></video><figcaption>Buscar a área de pastagem</figcaption></figure>
 </div>
+</section>
+
+<section id="barra-busca">
+<h2>Barra de busca: coordenadas e camadas</h2>
+<div class="lado">
+<div>
+<ol class="passos">
+    <li>No seletor <span class="icone icone-magnifying-glass" aria-hidden="true"></span> da barra, escolha <span class="icone icone-location-dot" aria-hidden="true"></span> <strong>Lat, lon</strong>.</li>
+    <li>Digite a latitude e a longitude e toque na coordenada que aparece na lista. O mapa vai até o ponto.</li>
+    <li>Toque em <strong>Criar camada</strong> para guardar o ponto na camada <strong>Coordenadas</strong>.</li>
+    <li>No seletor, escolha <span class="icone icone-virar" aria-hidden="true"></span> <strong>Traçar rota</strong>.</li>
+    <li>O destino também aceita coordenada: digite e toque nela na lista. A origem aceita do mesmo jeito.</li>
+    <li>Na seta <span class="icone icone-caret-down" aria-hidden="true"></span>, escolha a camada que vai receber a rota ou <strong>Nova camada</strong>.</li>
+    <li>Toque em <strong>Adicionar a Rotas</strong>. Só este botão guarda; a lista apenas escolhe a camada.</li>
+</ol>
+<p>A rota precisa da <a href="rota.html#rede">rede de ruas</a> carregada. <strong>Lat, lon</strong> não precisa.</p>
+</div>
+<figure class="celular"><video src="../videos/emimap-barra-busca.mp4" poster="../videos/emimap-barra-busca.webp" width="800" height="1520" controls muted playsinline preload="none" aria-label="Demonstração: Guardar uma coordenada e traçar a rota até ela"></video><figcaption>Guardar uma coordenada e traçar a rota até ela</figcaption></figure>
+</div>
+<div class="tabela"><table>
+<thead><tr><th scope="col">Formato</th><th scope="col">Exemplo</th></tr></thead>
+<tbody>
+<tr><td>Graus decimais</td><td>-7,123456 -34,567890</td></tr>
+<tr><td>Graus, minutos e segundos</td><td>7°07'24,44"S 34°34'04,40"W</td></tr>
+<tr><td>Só com espaços</td><td>7 07 24,44 S 34 34 04,40 W</td></tr>
+</tbody></table></div>
+<p class="nota atencao">A ordem é sempre latitude e depois longitude. Sem as letras, use o sinal negativo para Sul e Oeste. Vale vírgula ou ponto decimal.</p>
+<p>Depois do primeiro ponto, o botão passa a <strong>Adicionar a Coordenadas</strong>, com a mesma seta. A lista mostra só as camadas criadas por este botão: as que você carregou ou desenhou não mudam.</p>
 </section>
 
 <section id="contexto">

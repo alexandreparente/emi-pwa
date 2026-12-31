@@ -2,6 +2,8 @@ import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mens
 import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '#nucleo/geo/textos.js';
 import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota-regras.js';
+import { criarCamadaDestino } from './camada-destino.js';
+import { itensDeCoordenada } from './coordenada-modo.js';
 import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
 
 /**
@@ -13,20 +15,24 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    foco vai ao Destino. Ao tocar num campo, a lista mostra as opções dele (nucleo/rota-regras.js: sugestoesDeRota): na Origem,
  *    Meu local, os endereços cadastrados (Configurações > Rotas) e Marcar no mapa; no Destino, os endereços e Marcar no
  *    mapa. Digitar filtra os endereços pelo nome; sem endereços, a lista oferece cadastrar.
+ *  - Coordenada digitada na Origem ou no Destino, nos formatos do modo Lat, lon (pesquisa/coordenada-modo.js): aparece identificada no
+ *    começo da lista e vale como ponto.
  *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a 'pan', com Selecionar desligado, para as de desenho não pegarem o toque).
- *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale o primeiro endereço da lista.
+ *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale a coordenada identificada ou o primeiro endereço da lista.
  *    Calcula no motor (pesquisa/redes.js) nas redes que têm o perfil escolhido e cobrem a origem e o destino
  *    (nucleo/rota-regras.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via
  *    mais próxima.
  *  - ⇅ troca Origem e Destino (e recalcula, se já havia rota); trocar o perfil recalcula.
- *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada').
+ *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada'); as próximas, para a camada escolhida no botão
+ *    (pesquisa/camada-destino.js). Depois de gravar, o botão some e a rota, a distância e o tempo ficam;
+ *    calcular de novo (↵ no Destino) o traz de volta.
  * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/pesquisa-resultados.js) }.
  * Devolve: { abrir(textoDestino), fechar(), escolher(item), teclado(evento, campo) → true se tratou }.
  */
 const COR_ROTA = '#1351b4';
 /** Erros do motor que dependem da rede: com eles, vale tentar a próxima rede que cobre os dois pontos */
 const TENTA_OUTRA = new Set(['ORIGIN_NOT_ON_GRAPH', 'DESTINATION_NOT_ON_GRAPH', 'NO_ROUTE', 'ROUTE_OUTSIDE_COVERAGE', 'ROUTE_ACROSS_TILES']);
-const ICONES = { local: 'location-crosshairs', endereco: 'location-dot', mapa: 'map-pin', cadastrar: 'gear' };
+const ICONES = { local: 'location-crosshairs', coordenada: 'location-dot', endereco: 'location-dot', mapa: 'map-pin', cadastrar: 'gear' };
 
 export function criarModoRota({ mapa, posicao, motor, lista }) {
     const inOrigem = byId('rota-origem'), inDestino = byId('rota-destino');
@@ -137,7 +143,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
     // --- sugestões
     const enderecos = () => state.preferencias.enderecos || [];
     const opcoes = (qual, texto) => {
-        const l = sugestoesDeRota(qual, texto, enderecos());
+        const l = [...itensDeCoordenada(texto).map(c => ({ tipo: 'coordenada', rotulo: c.nome, detalhe: c.detalhe, ponto: { lat: c.lat, lng: c.lon } })), ...sugestoesDeRota(qual, texto, enderecos())];
         if (!enderecos().length) l.push({ tipo: 'cadastrar', rotulo: 'Cadastrar endereços', detalhe: 'Em Configurações > Rotas' });
         return l;
     };
@@ -165,10 +171,10 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         if (campos.destino.ponto) calcular();
     }
 
-    /** O primeiro item que se escolhe direto pelo texto: um endereço (ou, na Origem, Meu local) */
+    /** O primeiro item que se escolhe direto pelo texto: uma coordenada, um endereço (ou, na Origem, Meu local) */
     function primeira(el) {
         const qual = qualDe(el);
-        return opcoes(qual, el.value).find(s => s.tipo === 'endereco' || (s.tipo === 'local' && /meu local/i.test(el.value))) || null;
+        return opcoes(qual, el.value).find(s => s.tipo === 'coordenada' || s.tipo === 'endereco' || (s.tipo === 'local' && /meu local/i.test(el.value))) || null;
     }
 
     function ir() {
@@ -176,7 +182,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         if (it) { escolher(it); return; }
         if (!campos.destino.ponto && campos.destino.tipo !== 'local') {
             const s = primeira(inDestino);
-            if (!s) { lista.esconder(); mostrarStatus('Destino não encontrado: escolha um endereço cadastrado ou marque o ponto no mapa.', { erro: true }); return; }
+            if (!s) { lista.esconder(); mostrarStatus('Destino não encontrado: digite uma coordenada, escolha um endereço cadastrado ou marque o ponto no mapa.', { erro: true }); return; }
             escolher({ ...s, nome: s.rotulo, qual: 'destino' });
             return;
         }
@@ -267,6 +273,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         if (rota) {
             resumo.textContent = `${textoDistancia(rota.distanceMeters)} · ${textoDuracao(rota.durationSeconds)} (${nomePerfil(perfil).toLowerCase()})`;
             mostrarStatus('');
+            destino.mostrar();
             enquadrar();
         } else mostrarStatus(mensagemErro(falha && falha.codigo, falha && falha.message), { erro: true });
         resultado.hidden = !rota;
@@ -281,8 +288,8 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         mapa.enquadrar(b, { padding: [Math.max(24, barra.bottom - m.top + 16), Math.max(24, m.right - caixa.left + 16), 72, 24], maxZoom: 17 });
     }
 
-    byId('rota-camada').addEventListener('click', () => {
-        if (rota) bus.emit('criar-camada', { nome: 'Rotas', tipo: 'linha', campos: CAMPOS_ROTA, feicao: feicaoDaRota(rota, rota.perfil) });
+    const destino = criarCamadaDestino('rota-camada', 'Rotas', (para) => {
+        if (rota) bus.emit('criar-camada', { para, nome: 'Rotas', tipo: 'linha', campos: CAMPOS_ROTA, feicao: feicaoDaRota(rota, rota.perfil) });
     });
 
     return {

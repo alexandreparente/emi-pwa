@@ -2,7 +2,7 @@
  * (rede de Mônaco, tests/fixtures/monaco.efrb: dados © colaboradores do OpenStreetMap, ODbL; compilada pelo
  * roadgraph-router 0.3.0, MIT, test-fixtures/historical do repositório dele; endereços cadastrados, um deles na posição do
  * GPS), o seletor 🔍▾ (menu, Buscar inativo sem camada), Traçar rota com Origem no GPS e Destino num endereço, perfil,
- * inverter, fechar; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
+ * inverter, fechar; coordenadas digitadas na Origem e no Destino; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
  * recarregar e calcular de novo com a rede guardada; remover a rede. */
 const path = require('path');
 const { afirmar, esperarAte, modulo, RAIZ, mapaPronto } = require('../lib');
@@ -122,6 +122,21 @@ module.exports = {
         e = await estado();
         afirmar.ok(e.modo === 'inicio' && await page.isVisible('#pesquisa-nome') && await page.evaluate(() => __formas('rota').length === 0), '× fecha a rota e volta ao início');
 
+        // coordenadas digitadas: decimal na Origem, graus, minutos e segundos no Destino (Enter usa a identificada)
+        await page.click('#pesquisa-modo');
+        await page.click('#pesquisa-menu-rota');
+        await page.fill('#rota-origem', `${A.lat} N, ${A.lng} E`);
+        afirmar.igual((await sugestoes())[0], '43,738400°, 7,424600°', 'coordenada identificada na lista da Origem');
+        await page.focus('#rota-origem');
+        await page.keyboard.press('Enter');
+        afirmar.igual((await estado()).origem, '43,738400°, 7,424600°', 'Enter usa a coordenada na Origem');
+        await page.fill('#rota-destino', '43°43\'57"N 7°25\'08,04"E');
+        await page.focus('#rota-destino');
+        await page.keyboard.press('Enter');
+        const digitada = await esperarResumo('');   // o resultado some ao digitar: o que aparece é o novo
+        afirmar.ok(/^1,\d km · /.test(digitada) && (await estado()).destino === '43,732500°, 7,418900°', 'rota entre as coordenadas digitadas: ' + digitada);
+        await page.click('#pesquisa-limpar');
+
         // origem e destino marcados no mapa (uma camada com a linha A–B dá a posição deles na tela)
         await page.evaluate(async ([a, b]) => {
             const { bus } = await import('./js/nucleo/aplicativo-estado.js');
@@ -160,6 +175,36 @@ module.exports = {
             return c && { tipo: c.tipo, n: c.feicoes.length, campos: c.campos.map(k => k.nome), dist: c.feicoes[0].properties.distancia_m };
         });
         afirmar.ok(camada && camada.tipo === 'linha' && camada.n === 1 && camada.campos.join() === 'distancia_m,tempo_min' && camada.dist > 900 && camada.dist < 1600, 'camada Rotas: ' + JSON.stringify(camada));
+        // com a camada criada: "Adicionar a Rotas" e o menu com as camadas de rota e Nova camada; escolher só muda o destino
+        const rotas = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.filter(c => c.recebe === 'Rotas').map(c => `${c.nome}:${c.feicoes.length}`).sort());
+        const itens = () => page.$$eval('#rota-camada-menu:not([hidden]) .pesquisa-menu-item', els => els.map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? ' *' : '')));
+        const botao = () => page.textContent('#rota-camada');
+        // depois de gravar, só o botão some; traçar de novo o traz de volta
+        const deNovo = async () => { await page.click('#rota-ir'); await page.waitForSelector('#rota-camada:visible', { timeout: 15000 }); };
+        const fechado = async () => await page.isHidden('#rota-camada') && await page.isVisible('#rota-resumo') && await page.evaluate(() => __formas('rota').length > 0);
+        afirmar.ok(await fechado(), 'gravada: o botão some; a rota, a distância e o tempo ficam');
+        await deNovo();
+        afirmar.igual(await botao(), 'Adicionar a Rotas', 'o botão diz a camada');
+        await page.click('#rota-camada-abrir');
+        afirmar.igual(await itens(), ['Rotas *', 'Nova camada'], 'menu: só a camada criada pelo aplicativo (a "Teste", de linhas, fica fora)');
+        const folga = await page.evaluate(() => { const g = document.getElementById('rota-camada').parentElement.getBoundingClientRect(), m = document.getElementById('rota-camada-menu').getBoundingClientRect(); return [m.top - g.bottom, m.left - g.left, m.right - g.right].map(v => Math.abs(v)); });
+        afirmar.ok(folga.every(v => v < 1), 'lista encostada no botão, com a largura dele: ' + folga);
+        await page.keyboard.press('Escape');
+        afirmar.ok(await page.isHidden('#rota-camada-menu') && await page.isVisible('#rota-resultado'), 'Esc fecha só o menu');
+        await page.click('#rota-camada-abrir');
+        await page.click('#rota-camada-menu .pesquisa-menu-item:has-text("Nova camada")');
+        afirmar.igual([await rotas(), await botao()], [['Rotas:1'], 'Criar camada'], 'Nova camada só muda o destino: nada é gravado');
+        await page.click('#rota-camada');
+        afirmar.igual([await rotas(), await botao()], [['Rotas (2):1', 'Rotas:1'], 'Adicionar a Rotas (2)'], 'o botão cria a camada já com a rota, e ela vira a do botão');
+        await deNovo();
+        await page.click('#rota-camada-abrir');
+        afirmar.igual(await itens(), ['Rotas (2) *', 'Rotas', 'Nova camada'], 'menu com as duas');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        afirmar.igual([await rotas(), await botao()], [['Rotas (2):1', 'Rotas:1'], 'Adicionar a Rotas'], 'escolher outra só muda o destino');
+        await page.click('#rota-camada');
+        afirmar.igual(await rotas(), ['Rotas (2):1', 'Rotas:2'], 'o botão grava na escolhida');
+        afirmar.ok(await fechado(), 'o botão some de novo');
         await page.click('#pesquisa-limpar');
 
         // busca na camada → rota: o texto vai para o Destino

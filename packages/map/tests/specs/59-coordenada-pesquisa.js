@@ -1,6 +1,6 @@
 /* Barra de pesquisa, modo x,y: leitura da coordenada digitada (nucleo/coordenada-ler.js: graus decimais e graus, minutos e
  * segundos, letras, sinal, ordem, casos que não são um par) e, no Chromium, a opção no seletor, a coordenada identificada na lista
- * ao digitar, no formato de Configurações > Unidades, o mapa centrado, a marca e a saída do modo. */
+ * ao digitar, no formato de Configurações > Unidades, o mapa centrado, a marca, Criar camada e a saída do modo. */
 const { afirmar, modulo } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
@@ -53,12 +53,19 @@ module.exports = {
         for (let k = 0; k < 50 && !(Math.abs(d[0]) < 2 && Math.abs(d[1]) < 3); k++) { await page.waitForTimeout(100); d = await desvio(); }   // o mapa se redesenha no quadro seguinte
         afirmar.ok(Math.abs(d[0]) < 2 && Math.abs(d[1]) < 3, 'marca no centro do mapa: ' + d);
         afirmar.ok(await page.isHidden('#pesquisa-resultados'), 'lista fechada');
+        afirmar.igual(await page.textContent('#coordenada-resumo'), '-7,123456°, -34,567889°', 'a coordenada ao lado de Criar camada');
+        await page.click('#coordenada-camada');
+        const camada = await page.evaluate(async () => {
+            const c = (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.find(x => x.nome === 'Coordenadas');
+            return c && { tipo: c.tipo, n: c.feicoes.length, nome: c.feicoes[0].properties.nome, xy: c.feicoes[0].geometry.coordinates.map(v => v.toFixed(6)) };
+        });
+        afirmar.igual(camada, { tipo: 'ponto', n: 1, nome: '-7,123456°, -34,567889°', xy: ['-34.567889', '-7.123456'] }, 'camada Coordenadas com o ponto');
 
         await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.coordenadas = 'gms'; });
         await page.fill('#pesquisa-campo', '48.8584, 2.2945');
         await espera(2);
         afirmar.igual((await itens())[0], ['48°51\'30,24"N, 2°17\'40,20"E', 'Lida como latitude, longitude'], 'formato gms; duas leituras');
-        afirmar.igual(await marcas(), 0, 'mudar o texto tira a marca');
+        afirmar.ok(await marcas() === 0 && await page.isHidden('#coordenada-camada'), 'mudar o texto tira a marca e o botão');
         await page.click('#pesquisa-ir');
         afirmar.igual(await marcas(), 1, '↵ vai à primeira');
         await page.click('#pesquisa-limpar');

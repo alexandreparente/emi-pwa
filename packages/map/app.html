@@ -185,6 +185,9 @@
 <div class="br-message info rota-status" hidden="" id="rota-status" role="status"></div>
 <div class="rota-resultado" hidden="" id="rota-resultado"><span class="rota-resumo" id="rota-resumo"></span><button class="rota-botao" id="rota-camada" title="Salvar rota" type="button">Criar camada</button></div>
 </div>
+<div class="rota-detalhe" hidden="" id="coordenada-detalhe">
+<div class="rota-resultado"><span class="rota-resumo" id="coordenada-resumo"></span><button class="rota-botao" id="coordenada-camada" title="Salvar ponto" type="button">Criar camada</button></div>
+</div>
 <div aria-label="Modo da barra" class="pesquisa-menu" hidden="" id="pesquisa-menu" role="menu">
 <button aria-checked="true" class="pesquisa-menu-item" data-modo="busca" id="pesquisa-menu-busca" role="menuitemradio" type="button"><span aria-hidden="true" class="icone icone-magnifying-glass"></span><span>Buscar na camada</span></button>
 <button aria-checked="false" class="pesquisa-menu-item" data-modo="xy" id="pesquisa-menu-xy" role="menuitemradio" title="Ir para uma coordenada geográfica" type="button"><span aria-hidden="true" class="icone icone-location-dot"></span><span>x,y</span></button>
@@ -318,7 +321,7 @@
 <li>Os resultados aparecem numa lista abaixo da barra enquanto se digita (até 50; refine a pesquisa se houver mais). <span aria-hidden="true" class="icone icone-entrar"></span> ou Enter pesquisam; com a lista aberta, Enter escolhe o resultado marcado (setas) ou o primeiro. Escolher um resultado seleciona a feição, centraliza o mapa nela e mostra os campos no <strong>Identificar feição</strong>.</li>
 <li>O <span aria-hidden="true" class="icone icone-xmark"></span> limpa o texto; com o campo vazio, volta a mostrar o nome da camada, como o <strong>Esc</strong>.</li>
 <li>Sem camada selecionada, Buscar na camada fica inativo no menu e a barra diz "Nenhuma camada selecionada". As camadas de imagem e a trilha do GPS não têm pesquisa. x,y e Traçar rota valem sempre.</li>
-<li><strong>x,y</strong> leva a uma coordenada geográfica, nos formatos de Configurações &gt; Unidades: graus decimais (-7,123456 -34,567890) ou graus, minutos e segundos (7°07'24,44"S 34°34'04,40"W, ou só com espaços: 7 07 24,44 S 34 34 04,40 W). Vale vírgula ou ponto decimal; separe as duas com espaço, vírgula ou ponto e vírgula. Ao digitar, a lista mostra a coordenada identificada e como ela foi lida; escolha-a, ou tecle Enter, para centralizar o mapa e marcar o ponto.</li>
+<li><strong>x,y</strong> leva a uma coordenada geográfica, nos formatos de Configurações &gt; Unidades: graus decimais (-7,123456 -34,567890) ou graus, minutos e segundos (7°07'24,44"S 34°34'04,40"W, ou só com espaços: 7 07 24,44 S 34 34 04,40 W). Vale vírgula ou ponto decimal; separe as duas com espaço, vírgula ou ponto e vírgula. Ao digitar, a lista mostra a coordenada identificada e como ela foi lida; escolha-a, ou tecle Enter, para centralizar o mapa e marcar o ponto. <strong>Criar camada</strong> guarda o ponto na camada de pontos "Coordenadas".</li>
 <li>As letras N, S, E (ou L) e W (ou O) dizem qual é a latitude e qual é a longitude, em qualquer ordem. Sem letras, vale a ordem que cai no Brasil; se não der para decidir, a lista mostra as duas leituras, e o sinal negativo indica Sul ou Oeste.</li>
 </ul>
 </section>

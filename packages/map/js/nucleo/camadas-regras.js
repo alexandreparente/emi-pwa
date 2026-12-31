@@ -7,6 +7,7 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *            ou 'misto' (só a de consulta, de um FlatGeobuf que não declara um tipo único; os outros arquivos abrem uma camada por tipo)
  *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG, FlatGeobuf)
  *   semArquivo  true: criada ou mudada no app e ainda não salva em arquivo (faltaSalvar)
+ *   recebe   'Rotas' ou 'Coordenadas': a camada que o aplicativo criou no Criar camada da pesquisa e em que põe as próximas
  *   consulta (só a camada de consulta, FlatGeobuf: apenas consulta, não se edita) { arquivo (persistencia/arquivos.js),
  *            def (definição proj4 do sistema do arquivo; null = WGS 84), leitura (leituraDasColunas), total, limites
  *            [oeste, sul, leste, norte] }; as feições dela são só as da área visível (camadas/consulta.js), não se guardam

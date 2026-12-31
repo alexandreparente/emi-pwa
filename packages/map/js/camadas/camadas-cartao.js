@@ -591,17 +591,18 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         bus.emit('camadas', state.camadas);
         bus.emit('feicao-atual', state.feicaoAtual);
     });
-    /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada com esse nome e tipo, criada na primeira vez */
+    /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada que o próprio aplicativo criou
+     *  para isso (c.recebe, que fica ao renomear), criada na primeira vez; uma camada do usuário com o mesmo nome não é tocada */
     bus.on('criar-camada', ({ nome, tipo, campos = [], feicao }) => {
-        const c = state.camadas.find(x => x.nome === nome && x.tipo === tipo && x.id !== state.editando);
+        const c = state.camadas.find(x => x.recebe === nome && x.id !== state.editando), destino = c ? c.nome : nomeUnico(nome, state.camadas);
         if (c) {
             c.feicoes = [...c.feicoes, feicao];
             c.campos = [...(c.campos || []), ...campos.filter(k => !(c.campos || []).some(x => x.nome === k.nome))];
             c.visivel = true;
             c.semArquivo = true;
             mudou();
-        } else adicionar({ id: novoId(), nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
-        notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${nome}".`, 'sucesso');
+        } else adicionar({ id: novoId(), nome: destino, recebe: nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
+        notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${destino}".`, 'sucesso');
     });
     /** Camada feita de outra (centroides, buffer): "<origem> (<sufixo>)", nova a cada vez */
     // Duplicar (botão do grupo Ferramentas): a camada vetorial selecionada inteira (na camada em edição, como está no
@@ -617,7 +618,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (!c) return;
         const fs = (state.editando === c.id ? state.rascunho : c.feicoes).filter(f => f && f.geometry)
             .map(f => ({ type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) }));
-        const { id, nome, origem, consulta, feicoes, ...resto } = c;
+        const { id, nome, origem, consulta, feicoes, recebe, ...resto } = c;   // a cópia é do usuário: não recebe rotas nem coordenadas
         const copia = JSON.parse(JSON.stringify(resto));
         const novo = nomeUnico(`${c.nome} (cópia)`, state.camadas);
         adicionar({ ...copia, id: novoId(), nome: novo, origem: 'criada', visivel: true, feicoes: fs }, false);

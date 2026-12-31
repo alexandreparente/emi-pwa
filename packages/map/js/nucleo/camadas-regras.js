@@ -7,7 +7,8 @@ import { juntarPartes, paraGeometria, tipoDaGeometria } from './geo/feicoes.js';
  *            ou 'misto' (só a de consulta, de um FlatGeobuf que não declara um tipo único; os outros arquivos abrem uma camada por tipo)
  *   origem   'criada' (Criar camada, Centroides) ou 'arquivo' (KML, KMZ, GeoJSON, GPKG, FlatGeobuf)
  *   semArquivo  true: criada ou mudada no app e ainda não salva em arquivo (faltaSalvar)
- *   recebe   'Rotas' ou 'Coordenadas': a camada que o aplicativo criou no Criar camada da pesquisa e em que põe as próximas
+ *   recebe   'Rotas' ou 'Coordenadas': a camada que o aplicativo criou no Criar camada da pesquisa e em que põe as próximas;
+ *            recebeuEm (ms): a última vez, que decide a camada padrão (camadasQueRecebem)
  *   consulta (só a camada de consulta, FlatGeobuf: apenas consulta, não se edita) { arquivo (persistencia/arquivos.js),
  *            def (definição proj4 do sistema do arquivo; null = WGS 84), leitura (leituraDasColunas), total, limites
  *            [oeste, sul, leste, norte] }; as feições dela são só as da área visível (camadas/consulta.js), não se guardam
@@ -277,4 +278,8 @@ export const simboloDaCamada = (c) => simboloSvg(estiloDoSimbolo(c), c.tipo === 
 
 /** A camada tem o que se perde ao excluí-la: criada ou mudada (feições, atributos, colunas) e não salva em arquivo depois disso.
  *  A vazia e as que não se editam (imagem e consulta) não têm */
+/** Camadas que o aplicativo criou para `recebe` ('Rotas' ou 'Coordenadas'), menos a que está em edição; a que recebeu por último, a padrão, primeiro */
+export const camadasQueRecebem = (camadas, recebe, editando = null) => camadas.filter(c => c.recebe === recebe && c.id !== editando)
+    .sort((a, b) => (b.recebeuEm || 0) - (a.recebeuEm || 0));
+
 export const faltaSalvar = (c) => !!c.semArquivo && c.tipo !== 'imagem' && !c.consulta && c.feicoes.length > 0;

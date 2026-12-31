@@ -1116,6 +1116,57 @@
     background: var(--ui-perigo);
 }
 
+/* Criar camada com a escolha da camada (pesquisa/camada-destino.js): o botão, a seta colada nele e o menu, abaixo da barra; o nome
+   longo corta com reticências (inteiro na dica) e, sem espaço ao lado do resumo, o botão desce para a linha de baixo */
+.rota-resultado:has(.camada-destino) {
+    flex-wrap: wrap;
+}
+
+.camada-destino {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.camada-destino > .rota-botao:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.camada-destino > .rota-botao:first-child:has(+ :not([hidden])) {
+    max-width: 230px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.camada-destino-seta {
+    flex: none;
+    padding: var(--ui-espaco-1) var(--ui-espaco-3);
+    border-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.camada-destino-seta[hidden] {
+    display: none;
+}
+
+.camada-destino-menu {
+    left: auto;
+    right: 0;
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.camada-destino-menu .pesquisa-menu-item > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* marca da coordenada (pesquisa/coordenada-modo.js): a ponta do ícone fica no ponto; o contorno a separa do mapa */
 .coordenada-marca .icone {
     display: block;

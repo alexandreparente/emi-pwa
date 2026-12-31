@@ -2,6 +2,7 @@ import { criarMensagem } from '#interface/componentes/govbr-ds-mod/mensagem/mens
 import { byId, criar } from '#interface/componentes/dom.js';
 import { textoCoordenada } from '#nucleo/geo/textos.js';
 import { CAMPOS_ROTA, feicaoDaRota, mensagemErro, mensagemSemRede, nomePerfil, perfisDasRedes, redesDaRota, sugestoesDeRota, textoDistancia, textoDuracao } from '../nucleo/rota-regras.js';
+import { criarCamadaDestino } from './camada-destino.js';
 import { itensDeCoordenada } from './coordenada-modo.js';
 import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
 
@@ -22,7 +23,8 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    (nucleo/rota-regras.js: redesDaRota), uma por vez até uma dar certo; desenha a rota, as marcas A e B e o tracejado até a via
  *    mais próxima.
  *  - ⇅ troca Origem e Destino (e recalcula, se já havia rota); trocar o perfil recalcula.
- *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada').
+ *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada'); as próximas, para a camada escolhida no botão
+ *    (pesquisa/camada-destino.js).
  * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/pesquisa-resultados.js) }.
  * Devolve: { abrir(textoDestino), fechar(), escolher(item), teclado(evento, campo) → true se tratou }.
  */
@@ -284,8 +286,8 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         mapa.enquadrar(b, { padding: [Math.max(24, barra.bottom - m.top + 16), Math.max(24, m.right - caixa.left + 16), 72, 24], maxZoom: 17 });
     }
 
-    byId('rota-camada').addEventListener('click', () => {
-        if (rota) bus.emit('criar-camada', { nome: 'Rotas', tipo: 'linha', campos: CAMPOS_ROTA, feicao: feicaoDaRota(rota, rota.perfil) });
+    criarCamadaDestino('rota-camada', 'Rotas', (para) => {
+        if (rota) bus.emit('criar-camada', { para, nome: 'Rotas', tipo: 'linha', campos: CAMPOS_ROTA, feicao: feicaoDaRota(rota, rota.perfil) });
     });
 
     return {

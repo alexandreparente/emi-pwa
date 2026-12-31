@@ -2,7 +2,7 @@ import { readVectorFile } from '#nucleo/vector/readers.js';
 import { separarPorTipo } from '#nucleo/vector/por-tipo.js';
 import { padraoValido } from '#nucleo/vector/estilo-camada.js';
 import { carregarGeopackage } from '#plataforma/catalogos/geopackage.js';
-import { CORES, COR_TRILHA, LIMITES_ESTILO, ROTULO_TIPO, camadaDaLeitura, colunaRotulo, colunasDe, estiloDe, estiloDoSimbolo, faltaSalvar, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, simboloDaCamada, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
+import { CORES, COR_TRILHA, LIMITES_ESTILO, ROTULO_TIPO, camadaDaLeitura, camadasQueRecebem, colunaRotulo, colunasDe, estiloDe, estiloDoSimbolo, faltaSalvar, nomeUnico, opcoesDoEstilo, propriedadesDe, sanearCampos, simboloDaCamada, tipoDasFeicoes } from '../nucleo/camadas-regras.js';
 import { trechosTrilha } from '../nucleo/exportar-regras.js';
 import { textoDistancia } from '#nucleo/geo/textos.js';
 import { tipoDaGeometria } from '../nucleo/geo/feicoes.js';
@@ -592,16 +592,19 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         bus.emit('feicao-atual', state.feicaoAtual);
     });
     /** Feição feita por outra seção (ex.: a rota, rota/): vai para a camada que o próprio aplicativo criou
-     *  para isso (c.recebe, que fica ao renomear), criada na primeira vez; uma camada do usuário com o mesmo nome não é tocada */
-    bus.on('criar-camada', ({ nome, tipo, campos = [], feicao }) => {
-        const c = state.camadas.find(x => x.recebe === nome && x.id !== state.editando), destino = c ? c.nome : nomeUnico(nome, state.camadas);
+     *  para isso (c.recebe, que fica ao renomear), criada na primeira vez; uma camada do usuário com o mesmo nome não é tocada.
+     *  `para`: o id de uma dessas camadas ou 'nova' (pesquisa/camada-destino.js); sem ele, a que recebeu por último */
+    bus.on('criar-camada', ({ nome, tipo, campos = [], feicao, para }) => {
+        const possiveis = camadasQueRecebem(state.camadas, nome, state.editando), recebeuEm = Date.now();
+        const c = para === 'nova' ? null : possiveis.find(x => x.id === para) || possiveis[0], destino = c ? c.nome : nomeUnico(nome, state.camadas);
         if (c) {
             c.feicoes = [...c.feicoes, feicao];
             c.campos = [...(c.campos || []), ...campos.filter(k => !(c.campos || []).some(x => x.nome === k.nome))];
             c.visivel = true;
             c.semArquivo = true;
+            c.recebeuEm = recebeuEm;
             mudou();
-        } else adicionar({ id: novoId(), nome: destino, recebe: nome, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
+        } else adicionar({ id: novoId(), nome: destino, recebe: nome, recebeuEm, tipo, origem: 'criada', visivel: true, cor: proximaCor(), campos: [...campos], feicoes: [feicao] }, false);
         notify(`${feicao.properties.nome || 'Feição'} adicionada à camada "${destino}".`, 'sucesso');
     });
     /** Camada feita de outra (centroides, buffer): "<origem> (<sufixo>)", nova a cada vez */
@@ -618,7 +621,7 @@ export function iniciarCamadas(mapa, guardadas, notify) {
         if (!c) return;
         const fs = (state.editando === c.id ? state.rascunho : c.feicoes).filter(f => f && f.geometry)
             .map(f => ({ type: 'Feature', geometry: JSON.parse(JSON.stringify(f.geometry)), properties: propriedadesDe(f) }));
-        const { id, nome, origem, consulta, feicoes, recebe, ...resto } = c;   // a cópia é do usuário: não recebe rotas nem coordenadas
+        const { id, nome, origem, consulta, feicoes, recebe, recebeuEm, ...resto } = c;   // a cópia é do usuário: não recebe rotas nem coordenadas
         const copia = JSON.parse(JSON.stringify(resto));
         const novo = nomeUnico(`${c.nome} (cópia)`, state.camadas);
         adicionar({ ...copia, id: novoId(), nome: novo, origem: 'criada', visivel: true, feicoes: fs }, false);

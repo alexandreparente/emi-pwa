@@ -1,0 +1,62 @@
+import { byId, criar } from '#interface/componentes/dom.js';
+import { iconeEl } from '#interface/componentes/govbr-ds-mod/icone/icone.js';
+import { camadasQueRecebem } from '../nucleo/camadas-regras.js';
+import { bus, state } from '../nucleo/aplicativo-estado.js';
+import { marcaCamada } from '../ui/marca-camada.js';
+
+/**
+ * Botão Criar camada da pesquisa (rota), com a escolha da camada:
+ *  - sem camada criada pelo aplicativo para isso: só "Criar camada";
+ *  - com alguma: "Adicionar a «nome»" (a que recebeu por último) e a seta ▾, que abre o menu com essas camadas e Nova camada. Escolher
+ *    no menu já grava nela, e ela passa a ser a do botão. As camadas do usuário não aparecem (nucleo/camadas-regras.js: camadasQueRecebem).
+ * Setas sobem e descem no menu; Esc e o toque fora fecham.
+ * Recebe: o id do botão (a seta é <id>-abrir e o menu, <id>-menu), o que a camada recebe ('Rotas' ou 'Coordenadas') e
+ * aoGravar(para), com o id da camada, 'nova' ou undefined (a primeira). Escuta: 'camadas', 'edicao'. Devolve: nada.
+ */
+export function criarCamadaDestino(id, recebe, aoGravar) {
+    const botao = byId(id), seta = byId(id + '-abrir'), menu = byId(id + '-menu'), dica = botao.title;
+    const camadas = () => camadasQueRecebem(state.camadas, recebe, state.editando);
+
+    function fechar() {
+        menu.hidden = true;
+        seta.setAttribute('aria-expanded', 'false');
+    }
+
+    function atualizar() {
+        const [atual] = camadas();
+        fechar();
+        seta.hidden = !atual;
+        botao.textContent = atual ? `Adicionar a «${atual.nome}»` : 'Criar camada';
+        botao.title = atual ? botao.textContent : dica;
+    }
+
+    function item(marca, nome, para, marcado) {
+        const b = criar('button', 'pesquisa-menu-item');
+        b.type = 'button';
+        b.title = nome;
+        b.setAttribute('role', para === 'nova' ? 'menuitem' : 'menuitemradio');
+        if (para !== 'nova') b.setAttribute('aria-checked', String(marcado));
+        b.append(marca, criar('span', '', nome));
+        b.addEventListener('click', () => { fechar(); aoGravar(para); botao.focus(); });
+        return b;
+    }
+
+    function abrir() {
+        menu.replaceChildren(...camadas().map((c, i) => item(marcaCamada(c.cor), c.nome, c.id, i === 0)), item(iconeEl('plus'), 'Nova camada', 'nova'));
+        menu.hidden = false;
+        seta.setAttribute('aria-expanded', 'true');
+        menu.firstElementChild.focus();
+    }
+
+    botao.addEventListener('click', () => aoGravar(camadas()[0]?.id));
+    seta.addEventListener('click', () => (menu.hidden ? abrir() : fechar()));
+    menu.addEventListener('keydown', (e) => {
+        const itens = [...menu.children], i = itens.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); itens[(i + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); seta.focus(); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && !seta.contains(e.target)) fechar(); }, true);
+    menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== seta) fechar(); });
+    ['camadas', 'edicao'].forEach(ev => bus.on(ev, atualizar));
+    atualizar();
+}

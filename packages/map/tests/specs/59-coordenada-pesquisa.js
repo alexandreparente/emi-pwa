@@ -1,4 +1,4 @@
-/* Barra de pesquisa, modo y,x: leitura da coordenada digitada (nucleo/coordenada-ler.js: graus decimais e graus, minutos e
+/* Barra de pesquisa, modo Lat, lon: leitura da coordenada digitada (nucleo/coordenada-ler.js: graus decimais e graus, minutos e
  * segundos, letras, sinal, ordem, casos que não são um par) e, no Chromium, a opção no seletor, a coordenada identificada na lista
  * ao digitar, no formato de Configurações > Unidades, o mapa centrado, a marca, Criar camada e a saída do modo. */
 const { afirmar, modulo } = require('../lib');
@@ -27,7 +27,7 @@ async function regras() {
 }
 
 module.exports = {
-    nome: 'Barra de pesquisa: y,x (formatos, ordem, coordenada identificada na lista, mapa centrado e marca)',
+    nome: 'Barra de pesquisa: Lat, lon (formatos, ordem, coordenada identificada na lista, mapa centrado e marca)',
     async run(ctx) {
         await regras();
         const { page, erros } = await abrirMapa(ctx, 1400, 850);
@@ -36,7 +36,7 @@ module.exports = {
         const marcas = () => page.$$eval('.coordenada-marca', els => els.length);
 
         await page.click('#pesquisa-modo');
-        afirmar.igual((await page.textContent('#pesquisa-menu-xy')).trim(), 'y,x', 'opção no seletor');
+        afirmar.igual((await page.textContent('#pesquisa-menu-xy')).trim(), 'Lat, lon', 'opção no seletor');
         await page.click('#pesquisa-menu-xy');
         afirmar.ok(await page.evaluate(() => document.activeElement.id === 'pesquisa-campo' && document.getElementById('pesquisa').dataset.modo === 'xy'), 'campo aberto, sem camada selecionada');
         await page.keyboard.type('-7,1');

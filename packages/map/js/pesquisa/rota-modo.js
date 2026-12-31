@@ -14,7 +14,7 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    foco vai ao Destino. Ao tocar num campo, a lista mostra as opções dele (nucleo/rota-regras.js: sugestoesDeRota): na Origem,
  *    Meu local, os endereços cadastrados (Configurações > Rotas) e Marcar no mapa; no Destino, os endereços e Marcar no
  *    mapa. Digitar filtra os endereços pelo nome; sem endereços, a lista oferece cadastrar.
- *  - Coordenada digitada na Origem ou no Destino, nos formatos do modo y,x (pesquisa/coordenada-modo.js): aparece identificada no
+ *  - Coordenada digitada na Origem ou no Destino, nos formatos do modo Lat, lon (pesquisa/coordenada-modo.js): aparece identificada no
  *    começo da lista e vale como ponto.
  *  - Marcar no mapa: o próximo toque no mapa vira o ponto (a ferramenta passa a 'pan', com Selecionar desligado, para as de desenho não pegarem o toque).
  *  - ↵ (e Enter no Destino) fica inativo até o Destino ter texto; sem um ponto escolhido, vale a coordenada identificada ou o primeiro endereço da lista.

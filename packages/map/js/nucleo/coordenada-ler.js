@@ -1,5 +1,5 @@
 /**
- * Coordenada geográfica digitada na barra de pesquisa (modo x,y), nos formatos de Configurações > Unidades:
+ * Coordenada geográfica digitada na barra de pesquisa (modo y,x), nos formatos de Configurações > Unidades:
  *   graus decimais:                 "-7,123456°, -34,567890°", "-7.123456 -34.56789", "7,123456 S; 34,56789 W"
  *   graus, minutos e segundos:      "7°07'24,44"S, 34°34'04,40"W", "-7°07'24" -34°34'04"", "7 07 24,44 S 34 34 04,40 W"
  * Vírgula ou ponto decimal; hemisfério por letra (N, S, E ou L, W ou O) ou pelo sinal; entre as duas, vírgula, ponto e vírgula ou espaço.

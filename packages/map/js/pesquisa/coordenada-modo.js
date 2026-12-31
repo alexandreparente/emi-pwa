@@ -4,7 +4,7 @@ import { byId } from '#interface/componentes/dom.js';
 import { bus, state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Modo x,y da barra de pesquisa (pesquisa/pesquisa-barra.js liga e desliga): ao digitar, a lista mostra a coordenada
+ * Modo y,x da barra de pesquisa (pesquisa/pesquisa-barra.js liga e desliga): ao digitar, a lista mostra a coordenada
  * identificada (nucleo/coordenada-ler.js), escrita no formato e com as casas de Configurações > Unidades, e como ela foi lida.
  * Escolher centra o mapa no ponto, põe uma marca nele e mostra, abaixo do campo, a coordenada e Criar camada, que guarda o
  * ponto na camada de pontos "Coordenadas" (bus 'criar-camada', como a rota). A marca e o botão saem ao mudar o texto, limpar ou deixar o modo.

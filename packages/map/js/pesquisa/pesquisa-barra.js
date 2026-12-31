@@ -16,7 +16,7 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas), em quatro
  * estados (data-modo em #pesquisa):
  *  - inicio: [🔍▾] [nome da camada selecionada] (com a marca dela: ui/marca-camada.js). O seletor 🔍▾ abre o menu dos
- *    modos (Buscar na camada, o padrão; x,y; Traçar rota). Tocar no nome entra em Buscar na camada.
+ *    modos (Buscar na camada, o padrão; y,x; Traçar rota). Tocar no nome entra em Buscar na camada.
  *  - busca: [🔍▾] [campo "Pesquisar em <camada>"] [↵] [×]. A pesquisa vale só na camada selecionada, em todas as colunas
  *    (nucleo/pesquisa-regras.js; na camada em edição, como está no desenho); os resultados aparecem ao digitar, na lista abaixo da
  *    barra (pesquisa/pesquisa-resultados.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
@@ -31,7 +31,7 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  *  - xy: [marca▾] [campo da coordenada] [↵] [×]. A lista mostra a coordenada identificada ao digitar; Enter ou ↵ vão a ela
  *    (pesquisa/coordenada-modo.js).
  * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
- * da imagem ou da trilha); x,y e Traçar rota valem sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
+ * da imagem ou da trilha); y,x e Traçar rota valem sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
  * Esc volta ao início (no modo rota, com a lista de sugestões aberta, primeiro fecha a lista).
  * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa (mapa/mapa-ol.js), a posição do GPS (gps/posicao.js) e notify.
  * Devolve: nada.
@@ -190,7 +190,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         lista.esconder();
     }
 
-    /** ↵ e Enter no modo x,y: a leitura marcada na lista ou a primeira */
+    /** ↵ e Enter no modo y,x: a leitura marcada na lista ou a primeira */
     function irACoordenada() {
         const it = lista.escolhido() || lista.itens()[0];
         if (it) coordenada.escolher(it);

@@ -5,25 +5,24 @@ const { afirmar, modulo } = require('../lib');
 const { abrirMapa } = require('./01-carga');
 
 async function regras() {
-    const { lerCoordenadas } = await modulo('js/nucleo/coordenada-ler.js');
+    const { lerLatLon } = await modulo('js/nucleo/coordenada-ler.js');
     const { textoCoordenada } = await modulo('base/nucleo/geo/textos.js');
-    const ler = (t) => lerCoordenadas(t).map(c => `${c.lat.toFixed(4)} ${c.lon.toFixed(4)} ${c.formato} ${c.ordem}`);
-    const dec = ['-7.1235 -34.5679 decimal latlon'], gms = ['-7.1235 -34.5679 gms latlon'];
+    const ler = (t) => { const c = lerLatLon(t); return c && `${c.lat.toFixed(4)} ${c.lon.toFixed(4)} ${c.formato}`; };
+    const dec = '-7.1235 -34.5679 decimal', gms = '-7.1235 -34.5679 gms';
     for (const t of ['-7,123456°, -34,567890°', '-7.123456, -34.567890', '-7.123456,-34.567890', '-7,123456,-34,567890', '-7,123456 -34,567890', '-7,123456; -34,567890',
         '7,123456 S 34,567890 W', '7,123456°s, 34,567890°o', '−7,123456 −34,567890']) afirmar.igual(ler(t), dec, 'decimal: ' + t);
     for (const t of ['7°07\'24,44"S, 34°34\'04,40"W', '7°07′24.44″S 34°34′04.40″O', '7º07\'24,44\'\'S34º34\'04,40\'\'W', '-7°07\'24,44" -34°34\'04,40"', '7 07 24,44 S 34 34 04,40 W', '-7 07 24,44 -34 34 04,40'])
         afirmar.igual(ler(t), gms, 'graus, minutos e segundos: ' + t);
     // o que o aplicativo escreve, nos dois formatos, ele lê de volta
     for (const formato of ['decimal', 'gms']) for (const [lat, lon] of [[-7.123456, -34.56789], [2.5, -60.25], [48.8584, 2.2945]]) {
-        const c = lerCoordenadas(textoCoordenada(lat, lon, formato))[0];
+        const c = lerLatLon(textoCoordenada(lat, lon, formato));
         afirmar.ok(Math.abs(c.lat - lat) < 1e-5 && Math.abs(c.lon - lon) < 1e-5, `ida e volta em ${formato}: ${lat} ${lon}`);
     }
-    afirmar.igual(ler('34,567890 W 7,123456 S'), ['-7.1235 -34.5679 decimal lonlat'], 'a letra decide a ordem');
-    afirmar.igual(ler('34,567890 W 7,123456'), ['7.1235 -34.5679 decimal lonlat'], 'uma letra só já decide');
-    afirmar.igual(ler('-34,567890 -7,123456'), ['-7.1235 -34.5679 decimal lonlat'], 'sem letra: a ordem que cai no Brasil');
-    afirmar.igual(ler('48,8584 2,2945'), ['48.8584 2.2945 decimal latlon', '2.2945 48.8584 decimal lonlat'], 'fora do Brasil: as duas, a latitude primeiro');
-    afirmar.igual(ler('-120,5 45'), ['45.0000 -120.5000 decimal lonlat'], 'latitude só até 90°');
-    for (const t of ['', '-7', '-7,115', '7°07\'24"S', 'Casa', '-7 S 34 S', '-7 N -34 W', '7°60\'00"S 34°00\'00"W', '95 200', '290123 9212345']) afirmar.igual(ler(t), [], 'não é um par válido: ' + t);
+    // a ordem é sempre latitude, longitude, também quando a outra cairia no Brasil
+    afirmar.igual(ler('-34,567890 -7,123456'), '-34.5679 -7.1235 decimal', 'sem letra: a primeira é a latitude');
+    afirmar.igual(ler('7,123456 S 34,567890'), '-7.1235 34.5679 decimal', 'uma letra só, na latitude');
+    for (const t of ['34,567890 W 7,123456 S', '34,567890 W 7,123456', '34,567890 7,123456 S', '34°34\'04,40"W 7°07\'24,44"S', '-120,5 45']) afirmar.igual(ler(t), null, 'longitude primeiro não é aceita: ' + t);
+    for (const t of ['', '-7', '-7,115', '7°07\'24"S', 'Casa', '-7 S 34 S', '-7 N -34 W', '7°60\'00"S 34°00\'00"W', '95 200', '290123 9212345']) afirmar.igual(ler(t), null, 'não é um par válido: ' + t);
 }
 
 module.exports = {
@@ -42,9 +41,12 @@ module.exports = {
         await page.keyboard.type('-7,1');
         await page.waitForSelector('#pesquisa-resultados:not([hidden]) .pesquisa-resumo');
         afirmar.igual(await itens(), [], 'incompleta: só a orientação');
+        await page.fill('#pesquisa-campo', '34,5 W 7,1 S');
+        await page.waitForTimeout(300);
+        afirmar.ok((await itens()).length === 0 && /a latitude e depois a longitude/.test(await page.textContent('#pesquisa-resultados')), 'longitude primeiro, com letras: só a orientação');
         await page.fill('#pesquisa-campo', '7°07\'24,44"S 34°34\'04,40"W');
         await espera(1);
-        afirmar.igual(await itens(), [['-7,123456°, -34,567889°', 'Lida como latitude, longitude']], 'identificada, no formato das Configurações');
+        afirmar.igual(await itens(), [['-7,123456°, -34,567889°', 'Latitude, longitude']], 'identificada, no formato das Configurações');
         await page.keyboard.press('Enter');
         await page.waitForSelector('.coordenada-marca');
         // a ponta da marca fica no ponto, no centro do mapa
@@ -63,11 +65,11 @@ module.exports = {
 
         await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.coordenadas = 'gms'; });
         await page.fill('#pesquisa-campo', '48.8584, 2.2945');
-        await espera(2);
-        afirmar.igual((await itens())[0], ['48°51\'30,24"N, 2°17\'40,20"E', 'Lida como latitude, longitude'], 'formato gms; duas leituras');
+        await page.waitForFunction(() => /^48/.test(document.querySelector('#pesquisa-resultados .pesquisa-item-nome')?.textContent));   // a lista do texto anterior reabre no foco
+        afirmar.igual(await itens(), [['48°51\'30,24"N, 2°17\'40,20"E', 'Latitude, longitude']], 'formato gms; uma leitura só');
         afirmar.ok(await marcas() === 0 && await page.isHidden('#coordenada-camada'), 'mudar o texto tira a marca e o botão');
         await page.click('#pesquisa-ir');
-        afirmar.igual(await marcas(), 1, '↵ vai à primeira');
+        afirmar.igual(await marcas(), 1, '↵ vai a ela');
         await page.click('#pesquisa-limpar');
         afirmar.igual([await marcas(), await page.inputValue('#pesquisa-campo')], [0, ''], '× limpa o texto e a marca');
         // Enter logo depois de digitar vale para o texto novo

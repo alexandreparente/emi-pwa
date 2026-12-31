@@ -3,15 +3,11 @@
  *   graus decimais:                 "-7,123456°, -34,567890°", "-7.123456 -34.56789", "7,123456 S; 34,56789 W"
  *   graus, minutos e segundos:      "7°07'24,44"S, 34°34'04,40"W", "-7°07'24" -34°34'04"", "7 07 24,44 S 34 34 04,40 W"
  * Vírgula ou ponto decimal; hemisfério por letra (N, S, E ou L, W ou O) ou pelo sinal; entre as duas, vírgula, ponto e vírgula ou espaço.
- *   lerCoordenadas(texto) → [{ lat, lon, formato: 'decimal' | 'gms', ordem: 'latlon' | 'lonlat' }], a mais provável primeiro
- * Ordem: a letra decide. Sem letra, valem as leituras possíveis (latitude até 90°); se só uma delas cai no Brasil, fica só ela;
- * senão, ficam as duas, com a latitude primeiro, como o aplicativo escreve.
- * "-7,115" (uma vírgula só, sem espaço nem sinal depois) é um número decimal, não um par: devolve [].
+ *   lerLatLon(texto) → { lat, lon, formato: 'decimal' | 'gms' }, ou null
+ * Ordem: sempre latitude, longitude. A letra que diz o contrário ("34 W 7 S") e a latitude acima de 90° não são aceitas.
+ * "-7,115" (uma vírgula só, sem espaço nem sinal depois) é um número decimal, não um par: devolve null.
  * Função pura.
  */
-const BRASIL = { sul: -34, norte: 5.5, oeste: -74, leste: -28 };
-const noBrasil = (c) => c.lat >= BRASIL.sul && c.lat <= BRASIL.norte && c.lon >= BRASIL.oeste && c.lon <= BRASIL.leste;
-
 const LETRA = '\\s*([NSELWO])?', SEPARADOR = '(?:\\s*[;,]\\s*|\\s+)';
 const DECIMAL = '([+-]?)(\\d{1,3}(?:[.,]\\d+)?)()()\\s*°?' + LETRA;
 const SIMBOLOS = '([+-]?)(\\d{1,3})\\s*°\\s*(\\d{1,2})\\s*\'\\s*(?:(\\d{1,2}(?:[.,]\\d+)?)\\s*")?' + LETRA;
@@ -33,22 +29,15 @@ function angulo([sinal, graus, minutos, segundos, letra]) {
     return { valor: valor && (negativa || sinal === '-') ? -valor : valor, eixo: letra ? ('NS'.includes(letra) ? 'lat' : 'lon') : null };
 }
 
-export function lerCoordenadas(texto) {
+export function lerLatLon(texto) {
     const t = limpar(texto);
-    if (/^[+-]?\d+,\d+$/.test(t)) return [];
+    if (/^[+-]?\d+,\d+$/.test(t)) return null;
     for (const [formato, regra] of FORMATOS) {
         const p = regra.exec(t);
         if (!p) continue;
         const a = angulo(p.slice(1, 6)), b = angulo(p.slice(6, 11));
-        if (!a || !b || (a.eixo && a.eixo === b.eixo)) return [];
-        const leituras = [{ lat: a.valor, lon: b.valor, formato, ordem: 'latlon' }, { lat: b.valor, lon: a.valor, formato, ordem: 'lonlat' }]
-            .filter(c => Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180);
-        if (a.eixo || b.eixo) {
-            const ordem = a.eixo === 'lat' || b.eixo === 'lon' ? 'latlon' : 'lonlat';
-            return leituras.filter(c => c.ordem === ordem);
-        }
-        const aqui = leituras.filter(noBrasil);
-        return aqui.length === 1 ? aqui : leituras;
+        if (!a || !b || a.eixo === 'lon' || b.eixo === 'lat' || Math.abs(a.valor) > 90 || Math.abs(b.valor) > 180) return null;
+        return { lat: a.valor, lon: b.valor, formato };
     }
-    return [];
+    return null;
 }

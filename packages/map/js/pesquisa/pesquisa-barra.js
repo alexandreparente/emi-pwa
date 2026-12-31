@@ -190,7 +190,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         lista.esconder();
     }
 
-    /** ↵ e Enter no modo Lat, lon: a leitura marcada na lista ou a primeira */
+    /** ↵ e Enter no modo Lat, lon: a coordenada identificada na lista */
     function irACoordenada() {
         const it = lista.escolhido() || lista.itens()[0];
         if (it) coordenada.escolher(it);

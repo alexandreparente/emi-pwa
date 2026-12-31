@@ -182,6 +182,8 @@ module.exports = {
         afirmar.igual(await botao(), 'Adicionar a Rotas', 'o botão diz a camada');
         await page.click('#rota-camada-abrir');
         afirmar.igual(await itens(), ['Rotas *', 'Nova camada'], 'menu: só a camada criada pelo aplicativo (a "Teste", de linhas, fica fora)');
+        const folga = await page.evaluate(() => { const g = document.getElementById('rota-camada').parentElement.getBoundingClientRect(), m = document.getElementById('rota-camada-menu').getBoundingClientRect(); return [m.top - g.bottom, m.left - g.left, m.right - g.right].map(v => Math.abs(v)); });
+        afirmar.ok(folga.every(v => v < 1), 'lista encostada no botão, com a largura dele: ' + folga);
         await page.keyboard.press('Escape');
         afirmar.ok(await page.isHidden('#rota-camada-menu') && await page.isVisible('#rota-resultado'), 'Esc fecha só o menu');
         await page.click('#rota-camada-abrir');

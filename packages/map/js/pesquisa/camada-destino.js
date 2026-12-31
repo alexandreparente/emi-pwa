@@ -9,7 +9,7 @@ import { marcaCamada } from '../ui/marca-camada.js';
  *  - sem camada criada pelo aplicativo para isso: só "Criar camada";
  *  - com alguma: "Adicionar a nome" (a que recebeu por último) e a seta ▾, que abre o menu com essas camadas e Nova camada. Escolher
  *    no menu já grava nela, e ela passa a ser a do botão. As camadas do usuário não aparecem (nucleo/camadas-regras.js: camadasQueRecebem).
- * Setas sobem e descem no menu; Esc e o toque fora fecham.
+ * A lista abre encostada no botão, com a largura dele (padrão Dropdown do GovBR-DS). Setas sobem e descem no menu; Esc e o toque fora fecham.
  * Recebe: o id do botão (a seta é <id>-abrir e o menu, <id>-menu), o que a camada recebe ('Rotas' ou 'Coordenadas') e
  * aoGravar(para), com o id da camada, 'nova' ou undefined (a primeira). Escuta: 'camadas', 'edicao'. Devolve: nada.
  */

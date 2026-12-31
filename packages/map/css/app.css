@@ -1116,13 +1116,15 @@
     background: var(--ui-perigo);
 }
 
-/* Criar camada com a escolha da camada (pesquisa/camada-destino.js): o botão, a seta colada nele e o menu, abaixo da barra; o nome
+/* Criar camada com a escolha da camada (pesquisa/camada-destino.js): o botão, a seta colada nele e a lista, encostada embaixo dos dois e
+   com a largura deles (padrão Dropdown do GovBR-DS e o br-select: junto ao acionador, sem cantos, a escolhida em azul); o nome
    longo corta com reticências (inteiro na dica) e, sem espaço ao lado do resumo, o botão desce para a linha de baixo */
 .rota-resultado:has(.camada-destino) {
     flex-wrap: wrap;
 }
 
 .camada-destino {
+    position: relative;
     display: flex;
     max-width: 100%;
     min-width: 0;
@@ -1152,13 +1154,31 @@
     display: none;
 }
 
+.camada-destino-seta[aria-expanded="true"] {
+    background-image: linear-gradient(var(--ui-pressionado), var(--ui-pressionado));
+}
+
 .camada-destino-menu {
-    left: auto;
-    right: 0;
+    top: 100%;
     box-sizing: border-box;
-    max-width: 100%;
+    width: 100%;
+    min-width: 0;
     max-height: 240px;
+    padding: 0;
+    border-radius: 0;
     overflow-y: auto;
+}
+
+.camada-destino-menu .pesquisa-menu-item {
+    gap: var(--ui-espaco-3);
+}
+
+.camada-destino-menu .pesquisa-menu-item:not(:last-child) {
+    border-bottom: 1px solid var(--ui-borda-suave);
+}
+
+.camada-destino-menu .camada-marca {
+    margin-right: 0;
 }
 
 .camada-destino-menu .pesquisa-menu-item > span:last-child {

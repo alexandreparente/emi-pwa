@@ -7,7 +7,7 @@ import { marcaCamada } from '../ui/marca-camada.js';
 /**
  * Botão Criar camada da pesquisa (rota e Lat, lon), com a escolha da camada:
  *  - sem camada criada pelo aplicativo para isso: só "Criar camada";
- *  - com alguma: "Adicionar a «nome»" (a que recebeu por último) e a seta ▾, que abre o menu com essas camadas e Nova camada. Escolher
+ *  - com alguma: "Adicionar a nome" (a que recebeu por último) e a seta ▾, que abre o menu com essas camadas e Nova camada. Escolher
  *    no menu já grava nela, e ela passa a ser a do botão. As camadas do usuário não aparecem (nucleo/camadas-regras.js: camadasQueRecebem).
  * Setas sobem e descem no menu; Esc e o toque fora fecham.
  * Recebe: o id do botão (a seta é <id>-abrir e o menu, <id>-menu), o que a camada recebe ('Rotas' ou 'Coordenadas') e
@@ -26,7 +26,7 @@ export function criarCamadaDestino(id, recebe, aoGravar) {
         const [atual] = camadas();
         fechar();
         seta.hidden = !atual;
-        botao.textContent = atual ? `Adicionar a «${atual.nome}»` : 'Criar camada';
+        botao.textContent = atual ? `Adicionar a ${atual.nome}` : 'Criar camada';
         botao.title = atual ? botao.textContent : dica;
     }
 

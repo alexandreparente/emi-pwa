@@ -67,10 +67,14 @@ module.exports = {
         afirmar.igual(await page.textContent('#coordenada-camada'), 'Adicionar a Coordenadas', 'o botão diz a camada');
         await page.click('#coordenada-camada-abrir');
         await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Nova camada")');
-        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:1'], 'Adicionar a Coordenadas (2)'], 'Nova camada já com o ponto, e vira a do botão');
+        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas:1'], 'Criar camada'], 'Nova camada só muda o destino: nada é gravado');
+        await page.click('#coordenada-camada');
+        afirmar.igual(await pontos(), ['Coordenadas (2):1', 'Coordenadas:1'], 'o botão cria a camada já com o ponto');
         await page.click('#coordenada-camada-abrir');
         await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Coordenadas") >> nth=1');
-        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:2'], 'Adicionar a Coordenadas'], 'escolher a outra grava nela');
+        afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:1'], 'Adicionar a Coordenadas'], 'escolher a outra só muda o destino');
+        await page.click('#coordenada-camada');
+        afirmar.igual(await pontos(), ['Coordenadas (2):1', 'Coordenadas:2'], 'o botão grava na escolhida');
 
         await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.coordenadas = 'gms'; });
         await page.fill('#pesquisa-campo', '48.8584, 2.2945');

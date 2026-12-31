@@ -11,7 +11,8 @@ import { marcaCamada } from '../ui/marca-camada.js';
  *    no menu só muda o destino e o texto do botão (com Nova camada, "Criar camada"); quem grava é o botão. As camadas do usuário não aparecem (nucleo/camadas-regras.js: camadasQueRecebem).
  * A lista abre encostada no botão, com a largura dele (padrão Dropdown do GovBR-DS). Setas sobem e descem no menu; Esc e o toque fora fecham.
  * Recebe: o id do botão (a seta é <id>-abrir e o menu, <id>-menu), o que a camada recebe ('Rotas' ou 'Coordenadas') e
- * aoGravar(para), com o id da camada ou 'nova'. Escuta: 'camadas', 'edicao'. Devolve: nada.
+ * aoGravar(para), com o id da camada ou 'nova'. Escuta: 'camadas', 'edicao'.
+ * Depois de gravar, o botão some, para não repetir o item sem querer. Devolve: { mostrar() }, para o próximo item.
  */
 export function criarCamadaDestino(id, recebe, aoGravar) {
     const botao = byId(id), seta = byId(id + '-abrir'), menu = byId(id + '-menu'), dica = botao.title;
@@ -56,6 +57,8 @@ export function criarCamadaDestino(id, recebe, aoGravar) {
     botao.addEventListener('click', () => {
         const para = destino()?.id || 'nova';
         escolhida = null;   // a que recebe agora passa a ser a do botão
+        botao.parentElement.hidden = true;
+        byId('pesquisa-modo').focus();
         aoGravar(para);
     });
     seta.addEventListener('click', () => (menu.hidden ? abrir() : fechar()));
@@ -68,4 +71,5 @@ export function criarCamadaDestino(id, recebe, aoGravar) {
     menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== seta) fechar(); });
     ['camadas', 'edicao'].forEach(ev => bus.on(ev, atualizar));
     atualizar();
+    return { mostrar() { botao.parentElement.hidden = false; } };
 }

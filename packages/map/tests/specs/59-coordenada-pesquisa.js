@@ -64,17 +64,23 @@ module.exports = {
         afirmar.igual(camada, { tipo: 'ponto', n: 1, nome: '-7,123456°, -34,567889°', xy: ['-34.567889', '-7.123456'] }, 'camada Coordenadas com o ponto');
         // o botão passa a dizer a camada; o menu oferece as criadas pelo aplicativo e Nova camada
         const pontos = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.filter(c => c.recebe === 'Coordenadas').map(c => `${c.nome}:${c.feicoes.length}`).sort());
+        // depois de gravar, o diálogo fecha (a marca e o texto ficam); Enter o abre de novo
+        const deNovo = async () => { await page.focus('#pesquisa-campo'); await page.keyboard.press('Enter'); await page.waitForSelector('#coordenada-camada:visible'); };
+        afirmar.ok(await page.isHidden('#coordenada-detalhe') && await marcas() === 1 && await page.isHidden('#pesquisa-resultados'), 'gravado: o diálogo fecha, a marca fica');
+        await deNovo();
         afirmar.igual(await page.textContent('#coordenada-camada'), 'Adicionar a Coordenadas', 'o botão diz a camada');
         await page.click('#coordenada-camada-abrir');
         await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Nova camada")');
         afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas:1'], 'Criar camada'], 'Nova camada só muda o destino: nada é gravado');
         await page.click('#coordenada-camada');
         afirmar.igual(await pontos(), ['Coordenadas (2):1', 'Coordenadas:1'], 'o botão cria a camada já com o ponto');
+        await deNovo();
         await page.click('#coordenada-camada-abrir');
         await page.click('#coordenada-camada-menu .pesquisa-menu-item:has-text("Coordenadas") >> nth=1');
         afirmar.igual([await pontos(), await page.textContent('#coordenada-camada')], [['Coordenadas (2):1', 'Coordenadas:1'], 'Adicionar a Coordenadas'], 'escolher a outra só muda o destino');
         await page.click('#coordenada-camada');
         afirmar.igual(await pontos(), ['Coordenadas (2):1', 'Coordenadas:2'], 'o botão grava na escolhida');
+        afirmar.ok(await page.isHidden('#coordenada-detalhe'), 'fecha de novo');
 
         await page.evaluate(async () => { (await import('./js/nucleo/aplicativo-estado.js')).state.preferencias.coordenadas = 'gms'; });
         await page.fill('#pesquisa-campo', '48.8584, 2.2945');

@@ -24,7 +24,8 @@ import { bus, definirFerramenta, state } from '../nucleo/aplicativo-estado.js';
  *    mais próxima.
  *  - ⇅ troca Origem e Destino (e recalcula, se já havia rota); trocar o perfil recalcula.
  *  - Criar camada: a rota vai para a camada de linhas "Rotas" (bus 'criar-camada'); as próximas, para a camada escolhida no botão
- *    (pesquisa/camada-destino.js).
+ *    (pesquisa/camada-destino.js). Depois de gravar, o botão some e a rota, a distância e o tempo ficam;
+ *    calcular de novo (↵ no Destino) o traz de volta.
  * Recebe: { mapa, posicao (gps/posicao.js), motor (pesquisa/redes.js), lista (pesquisa/pesquisa-resultados.js) }.
  * Devolve: { abrir(textoDestino), fechar(), escolher(item), teclado(evento, campo) → true se tratou }.
  */
@@ -272,6 +273,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         if (rota) {
             resumo.textContent = `${textoDistancia(rota.distanceMeters)} · ${textoDuracao(rota.durationSeconds)} (${nomePerfil(perfil).toLowerCase()})`;
             mostrarStatus('');
+            destino.mostrar();
             enquadrar();
         } else mostrarStatus(mensagemErro(falha && falha.codigo, falha && falha.message), { erro: true });
         resultado.hidden = !rota;
@@ -286,7 +288,7 @@ export function criarModoRota({ mapa, posicao, motor, lista }) {
         mapa.enquadrar(b, { padding: [Math.max(24, barra.bottom - m.top + 16), Math.max(24, m.right - caixa.left + 16), 72, 24], maxZoom: 17 });
     }
 
-    criarCamadaDestino('rota-camada', 'Rotas', (para) => {
+    const destino = criarCamadaDestino('rota-camada', 'Rotas', (para) => {
         if (rota) bus.emit('criar-camada', { para, nome: 'Rotas', tipo: 'linha', campos: CAMPOS_ROTA, feicao: feicaoDaRota(rota, rota.perfil) });
     });
 

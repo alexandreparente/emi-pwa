@@ -179,6 +179,11 @@ module.exports = {
         const rotas = () => page.evaluate(async () => (await import('./js/nucleo/aplicativo-estado.js')).state.camadas.filter(c => c.recebe === 'Rotas').map(c => `${c.nome}:${c.feicoes.length}`).sort());
         const itens = () => page.$$eval('#rota-camada-menu:not([hidden]) .pesquisa-menu-item', els => els.map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? ' *' : '')));
         const botao = () => page.textContent('#rota-camada');
+        // depois de gravar, só o botão some; traçar de novo o traz de volta
+        const deNovo = async () => { await page.click('#rota-ir'); await page.waitForSelector('#rota-camada:visible', { timeout: 15000 }); };
+        const fechado = async () => await page.isHidden('#rota-camada') && await page.isVisible('#rota-resumo') && await page.evaluate(() => __formas('rota').length > 0);
+        afirmar.ok(await fechado(), 'gravada: o botão some; a rota, a distância e o tempo ficam');
+        await deNovo();
         afirmar.igual(await botao(), 'Adicionar a Rotas', 'o botão diz a camada');
         await page.click('#rota-camada-abrir');
         afirmar.igual(await itens(), ['Rotas *', 'Nova camada'], 'menu: só a camada criada pelo aplicativo (a "Teste", de linhas, fica fora)');
@@ -191,6 +196,7 @@ module.exports = {
         afirmar.igual([await rotas(), await botao()], [['Rotas:1'], 'Criar camada'], 'Nova camada só muda o destino: nada é gravado');
         await page.click('#rota-camada');
         afirmar.igual([await rotas(), await botao()], [['Rotas (2):1', 'Rotas:1'], 'Adicionar a Rotas (2)'], 'o botão cria a camada já com a rota, e ela vira a do botão');
+        await deNovo();
         await page.click('#rota-camada-abrir');
         afirmar.igual(await itens(), ['Rotas (2) *', 'Rotas', 'Nova camada'], 'menu com as duas');
         await page.keyboard.press('ArrowDown');
@@ -198,6 +204,7 @@ module.exports = {
         afirmar.igual([await rotas(), await botao()], [['Rotas (2):1', 'Rotas:1'], 'Adicionar a Rotas'], 'escolher outra só muda o destino');
         await page.click('#rota-camada');
         afirmar.igual(await rotas(), ['Rotas (2):1', 'Rotas:2'], 'o botão grava na escolhida');
+        afirmar.ok(await fechado(), 'o botão some de novo');
         await page.click('#pesquisa-limpar');
 
         // busca na camada → rota: o texto vai para o Destino

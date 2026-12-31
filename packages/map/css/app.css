@@ -1116,6 +1116,19 @@
     background: var(--ui-perigo);
 }
 
+/* marca da coordenada (pesquisa/coordenada-modo.js): a ponta do ícone fica no ponto; o contorno a separa do mapa */
+.coordenada-marca .icone {
+    display: block;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -100%);
+}
+
+.coordenada-marca {
+    color: var(--ui-perigo);
+    filter: drop-shadow(0 0 1px var(--ui-superficie)) drop-shadow(0 0 1px var(--ui-superficie));
+}
+
 /* edição, nas ferramentas que esperam o toque numa feição (Mesclar, Separar, Separar sobrepostas, Excluir vértice;
    edicao/edicao-camada.js): a mão de apontar no lugar da mão de mover o mapa; arrastando, a mão fechada */
 .mapa.escolher-feicao:not(:active) {

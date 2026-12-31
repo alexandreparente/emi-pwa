@@ -9,13 +9,14 @@ import { marcaCamada } from '../ui/marca-camada.js';
 import { criarLista } from './pesquisa-resultados.js';
 import { criarMotor } from './redes.js';
 import { criarModoRota } from './rota-modo.js';
+import { criarModoCoordenada } from './coordenada-modo.js';
 import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-estado.js';
 
 /**
- * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas), em três
+ * Barra de pesquisa no topo do mapa (entre o ☰ e a barra de zoom; na tela pequena, até a caixa de ferramentas), em quatro
  * estados (data-modo em #pesquisa):
  *  - inicio: [🔍▾] [nome da camada selecionada] (com a marca dela: ui/marca-camada.js). O seletor 🔍▾ abre o menu dos
- *    modos (Buscar na camada, o padrão; Traçar rota). Tocar no nome entra em Buscar na camada.
+ *    modos (Buscar na camada, o padrão; x,y; Traçar rota). Tocar no nome entra em Buscar na camada.
  *  - busca: [🔍▾] [campo "Pesquisar em <camada>"] [↵] [×]. A pesquisa vale só na camada selecionada, em todas as colunas
  *    (nucleo/pesquisa-regras.js; na camada em edição, como está no desenho); os resultados aparecem ao digitar, na lista abaixo da
  *    barra (pesquisa/pesquisa-resultados.js). ↵ e Enter pesquisam (Enter, com a lista aberta, escolhe o resultado marcado ou o primeiro).
@@ -27,8 +28,10 @@ import { bus, camadaPorId, camadaVetorial, state } from '../nucleo/aplicativo-es
  *    na camada (bus 'mostrar-feicao-consulta'), que o lê de novo ao mover o mapa até ele.
  *  - rota: [↱▾] Origem e Destino (pesquisa/rota-modo.js); × volta ao início. Trocar de Buscar para Traçar rota leva o texto
  *    digitado para o Destino, com a Origem em Meu local.
+ *  - xy: [marca▾] [campo da coordenada] [↵] [×]. A lista mostra a coordenada identificada ao digitar; Enter ou ↵ vão a ela
+ *    (pesquisa/coordenada-modo.js).
  * Sem camada vetorial selecionada, Buscar na camada fica inativo no menu (o nome diz "Nenhuma camada selecionada" ou o nome
- * da imagem ou da trilha); Traçar rota vale sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
+ * da imagem ou da trilha); x,y e Traçar rota valem sempre. O motor de rotas e as redes de ruas ficam em pesquisa/redes.js.
  * Esc volta ao início (no modo rota, com a lista de sugestões aberta, primeiro fecha a lista).
  * Escuta: 'selecionada', 'camadas', 'edicao'. Recebe: o mapa (mapa/mapa-ol.js), a posição do GPS (gps/posicao.js) e notify.
  * Devolve: nada.
@@ -39,12 +42,13 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     const barra = byId('pesquisa'), bModo = byId('pesquisa-modo'), iconeModo = byId('pesquisa-modo-icone'), menu = byId('pesquisa-menu');
     const nome = byId('pesquisa-nome'), campo = byId('pesquisa-campo'), bIr = byId('pesquisa-ir'), limpar = byId('pesquisa-limpar');
     const inOrigem = byId('rota-origem'), linhaDestino = byId('rota-linha-destino'), bInverter = byId('rota-inverter');
-    const itemBusca = byId('pesquisa-menu-busca'), itemRota = byId('pesquisa-menu-rota');
+    const itemBusca = byId('pesquisa-menu-busca'), itemXy = byId('pesquisa-menu-xy'), itemRota = byId('pesquisa-menu-rota');
     let modo = 'inicio', espera = 0;
 
-    const lista = criarLista(byId('pesquisa-resultados'), (it) => (it.qual ? rota.escolher(it) : escolher(it)));
+    const lista = criarLista(byId('pesquisa-resultados'), (it) => (it.qual ? rota.escolher(it) : modo === 'xy' ? coordenada.escolher(it) : escolher(it)));
     const motor = criarMotor(mapa, notify);
     const rota = criarModoRota({ mapa, posicao, motor, lista });
+    const coordenada = criarModoCoordenada({ mapa, lista });
 
     const camada = () => camadaVetorial(state.selecionada);
     const feicoesDe = (c) => (state.editando === c.id ? state.rascunho : c.feicoes);
@@ -72,24 +76,31 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         fecharMenu();
         lista.esconder();
         if (antes === 'rota' && novo !== 'rota') rota.fechar();
-        const busca = novo === 'busca', emRota = novo === 'rota';
+        coordenada.limpar();
+        if (antes !== novo) campo.value = '';
+        const busca = novo === 'busca', emXy = novo === 'xy', emRota = novo === 'rota';
         nome.hidden = novo !== 'inicio';
-        campo.hidden = !busca;
-        bIr.hidden = !busca;
+        campo.hidden = bIr.hidden = !busca && !emXy;
         inOrigem.hidden = bInverter.hidden = linhaDestino.hidden = !emRota;
         limpar.hidden = novo === 'inicio';
         limpar.setAttribute('aria-label', emRota ? 'Fechar a rota' : 'Limpar a pesquisa');
         limpar.title = emRota ? 'Fechar a rota' : 'Limpar';
-        iconeModo.className = 'icone ' + (emRota ? 'icone-virar' : 'icone-magnifying-glass');
-        itemBusca.setAttribute('aria-checked', String(!emRota));
+        iconeModo.className = 'icone ' + (emRota ? 'icone-virar' : emXy ? 'icone-location-dot' : 'icone-magnifying-glass');
+        itemBusca.setAttribute('aria-checked', String(!emRota && !emXy));
+        itemXy.setAttribute('aria-checked', String(emXy));
         itemRota.setAttribute('aria-checked', String(emRota));
         barra.classList.toggle('pesquisa-aberta', novo !== 'inicio');
+        campo.setAttribute('aria-label', emXy ? 'Coordenada geográfica' : 'Texto a pesquisar');
         if (busca) {
             campo.placeholder = `Pesquisar em ${camada().nome}…`;
             bIr.disabled = !campo.value.trim();
             campo.focus();
             if (campo.value.trim()) procurar({ arquivo: false });
-        } else campo.value = '';
+        } else if (emXy) {
+            campo.placeholder = 'Ex.: -7,123456 -34,567890';
+            bIr.disabled = !campo.value.trim();
+            campo.focus();
+        }
         if (emRota && antes !== 'rota') rota.abrir(destino);
         if (novo === 'inicio') mostrarNome();
     }
@@ -98,7 +109,8 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         menu.hidden = false;
         bModo.setAttribute('aria-expanded', 'true');
         lista.esconder();
-        (itemRota.getAttribute('aria-checked') === 'true' || itemBusca.disabled ? itemRota : itemBusca).focus();
+        const marcado = [itemXy, itemRota].find(b => b.getAttribute('aria-checked') === 'true');
+        (marcado || (itemBusca.disabled ? itemXy : itemBusca)).focus();
     }
     function fecharMenu() {
         menu.hidden = true;
@@ -106,13 +118,14 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     }
     bModo.addEventListener('click', () => (menu.hidden ? abrirMenu() : fecharMenu()));
     itemBusca.addEventListener('click', () => definirModo('busca'));
+    itemXy.addEventListener('click', () => { if (modo === 'xy') { fecharMenu(); campo.focus(); } else definirModo('xy'); });
     itemRota.addEventListener('click', () => {
         const texto = modo === 'busca' ? campo.value.trim() : '';
         if (modo === 'rota') { fecharMenu(); return; }
         definirModo('rota', { destino: texto });
     });
     menu.addEventListener('keydown', (e) => {
-        const itens = [itemBusca, itemRota].filter(b => !b.disabled);
+        const itens = [itemBusca, itemXy, itemRota].filter(b => !b.disabled);
         const i = itens.indexOf(document.activeElement);
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); itens[(i + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length].focus(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharMenu(); bModo.focus(); }
@@ -120,7 +133,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     nome.addEventListener('click', () => definirModo('busca'));
 
     limpar.addEventListener('click', () => {
-        if (modo === 'busca' && campo.value) { campo.value = ''; bIr.disabled = true; lista.esconder(); campo.focus(); return; }
+        if ((modo === 'busca' || modo === 'xy') && campo.value) { campo.value = ''; coordenada.limpar(); bIr.disabled = true; lista.esconder(); campo.focus(); return; }
         definirModo('inicio');
     });
 
@@ -144,6 +157,7 @@ export function iniciarPesquisa(mapa, posicao, notify) {
     }
 
     function procurar({ arquivo = true } = {}) {
+        if (modo === 'xy') { coordenada.procurar(campo); return; }
         const c = camada();
         if (!c || !campo.value.trim()) { lista.esconder(); return; }
         if (c.consulta) {
@@ -176,8 +190,14 @@ export function iniciarPesquisa(mapa, posicao, notify) {
         lista.esconder();
     }
 
-    bIr.addEventListener('click', () => { clearTimeout(espera); procurar(); campo.focus(); });
-    campo.addEventListener('input', () => { bIr.disabled = !campo.value.trim(); clearTimeout(espera); espera = setTimeout(() => procurar({ arquivo: false }), 150); });
+    /** ↵ e Enter no modo x,y: a leitura marcada na lista ou a primeira */
+    function irACoordenada() {
+        const it = lista.escolhido() || lista.itens()[0];
+        if (it) coordenada.escolher(it);
+    }
+
+    bIr.addEventListener('click', () => { clearTimeout(espera); procurar(); if (modo === 'xy') irACoordenada(); campo.focus(); });
+    campo.addEventListener('input', () => { coordenada.limpar(); bIr.disabled = !campo.value.trim(); clearTimeout(espera); espera = setTimeout(() => procurar({ arquivo: false }), 150); });
     campo.addEventListener('focus', () => { if (campo.value.trim() && !lista.visivel()) procurar({ arquivo: false }); });
 
     // --- teclado (os dois modos)
@@ -188,7 +208,8 @@ export function iniciarPesquisa(mapa, posicao, notify) {
             else if (e.key === 'Enter') {
                 e.preventDefault();
                 clearTimeout(espera);
-                if (lista.visivel() && lista.itens().length) escolher(lista.escolhido() || lista.itens()[0]);
+                if (modo === 'xy') { if (!lista.escolhido()) procurar(); irACoordenada(); }   // relê o texto: a lista espera o fim da digitação
+                else if (lista.visivel() && lista.itens().length) escolher(lista.escolhido() || lista.itens()[0]);
                 else procurar();
             }
         } else rota.teclado(e, e.target);

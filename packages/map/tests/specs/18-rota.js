@@ -2,7 +2,7 @@
  * (rede de Mônaco, tests/fixtures/monaco.efrb: dados © colaboradores do OpenStreetMap, ODbL; compilada pelo
  * roadgraph-router 0.3.0, MIT, test-fixtures/historical do repositório dele; endereços cadastrados, um deles na posição do
  * GPS), o seletor 🔍▾ (menu, Buscar inativo sem camada), Traçar rota com Origem no GPS e Destino num endereço, perfil,
- * inverter, fechar; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
+ * inverter, fechar; coordenadas digitadas na Origem e no Destino; origem e destino marcados no mapa; Criar camada; texto da busca levado ao Destino; depois, sem internet,
  * recarregar e calcular de novo com a rede guardada; remover a rede. */
 const path = require('path');
 const { afirmar, esperarAte, modulo, RAIZ, mapaPronto } = require('../lib');
@@ -121,6 +121,21 @@ module.exports = {
         await page.click('#pesquisa-limpar');
         e = await estado();
         afirmar.ok(e.modo === 'inicio' && await page.isVisible('#pesquisa-nome') && await page.evaluate(() => __formas('rota').length === 0), '× fecha a rota e volta ao início');
+
+        // coordenadas digitadas: decimal na Origem, graus, minutos e segundos no Destino (Enter usa a identificada)
+        await page.click('#pesquisa-modo');
+        await page.click('#pesquisa-menu-rota');
+        await page.fill('#rota-origem', `${A.lat} N, ${A.lng} E`);
+        afirmar.igual((await sugestoes())[0], '43,738400°, 7,424600°', 'coordenada identificada na lista da Origem');
+        await page.focus('#rota-origem');
+        await page.keyboard.press('Enter');
+        afirmar.igual((await estado()).origem, '43,738400°, 7,424600°', 'Enter usa a coordenada na Origem');
+        await page.fill('#rota-destino', '43°43\'57"N 7°25\'08,04"E');
+        await page.focus('#rota-destino');
+        await page.keyboard.press('Enter');
+        const digitada = await esperarResumo('');   // o resultado some ao digitar: o que aparece é o novo
+        afirmar.ok(/^1,\d km · /.test(digitada) && (await estado()).destino === '43,732500°, 7,418900°', 'rota entre as coordenadas digitadas: ' + digitada);
+        await page.click('#pesquisa-limpar');
 
         // origem e destino marcados no mapa (uma camada com a linha A–B dá a posição deles na tela)
         await page.evaluate(async ([a, b]) => {

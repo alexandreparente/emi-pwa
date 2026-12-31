@@ -8,9 +8,15 @@ import { bus, state } from '../nucleo/aplicativo-estado.js';
  * identificada (nucleo/coordenada-ler.js), escrita no formato e com as casas de Configurações > Unidades, e como ela foi lida.
  * Escolher centra o mapa no ponto, põe uma marca nele e mostra, abaixo do campo, a coordenada e Criar camada, que guarda o
  * ponto na camada de pontos "Coordenadas" (bus 'criar-camada', como a rota). A marca e o botão saem ao mudar o texto, limpar ou deixar o modo.
+ * itensDeCoordenada(texto) → os itens da lista, que a Origem e o Destino da rota (pesquisa/rota-modo.js) também usam.
  * Recebe: { mapa, lista (pesquisa/pesquisa-resultados.js) }. Devolve: { procurar(campo), escolher(item), limpar() }.
  */
 const ORDENS = { latlon: 'latitude, longitude', lonlat: 'longitude, latitude' };
+
+export function itensDeCoordenada(texto) {
+    const { coordenadas: formato, casas } = state.preferencias;
+    return lerCoordenadas(texto).map(c => ({ ...c, icone: 'location-dot', nome: textoCoordenada(c.lat, c.lon, formato, casas[formato]), detalhe: 'Lida como ' + ORDENS[c.ordem] }));
+}
 
 export function criarModoCoordenada({ mapa, lista }) {
     const detalhe = byId('coordenada-detalhe'), resumo = byId('coordenada-resumo');
@@ -24,8 +30,7 @@ export function criarModoCoordenada({ mapa, lista }) {
 
     function procurar(campo) {
         if (!campo.value.trim()) { lista.esconder(); return; }
-        const { coordenadas: formato, casas } = state.preferencias;
-        const itens = lerCoordenadas(campo.value).map(c => ({ ...c, icone: 'location-dot', nome: textoCoordenada(c.lat, c.lon, formato, casas[formato]), detalhe: 'Lida como ' + ORDENS[c.ordem] }));
+        const itens = itensDeCoordenada(campo.value);
         lista.mostrar(campo, itens, itens.length ? '' : 'Digite as duas coordenadas: -7,123456 -34,567890 ou 7°07\'24"S 34°34\'04"W');
     }
 
